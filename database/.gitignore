@@ -1,1 +1,53 @@
-*.sqlite*
+# 🛠️ Fichiers spécifiques à Laravel
+/vendor/
+.env
+.env.*.backup
+/node_modules/
+storage/
+bootstrap/cache/
+public/storage
+public/hot
+public/mix-manifest.json
+public/*.key
+
+# 📦 Dépendances & Paquets
+composer.lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+*.log
+
+# 🔥 Caches & Sessions
+.idea/
+.vscode/
+*.log
+*.sqlite
+.DS_Store
+*.swp
+*.swo
+phpunit.xml
+phpunit.xml.cache
+
+# 🖥️ Fichiers système
+Thumbs.db
+desktop.ini
+*.bak
+*.old
+
+# 🔒 Clés SSH / Sécurité
+*.pem
+*.key
+
+# 🖼️ Images & Assets générés
+public/storage/*
+storage/app/public/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/cache/*
+
+# 🚀 Déploiement (Forge, Envoyer, Deployer)
+.env.production
+.env.local
+.env.testing
+homestead.yaml
+vapor.yml
