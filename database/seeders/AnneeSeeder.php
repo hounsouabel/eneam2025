@@ -16,6 +16,7 @@ class AnneeSeeder extends Seeder
         $annees = [
             [
                 'nom' => '2023-2024',
+                'slug' => '23-24',
                 'debut' => "2023-10-01",
                 'fin' => "2024-07-31",
             ]
@@ -24,6 +25,7 @@ class AnneeSeeder extends Seeder
 
             Annee::create([
                 'nom' => $annee['nom'],
+                'slug' => $annee['slug'],
                 'debut' => $annee['debut'],
                 'fin' => $annee['fin'],
             ]);
