@@ -1,48 +1,96 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-class User extends Authenticatable
+/**
+ * Class User
+ * 
+ * @property int $id
+ * @property string $nom
+ * @property string $prenom
+ * @property string|null $telephone
+ * @property string|null $sexe
+ * @property string $email
+ * @property int|null $ufr_id
+ * @property int|null $departement_id
+ * @property int|null $classe_id
+ * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property string|null $avatar
+ * @property string|null $remember_token
+ * @property string|null $slug
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property int|null $deleted_by
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string|null $deleted_at
+ * 
+ * @property Class|null $class
+ * @property Departement|null $departement
+ * @property Ufr|null $ufr
+ *
+ * @package App\Models
+ */
+class User extends Model
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+	use SoftDeletes;
+	protected $table = 'users';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+	protected $casts = [
+		'ufr_id' => 'int',
+		'departement_id' => 'int',
+		'classe_id' => 'int',
+		'email_verified_at' => 'datetime',
+		'created_by' => 'int',
+		'updated_by' => 'int',
+		'deleted_by' => 'int'
+	];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+	protected $hidden = [
+		'password',
+		'remember_token'
+	];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+	protected $fillable = [
+		'nom',
+		'prenom',
+		'telephone',
+		'sexe',
+		'email',
+		'ufr_id',
+		'departement_id',
+		'classe_id',
+		'email_verified_at',
+		'password',
+		'avatar',
+		'remember_token',
+		'slug',
+		'created_by',
+		'updated_by',
+		'deleted_by'
+	];
+
+	public function class()
+	{
+		return $this->belongsTo(Class::class, 'classe_id');
+	}
+
+	public function departement()
+	{
+		return $this->belongsTo(Departement::class);
+	}
+
+	public function ufr()
+	{
+		return $this->belongsTo(Ufr::class);
+	}
 }
