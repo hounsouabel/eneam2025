@@ -9,6 +9,8 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Permission\Traits\HasPermissions;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Class User
@@ -34,7 +36,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property Class|null $class
+ * @property Classe|null $class
  * @property Departement|null $departement
  * @property Ufr|null $ufr
  *
@@ -43,6 +45,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class User extends Model
 {
 	use SoftDeletes;
+	use HasRoles, HasPermissions;
 	protected $table = 'users';
 
 	protected $casts = [
@@ -81,7 +84,7 @@ class User extends Model
 
 	public function class()
 	{
-		return $this->belongsTo(Class::class, 'classe_id');
+		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
 	public function departement()

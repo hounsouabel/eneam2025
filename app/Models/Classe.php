@@ -31,13 +31,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @property Cycle $cycle
  * @property Filiere $filiere
- * @property Collection|Cour[] $cours
+ * @property Collection|Cours[] $cours
  * @property Collection|Programmation[] $programmations
  * @property Collection|User[] $users
  *
  * @package App\Models
  */
-class Class extends Model
+class Classe extends Model
 {
 	use SoftDeletes;
 	protected $table = 'classes';
@@ -76,7 +76,7 @@ class Class extends Model
 
 	public function cours()
 	{
-		return $this->hasMany(Cour::class, 'classe_id');
+		return $this->hasMany(Cours::class, 'classe_id');
 	}
 
 	public function programmations()

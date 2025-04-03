@@ -15,15 +15,19 @@ class StatusSeeder extends Seeder
     {
         $agentPermanent = Status::create([
             'nom' => "Agent Permanent de l'Etat",
+            'slug' => "APE"
         ]);
         $agentContractuel = Status::create([
             'nom' => "Agent Contractuel de l'Etat",
+            'slug' => "ACE"
         ]);
         $fonctionnaire = Status::create([
             'nom' => "Fonctionnaire du privé",
+            'slug' => "FP"
         ]);
         $agentConventione = Status::create([
             'nom' => "Agent Conventionné",
+            'slug' => "AC"
         ]);
     }
 }

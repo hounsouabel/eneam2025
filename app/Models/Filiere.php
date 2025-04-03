@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Departement $departement
- * @property Collection|Class[] $classes
+ * @property Collection|Classe[] $classes
  *
  * @package App\Models
  */
@@ -60,6 +60,6 @@ class Filiere extends Model
 
 	public function classes()
 	{
-		return $this->hasMany(Class::class);
+		return $this->hasMany(Classe::class);
 	}
 }

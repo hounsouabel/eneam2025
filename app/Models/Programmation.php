@@ -58,7 +58,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Annee $annee
- * @property Class $class
+ * @property Classe $class
  * @property Contrat|null $contrat
  * @property Ecue|null $ecue
  * @property Enseignant|null $enseignant
@@ -155,7 +155,7 @@ class Programmation extends Model
 
 	public function class()
 	{
-		return $this->belongsTo(Class::class, 'classe_id');
+		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
 	public function contrat()

@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property Collection|Class[] $classes
+ * @property Collection|Classe[] $classes
  * @property Collection|Contrat[] $contrats
  *
  * @package App\Models
@@ -54,7 +54,7 @@ class Cycle extends Model
 
 	public function classes()
 	{
-		return $this->hasMany(Class::class);
+		return $this->hasMany(Classe::class);
 	}
 
 	public function contrats()

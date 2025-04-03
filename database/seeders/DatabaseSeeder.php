@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,21 +15,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        $this->call(AnneeSeeder::class);
-        $this->call(RoleSeeder::class);
-        $this->call(CycleSeeder::class);
-        $this->call(UniversiteSeeder::class);
-        $this->call(UfrSeeder::class);
-        $this->call(DepartementSeeder::class);
-        $this->call(FiliereSeeder::class);
-        $this->call(ClasseSeeder::class);
-        $this->call(UserSeeder::class);
-        $this->call(UeSeeder::class);
-        $this->call(EcueSeeder::class);
-        $this->call(BanqueSeeder::class);
-        $this->call(GradeSeeder::class);
-        $this->call(StatusSeeder::class);
-        $this->call(CoursSeeder::class);
-        
+        DB::transaction(function () {
+            $this->call(AnneeSeeder::class);
+            $this->call(RoleSeeder::class);
+            $this->call(CycleSeeder::class);
+            $this->call(UniversiteSeeder::class);
+            $this->call(UfrSeeder::class);
+            $this->call(DepartementSeeder::class);
+            $this->call(FiliereSeeder::class);
+            $this->call(ClasseSeeder::class);
+            $this->call(UserSeeder::class);
+            $this->call(UeSeeder::class);
+            $this->call(EcueSeeder::class);
+            $this->call(BanqueSeeder::class);
+            $this->call(GradeSeeder::class);
+            $this->call(StatusSeeder::class);
+            $this->call(CoursSeeder::class);    
+        }); 
     }
 }

@@ -35,14 +35,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property Class $class
+ * @property Classe $class
  * @property Ecue|null $ecue
  * @property Enseignant|null $enseignant
  * @property Ue $ue
  *
  * @package App\Models
  */
-class Cour extends Model
+class Cours extends Model
 {
 	use SoftDeletes;
 	protected $table = 'cours';
@@ -85,7 +85,7 @@ class Cour extends Model
 
 	public function class()
 	{
-		return $this->belongsTo(Class::class, 'classe_id');
+		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
 	public function ecue()
