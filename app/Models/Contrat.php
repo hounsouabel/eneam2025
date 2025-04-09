@@ -80,7 +80,7 @@ class Contrat extends Model
 
 	public function enseignant()
 	{
-		return $this->belongsTo(Enseignant::class);
+		return $this->belongsTo(User::class);
 	}
 
 	public function ufr()

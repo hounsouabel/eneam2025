@@ -170,7 +170,7 @@ class Programmation extends Model
 
 	public function enseignant()
 	{
-		return $this->belongsTo(Enseignant::class, 'enseignant2');
+		return $this->belongsTo(User::class, 'enseignant2');
 	}
 
 	public function ue()

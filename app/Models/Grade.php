@@ -51,6 +51,6 @@ class Grade extends Model
 
 	public function enseignants()
 	{
-		return $this->hasMany(Enseignant::class);
+		return $this->hasMany(User::class);
 	}
 }

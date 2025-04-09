@@ -101,7 +101,7 @@ return new class extends Migration
 
             $table->foreign('enseignant1')
                 ->references('id')
-                ->on('enseignants')
+                ->on('users')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
             
@@ -113,7 +113,7 @@ return new class extends Migration
             
             $table->foreign('enseignant2')
                 ->references('id')
-                ->on('enseignants')
+                ->on('users')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
         });

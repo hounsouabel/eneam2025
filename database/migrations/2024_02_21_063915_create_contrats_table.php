@@ -27,17 +27,17 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('enseignant_id')
+            $table->foreign('user_id')
                 ->references('id')
-                ->on('enseignants')
+                ->on('users')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            $table->foreign('ufr_id')
+            /*$table->foreign('ufr_id')
                 ->references('id')
                 ->on('ufrs')
                 ->onUpdate('restrict')
-                ->onDelete('restrict');
+                ->onDelete('restrict');*/
 
             $table->foreign('annee_id')
                 ->references('id')
