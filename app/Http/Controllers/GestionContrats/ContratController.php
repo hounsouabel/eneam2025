@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contrat;
-use App\Models\Departement;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -17,11 +16,11 @@ class ContratController extends Controller
     public function index()
     {
         try {
-            $departements = Departement::all();
+            $contrats = Contrat::all();
 
             return response()->json([
                 'success' => true,
-                'data' => $departements,
+                'data' => $contrats,
                 'message' => 'Liste des départements récupérée avec succès.'
             ], 200);
         } catch (QueryException $e) {
