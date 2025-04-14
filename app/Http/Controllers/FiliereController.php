@@ -1,101 +1,206 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\API;
 
+use App\Http\Controllers\Controller;
 use App\Models\Filiere;
-use App\Models\Departement;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 class FiliereController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of filieres.
+     *
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function index(Request $request): View
+    public function index()
     {
-        $filieres = Filiere::with(['departement', 'classes'])->get();
+        try {
+            $filieres = Filiere::with(['departement', 'classes'])->get();
 
-        return view('filieres.index', compact('filieres'));
+            return response()->json([
+                'success' => true,
+                'data' => $filieres,
+                'message' => 'Liste des filières récupérée avec succès.'
+            ], Response::HTTP_OK);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Store a newly created filiere in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function create(Request $request): View
+    public function store(Request $request)
     {
-        $departements = Departement::all();
+        try {
+            $validated = $request->validate([
+                'code' => 'nullable|string|max:255',
+                'nom' => 'required|string|max:255',
+                'departement_id' => 'required|integer|exists:departements,id',
+                'slug' => 'nullable|string|max:255',
+                'created_by' => 'nullable|integer',
+            ]);
 
-        return view('filieres.create', compact('departements'));
+            $filiere = Filiere::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'data' => $filiere,
+                'message' => 'Filière créée avec succès.'
+            ], Response::HTTP_CREATED);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation échouée',
+                'message' => $e->errors()
+            ], Response::HTTP_BAD_REQUEST);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display the specified filiere.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function store(Request $request): RedirectResponse
+    public function show($id)
     {
-        $validated = $request->validate([
-            'code' => 'nullable|string|max:255',
-            'nom' => 'required|string|max:255',
-            'departement_id' => 'required|integer|exists:departements,id',
-            'slug' => 'nullable|string|max:255',
-            'created_by' => 'nullable|integer',
-        ]);
+        try {
+            $filiere = Filiere::with(['departement', 'classes'])->findOrFail($id);
 
-        Filiere::create($validated);
-
-        notyf()->addSuccess('Filière créée avec succès.');
-        return redirect()->route('filieres.create');
+            return response()->json([
+                'success' => true,
+                'data' => $filiere,
+                'message' => 'Filière trouvée avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Filière non trouvée',
+                'message' => 'La filière avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Display the specified resource.
+     * Update the specified filiere in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function show(Request $request, Filiere $filiere): View
+    public function update(Request $request, $id)
     {
-        $filiere->load(['departement', 'classes']);
+        try {
+            $filiere = Filiere::findOrFail($id);
 
-        return view('filieres.show', compact('filiere'));
+            $validated = $request->validate([
+                'code' => 'nullable|string|max:255',
+                'nom' => 'required|string|max:255',
+                'departement_id' => 'required|integer|exists:departements,id',
+                'slug' => 'nullable|string|max:255',
+                'updated_by' => 'nullable|integer',
+            ]);
+
+            $filiere->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'data' => $filiere,
+                'message' => 'Filière mise à jour avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Filière non trouvée',
+                'message' => 'La filière avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation échouée',
+                'message' => $e->errors()
+            ], Response::HTTP_BAD_REQUEST);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Remove the specified filiere from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function edit(Request $request, Filiere $filiere): View
+    public function destroy($id)
     {
-        $departements = Departement::all();
+        try {
+            $filiere = Filiere::findOrFail($id);
 
-        return view('filieres.edit', compact('filiere', 'departements'));
-    }
+            $filiere->delete();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Filiere $filiere): RedirectResponse
-    {
-        $validated = $request->validate([
-            'code' => 'nullable|string|max:255',
-            'nom' => 'required|string|max:255',
-            'departement_id' => 'required|integer|exists:departements,id',
-            'slug' => 'nullable|string|max:255',
-            'updated_by' => 'nullable|integer',
-        ]);
-
-        $filiere->update($validated);
-
-        notyf()->addSuccess('Filière modifiée avec succès.');
-        return redirect()->route('filieres.index');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Request $request, Filiere $filiere): RedirectResponse
-    {
-        $filiere->delete();
-
-        notyf()->addSuccess('Filière supprimée avec succès.');
-        return redirect()->route('filieres.index');
+            return response()->json([
+                'success' => true,
+                'message' => 'Filière supprimée avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Filière non trouvée',
+                'message' => 'La filière avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 }

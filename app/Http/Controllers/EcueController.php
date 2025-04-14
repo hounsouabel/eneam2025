@@ -2,98 +2,204 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\EcueStoreRequest;
-use App\Http\Requests\EcueUpdateRequest;
 use App\Models\Ecue;
-use App\Models\Ue;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 class EcueController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of ecues.
+     *
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function index(Request $request): View
+    public function index()
     {
+        try {
+            $ecues = Ecue::all();
 
-        $ecues = Ecue::get();
-
-        return view('ecues.index', compact('ecues'));
+            return response()->json([
+                'success' => true,
+                'data' => $ecues,
+                'message' => 'Liste des ECUEs récupérée avec succès.'
+            ], Response::HTTP_OK);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Store a newly created ecue in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function create(Request $request): View
+    public function store(Request $request)
     {
-        return view('ecues.create');
+        try {
+            $validated = $request->validate([
+                'code' => 'required|string|max:255',
+                'nom' => 'required|string|max:255',
+                'ue_id' => 'required|integer|exists:ues,id',
+                'slug' => 'nullable|string|max:255',
+                'created_by' => 'nullable|integer',
+            ]);
+
+            $ecue = Ecue::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'data' => $ecue,
+                'message' => 'ECUE créé avec succès.'
+            ], Response::HTTP_CREATED);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation échouée',
+                'message' => $e->errors()
+            ], Response::HTTP_BAD_REQUEST);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display the specified ecue.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function store(EcueStoreRequest $request): RedirectResponse
+    public function show($id)
     {
-        // $this->authorize('create', Ecue::class);
+        try {
+            $ecue = Ecue::findOrFail($id);
 
-        $validated = $request->validated();
-
-        $ecues = Ecue::create($validated);
-        notyf()->addSuccess('Ecue créée avec success.');
-        return redirect()->route('ecues.create');
+            return response()->json([
+                'success' => true,
+                'data' => $ecue,
+                'message' => 'ECUE trouvé avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'ECUE non trouvé',
+                'message' => 'L\'ECUE avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Display the specified resource.
+     * Update the specified ecue in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function show(Request $request, Ecue $ecue): View
+    public function update(Request $request, $id)
     {
-    
-        return view('ecues.show', compact('ecue'));
+        try {
+            $ecue = Ecue::findOrFail($id);
+
+            $validated = $request->validate([
+                'code' => 'required|string|max:255',
+                'nom' => 'required|string|max:255',
+                'ue_id' => 'required|integer|exists:ues,id',
+                'slug' => 'nullable|string|max:255',
+                'updated_by' => 'nullable|integer',
+            ]);
+
+            $ecue->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'data' => $ecue,
+                'message' => 'ECUE mis à jour avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'ECUE non trouvé',
+                'message' => 'L\'ECUE avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation échouée',
+                'message' => $e->errors()
+            ], Response::HTTP_BAD_REQUEST);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Remove the specified ecue from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function edit(Request $request, Ecue $ecue): View
+    public function destroy($id)
     {
-        return view(
-            'ecues.edit',
-            compact('ecue')
-        );
-    }
+        try {
+            $ecue = Ecue::findOrFail($id);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(
-        EcueUpdateRequest $request,
-        Ecue $ecue
-    ): RedirectResponse {
-        // $this->authorize('update', $ecue);
+            $ecue->delete();
 
-        $validated = $request->validated();
-
-        $ecue->update($validated);
-        notyf()->addSuccess('Ecue modifiée avec success.');
-        return redirect()
-            ->route('ecues.index');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(
-        Request $request,
-        Ecue $ecue
-    ): RedirectResponse {
-        // $this->authorize('delete', $ecue);
-
-        $ecue->delete();
-        notyf()->addSuccess('Ecue supprimée avec success.');
-        return redirect()
-            ->route('ecues.index');
+            return response()->json([
+                'success' => true,
+                'message' => 'ECUE supprimé avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'ECUE non trouvé',
+                'message' => 'L\'ECUE avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 }

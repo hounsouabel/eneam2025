@@ -5,96 +5,199 @@ namespace App\Http\Controllers;
 use App\Models\Exercer;
 use App\Models\Enseignant;
 use App\Models\Ufr;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 class ExercerController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of exercers.
+     *
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function index(Request $request): View
+    public function index()
     {
-        $exercers = Exercer::with(['enseignant', 'ufr'])->get();
+        try {
+            $exercers = Exercer::with(['enseignant', 'ufr'])->get();
 
-        return view('exercers.index', compact('exercers'));
+            return response()->json([
+                'success' => true,
+                'data' => $exercers,
+                'message' => 'Liste des exercers récupérée avec succès.'
+            ], Response::HTTP_OK);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Store a newly created exercer in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function create(Request $request): View
+    public function store(Request $request)
     {
-        $enseignants = Enseignant::all();
-        $ufrs = Ufr::all();
+        try {
+            $validated = $request->validate([
+                'enseignant_id' => 'required|integer|exists:enseignants,id',
+                'ufr_id' => 'required|integer|exists:ufrs,id',
+                'created_by' => 'nullable|integer',
+            ]);
 
-        return view('exercers.create', compact('enseignants', 'ufrs'));
+            $exercer = Exercer::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'data' => $exercer,
+                'message' => 'Exercer créé avec succès.'
+            ], Response::HTTP_CREATED);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation échouée',
+                'message' => $e->errors()
+            ], Response::HTTP_BAD_REQUEST);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display the specified exercer.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function store(Request $request): RedirectResponse
+    public function show($id)
     {
-        $validated = $request->validate([
-            'enseignant_id' => 'required|integer|exists:enseignants,id',
-            'ufr_id' => 'required|integer|exists:ufrs,id',
-            'created_by' => 'nullable|integer',
-        ]);
+        try {
+            $exercer = Exercer::with(['enseignant', 'ufr'])->findOrFail($id);
 
-        Exercer::create($validated);
-
-        notyf()->addSuccess('Exercer créé avec succès.');
-        return redirect()->route('exercers.create');
+            return response()->json([
+                'success' => true,
+                'data' => $exercer,
+                'message' => 'Exercer trouvé avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Exercer non trouvé',
+                'message' => 'L\'exercer avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Display the specified resource.
+     * Update the specified exercer in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function show(Request $request, Exercer $exercer): View
+    public function update(Request $request, $id)
     {
-        $exercer->load(['enseignant', 'ufr']);
+        try {
+            $exercer = Exercer::findOrFail($id);
 
-        return view('exercers.show', compact('exercer'));
+            $validated = $request->validate([
+                'enseignant_id' => 'required|integer|exists:enseignants,id',
+                'ufr_id' => 'required|integer|exists:ufrs,id',
+                'updated_by' => 'nullable|integer',
+            ]);
+
+            $exercer->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'data' => $exercer,
+                'message' => 'Exercer mis à jour avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Exercer non trouvé',
+                'message' => 'L\'exercer avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation échouée',
+                'message' => $e->errors()
+            ], Response::HTTP_BAD_REQUEST);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Remove the specified exercer from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function edit(Request $request, Exercer $exercer): View
+    public function destroy($id)
     {
-        $enseignants = Enseignant::all();
-        $ufrs = Ufr::all();
+        try {
+            $exercer = Exercer::findOrFail($id);
 
-        return view('exercers.edit', compact('exercer', 'enseignants', 'ufrs'));
-    }
+            $exercer->delete();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Exercer $exercer): RedirectResponse
-    {
-        $validated = $request->validate([
-            'enseignant_id' => 'required|integer|exists:enseignants,id',
-            'ufr_id' => 'required|integer|exists:ufrs,id',
-            'updated_by' => 'nullable|integer',
-        ]);
-
-        $exercer->update($validated);
-
-        notyf()->addSuccess('Exercer modifié avec succès.');
-        return redirect()->route('exercers.index');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Request $request, Exercer $exercer): RedirectResponse
-    {
-        $exercer->delete();
-
-        notyf()->addSuccess('Exercer supprimé avec succès.');
-        return redirect()->route('exercers.index');
+            return response()->json([
+                'success' => true,
+                'message' => 'Exercer supprimé avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Exercer non trouvé',
+                'message' => 'L\'exercer avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 }
