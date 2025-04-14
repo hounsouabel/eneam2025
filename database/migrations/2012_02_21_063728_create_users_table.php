@@ -22,9 +22,10 @@ class CreateUsersTable extends Migration
             $table->string('telephone')->nullable();
             $table->string('sexe')->nullable();
             $table->string('email')->unique();
-            // $table->unsignedBigInteger('ufr_id')->nullable();
+            $table->unsignedBigInteger('ufr_id')->nullable();
             $table->unsignedBigInteger('departement_id')->nullable();
             $table->unsignedBigInteger('classe_id')->nullable();
+            $table->unsignedBigInteger('enseignant_id')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->text('avatar');
@@ -85,7 +86,7 @@ class CreateUsersTable extends Migration
                 ->onDelete('restrict');
 
             $table->foreign('grade_id')
-            ->nullable()
+                ->nullable()
                 ->references('id')
                 ->on('grades')
                 ->onUpdate('restrict')
@@ -101,14 +102,14 @@ class CreateUsersTable extends Migration
 
 
             $table->foreign('departement_id')
-            ->nullable()
+                ->nullable()
                 ->references('id')
                 ->on('departements')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
             $table->foreign('classe_id')
-            ->nullable()
+                ->nullable()
                 ->references('id')
                 ->on('classes')
                 ->onUpdate('restrict')

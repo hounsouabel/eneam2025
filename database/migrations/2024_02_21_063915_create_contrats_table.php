@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('numero')->nullable();
             $table->date('date_contrat')->nullable();
             $table->string('fichier')->nullable();
-            $table->unsignedBigInteger('enseignant_id');
+            $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('ufr_id');
             $table->unsignedBigInteger('annee_id');
             $table->unsignedBigInteger('cycle_id');
