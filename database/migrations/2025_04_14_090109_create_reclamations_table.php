@@ -12,8 +12,25 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('reclamations', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            $table->unsignedBigInteger('user_id'); // Clé étrangère vers la table users
+            $table->unsignedBigInteger('formulaire_id'); // Clé étrangère vers la table formulaires
+
+            // Définir la clé primaire composée
+            $table->primary(['user_id', 'formulaire_id']);
+
+            // Clé étrangère vers la table users
+            $table->foreign('user_id')
+                ->references('id')
+                ->on('users')
+                ->onUpdate('restrict')
+                ->onDelete('cascade');
+
+            // Clé étrangère vers la table formulaires
+            $table->foreign('formulaire_id')
+                ->references('id')
+                ->on('formulaires')
+                ->onUpdate('restrict')
+                ->onDelete('cascade');
         });
     }
 
