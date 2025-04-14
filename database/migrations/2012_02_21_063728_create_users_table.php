@@ -114,12 +114,12 @@ class CreateUsersTable extends Migration
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-                $table->foreign('enseignant_id')
+                /*$table->foreign('enseignant_id')
             ->nullable()
                 ->references('id')
                 ->on('users')
                 ->onUpdate('restrict')
-                ->onDelete('set null');
+                ->onDelete('set null');*/
         });
     }
     /**

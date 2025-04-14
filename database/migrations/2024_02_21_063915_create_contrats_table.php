@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedBigInteger('ufr_id');
             $table->unsignedBigInteger('annee_id');
             $table->unsignedBigInteger('cycle_id');
+            $table->unsignedBigInteger('user_id')->nullable(); // Ajout de la colonne user_id
             $table->string('slug')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -27,7 +28,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('user_id')
+            $table->foreign('user_id') // Clé étrangère pour user_id
                 ->references('id')
                 ->on('users')
                 ->onUpdate('restrict')
