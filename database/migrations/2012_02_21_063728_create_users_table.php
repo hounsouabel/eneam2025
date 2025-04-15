@@ -70,7 +70,7 @@ class CreateUsersTable extends Migration
 
             //Attribus Etudiants
             $table->string('matricule')->nullable()->unique();
-            $table->boolean('is_senateur')->default(false);
+            
 
 
 
