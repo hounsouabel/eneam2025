@@ -5,6 +5,10 @@ use App\Http\Controllers\GestionContrats\CoursController;
 use App\Http\Controllers\GestionContrats\CycleController;
 use App\Http\Controllers\GestionContrats\DepartementController;
 use App\Http\Controllers\GestionContrats\UserController;
+use App\Http\Controllers\PresenceController;
+use App\Http\Controllers\CourController;
+use App\Http\Controllers\SuiviPresences\ResponsableController;
+use App\Http\Controllers\SuiviPresences\AdminController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +52,32 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::post('/users/create', [UserController::class, 'store'])->name('users.create');
     Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.delete');
+});
+Route::prefix('/suivi-presence')->group(function () {
+
+    // Présences
+    Route::get('/presences', [PresenceController::class, 'index'])->name('presences.index');
+    Route::post('/presences/create', [PresenceController::class, 'store'])->name('presences.create');
+    Route::put('/presences/valider/{id}', [PresenceController::class, 'valider'])->name('presences.valider');
+    Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
+    
+
+    // Cours
+    Route::get('/cours', [CourController::class, 'index'])->name('cours.index');
+    Route::post('/cours', [CourController::class, 'store'])->name('cours.store');
+    Route::get('/cours/{id}', [CourController::class, 'show'])->name('cours.show');
+    Route::put('/cours/{id}', [CourController::class, 'update'])->name('cours.update');
+    Route::delete('/cours/{id}', [CourController::class, 'destroy'])->name('cours.delete');
+
+    // Responsable de classe (sénateur)
+    Route::put('/responsable/cours/{id}', [ResponsableController::class, 'mettreAJourStatutCours'])->name('responsable.maj_statut');
+    Route::get('/responsable/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('responsable.cours_jour');
+
+    // Admin
+    Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
+    Route::post('/admin/liste-presence', [AdminController::class, 'imprimerListePresence'])->name('admin.liste_presence');
+    Route::get('/admin/qrcode-data/{cour_id}', [AdminController::class, 'getQrCodeData'])->name('admin.qrcode_data');
+
 });
 
 
