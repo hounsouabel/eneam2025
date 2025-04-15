@@ -166,4 +166,9 @@ class User extends Model
     {
         return $this->belongsTo(Status::class, 'status_id');
     }
+    public function presences()
+{
+    return $this->hasMany(Presence::class);
+}
+
 }

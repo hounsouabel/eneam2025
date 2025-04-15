@@ -102,4 +102,9 @@ class Cours extends Model
 	{
 		return $this->belongsTo(Ue::class);
 	}
+	public function presences()
+{
+    return $this->hasMany(Presence::class);
+}
+
 }
