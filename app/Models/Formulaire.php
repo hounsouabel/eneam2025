@@ -59,6 +59,7 @@ class Formulaire extends Model
         'user_id',
         'deliberation_id',
         'slug',
+        'quittance',
         'created_by',
         'updated_by',
         'deleted_by'
