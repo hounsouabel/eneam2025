@@ -54,6 +54,10 @@ class RoleSeeder extends Seeder
                 'name' => 'Responsable',
                 'guard_name' => 'web',
             ],
+            [
+                'name' => 'Etudiant',
+                'guard_name' => 'web',
+            ],
         ];
 
         foreach ($roles as $role) {
