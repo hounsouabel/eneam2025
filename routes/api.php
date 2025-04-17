@@ -4,6 +4,11 @@ use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\GestionContrats\CoursController;
 use App\Http\Controllers\GestionContrats\CycleController;
 use App\Http\Controllers\GestionContrats\DepartementController;
+use App\Http\Controllers\GestionReclamations\CommentaireController;
+use App\Http\Controllers\GestionReclamations\FormulaireController;
+use App\Http\Controllers\GestionReclamations\HistoriqueController;
+use App\Http\Controllers\GestionReclamations\NotificationController;
+use App\Http\Controllers\GestionReclamations\ReclamationController;
 use App\Http\Controllers\GestionContrats\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +53,47 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::post('/users/create', [UserController::class, 'store'])->name('users.create');
     Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.delete');
+});
+
+
+Route::prefix('/gestionreclamation')->group(function () {
+
+    // Routes pour Commentaires
+    Route::get('/commentaires', [CommentaireController::class, 'index'])->name('commentaires.index');
+    Route::get('/commentaires/{id}', [CommentaireController::class, 'show'])->name('commentaires.show');
+    Route::post('/commentaires', [CommentaireController::class, 'store'])->name('commentaires.store');
+    Route::put('/commentaires/{id}', [CommentaireController::class, 'update'])->name('commentaires.update');
+    Route::delete('/commentaires/{id}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
+
+    // Routes pour Formulaires
+    Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
+    Route::get('/formulaires/{id}', [FormulaireController::class, 'show'])->name('formulaires.show');
+    Route::post('/formulaires', [FormulaireController::class, 'store'])->name('formulaires.store');
+    Route::put('/formulaires/{id}', [FormulaireController::class, 'update'])->name('formulaires.update');
+    Route::delete('/formulaires/{id}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
+
+    // Routes pour Historiques
+    Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');
+    Route::post('/historiques', [HistoriqueController::class, 'store'])->name('historiques.store');
+
+    // Routes pour Notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/{id}', [NotificationController::class, 'show'])->name('notifications.show');
+    Route::post('/notifications', [NotificationController::class, 'store'])->name('notifications.store');
+
+    // Routes pour Réclamations
+    Route::get('/reclamations', [ReclamationController::class, 'index'])->name('reclamations.index');
+    Route::get('/reclamations/{id}', [ReclamationController::class, 'show'])->name('reclamations.show');
+    Route::post('/reclamations', [ReclamationController::class, 'store'])->name('reclamations.store');
+    Route::put('/reclamations/{id}', [ReclamationController::class, 'update'])->name('reclamations.update');
+    Route::delete('/reclamations/{id}', [ReclamationController::class, 'destroy'])->name('reclamations.destroy');
+
+    // Routes pour Users
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{id}', [UserController::class, 'show'])->name('users.show');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
 });
 
 
