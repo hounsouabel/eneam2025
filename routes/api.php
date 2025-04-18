@@ -1,14 +1,17 @@
 <?php
 
+use App\Http\Controllers\BanqueController;
+use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\GestionContrats\CoursController;
-use App\Http\Controllers\GestionContrats\CycleController;
-use App\Http\Controllers\GestionContrats\DepartementController;
-use App\Http\Controllers\GestionContrats\UserController;
+use App\Http\Controllers\CycleController;
+use App\Http\Controllers\DepartementController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\CourController;
 use App\Http\Controllers\SuiviPresences\ResponsableController;
 use App\Http\Controllers\SuiviPresences\AdminController;
+use App\Models\Cycle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -80,4 +83,15 @@ Route::prefix('/suivi-presence')->group(function () {
 
 });
 
+// Routes pour les Banques
+Route::apiResource('banques', BanqueController::class);
+Route::post('banques/{id}/restore', [BanqueController::class, 'restore']);
+
+// Routes pour les Cycles 
+Route::apiResource('cycles', CycleController::class);
+Route::post('cycles/{id}/restore', [CycleController::class, 'restore']);
+
+// Routes pour les Classes
+Route::apiResource('classes', ClasseController::class);
+Route::post('classes/{id}/restore', [ClasseController::class, 'restore']);
 

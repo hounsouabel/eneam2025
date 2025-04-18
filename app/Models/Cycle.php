@@ -57,8 +57,18 @@ class Cycle extends Model
 		return $this->hasMany(Classe::class);
 	}
 
-	public function contrats()
+	public function creator()
 	{
-		return $this->hasMany(Contrat::class);
+		return $this->hasMany(Classe::class);
+	}
+
+	public function updater()
+	{
+		return $this->hasMany(Classe::class);
+	}
+
+	public function deleter()
+	{
+		return $this->hasMany(Classe::class);
 	}
 }

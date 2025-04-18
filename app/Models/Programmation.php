@@ -58,7 +58,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Annee $annee
- * @property Class $class
+ * @property Classe $class
  * @property Contrat|null $contrat
  * @property Ecue|null $ecue
  * @property User|null $user

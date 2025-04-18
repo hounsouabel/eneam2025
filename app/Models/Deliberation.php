@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Annee $annee
- * @property Class $class
+ * @property Classe $class
  * @property Collection|Formulaire[] $formulaires
  * @property Collection|Resultat[] $resultats
  *

@@ -52,10 +52,20 @@ class Banque extends Model
 
 	public function enseignants()
 	{
-		return $this->hasMany(Enseignant::class);
+		return $this->hasMany(User::class);
 	}
 
-	public function users()
+	public function creator()
+	{
+		return $this->hasMany(User::class);
+	}
+
+	public function updater()
+	{
+		return $this->hasMany(User::class);
+	}
+
+	public function deleter()
 	{
 		return $this->hasMany(User::class);
 	}
