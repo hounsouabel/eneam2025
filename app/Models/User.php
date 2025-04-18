@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Class User
  * 
  * @property int $id
+ * @property int $limite_etudiants
  * @property string $nom
  * @property string $prenom
  * @property string|null $telephone
