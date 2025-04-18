@@ -74,7 +74,7 @@ class Deliberation extends Model
 
 	public function class()
 	{
-		return $this->belongsTo(Class::class, 'classe_id');
+		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
 	public function formulaires()
