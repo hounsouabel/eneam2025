@@ -16,6 +16,7 @@ use Spatie\Permission\Traits\HasRoles;
  * Class User
  * 
  * @property int $id
+ * @property int $limite_etudiants
  * @property string $nom
  * @property string $prenom
  * @property string|null $telephone
@@ -60,13 +61,13 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $grade_id
  * @property int|null $banque_id
  * @property string|null $matricule
- * @property bool $is_senateur
  * 
  * @property Classe|null $classe
  * @property Departement|null $departement
  * @property Banque|null $banque
  * @property Grade|null $grade_relation
  * @property Status|null $status
+ * @property Ufr|null $ufr_id
  *
  * @package App\Models
  */
@@ -77,6 +78,7 @@ class User extends Model
     protected $table = 'users';
 
     protected $casts = [
+        'ufr_id' => 'int',
         'departement_id' => 'int',
         'classe_id' => 'int',
         'email_verified_at' => 'datetime',
@@ -85,7 +87,6 @@ class User extends Model
         'nb_enfants' => 'int',
         'grade_id' => 'int',
         'banque_id' => 'int',
-        'is_senateur' => 'boolean',
         'created_by' => 'int',
         'updated_by' => 'int',
         'deleted_by' => 'int'
@@ -132,14 +133,15 @@ class User extends Model
         'specialite_diplome_recrutement',
         'diplome_actuel',
         'specialite_diplome_actuel',
+        'limite_etudiants',
         'grade_id',
         'banque_id',
-        'matricule',
-        'is_senateur',
-        'enseignant_id',
+        'matricule', 
+        'binome_id',
+        'ufr_id',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
     ];
 
     public function classe()
@@ -166,8 +168,10 @@ class User extends Model
     {
         return $this->belongsTo(Status::class, 'status_id');
     }
+
     public function presences()
-{
-    return $this->hasMany(Presence::class);
-}
+    {
+        return $this->hasMany(Presence::class);
+    }
+
 }
