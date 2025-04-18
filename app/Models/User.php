@@ -61,13 +61,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $grade_id
  * @property int|null $banque_id
  * @property string|null $matricule
+<<<<<<< HEAD
  * @property string|null $deleted_at
+=======
+>>>>>>> 18e5574 (Modification de la migration et du  model User)
  * 
  * @property Banque|null $banque
  * @property Classe|null $class
  * @property Departement|null $departement
  * @property Status|null $status
  * @property Ufr|null $ufr
+<<<<<<< HEAD
  * @property Collection|Commentaire[] $commentaires
  * @property Collection|Contrat[] $contrats
  * @property Collection|Formulaire[] $formulaires
@@ -78,6 +82,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Collection|Reclamation[] $reclamations
  * @property Collection|Resultat[] $resultats
  * @property Collection|Soumission[] $soumissions
+=======
+>>>>>>> 18e5574 (Modification de la migration et du  model User)
  *
  * @package App\Models
  */
@@ -86,6 +92,7 @@ class User extends Model
 	use SoftDeletes;
 	protected $table = 'users';
 
+<<<<<<< HEAD
 	protected $casts = [
 		'ufr_id' => 'int',
 		'departement_id' => 'int',
@@ -101,12 +108,29 @@ class User extends Model
 		'grade_id' => 'int',
 		'banque_id' => 'int'
 	];
+=======
+    protected $casts = [
+        'ufr_id' => 'int',
+        'departement_id' => 'int',
+        'classe_id' => 'int',
+        'email_verified_at' => 'datetime',
+        'date_naissance' => 'date',
+        'status_id' => 'int',
+        'nb_enfants' => 'int',
+        'grade_id' => 'int',
+        'banque_id' => 'int',
+        'created_by' => 'int',
+        'updated_by' => 'int',
+        'deleted_by' => 'int'
+    ];
+>>>>>>> 18e5574 (Modification de la migration et du  model User)
 
 	protected $hidden = [
 		'password',
 		'remember_token'
 	];
 
+<<<<<<< HEAD
 	protected $fillable = [
 		'nom',
 		'prenom',
@@ -152,6 +176,53 @@ class User extends Model
 		'banque_id',
 		'matricule'
 	];
+=======
+    protected $fillable = [
+        'nom',
+        'prenom',
+        'telephone',
+        'sexe',
+        'email',
+        'departement_id',
+        'classe_id',
+        'email_verified_at',
+        'password',
+        'avatar',
+        'remember_token',
+        'slug',
+        'npi',
+        'civilite',
+        'compte',
+        'ifu',
+        'nationalite',
+        'profession',
+        'date_naissance',
+        'lieu_naissance',
+        'status_id',
+        'structure_origine',
+        'corps_cames',
+        'annee_inscription_cames',
+        'premiere_annee_collaboration',
+        'corps_fonction_publique',
+        'grade',
+        'indice',
+        'nb_enfants',
+        'poste_administratif',
+        'date_prise_service',
+        'diplome_recrutement',
+        'specialite_diplome_recrutement',
+        'diplome_actuel',
+        'specialite_diplome_actuel',
+        'limite_etudiants',
+        'grade_id',
+        'banque_id',
+        'matricule', 
+        'ufr_id',
+        'created_by',
+        'updated_by',
+        'deleted_by',
+    ];
+>>>>>>> 18e5574 (Modification de la migration et du  model User)
 
 	public function banque()
 	{
@@ -173,6 +244,7 @@ class User extends Model
 		return $this->belongsTo(Grade::class);
 	}
 
+<<<<<<< HEAD
 	public function status()
 	{
 		return $this->belongsTo(Status::class);
@@ -233,3 +305,16 @@ class User extends Model
 		return $this->hasMany(Soumission::class);
 	}
 }
+=======
+    public function status()
+    {
+        return $this->belongsTo(Status::class, 'status_id');
+    }
+
+    public function presences()
+    {
+        return $this->hasMany(Presence::class);
+    }
+
+}
+>>>>>>> 18e5574 (Modification de la migration et du  model User)
