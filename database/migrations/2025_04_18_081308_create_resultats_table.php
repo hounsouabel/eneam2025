@@ -17,7 +17,20 @@ return new class extends Migration
             $table->integer('credits_obtenus');
             $table->integer('credits_cumules');
             $table->integer('nombre_ue_validees');
+            $table->string('decision');
+
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('deliberation_id');
+            
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('restrict');
+            $table->foreign('deliberation_id')->references('id')->on('deliberations')->onDelete('restrict');
+
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->unsignedBigInteger('deleted_by')->nullable();
             $table->timestamps();
+            $table->softDeletes();
+
         });
     }
 

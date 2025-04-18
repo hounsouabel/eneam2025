@@ -58,10 +58,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Annee $annee
- * @property Classe $class
+ * @property Class $class
  * @property Contrat|null $contrat
  * @property Ecue|null $ecue
- * @property Enseignant|null $enseignant
+ * @property User|null $user
  * @property Ue $ue
  * @property Ufr $ufr
  * @property Collection|Cahier[] $cahiers
@@ -155,7 +155,7 @@ class Programmation extends Model
 
 	public function class()
 	{
-		return $this->belongsTo(Classe::class, 'classe_id');
+		return $this->belongsTo(Class::class, 'classe_id');
 	}
 
 	public function contrat()
@@ -168,7 +168,7 @@ class Programmation extends Model
 		return $this->belongsTo(Ecue::class, 'ecue2');
 	}
 
-	public function enseignant()
+	public function user()
 	{
 		return $this->belongsTo(User::class, 'enseignant2');
 	}

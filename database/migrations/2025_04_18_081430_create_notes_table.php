@@ -13,15 +13,19 @@ return new class extends Migration
     {
         Schema::create('notes', function (Blueprint $table) {
             $table->id();
-            $table->string('isRattrapage')->nullable();
+            $table->boolean('isRattrapage')->default(false);
+            $table->integer('semestre');
             $table->string('code_ue');
-            $table->string('code_ecue1');
-            $table->integer('note_ecue1');
+            $table->string('code_ecue1')->nullable();
+            $table->decimal('note_ecue1', 4, 2)->nullable();
             $table->string('code_ecue2')->nullable();  
-            $table->integer('note_ecue2')->nullable();
-            $table->float('moyenne_ue');
+            $table->decimal('note_ecue2', 4, 2)->nullable();
+            $table->decimal('moyenne_ue', 4, 2);
+
             $table->unsignedBigInteger('resultat_id');
-            $table->foreign('resultat_id')->references('id')->on('resultats')->onDelete('cascade');
+            $table->foreign('resultat_id')->references('id')->on('resultats')->onDelete('restrict');
+
+
             $table->timestamps();
         });
     }

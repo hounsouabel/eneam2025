@@ -1,15 +1,39 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Class Defaut
+ * 
+ * @property int $id
+ * @property int $question_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * 
+ * @property Question $question
+ *
+ * @package App\Models
+ */
 class Defaut extends Model
 {
-	protected $guarded = ['id'];
+	protected $table = 'defauts';
 
-	public function questions(): BelongsTo
+	protected $casts = [
+		'question_id' => 'int'
+	];
+
+	protected $fillable = [
+		'question_id'
+	];
+
+	public function question()
 	{
 		return $this->belongsTo(Question::class);
 	}

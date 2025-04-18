@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Collection|Contrat[] $contrats
+ * @property Collection|Deliberation[] $deliberations
  * @property Collection|Programmation[] $programmations
  *
  * @package App\Models
@@ -57,6 +58,11 @@ class Annee extends Model
 	public function contrats()
 	{
 		return $this->hasMany(Contrat::class);
+	}
+
+	public function deliberations()
+	{
+		return $this->hasMany(Deliberation::class);
 	}
 
 	public function programmations()

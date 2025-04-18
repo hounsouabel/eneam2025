@@ -7,10 +7,9 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Permission\Traits\HasPermissions;
-use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Class User
@@ -21,11 +20,13 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $telephone
  * @property string|null $sexe
  * @property string $email
+ * @property int|null $ufr_id
  * @property int|null $departement_id
  * @property int|null $classe_id
+ * @property int|null $enseignant_id
  * @property Carbon|null $email_verified_at
  * @property string $password
- * @property string $avatar
+ * @property string|null $avatar
  * @property string|null $remember_token
  * @property string|null $slug
  * @property int|null $created_by
@@ -33,7 +34,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $deleted_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property string|null $deleted_at
  * @property string|null $npi
  * @property string|null $civilite
  * @property string|null $compte
@@ -60,114 +60,175 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $grade_id
  * @property int|null $banque_id
  * @property string|null $matricule
- * @property bool $is_senateur
+ * @property string|null $deleted_at
  * 
- * @property Classe|null $classe
- * @property Departement|null $departement
  * @property Banque|null $banque
- * @property Grade|null $grade_relation
+ * @property Classe|null $class
+ * @property Departement|null $departement
  * @property Status|null $status
+ * @property Ufr|null $ufr
+ * @property Collection|Commentaire[] $commentaires
+ * @property Collection|Contrat[] $contrats
+ * @property Collection|Formulaire[] $formulaires
+ * @property Collection|Historique[] $historiques
+ * @property Collection|Notification[] $notifications
+ * @property Collection|Presence[] $presences
+ * @property Collection|Programmation[] $programmations
+ * @property Collection|Reclamation[] $reclamations
+ * @property Collection|Resultat[] $resultats
+ * @property Collection|Soumission[] $soumissions
  *
  * @package App\Models
  */
 class User extends Model
 {
-    use SoftDeletes;
-    use HasRoles, HasPermissions;
-    protected $table = 'users';
+	use SoftDeletes;
+	protected $table = 'users';
 
-    protected $casts = [
-        'departement_id' => 'int',
-        'classe_id' => 'int',
-        'email_verified_at' => 'datetime',
-        'date_naissance' => 'date',
-        'status_id' => 'int',
-        'nb_enfants' => 'int',
-        'grade_id' => 'int',
-        'banque_id' => 'int',
-        'is_senateur' => 'boolean',
-        'created_by' => 'int',
-        'updated_by' => 'int',
-        'deleted_by' => 'int'
-    ];
+	protected $casts = [
+		'ufr_id' => 'int',
+		'departement_id' => 'int',
+		'classe_id' => 'int',
+		'enseignant_id' => 'int',
+		'email_verified_at' => 'datetime',
+		'created_by' => 'int',
+		'updated_by' => 'int',
+		'deleted_by' => 'int',
+		'date_naissance' => 'datetime',
+		'status_id' => 'int',
+		'nb_enfants' => 'int',
+		'grade_id' => 'int',
+		'banque_id' => 'int'
+	];
 
-    protected $hidden = [
-        'password',
-        'remember_token'
-    ];
+	protected $hidden = [
+		'password',
+		'remember_token'
+	];
 
-    protected $fillable = [
-        'nom',
-        'prenom',
-        'telephone',
-        'sexe',
-        'email',
-        'departement_id',
-        'classe_id',
-        'email_verified_at',
-        'password',
-        'avatar',
-        'remember_token',
-        'slug',
-        'npi',
-        'civilite',
-        'compte',
-        'ifu',
-        'nationalite',
-        'profession',
-        'date_naissance',
-        'lieu_naissance',
-        'status_id',
-        'structure_origine',
-        'corps_cames',
-        'annee_inscription_cames',
-        'premiere_annee_collaboration',
-        'corps_fonction_publique',
-        'grade',
-        'indice',
-        'nb_enfants',
-        'poste_administratif',
-        'date_prise_service',
-        'diplome_recrutement',
-        'specialite_diplome_recrutement',
-        'diplome_actuel',
-        'specialite_diplome_actuel',
-        'grade_id',
-        'banque_id',
-        'matricule',
-        'is_senateur',
-        'enseignant_id',
-        'created_by',
-        'updated_by',
-        'deleted_by'
-    ];
+	protected $fillable = [
+		'nom',
+		'prenom',
+		'telephone',
+		'sexe',
+		'email',
+		'ufr_id',
+		'departement_id',
+		'classe_id',
+		'enseignant_id',
+		'email_verified_at',
+		'password',
+		'avatar',
+		'remember_token',
+		'slug',
+		'created_by',
+		'updated_by',
+		'deleted_by',
+		'npi',
+		'civilite',
+		'compte',
+		'ifu',
+		'nationalite',
+		'profession',
+		'date_naissance',
+		'lieu_naissance',
+		'status_id',
+		'structure_origine',
+		'corps_cames',
+		'annee_inscription_cames',
+		'premiere_annee_collaboration',
+		'corps_fonction_publique',
+		'grade',
+		'indice',
+		'nb_enfants',
+		'poste_administratif',
+		'date_prise_service',
+		'diplome_recrutement',
+		'specialite_diplome_recrutement',
+		'diplome_actuel',
+		'specialite_diplome_actuel',
+		'grade_id',
+		'banque_id',
+		'matricule'
+	];
 
-    public function classe()
-    {
-        return $this->belongsTo(Classe::class, 'classe_id');
-    }
+	public function banque()
+	{
+		return $this->belongsTo(Banque::class);
+	}
 
-    public function departement()
-    {
-		return $this->belongsTo(Departement::class,'departement_id');
-    }
+	public function class()
+	{
+		return $this->belongsTo(Classe::class, 'classe_id');
+	}
 
-    public function banque()
-    {
-        return $this->belongsTo(Banque::class,'banque_id');
-    }
+	public function departement()
+	{
+		return $this->belongsTo(Departement::class);
+	}
 
-    public function grade_relation()
-    {
-        return $this->belongsTo(Grade::class, 'grade_id');
-    }
+	public function grade()
+	{
+		return $this->belongsTo(Grade::class);
+	}
 
-    public function status()
-    {
-        return $this->belongsTo(Status::class, 'status_id');
-    }
-    public function presences()
-{
-    return $this->hasMany(Presence::class);
-}
+	public function status()
+	{
+		return $this->belongsTo(Status::class);
+	}
+
+	public function ufr()
+	{
+		return $this->belongsTo(Ufr::class);
+	}
+
+	public function commentaires()
+	{
+		return $this->hasMany(Commentaire::class);
+	}
+
+	public function contrats()
+	{
+		return $this->hasMany(Contrat::class);
+	}
+
+	public function formulaires()
+	{
+		return $this->hasMany(Formulaire::class);
+	}
+
+	public function historiques()
+	{
+		return $this->hasMany(Historique::class);
+	}
+
+	public function notifications()
+	{
+		return $this->hasMany(Notification::class);
+	}
+
+	public function presences()
+	{
+		return $this->hasMany(Presence::class);
+	}
+
+	public function programmations()
+	{
+		return $this->hasMany(Programmation::class, 'enseignant2');
+	}
+
+	public function reclamations()
+	{
+		return $this->hasMany(Reclamation::class);
+	}
+
+	public function resultats()
+	{
+		return $this->hasMany(Resultat::class);
+	}
+
+	public function soumissions()
+	{
+		return $this->hasMany(Soumission::class);
+	}
 }

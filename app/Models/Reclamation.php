@@ -1,7 +1,12 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -12,46 +17,40 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $formulaire_id
  * @property string $statut
  * 
- * @property User $user
  * @property Formulaire $formulaire
+ * @property User $user
+ * @property Collection|Commentaire[] $commentaires
  *
  * @package App\Models
  */
 class Reclamation extends Model
 {
-    protected $table = 'reclamations';
+	protected $table = 'reclamations';
+	public $timestamps = false;
 
-    public $incrementing = true; // Désormais, la clé primaire est une colonne auto-incrémentée
-    public $timestamps = false;
+	protected $casts = [
+		'user_id' => 'int',
+		'formulaire_id' => 'int'
+	];
 
-    protected $casts = [
-        'id' => 'int',
-        'user_id' => 'int',
-        'formulaire_id' => 'int'
-    ];
+	protected $fillable = [
+		'user_id',
+		'formulaire_id',
+		'statut'
+	];
 
-    protected $fillable = [
-        'user_id',
-        'formulaire_id',
-        'statut' // Ajout de la colonne statut dans les attributs modifiables
-    ];
+	public function formulaire()
+	{
+		return $this->belongsTo(Formulaire::class);
+	}
 
-    /**
-     * Les valeurs possibles pour la colonne statut.
-     */
-    public const STATUTS = [
-        'EN_COURS' => 'en cours de révision',
-        'ACCEPTEE' => 'acceptée',
-        'REFUSEE' => 'refusée',
-    ];
+	public function user()
+	{
+		return $this->belongsTo(User::class);
+	}
 
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function formulaire()
-    {
-        return $this->belongsTo(Formulaire::class);
-    }
+	public function commentaires()
+	{
+		return $this->hasMany(Commentaire::class);
+	}
 }

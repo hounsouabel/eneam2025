@@ -16,7 +16,7 @@ class EcueController extends Controller
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function index()
+    public function getOne()
     {
         try {
             $ecues = Ecue::all();

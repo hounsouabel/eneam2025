@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
 use Carbon\Carbon;
@@ -11,13 +15,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Class Formulaire
  * 
  * @property int $id
- * @property Carbon|null $date_deliberation
  * @property Carbon|null $date_demande
  * @property string|null $type_reclamation
  * @property string|null $semestre_concerne
  * @property string|null $probleme
  * @property string|null $decision_jury
  * @property string|null $nom_president
+ * @property string|null $quittance
  * @property int|null $user_id
  * @property int|null $deliberation_id
  * @property string|null $slug
@@ -28,55 +32,54 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property User $user
- * @property Deliberation $deliberation
+ * @property Deliberation|null $deliberation
+ * @property User|null $user
  * @property Collection|Reclamation[] $reclamations
  *
  * @package App\Models
  */
 class Formulaire extends Model
 {
-    use SoftDeletes;
+	use SoftDeletes;
+	protected $table = 'formulaires';
 
-    protected $table = 'formulaires';
+	protected $casts = [
+		'date_demande' => 'datetime',
+		'user_id' => 'int',
+		'deliberation_id' => 'int',
+		'created_by' => 'int',
+		'updated_by' => 'int',
+		'deleted_by' => 'int'
+	];
 
-    protected $casts = [
-        'date_demande' => 'datetime',
-        'user_id' => 'int',
-        'deliberation_id' => 'int',
-        'created_by' => 'int',
-        'updated_by' => 'int',
-        'deleted_by' => 'int'
-    ];
+	protected $fillable = [
+		'date_demande',
+		'type_reclamation',
+		'semestre_concerne',
+		'probleme',
+		'decision_jury',
+		'nom_president',
+		'quittance',
+		'user_id',
+		'deliberation_id',
+		'slug',
+		'created_by',
+		'updated_by',
+		'deleted_by'
+	];
 
-    protected $fillable = [
-        'date_demande',
-        'type_reclamation',
-        'semestre_concerne',
-        'probleme',
-        'decision_jury',
-        'nom_president',
-        'user_id',
-        'deliberation_id',
-        'slug',
-        'quittance',
-        'created_by',
-        'updated_by',
-        'deleted_by'
-    ];
+	public function deliberation()
+	{
+		return $this->belongsTo(Deliberation::class);
+	}
 
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
+	public function user()
+	{
+		return $this->belongsTo(User::class);
+	}
 
-    public function deliberation()
-    {
-        return $this->belongsTo(Deliberation::class);
-    }
-
-    public function reclamations()
-    {
-        return $this->hasMany(Reclamation::class);
-    }
+	public function reclamations()
+	{
+		return $this->hasMany(Reclamation::class);
+	}
 }

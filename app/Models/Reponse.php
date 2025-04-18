@@ -1,26 +1,60 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Class Reponse
+ * 
+ * @property int $id
+ * @property string|null $valeur
+ * @property int|null $choice_id
+ * @property int $question_id
+ * @property int $soumission_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * 
+ * @property Choice|null $choice
+ * @property Question $question
+ * @property Soumission $soumission
+ *
+ * @package App\Models
+ */
 class Reponse extends Model
 {
-    protected $guarded = ['id'];
+	protected $table = 'reponses';
 
-    public function question(): BelongsTo
-    {
-        return $this->belongsTo(Question::class);
-    }
+	protected $casts = [
+		'choice_id' => 'int',
+		'question_id' => 'int',
+		'soumission_id' => 'int'
+	];
 
-    public function choice(): BelongsTo
-    {
-        return $this->belongsTo(Choice::class);
-    }
+	protected $fillable = [
+		'valeur',
+		'choice_id',
+		'question_id',
+		'soumission_id'
+	];
 
-    public function soumission(): BelongsTo
-    {
-        return $this->belongsTo(Soumission::class);
-    }
+	public function choice()
+	{
+		return $this->belongsTo(Choice::class);
+	}
+
+	public function question()
+	{
+		return $this->belongsTo(Question::class);
+	}
+
+	public function soumission()
+	{
+		return $this->belongsTo(Soumission::class);
+	}
 }

@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
 use Carbon\Carbon;
@@ -15,50 +19,49 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $intitule
  * @property string $contenu
  * @property string|null $slug
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property int|null $deleted_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Carbon|null $deleted_at
+ * @property string|null $deleted_at
  * 
- * @property User $user
- * @property Reclamation $reclamation
+ * @property Reclamation|null $reclamation
+ * @property User|null $user
  *
  * @package App\Models
  */
 class Commentaire extends Model
 {
-    use SoftDeletes;
+	use SoftDeletes;
+	protected $table = 'commentaires';
 
-    protected $table = 'commentaires';
+	protected $casts = [
+		'user_id' => 'int',
+		'reclamation_id' => 'int',
+		'created_by' => 'int',
+		'updated_by' => 'int',
+		'deleted_by' => 'int'
+	];
 
-    protected $casts = [
-        'user_id' => 'int',
-        'reclamation_id' => 'int',
-    ];
+	protected $fillable = [
+		'user_id',
+		'reclamation_id',
+		'intitule',
+		'contenu',
+		'slug',
+		'created_by',
+		'updated_by',
+		'deleted_by'
+	];
 
-    protected $fillable = [
-        'user_id',
-        'reclamation_id',
-        'intitule',
-        'contenu',
-        'slug',
-        'created_by',
-        'updated_by',
-        'deleted_by',
-    ];
+	public function reclamation()
+	{
+		return $this->belongsTo(Reclamation::class);
+	}
 
-    /**
-     * Relation avec le modèle User.
-     */
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Relation avec le modèle Reclamation.
-     */
-    public function reclamation()
-    {
-        return $this->belongsTo(Reclamation::class);
-    }
+	public function user()
+	{
+		return $this->belongsTo(User::class);
+	}
 }
