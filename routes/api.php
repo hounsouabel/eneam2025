@@ -2,16 +2,19 @@
 
 use App\Http\Controllers\BanqueController;
 use App\Http\Controllers\ClasseController;
-use App\Http\Controllers\GestionContrats\ContratController;
-use App\Http\Controllers\GestionContrats\CoursController;
+use App\Http\Controllers\CoursController;
 use App\Http\Controllers\CycleController;
 use App\Http\Controllers\DepartementController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\PresenceController;
-use App\Http\Controllers\CourController;
-use App\Http\Controllers\SuiviPresences\ResponsableController;
+use App\Http\Controllers\EvaluationEnseignements\EvaluationController;
+use App\Http\Controllers\EvaluationEnseignements\QuestionController;
+use App\Http\Controllers\EvaluationEnseignements\ReponseController;
+use App\Http\Controllers\EvaluationEnseignements\SoumissionController;
+use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\SuiviPresences\AdminController;
-use App\Models\Cycle;
+use App\Http\Controllers\SuiviPresences\CourController;
+use App\Http\Controllers\SuiviPresences\PresenceController;
+use App\Http\Controllers\SuiviPresences\ResponsableController;
+use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -21,12 +24,12 @@ Route::get('/user', function (Request $request) {
 
 Route::prefix('/gestioncontrat')->group(function () {
 
-   // Routes pour Contrats
-   Route::get('/contrats/show', [ContratController::class, 'getAllContrat'])->name('contrats.index');
-   Route::get('/contrats/{id}', [ContratController::class, 'getOneContrat'])->name('contrats.show');
-   Route::post('/contrats/create', [ContratController::class, 'create'])->name('contrats.create');
-   Route::put('/contrats/{id}', [ContratController::class, 'update'])->name('contrats.update');
-   Route::delete('/contrats/{id}', [ContratController::class, 'destroy'])->name('contrats.delete');
+    // Routes pour Contrats
+    Route::get('/contrats/show', [ContratController::class, 'getAllContrat'])->name('contrats.index');
+    Route::get('/contrats/{id}', [ContratController::class, 'getOneContrat'])->name('contrats.show');
+    Route::post('/contrats/create', [ContratController::class, 'create'])->name('contrats.create');
+    Route::put('/contrats/{id}', [ContratController::class, 'update'])->name('contrats.update');
+    Route::delete('/contrats/{id}', [ContratController::class, 'destroy'])->name('contrats.delete');
 
     // Routes pour Cours
     Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
@@ -34,7 +37,7 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
     Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
     Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
-    
+
     // Routes pour Cycles
     Route::get('/cycle/show', [CycleController::class, 'getAllCycles'])->name('cycle.index');
     Route::get('/cycle/{id}', [CycleController::class, 'getOneCycle'])->name('cycle.show');
@@ -63,7 +66,6 @@ Route::prefix('/suivi-presence')->group(function () {
     Route::post('/presences/create', [PresenceController::class, 'store'])->name('presences.create');
     Route::put('/presences/valider/{id}', [PresenceController::class, 'valider'])->name('presences.valider');
     Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
-    
 
     // Cours
     Route::get('/cours', [CourController::class, 'index'])->name('cours.index');
@@ -83,15 +85,42 @@ Route::prefix('/suivi-presence')->group(function () {
 
 });
 
+Route::prefix('/evaluation-enseignements')->group(function () {
+
+    // Questions
+    // NOTE: Remove the index route
+    Route::get('/questions/{id}', [QuestionController::class, 'index'])->name('questions.index');
+    Route::post('/question', [QuestionController::class, 'store'])->name('questions.store');
+    Route::get('/question/{id}', [QuestionController::class, 'show'])->name('questions.store');
+    Route::put('/question/{id}', [QuestionController::class, 'update'])->name('questions.update');
+    Route::delete('/question/{id}', [QuestionController::class, 'destroy'])->name('questions.delete');
+
+    // Evaluation
+    Route::get('/evaluations/{etudiantId?}', [EvaluationController::class, 'index'])->name('evaluations.index');
+    Route::post('/evaluation', [EvaluationController::class, 'store'])->name('evaluations.store');
+    Route::get('/evaluation/{id}', [EvaluationController::class, 'show'])->name('evaluations.show');
+    Route::put('/evaluation/{id}', [EvaluationController::class, 'update'])->name('evaluations.update');
+    Route::delete('/evaluation/{id}', [EvaluationController::class, 'destroy'])->name('evaluations.delete');
+
+    // Soumission
+    Route::get('/soumissions/from/{etudiantId}', [SoumissionController::class, 'index'])->name('soumissions.index');
+    Route::get('/soumissions/for/{formulaireId}', [SoumissionController::class, 'forFormulaire'])->name('soumissions.forFormulaire');
+    Route::get('/soumissions/{id}', [SoumissionController::class, 'show'])->name('soumissions.show');
+    Route::post('/soumissions/add', [SoumissionController::class, 'store'])->name('soumissons.store');
+    Route::delete('/soumissions/{id}/{etudiantId}', [SoumissionController::class, 'destroy'])->name('soumisions.delete');
+
+    // Reponses
+    Route::put('/reponses/{id}', [ReponseController::class, 'update'])->name('soumissions.update');
+});
+
 // Routes pour les Banques
 Route::apiResource('banques', BanqueController::class);
 Route::post('banques/{id}/restore', [BanqueController::class, 'restore']);
 
-// Routes pour les Cycles 
+// Routes pour les Cycles
 Route::apiResource('cycles', CycleController::class);
 Route::post('cycles/{id}/restore', [CycleController::class, 'restore']);
 
 // Routes pour les Classes
 Route::apiResource('classes', ClasseController::class);
 Route::post('classes/{id}/restore', [ClasseController::class, 'restore']);
-

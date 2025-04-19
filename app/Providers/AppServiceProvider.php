@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
             database_path('migrations/gestion_resultats'),
             database_path('migrations/gestion_reclamations'),
             database_path('migrations/suivi_presence'),
-            database_path('migrations/evaluation_enseignants'),
+            database_path('migrations/evaluation_enseignements'),
         ]);
     }
 }

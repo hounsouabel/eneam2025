@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class Reponse
- * 
+ *
  * @property int $id
  * @property string|null $valeur
  * @property int|null $choice_id
@@ -19,42 +19,40 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $soumission_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * 
+ *
  * @property Choice|null $choice
  * @property Question $question
  * @property Soumission $soumission
- *
- * @package App\Models
  */
 class Reponse extends Model
 {
-	protected $table = 'reponses';
+    protected $table = 'reponses';
 
-	protected $casts = [
-		'choice_id' => 'int',
-		'question_id' => 'int',
-		'soumission_id' => 'int'
-	];
+    protected $casts = [
+        'choice_id' => 'int',
+        'question_id' => 'int',
+        'soumission_id' => 'int',
+    ];
 
-	protected $fillable = [
-		'valeur',
-		'choice_id',
-		'question_id',
-		'soumission_id'
-	];
+    protected $fillable = [
+        'valeur',
+        'choice_id',
+        'question_id',
+        'soumission_id',
+    ];
 
-	public function choice()
-	{
-		return $this->belongsTo(Choice::class);
-	}
+    public function choice()
+    {
+        return $this->belongsTo(Choice::class);
+    }
 
-	public function question()
-	{
-		return $this->belongsTo(Question::class);
-	}
+    public function question()
+    {
+        return $this->belongsTo(Question::class);
+    }
 
-	public function soumission()
-	{
-		return $this->belongsTo(Soumission::class);
-	}
+    public function soumission()
+    {
+        return $this->belongsTo(Soumission::class);
+    }
 }
