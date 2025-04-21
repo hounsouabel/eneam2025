@@ -74,17 +74,17 @@ class Classe extends Model
 		return $this->belongsTo(Filiere::class);
 	}
 
-	public function cours()
+	public function creator()
 	{
-		return $this->hasMany(Cours::class, 'classe_id');
+		return $this->hasMany(User::class, 'classe_id');
 	}
 
-	public function programmations()
+	public function updater()
 	{
-		return $this->hasMany(Programmation::class, 'classe_id');
+		return $this->hasMany(User::class, 'classe_id');
 	}
 
-	public function users()
+	public function deleter()
 	{
 		return $this->hasMany(User::class, 'classe_id');
 	}

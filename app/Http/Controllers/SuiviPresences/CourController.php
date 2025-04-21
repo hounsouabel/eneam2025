@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\SuiviPresences;
 
+use App\Http\Controllers\Controller;
 use App\Models\Cours;
 use Illuminate\Http\Request;
 

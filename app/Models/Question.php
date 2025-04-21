@@ -18,7 +18,7 @@ class Question extends Model
 
     public function evaluations(): BelongsToMany
     {
-        return $this->belongsToMany(Evaluation::class)->withPivot('evaluation_quantite');
+        return $this->belongsToMany(Evaluation::class)->withPivot('position');
     }
 
     public function reponses(): HasMany
@@ -28,6 +28,7 @@ class Question extends Model
 
     public function choices(): HasMany
     {
-        return $this->hasMany(Choice::class);
+        return $this->hasMany(Choice::class)->orderBy('position');
     }
+
 }

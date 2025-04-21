@@ -22,7 +22,7 @@ class UserController extends Controller
     {
         try {
             $users = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status'])->get();
-            
+
             return response()->json([
                 'success' => true,
                 'data' => $users,
@@ -61,7 +61,7 @@ class UserController extends Controller
                 'sexe' => 'nullable|in:M,F',
                 'departement_id' => 'nullable|exists:departements,id',
                 'classe_id' => 'nullable|exists:classes,id',
-                'avatar' => 'required',
+                'avatar' => 'nullable',
                 'enseignant_id' => 'nullable|exists:users,id',
                 'npi' => 'nullable|unique:users,npi',
                 'ifu' => 'nullable|unique:users,ifu',
@@ -73,9 +73,9 @@ class UserController extends Controller
             ]);
 
             $validated['password'] = Hash::make($validated['password']);
-            
+
             $user = User::create($validated);
-            
+
             return response()->json([
                 'success' => true,
                 'data' => $user,
@@ -112,8 +112,8 @@ class UserController extends Controller
     {
         try {
             $user = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status'])
-                       ->findOrFail($id);
-            
+                ->findOrFail($id);
+
             return response()->json([
                 'success' => true,
                 'data' => $user,
@@ -144,8 +144,8 @@ class UserController extends Controller
     {
         try {
             $user = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status'])
-                       ->findOrFail($id);
-            
+                ->findOrFail($id);
+
             return response()->json([
                 'success' => true,
                 'data' => $user,
@@ -177,7 +177,7 @@ class UserController extends Controller
     {
         try {
             $user = User::findOrFail($id);
-            
+
             $validated = $request->validate([
                 'nom' => 'sometimes|required|string|max:255',
                 'prenom' => 'sometimes|required|string|max:255',
@@ -196,14 +196,14 @@ class UserController extends Controller
                 'matricule' => ['nullable', Rule::unique('users')->ignore($id)],
                 'is_senateur' => 'nullable|boolean',
             ]);
-            
+
             // Handle password separately if it's provided
             if ($request->has('password') && !empty($request->password)) {
                 $validated['password'] = Hash::make($request->password);
             }
-            
+
             $user->update($validated);
-            
+
             return response()->json([
                 'success' => true,
                 'data' => $user,
@@ -246,12 +246,63 @@ class UserController extends Controller
     {
         try {
             $user = User::findOrFail($id);
-            
+
             $user->delete();
-            
+
             return response()->json([
                 'success' => true,
                 'message' => 'Utilisateur supprimé avec succès.'
+            ], 200);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Utilisateur non trouvé',
+                'message' => 'L\'utilisateur avec cet ID n\'existe pas.'
+            ], 404);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getAllUser()
+    {
+        try {
+            $users = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status'])->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => $users,
+                'message' => 'Liste des utilisateurs récupérée avec succès.'
+            ], 200);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], 500);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getOneUser(string $id)
+    {
+        try {
+            $user = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status'])
+                ->findOrFail($id);
+
+            return response()->json([
+                'success' => true,
+                'data' => $user,
+                'message' => 'Utilisateur trouvé avec succès.'
             ], 200);
         } catch (ModelNotFoundException $e) {
             return response()->json([

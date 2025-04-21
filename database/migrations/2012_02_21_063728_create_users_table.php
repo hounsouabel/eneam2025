@@ -36,14 +36,12 @@ class CreateUsersTable extends Migration
             $table->unsignedBigInteger('deleted_by')->nullable();
             $table->timestamps();
 
-
             //Attributs Enseignants
-            $table->string('npi')->nullable()->unique();
-            ;
+            $table->string('npi')->nullable()->unique();;
             $table->string('civilite')->nullable();
+            $table->string('adresse')->nullable();
             $table->string('compte')->nullable();
-            $table->string('ifu')->nullable()->unique();
-            ;
+            $table->string('ifu')->nullable()->unique();;
             $table->string('nationalite')->nullable();
             $table->string('profession')->nullable();
             $table->date('date_naissance')->nullable();
@@ -63,17 +61,13 @@ class CreateUsersTable extends Migration
             $table->string('specialite_diplome_recrutement')->nullable();
             $table->string('diplome_actuel')->nullable();
             $table->string('specialite_diplome_actuel')->nullable();
+            $table->integer('limite_etudiants')->nullable(); // gestion memoire
 
             $table->unsignedBigInteger('grade_id')->nullable();
             $table->unsignedBigInteger('banque_id')->nullable();
 
-
             //Attribus Etudiants
             $table->string('matricule')->nullable()->unique();
-            
-
-
-
 
 
             $table->softDeletes();
@@ -92,12 +86,12 @@ class CreateUsersTable extends Migration
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            /*$table->foreign('ufr_id')
+            $table->foreign('ufr_id')
             ->nullable()
                 ->references('id')
                 ->on('ufrs')
                 ->onUpdate('restrict')
-                ->onDelete('restrict');*/
+                ->onDelete('restrict');
 
 
 
@@ -115,12 +109,13 @@ class CreateUsersTable extends Migration
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-                /*$table->foreign('enseignant_id')
+            /*$table->foreign('enseignant_id')
             ->nullable()
                 ->references('id')
                 ->on('users')
                 ->onUpdate('restrict')
                 ->onDelete('set null');*/
+
         });
     }
     /**

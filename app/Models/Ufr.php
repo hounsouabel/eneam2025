@@ -40,7 +40,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Universite $universite
- * @property Collection|Contrat[] $contrats
  * @property Collection|Departement[] $departements
  * @property Exercer|null $exercer
  * @property Collection|Programmation[] $programmations
@@ -86,11 +85,6 @@ class Ufr extends Model
 	public function universite()
 	{
 		return $this->belongsTo(Universite::class);
-	}
-
-	public function contrats()
-	{
-		return $this->hasMany(Contrat::class);
 	}
 
 	public function departements()

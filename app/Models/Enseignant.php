@@ -3,7 +3,7 @@
 /**
  * Created by Reliese Model.
  */
-/*
+
 namespace App\Models;
 
 use Carbon\Carbon;
@@ -56,13 +56,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @property Banque|null $banque
  * @property Status|null $status
- * @property Collection|Contrat[] $contrats
  * @property Collection|Cour[] $cours
  * @property Exercer|null $exercer
- * @property Collection|Programmation[] $programmations
  *
  * @package App\Models
- */  /*
+ */
 class Enseignant extends Model
 {
 	use SoftDeletes;
@@ -132,11 +130,6 @@ class Enseignant extends Model
 		return $this->belongsTo(Status::class);
 	}
 
-	public function contrats()
-	{
-		return $this->hasMany(Contrat::class);
-	}
-
 	public function cours()
 	{
 		return $this->hasMany(Cour::class, 'enseignant2');
@@ -146,10 +139,4 @@ class Enseignant extends Model
 	{
 		return $this->hasOne(Exercer::class);
 	}
-
-	public function programmations()
-	{
-		return $this->hasMany(Programmation::class, 'enseignant2');
-	}
 }
-*/

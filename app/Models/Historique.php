@@ -1,10 +1,13 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Class Historique
@@ -20,23 +23,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Historique extends Model
 {
-    use SoftDeletes;
+	protected $table = 'historiques';
 
-    protected $table = 'historiques';
+	protected $casts = [
+		'user_id' => 'int'
+	];
 
-    protected $casts = [
-        'user_id' => 'int',
-    ];
+	protected $fillable = [
+		'user_id'
+	];
 
-    protected $fillable = [
-        'user_id',
-    ];
-
-    /**
-     * Relation avec le modèle User.
-     */
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
+	public function user()
+	{
+		return $this->belongsTo(User::class);
+	}
 }

@@ -12,16 +12,29 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('deliberations', function (Blueprint $table) {
-            $table->id(); // Clé primaire
-            $table->string('nom'); // Nom de la délibération
-            $table->string('type'); // Type de la délibération
-            $table->string('document'); // Document associé
-            $table->date('date'); // Date de la délibération
-            $table->boolean('isfinal')->default(false); // Indique si la délibération est finale
-            $table->string('semestre'); // Semestre concerné
-            $table->string('decision'); // Décision prise
-            $table->string('annee_academique'); // Année académique
-            $table->timestamps(); // Colonnes created_at et updated_at
+            $table->id();
+            $table->string('nom');
+            $table->string('type')->nullable();
+            $table->string('document');
+            $table->date('date');
+            $table->boolean('isfinal')->default(false);
+            $table->integer('semestre');
+          
+
+            $table->unsignedBigInteger('annee_id');
+          
+            $table->unsignedBigInteger('classe_id');
+
+
+          
+            $table->foreign('annee_id')->references('id')->on('annees')->onDelete('restrict');
+            $table->foreign('classe_id')->references('id')->on('classes')->onDelete('restrict');
+
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->unsignedBigInteger('deleted_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
         });
     }
 

@@ -14,7 +14,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Class User
- * 
+ *
  * @property int $id
  * @property string $nom
  * @property string $prenom
@@ -61,19 +61,17 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $banque_id
  * @property string|null $matricule
  * @property bool $is_senateur
- * 
  * @property Classe|null $classe
  * @property Departement|null $departement
  * @property Banque|null $banque
  * @property Grade|null $grade_relation
  * @property Status|null $status
- *
- * @package App\Models
  */
 class User extends Model
 {
+    use HasPermissions, HasRoles;
     use SoftDeletes;
-    use HasRoles, HasPermissions;
+
     protected $table = 'users';
 
     protected $casts = [
@@ -88,12 +86,12 @@ class User extends Model
         'is_senateur' => 'boolean',
         'created_by' => 'int',
         'updated_by' => 'int',
-        'deleted_by' => 'int'
+        'deleted_by' => 'int',
     ];
 
     protected $hidden = [
         'password',
-        'remember_token'
+        'remember_token',
     ];
 
     protected $fillable = [
@@ -139,7 +137,7 @@ class User extends Model
         'enseignant_id',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
     ];
 
     public function classe()
@@ -149,12 +147,12 @@ class User extends Model
 
     public function departement()
     {
-		return $this->belongsTo(Departement::class,'departement_id');
+        return $this->belongsTo(Departement::class, 'departement_id');
     }
 
     public function banque()
     {
-        return $this->belongsTo(Banque::class,'banque_id');
+        return $this->belongsTo(Banque::class, 'banque_id');
     }
 
     public function grade_relation()
@@ -166,8 +164,15 @@ class User extends Model
     {
         return $this->belongsTo(Status::class, 'status_id');
     }
+
     public function presences()
-{
-    return $this->hasMany(Presence::class);
+    {
+        return $this->hasMany(Presence::class);
+    }
+
+    public function soumissions()
+    {
+        return $this->hasMany(Soumission::class);
+    }
 }
-}
+

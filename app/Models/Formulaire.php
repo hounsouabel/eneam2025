@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
 use Carbon\Carbon;
@@ -11,13 +15,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Class Formulaire
  * 
  * @property int $id
- * @property Carbon|null $date_deliberation
  * @property Carbon|null $date_demande
  * @property string|null $type_reclamation
  * @property string|null $semestre_concerne
  * @property string|null $probleme
  * @property string|null $decision_jury
  * @property string|null $nom_president
+ * @property string|null $quittance
  * @property int|null $user_id
  * @property int|null $deliberation_id
  * @property string|null $slug
@@ -28,17 +32,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property User $user
- * @property Deliberation $deliberation
+ * @property Deliberation|null $deliberation
+ * @property User|null $user
  * @property Collection|Reclamation[] $reclamations
  *
  * @package App\Models
  */
 class Formulaire extends Model
 {
-    use SoftDeletes;
-
-    protected $table = 'formulaires';
+	use SoftDeletes;
+	protected $table = 'formulaires';
 
     protected $casts = [
         'date_demande' => 'datetime',
@@ -67,15 +70,10 @@ class Formulaire extends Model
         'deleted_by'
     ];
 
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function deliberation()
-    {
-        return $this->belongsTo(Deliberation::class);
-    }
+	public function user()
+	{
+		return $this->belongsTo(User::class);
+	}
 
     public function reclamations()
     {
