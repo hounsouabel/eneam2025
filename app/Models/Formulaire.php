@@ -44,6 +44,8 @@ class Formulaire extends Model
         'date_demande' => 'datetime',
         'user_id' => 'int',
         'deliberation_id' => 'int',
+        'classe_id' => 'int',
+        'annee_id' => 'int',
         'created_by' => 'int',
         'updated_by' => 'int',
         'deleted_by' => 'int'
@@ -52,12 +54,12 @@ class Formulaire extends Model
     protected $fillable = [
         'date_demande',
         'type_reclamation',
-        'semestre_concerne',
         'probleme',
         'decision_jury',
-        'nom_president',
         'user_id',
         'deliberation_id',
+        'classe_id',
+        'annee_id',
         'slug',
         'quittance',
         'created_by',
@@ -78,5 +80,15 @@ class Formulaire extends Model
     public function reclamations()
     {
         return $this->hasMany(Reclamation::class);
+    }
+
+    public function classe()
+    {
+        return $this->belongsTo(Classe::class);
+    }
+
+    public function annee()
+    {
+        return $this->belongsTo(Annee::class);
     }
 }
