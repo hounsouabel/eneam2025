@@ -62,7 +62,7 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::post('/contrats/create', [ContratController::class, 'create'])->name('contrats.create');
     Route::put('/contrats/{id}', [ContratController::class, 'update'])->name('contrats.update');
     Route::delete('/contrats/{id}', [ContratController::class, 'destroy'])->name('contrats.delete');
-
+    
     // Routes pour Cours
     Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
