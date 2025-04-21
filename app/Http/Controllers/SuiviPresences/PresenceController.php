@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\SuiviPresences;
 
-use App\Models\Presence;
 use App\Http\Controllers\Controller;
+use App\Models\Presence;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -48,5 +48,4 @@ class PresenceController extends Controller
         return Presence::with('cour')->where('user_id', $userId)->get();
     }
 
-    
 }

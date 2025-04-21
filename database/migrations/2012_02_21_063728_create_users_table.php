@@ -37,11 +37,11 @@ class CreateUsersTable extends Migration
             $table->timestamps();
 
             //Attributs Enseignants
-            $table->string('adresse')->nullable();
-            $table->string('npi')->nullable()->unique();
+            $table->string('npi')->nullable()->unique();;
             $table->string('civilite')->nullable();
+            $table->string('adresse')->nullable();
             $table->string('compte')->nullable();
-            $table->string('ifu')->nullable()->unique();
+            $table->string('ifu')->nullable()->unique();;
             $table->string('nationalite')->nullable();
             $table->string('profession')->nullable();
             $table->date('date_naissance')->nullable();
