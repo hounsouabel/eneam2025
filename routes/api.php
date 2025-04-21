@@ -27,24 +27,6 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::prefix('/gestioncontrat')->group(function () {
-
-    // Routes pour Contrats
-    Route::get('/contrats/show', [ContratController::class, 'getAllContrat'])->name('contrats.index');
-    Route::get('/contrats/{id}', [ContratController::class, 'getOneContrat'])->name('contrats.show');
-    Route::post('/contrats/create', [ContratController::class, 'create'])->name('contrats.create');
-    Route::put('/contrats/{id}', [ContratController::class, 'update'])->name('contrats.update');
-    Route::delete('/contrats/{id}', [ContratController::class, 'destroy'])->name('contrats.delete');
-
-    // Routes pour Cours
-    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
-    Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
-    Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
-    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
-    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
-
-    
-});
 
 Route::prefix('/admin')->group(function () {
 
