@@ -100,30 +100,19 @@ Route::prefix('/gestioncontrat')->group(function () {
 
 });
 
-Route::prefix('/suivi-presence')->group(function () {
-
-    // Présences
+Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
+    
+    // Présences des étudiants
     Route::get('/presences', [PresenceController::class, 'index'])->name('presences.index');
-    Route::post('/presences/create', [PresenceController::class, 'store'])->name('presences.create');
-    Route::put('/presences/valider/{id}', [PresenceController::class, 'valider'])->name('presences.valider');
+    Route::post('/presences', [PresenceController::class, 'store'])->name('presences.store');
+    Route::put('/presences/valider/{id}', [PresenceController::class, 'validerPresence'])->name('presences.valider');
     Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
 
-    // Cours
-    Route::get('/cours', [CourController::class, 'index'])->name('cours.index');
-    Route::post('/cours', [CourController::class, 'store'])->name('cours.store');
-    Route::get('/cours/{id}', [CourController::class, 'show'])->name('cours.show');
-    Route::put('/cours/{id}', [CourController::class, 'update'])->name('cours.update');
-    Route::delete('/cours/{id}', [CourController::class, 'destroy'])->name('cours.delete');
-
-    // Responsable de classe (sénateur)
-    Route::put('/responsable/cours/{id}', [ResponsableController::class, 'mettreAJourStatutCours'])->name('responsable.maj_statut');
-    Route::get('/responsable/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('responsable.cours_jour');
-
-    // Admin
-    Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
-    Route::post('/admin/liste-presence', [AdminController::class, 'imprimerListePresence'])->name('admin.liste_presence');
-    Route::get('/admin/qrcode-data/{cour_id}', [AdminController::class, 'getQrCodeData'])->name('admin.qrcode_data');
-
+    // QR Code
+    Route::get('/qrcode-data/{cour_id}', [PresenceController::class, 'getQrCodeData'])->name('qrcode.data');
+    
+    // Impression liste des présences 
+    Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
 });
 
 Route::prefix('/evaluation-enseignements')->group(function () {

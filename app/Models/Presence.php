@@ -1,13 +1,10 @@
 <?php
 
-/**
- * Created by Reliese Model.
- */
-
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Carbon\Carbon;
 
 /**
  * Class Presence
@@ -17,39 +14,47 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $cour_id
  * @property Carbon $date
  * @property bool $est_validee
+ * @property string|null $localisation
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * 
  * @property Cour $cour
  * @property User $user
- *
- * @package App\Models
  */
 class Presence extends Model
 {
-	protected $table = 'presences';
+    use SoftDeletes;
 
-	protected $casts = [
-		'user_id' => 'int',
-		'cour_id' => 'int',
-		'date' => 'datetime',
-		'est_validee' => 'bool'
-	];
+    protected $table = 'presences';
 
-	protected $fillable = [
-		'user_id',
-		'cour_id',
-		'date',
-		'est_validee'
-	];
+    protected $casts = [
+        'user_id' => 'int',
+        'cour_id' => 'int',
+        'date' => 'datetime',
+        'est_validee' => 'bool'
+    ];
 
-	public function cour()
-	{
-		return $this->belongsTo(Cour::class);
-	}
+    protected $fillable = [
+        'user_id',
+        'cour_id',
+        'date',
+        'est_validee',
+        'localisation'
+    ];
 
-	public function user()
-	{
-		return $this->belongsTo(User::class);
-	}
+    public function cour()
+    {
+        return $this->belongsTo(Cour::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+    public function etudiant()
+{
+    return $this->belongsTo(User::class, 'etudiant_id')->where('role', 'etudiant');
+}
+
 }
