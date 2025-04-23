@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('exercer', function (Blueprint $table) {
-            $table->unsignedBigInteger('enseignant_id');
+            $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('ufr_id');
 
             $table->unsignedBigInteger('created_by')->nullable();
@@ -21,9 +21,9 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('enseignant_id')
+            $table->foreign('user_id')
                 ->references('id')
-                ->on('enseignants')
+                ->on('users')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 

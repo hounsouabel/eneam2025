@@ -49,9 +49,9 @@ class Exercer extends Model
 		'deleted_by'
 	];
 
-	public function enseignant()
+	public function user()
 	{
-		return $this->belongsTo(Enseignant::class);
+		return $this->belongsTo(User::class);
 	}
 
 	public function ufr()

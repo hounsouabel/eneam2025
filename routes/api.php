@@ -12,6 +12,7 @@ use App\Http\Controllers\EvaluationEnseignements\SoumissionController;
 use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\AnneeController;
 use App\Http\Controllers\GestionContrats\CahierController;
+use App\Http\Controllers\GestionContrats\ExercerController;
 use App\Http\Controllers\GestionContrats\ProgrammationController;
 use App\Http\Controllers\SuiviPresences\CourController;
 use App\Http\Controllers\SuiviPresences\PresenceController;
@@ -36,6 +37,10 @@ Route::prefix('/admin')->group(function () {
     Route::post('/users/create', [UserController::class, 'store'])->name('users.create');
     Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.delete');
+    Route::get('/users/role/{role}', [UserController::class, 'getUsersByRole'])->name('users.by.role');
+    Route::get('/users/department/{departement_id}', [UserController::class, 'getUsersByDepartement'])->name('users.by.departement');
+    Route::get('/users/classe/{classe_id}', [UserController::class, 'getUsersByClasse'])->name('users.by.classe');
+    Route::post('/users/{id}/change-password', [UserController::class, 'changePassword'])->name('users.change.password');
 
     // Routes pour les universités
     Route::get('/universites/show', [UniversiteController::class, 'getAllUniversites'])->name('universites.index');
@@ -51,7 +56,6 @@ Route::prefix('/admin')->group(function () {
     Route::put('/annee/{id}', [AnneeController::class, 'update'])->name('annee.update');
     Route::delete('/annee/{id}', [AnneeController::class, 'destroy'])->name('annee.delete');
 
-
 });
 
 Route::prefix('/gestioncontrat')->group(function () {
@@ -62,7 +66,7 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::post('/contrats/create', [ContratController::class, 'create'])->name('contrats.create');
     Route::put('/contrats/{id}', [ContratController::class, 'update'])->name('contrats.update');
     Route::delete('/contrats/{id}', [ContratController::class, 'destroy'])->name('contrats.delete');
-    
+
     // Routes pour Cours
     Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
@@ -97,6 +101,15 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::post('/departement/create', [DepartementController::class, 'create'])->name('departement.create');
     Route::put('/departement/{id}', [DepartementController::class, 'update'])->name('departement.update');
     Route::delete('/departement/{id}', [DepartementController::class, 'destroy'])->name('departement.delete');
+
+    // Routes pour Exercer
+    Route::get('/exercer/show', [ExercerController::class, 'getAllExercer'])->name('exercer.index');
+    Route::get('/exercer/{id}', [ExercerController::class, 'getOneExercer'])->name('exercer.show');
+    Route::post('/exercer/create', [ExercerController::class, 'create'])->name('exercer.create');
+    Route::put('/exercer/{id}', [ExercerController::class, 'update'])->name('exercer.update');
+    Route::delete('/exercer/{id}', [ExercerController::class, 'destroy'])->name('exercer.delete');
+
+
 
 });
 

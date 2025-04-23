@@ -25,7 +25,7 @@ class CreateUsersTable extends Migration
             $table->unsignedBigInteger('ufr_id')->nullable();
             $table->unsignedBigInteger('departement_id')->nullable();
             $table->unsignedBigInteger('classe_id')->nullable();
-            $table->unsignedBigInteger('enseignant_id')->nullable();
+            /* $table->unsignedBigInteger('enseignant_id')->nullable(); */
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->text('avatar');
