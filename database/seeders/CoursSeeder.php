@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Cours;
+use App\Models\Cour;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -1211,7 +1211,7 @@ class CoursSeeder extends Seeder
         ];
         foreach ($cours as $cour) {
 
-            Cours::create([
+            Cour::create([
                 'classe_id' => $cour['classe_id'],
                 'semestre' => $cour['semestre'],
                 'ue_id' => $cour['ue_id'],

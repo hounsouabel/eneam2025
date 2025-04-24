@@ -223,6 +223,10 @@
                         <div class="collapse menu-dropdown" id="sidebarPersonnel">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
+                                    <a href="{{ route('annees.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Années</a>
+                                </li>
+                                <li class="nav-item">
                                     <a href="{{ route('departements.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Départements</a>
                                 </li>

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\SuiviPresences;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cour;
 use App\Models\Presence;
-use App\Models\Cours;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -35,7 +35,7 @@ class PresenceController extends Controller
         ]);
 
         $user  = Auth::user();
-        $cours = Cours::find($request->cours_id);
+        $cours = Cour::find($request->cours_id);
 
         // Vérification du QR code (dans cet exemple on le compare avec un slug du cours)
         if ($request->qr_code !== $cours->slug) {

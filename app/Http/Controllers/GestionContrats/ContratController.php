@@ -4,6 +4,7 @@ namespace App\Http\Controllers\GestionContrats;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contrat;
+use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 
 class ContratController extends Controller
 {
-    
+
     public function create(Request $request)
     {
         try {
@@ -20,7 +21,7 @@ class ContratController extends Controller
                 'numero' => 'required|string|max:255',
                 'date_contrat' => 'required|date',
                 'fichier' => 'required|string|max:255',
-                'enseignant_id' => 'required|exists:enseignants,id',
+                'user_id' => 'required|exists:users,id',
                 'ufr_id' => 'required|exists:ufrs,id',
                 'annee_id' => 'required|exists:annees,id',
                 'cycle_id' => 'required|exists:cycles,id',
@@ -35,7 +36,7 @@ class ContratController extends Controller
                 'numero' => $validated['numero'],
                 'date_contrat' => $validated['date_contrat'],
                 'fichier' => $validated['fichier'],
-                'enseignant_id' => $validated['enseignant_id'],
+                'user_id' => $validated['user_id'],
                 'ufr_id' => $validated['ufr_id'],
                 'annee_id' => $validated['annee_id'],
                 'cycle_id' => $validated['cycle_id'],
@@ -44,6 +45,9 @@ class ContratController extends Controller
                 'updated_by' => $validated['updated_by'] ?? null,
                 'deleted_by' => $validated['deleted_by'] ?? null
             ]);
+
+            // Charger toutes les relations
+            $contrat->load(['annee', 'cycle', 'user', 'ufr', 'programmations']);
 
             // Retourner une réponse de succès avec les données du contrat créé
             return response()->json([
@@ -78,7 +82,13 @@ class ContratController extends Controller
     public function getAllContrat()
     {
         try {
-            $contrats = Contrat::all();
+            $contrats = Contrat::with([
+                'annee',
+                'cycle',
+                'user',
+                'ufr',
+                'programmations',
+            ])->get();
 
             return response()->json([
                 'success' => true,
@@ -104,7 +114,13 @@ class ContratController extends Controller
     {
         try {
             // Cherche un contrat par son ID
-            $contrat = Contrat::findOrFail($id);
+            $contrat = Contrat::with([
+                'annee',
+                'cycle',
+                'user',
+                'ufr',
+                'programmations',
+            ])->findOrFail($id);
 
             // Retourner le contrat en réponse JSON
             return response()->json([
@@ -137,24 +153,30 @@ class ContratController extends Controller
                 'numero' => 'required|string|max:255',
                 'date_contrat' => 'required|date',
                 'fichier' => 'required|string|max:255',
-                'enseignant_id' => 'required|exists:enseignants,id',
+                'user_id' => 'required|exists:users,id',
                 'ufr_id' => 'required|exists:ufrs,id',
                 'annee_id' => 'required|exists:annees,id',
                 'cycle_id' => 'required|exists:cycles,id',
-                'slug' => 'required|string|max:255|unique:contrats,slug,' . $id,  // Assurer l'unicité tout en ignorant l'ID actuel
+                'slug' => 'nullable|string|max:255|unique:contrats,slug,' . $id,  // Assurer l'unicité tout en ignorant l'ID actuel
                 'updated_by' => 'nullable|exists:users,id',
                 'deleted_by' => 'nullable|exists:users,id'
             ]);
 
             // Recherche du contrat à mettre à jour
-            $contrat = Contrat::findOrFail($id);
+            $contrat = Contrat::with([
+                'annee',
+                'cycle',
+                'user',
+                'ufr',
+                'programmations',
+            ])->findOrFail($id);
 
             // Mise à jour du contrat avec les données validées
             $contrat->update([
                 'numero' => $validated['numero'],
                 'date_contrat' => $validated['date_contrat'],
                 'fichier' => $validated['fichier'],
-                'enseignant_id' => $validated['enseignant_id'],
+                'user_id' => $validated['user_id'],
                 'ufr_id' => $validated['ufr_id'],
                 'annee_id' => $validated['annee_id'],
                 'cycle_id' => $validated['cycle_id'],
@@ -223,5 +245,61 @@ class ContratController extends Controller
             ], 500);
         }
     }
-    
+
+    public function getContratsByEnseignant($user_id)
+    {
+        try {
+            // Vérifier si l'utilisateur existe et est un enseignant
+            $user = User::findOrFail($user_id);
+
+            if (!$user->hasRole('Enseignant')) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Utilisateur non autorisé',
+                    'message' => 'L\'utilisateur spécifié n\'est pas un enseignant.'
+                ], 403);
+            }
+
+            $contrats = Contrat::where('user_id', $user_id)
+                ->with(['annee', 'cycle', 'user', 'ufr', 'programmations'])
+                ->get();
+
+            if ($contrats->isEmpty()) {
+                return response()->json([
+                    'success' => true,
+                    'data' => [],
+                    'message' => 'Aucun contrat trouvé pour cet enseignant.'
+                ], 200);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'enseignant' => [
+                        'id' => $user->id,
+                        'nom' => $user->nom,
+                        'prenom' => $user->prenom,
+                        'email' => $user->email
+                    ],
+                    'contrats' => $contrats,
+                    'total' => $contrats->count()
+                ],
+                'message' => 'Liste des contrats de l\'enseignant récupérée avec succès.'
+            ], 200);
+
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Utilisateur non trouvé',
+                'message' => 'L\'utilisateur avec cet ID n\'existe pas.'
+            ], 404);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
 }

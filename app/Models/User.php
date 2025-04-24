@@ -102,6 +102,7 @@ class User extends Model
         'sexe',
         'email',
         'ufr_id',
+        'annee_id',
         'departement_id',
         'classe_id',
         'email_verified_at',
@@ -146,6 +147,11 @@ class User extends Model
     public function ufr()
     {
         return $this->belongsTo(Ufr::class);
+    }
+
+    public function annee()
+    {
+        return $this->belongsTo(Annee::class);
     }
 
     public function departement()

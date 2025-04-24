@@ -16,7 +16,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @property int $id
  * @property int $classe_id
- * @property int|null $contrat_id
  * @property int $semestre
  * @property string|null $code_ue
  * @property int $ue_id
@@ -40,7 +39,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Classe $class
  * @property Contrat|null $contrat
  * @property Ecue|null $ecue
- * @property Enseignant|null $enseignant
+ * @property User|null $enseignant
  * @property Ue $ue
  * @property Collection|Evaluation[] $evaluations
  * @property Collection|Presence[] $presences
@@ -54,7 +53,6 @@ class Cour extends Model
 
 	protected $casts = [
 		'classe_id' => 'int',
-		'contrat_id' => 'int',
 		'semestre' => 'int',
 		'ue_id' => 'int',
 		'credit' => 'int',
@@ -71,7 +69,6 @@ class Cour extends Model
 
 	protected $fillable = [
 		'classe_id',
-		'contrat_id',
 		'semestre',
 		'code_ue',
 		'ue_id',
@@ -95,14 +92,14 @@ class Cour extends Model
 		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
-	public function contrat()
-	{
-		return $this->belongsTo(Contrat::class);
-	}
-
 	public function ecue()
 	{
 		return $this->belongsTo(Ecue::class, 'ecue2');
+	}
+
+	public function enseignant()
+	{
+		return $this->belongsTo(User::class, 'enseignant2');
 	}
 
 	public function ue()

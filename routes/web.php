@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\WEB\AnneeController;
 use App\Http\Controllers\WEB\CorbeilleController;
 use App\Http\Controllers\WEB\CoursController;
 use App\Http\Controllers\WEB\CycleController;
@@ -40,6 +41,10 @@ Route::prefix('admin')->group(function () {
     Route::get('/', function () {
         return view('app.index');
     });
+
+    Route::resources([
+        'annees' => AnneeController::class,
+    ]);
 
     Route::resources([
         'departements' => DepartementController::class,
