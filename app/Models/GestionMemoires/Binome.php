@@ -4,8 +4,9 @@
  * Created by Reliese Model.
  */
 
-namespace App\Models;
+namespace App\Models\GestionMemoires;
 
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;

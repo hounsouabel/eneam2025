@@ -19,6 +19,12 @@ class AnneeSeeder extends Seeder
                 'slug' => '23-24',
                 'debut' => "2023-10-01",
                 'fin' => "2024-07-31",
+            ],
+            [
+                'nom' => '2024-2025',
+                'slug' => '24-25',
+                'debut' => "2024-10-01",
+                'fin' => "2025-07-31",
             ]
         ];
         foreach ($annees as $annee) {

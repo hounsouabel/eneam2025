@@ -6,10 +6,12 @@
 
 namespace App\Models;
 
+use App\Models\GestionMemoires\Stage;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use stdClass;
 
 /**
  * Class Annee
@@ -68,5 +70,24 @@ class Annee extends Model
 	public function programmations()
 	{
 		return $this->hasMany(Programmation::class);
+	}
+
+	public function stages()
+	{
+		return $this->hasMany(Stage::class);
+	}
+
+	/// Méthodes statiques appelées dans les controllers
+	public static function getAnneeActuelle()
+	{
+		$now = now();
+
+		$anneeNull = new stdClass;
+		$anneeNull->id = null;
+		$annee = static::where('debut', '<=', $now)
+			->where('fin', '>=', $now)
+			->first() ;
+
+		return $annee ? $annee : $anneeNull;
 	}
 }
