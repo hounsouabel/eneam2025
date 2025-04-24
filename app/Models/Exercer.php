@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property Enseignant $enseignant
+ * @property User $enseignant
  * @property Ufr $ufr
  *
  * @package App\Models

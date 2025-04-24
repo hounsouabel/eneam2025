@@ -12,7 +12,7 @@
                                 role="alert">
                                 <i data-feather="alert-triangle" class="text-warning me-2 icon-sm"></i>
                                 <div class="flex-grow-1 text-truncate">
-                                    Your free trial expired in <b>17</b> days.
+                                    Your free trial expired in <b>18</b> days.
                                 </div>
                                 <div class="flex-shrink-0">
                                     <a href="{{URL::asset('/pages-pricing')}}"
