@@ -29,7 +29,7 @@ class StageController extends Controller
             $annee = Annee::getAnneeActuelle();
 
             $stages = Stage::with(['entreprise:id,nom,adresse', 'annee:id,nom', 'etudiant:id,nom,prenom'])
-                ->where('user_id', $user->id)
+                ->where('etudiant_id', $user->id)
                 //->where('annee_id', $annee)
                 ->select(
                     'maitre_stage',
@@ -39,7 +39,7 @@ class StageController extends Controller
                     'contact_maitre_stage',
                     'entreprise_id',
                     'annee_id',
-                    'user_id'
+                    'etudiant_id'
                 )
                 ->get();
 
@@ -108,7 +108,7 @@ class StageController extends Controller
                     'contact_maitre_stage' => $validated['contact_maitre_stage'],
                     'entreprise_id' => $entreprise->id,
                     'annee_id' => $validated['annee_id'],
-                    'user_id' => $user->id,
+                    'etudiant_id' => $user->id,
                     'created_by' => $user->id,
                 ]);
             });
@@ -204,7 +204,7 @@ class StageController extends Controller
                 'contact_maitre_stage' => $validated['contact_maitre_stage'],
                 'entreprise_id' => $entreprise->id,
                 'annee_id' => $validated['annee_id'],
-                'user_id' => $user->id,
+                'etudiant_id' => $user->id,
                 'updated_by' => $user->id,
             ]);
         });

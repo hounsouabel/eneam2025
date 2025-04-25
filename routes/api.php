@@ -14,6 +14,11 @@ use App\Http\Controllers\AnneeController;
 use App\Http\Controllers\GestionContrats\CahierController;
 use App\Http\Controllers\GestionContrats\ExercerController;
 use App\Http\Controllers\GestionContrats\ProgrammationController;
+use App\Http\Controllers\GestionMemoires\BinomeController;
+use App\Http\Controllers\GestionMemoires\EntrepriseController;
+use App\Http\Controllers\GestionMemoires\MemoireController;
+use App\Http\Controllers\GestionMemoires\ProjetController;
+use App\Http\Controllers\GestionMemoires\StageController;
 use App\Http\Controllers\SuiviPresences\CourController;
 use App\Http\Controllers\SuiviPresences\PresenceController;
 use App\Http\Controllers\UniversiteController;
@@ -121,12 +126,23 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::put('/presences/valider/{id}', [PresenceController::class, 'validerPresence'])->name('presences.valider');
     Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
 
-    // QR Code
-    Route::get('/qrcode-data/{cour_id}', [PresenceController::class, 'getQrCodeData'])->name('qrcode.data');
-    
-    // Impression liste des présences 
-    Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
+    // Cours
+    Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
+    Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
+    Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
+    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
+    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
+
+    // Responsable de classe (sénateur)
+    //Route::put('/responsable/cours/{id}', [ResponsableController::class, 'mettreAJourStatutCours'])->name('responsable.maj_statut');
+    //Route::get('/responsable/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('responsable.cours_jour');
+
+    // Admin
+    //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
+    //Route::post('/admin/liste-presence', [AdminController::class, 'imprimerListePresence'])->name('admin.liste_presence');
+    //Route::get('/admin/qrcode-data/{cour_id}', [AdminController::class, 'getQrCodeData'])->name('admin.qrcode_data');
 });
+
 
 Route::prefix('/evaluation-enseignements')->group(function () {
 
@@ -156,14 +172,42 @@ Route::prefix('/evaluation-enseignements')->group(function () {
     Route::put('/reponses/{id}', [ReponseController::class, 'update'])->name('soumissions.update');
 });
 
-// Routes pour les Banques
-Route::apiResource('banques', BanqueController::class);
-Route::post('banques/{id}/restore', [BanqueController::class, 'restore']);
+Route::prefix('/gestion-memoires')->group(function () {
 
-// Routes pour les Cycles
-Route::apiResource('cycles', CycleController::class);
-Route::post('cycles/{id}/restore', [CycleController::class, 'restore']);
+    /**
+     * Section des stages dans l'espace étudiant
+     * - enregistrement de stage ✅
+     * - modification de l'enregistrement ✅
+     * - affichage des informations de stage de l'etudiant connecté ✅
+     * - affichage de l'anuaire des entreprises avec filtre par service, filiere ✅
+     * - rechercher une entreprise ayant le même nom lors de la saisie ✅
+     */
+    Route::apiResource('stages', StageController::class);
+    Route::get('entreprises/{nom}', [StageController::class, 'getEntrepriseLike']);
+    Route::get('annuaire-entreprises', [EntrepriseController::class, 'index'])->name('entreprise.index');
 
-// Routes pour les Classes
-Route::apiResource('classes', ClasseController::class);
-Route::post('classes/{id}/restore', [ClasseController::class, 'restore']);
+
+    /**
+     * Section des mémoires dans l'espace étudiant
+     * - soumission de mémoire
+     * - modification du memoire
+     * - affichage de la liste des mémoires
+     * - liste des mémoires en rapport avec le thème choisi
+     * - consultation de memoire
+     * - attribution de maitre mémoire
+     * - recupération des données des étudiants via leur matricule pour confirmation du binome ✅
+     * - soumission de PFE ✅
+     * - modification de PFE ✅
+     * - liste des maitres memoires elligibles pour les choix de maitre memoire ✅
+     */
+    Route::apiResource('memoires', MemoireController::class);
+    Route::apiResource('projets', ProjetController::class);
+    Route::get('maitres-memoire', [UserController::class, 'getListeMaitreMemoire']); // il reste à y attacher un middleware qui vérifie si l'utilisateur connecté a dejà une attribution, si les limites de date ne sont pas dépassées
+    Route::get('infos-etudiant/{matricule}', [UserController::class, 'getEtudiantByMatricule']);
+    Route::apiResource('binomes', controller: BinomeController::class);
+    // Route::post('projets/{id}/restore', [ProjetController::class, 'restore']);
+    // Route::post('memoires/{id}/restore', [MemoireController::class, 'restore']);    
+    // Route pour les binomes
+    //Route::post('binomes/{id}/restore', [BinomeController::class, 'restore']);
+
+});

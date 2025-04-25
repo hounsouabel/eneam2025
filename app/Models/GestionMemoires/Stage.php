@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
- * @property int $user_id
+ * @property int $etudiant_id
  * @property int $entreprise_id
  * @property int $annee_id
  * 
@@ -48,7 +48,7 @@ class Stage extends Model
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int',
-		'user_id' => 'int',
+		'etudiant_id' => 'int',
 		'entreprise_id' => 'int',
 		'annee_id' => 'int'
 	];
@@ -62,7 +62,7 @@ class Stage extends Model
 		'created_by',
 		'updated_by',
 		'deleted_by',
-		'user_id',
+		'etudiant_id',
 		'entreprise_id',
 		'annee_id'
 	];
@@ -79,7 +79,7 @@ class Stage extends Model
 
 	public function etudiant()
 	{
-		return $this->belongsTo(User::class, 'user_id');
+		return $this->belongsTo(User::class, 'etudiant_id');
 	}
 
 	public function creator()

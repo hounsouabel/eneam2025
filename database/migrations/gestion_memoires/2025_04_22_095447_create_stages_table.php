@@ -24,7 +24,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreignId('user_id')
+            $table->foreignId('etudiant_id')
                     ->constrained('users')
                     ->onUpdate('restrict')
                     ->onDelete('restrict');
