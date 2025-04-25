@@ -11,7 +11,7 @@ class DepartementController extends Controller
      */
     public function index()
     {
-        //
+        return view('app.departements.index');
     }
 
     /**
@@ -19,7 +19,8 @@ class DepartementController extends Controller
      */
     public function create()
     {
-        //
+        $data = [];
+        return view('app.departements.create', compact('data'));
     }
 
     /**
@@ -43,7 +44,7 @@ class DepartementController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        return view('app.departements.edit');
     }
 
     /**
