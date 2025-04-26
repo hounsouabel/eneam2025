@@ -7,8 +7,13 @@ File: datatables init js
 */
 
 document.addEventListener('DOMContentLoaded', function () {
-    let table = new DataTable('#example',);
+    let table = new DataTable('#example', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.0.7/i18n/fr-FR.json'
+        }
+    });
 });
+
 
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -59,10 +64,6 @@ $(document).ready(function() {
     $('#addRow').click();
 });
 
-
-$(document).ready(function() {
-    $('#example').DataTable();
-});
 
 //fixed header
 document.addEventListener('DOMContentLoaded', function () {
