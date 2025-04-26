@@ -188,7 +188,7 @@
             <!-- Dark Logo-->
             <a href="" class="logo logo-dark">
                     <span class="logo-sm">
-                        <img src="{{ URL::asset('images/logo.j')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 <span class="logo-lg">
                         <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
