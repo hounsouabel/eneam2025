@@ -75,18 +75,19 @@ class User extends Model
     protected $table = 'users';
 
     protected $casts = [
-        'departement_id' => 'int',
-        'classe_id' => 'int',
         'email_verified_at' => 'datetime',
         'date_naissance' => 'date',
-        'status_id' => 'int',
-        'nb_enfants' => 'int',
-        'grade_id' => 'int',
-        'banque_id' => 'int',
-        'is_senateur' => 'boolean',
-        'created_by' => 'int',
-        'updated_by' => 'int',
-        'deleted_by' => 'int',
+        'nb_enfants' => 'integer',
+        'limite_etudiants' => 'integer',
+        'ufr_id' => 'integer',
+        'departement_id' => 'integer',
+        'classe_id' => 'integer',
+        'status_id' => 'integer',
+        'grade_id' => 'integer',
+        'banque_id' => 'integer',
+        'created_by' => 'integer',
+        'updated_by' => 'integer',
+        'deleted_by' => 'integer'
     ];
 
     protected $hidden = [
@@ -100,6 +101,7 @@ class User extends Model
         'telephone',
         'sexe',
         'email',
+        'ufr_id',
         'departement_id',
         'classe_id',
         'email_verified_at',
@@ -109,6 +111,7 @@ class User extends Model
         'slug',
         'npi',
         'civilite',
+        'adresse',
         'compte',
         'ifu',
         'nationalite',
@@ -130,44 +133,69 @@ class User extends Model
         'specialite_diplome_recrutement',
         'diplome_actuel',
         'specialite_diplome_actuel',
+        'limite_etudiants',
         'grade_id',
         'banque_id',
         'matricule',
-        'is_senateur',
-        'enseignant_id',
         'created_by',
         'updated_by',
-        'deleted_by',
+        'deleted_by'
     ];
 
-    public function classe()
+
+    public function ufr()
     {
-        return $this->belongsTo(Classe::class, 'classe_id');
+        return $this->belongsTo(Ufr::class);
     }
 
     public function departement()
     {
-        return $this->belongsTo(Departement::class, 'departement_id');
+        return $this->belongsTo(Departement::class);
     }
 
-    public function banque()
+    public function classe()
     {
-        return $this->belongsTo(Banque::class, 'banque_id');
-    }
-
-    public function grade_relation()
-    {
-        return $this->belongsTo(Grade::class, 'grade_id');
+        return $this->belongsTo(Classe::class);
     }
 
     public function status()
     {
-        return $this->belongsTo(Status::class, 'status_id');
+        return $this->belongsTo(Status::class);
+    }
+
+    public function grade_relation()
+    {
+        return $this->belongsTo(Grade::class);
+    }
+
+    public function banque()
+    {
+        return $this->belongsTo(Banque::class);
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function deletedBy()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     public function presences()
     {
         return $this->hasMany(Presence::class);
+    }
+
+    public function evaluations()
+    {
+        return $this->hasMany(Evaluation::class);
     }
 
     public function soumissions()
