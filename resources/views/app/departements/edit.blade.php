@@ -23,17 +23,17 @@
 <div class="row">
     <div class="col-lg-12">
         <div class="card">
+            <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
+                <div class="card-title mb-0">
+                    Modifier un département
+                </div>
+            </div>
             <!-- Formulaire d'édition -->
             <form action="{{ route('departements.update', $departement->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT') <!-- Méthode PUT pour l'édition -->
 
                 <div class="card-body">
-                    <div class="card-title mt-3 mb-4 text-center d-flex align-items-center justify-content-center">
-                        <hr class="flex-grow-1 m-0">
-                        <span class="px-3">Mettre à jour un département</span>
-                        <hr class="flex-grow-1 m-0">
-                    </div>
 
                     <!-- Formulaire pré-rempli avec le composant -->
                     @include('app.departements.form', ['departement' => $departement])

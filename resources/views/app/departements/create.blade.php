@@ -24,12 +24,12 @@
     <div class="col-lg-12">
 
         <div class="card">
-            <div class="card-body">
-                <div class="card-title mt-3 mb-4 text-center d-flex align-items-center justify-content-center">
-                    <hr class="flex-grow-1 m-0">
-                    <span class="px-3">Ajouter un nouveau département</span>
-                    <hr class="flex-grow-1 m-0">
+            <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
+                <div class="card-title mb-0">
+                    Créer un département
                 </div>
+            </div>
+            <div class="card-body">
 
                 {{-- Formulaire de création --}}
                 <form id="departement-form" action="{{ route('departements.store') }}" method="POST" enctype="multipart/form-data">
