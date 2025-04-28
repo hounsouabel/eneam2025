@@ -87,8 +87,8 @@ class PresenceController extends Controller
     // Vérifie si les coordonnées sont dans le périmètre de l’ENEAM (~100m)
     private function isInEneamZone($latitude, $longitude)
     {
-        $eneamLat = 6.3703;
-        $eneamLng = 2.4333;
+        $eneamLat = 6.364319;
+        $eneamLng = 2.408477;
         $radius   = 0.1; // en kilomètres
 
         $distance = $this->haversineDistance($latitude, $longitude, $eneamLat, $eneamLng);

@@ -134,9 +134,8 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
     // Responsable de classe (sénateur)
-    //Route::put('/responsable/cours/{id}', [ResponsableController::class, 'mettreAJourStatutCours'])->name('responsable.maj_statut');
-    //Route::get('/responsable/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('responsable.cours_jour');
-
+    Route::get('/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('cours_du_jour');
+    Route::put('/cours/{id}/statut', [ResponsableController::class, 'mettreAJourStatutCours'])->name('mettre_a_jour_statut');
     // Admin
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
     //Route::post('/admin/liste-presence', [AdminController::class, 'imprimerListePresence'])->name('admin.liste_presence');
