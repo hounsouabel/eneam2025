@@ -154,6 +154,47 @@ Route::prefix('/evaluation-enseignements')->group(function () {
     Route::put('/reponses/{id}', [ReponseController::class, 'update'])->name('soumissions.update');
 });
 
+Route::prefix('/gestionreclamation')->group(function () {
+
+    // Routes pour les Commentaires
+    Route::get('/commentaires', [CommentaireController::class, 'index'])->name('commentaires.index');
+    Route::get('/commentaires/{id}', [CommentaireController::class, 'show'])->name('commentaires.show');
+    Route::post('/commentaires', [CommentaireController::class, 'store'])->name('commentaires.store');
+    Route::put('/commentaires/{id}', [CommentaireController::class, 'update'])->name('commentaires.update');
+    Route::delete('/commentaires/{id}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
+
+    // Routes pour les Formulaires
+    Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
+    Route::get('/formulaires/{id}', [FormulaireController::class, 'show'])->name('formulaires.show');
+    Route::post('/formulaires', [FormulaireController::class, 'store'])->name('formulaires.store');
+    Route::put('/formulaires/{id}', [FormulaireController::class, 'update'])->name('formulaires.update');
+    Route::delete('/formulaires/{id}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
+
+    // Routes pour les Historiques
+    Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');
+    Route::get('/historiques/{id}', [HistoriqueController::class, 'show'])->name('historiques.show');
+    Route::post('/historiques', [HistoriqueController::class, 'store'])->name('historiques.store');
+    Route::put('/historiques/{id}', [HistoriqueController::class, 'update'])->name('historiques.update');
+    Route::delete('/historiques/{id}', [HistoriqueController::class, 'destroy'])->name('historiques.destroy');
+
+    // Routes pour les Quittances
+    Route::get('/quittances', [QuittanceController::class, 'index'])->name('quittances.index');
+    Route::get('/quittances/{id}', [QuittanceController::class, 'show'])->name('quittances.show');
+    Route::post('/quittances', [QuittanceController::class, 'store'])->name('quittances.store');
+    Route::put('/quittances/{id}', [QuittanceController::class, 'update'])->name('quittances.update');
+    Route::delete('/quittances/{id}', [QuittanceController::class, 'destroy'])->name('quittances.destroy');
+    Route::get('/quittances/{id}/verify', [QuittanceController::class, 'verify'])->name('quittances.verify');
+    Route::get('/quittances/{id}/verify-with-qr', [QuittanceController::class, 'verifyWithQrCode'])->name('quittances.verifyWithQrCode');
+
+    // Routes pour les Réclamations
+    Route::get('/reclamations', [ReclamationController::class, 'index'])->name('reclamations.index');
+    Route::get('/reclamations/{id}', [ReclamationController::class, 'show'])->name('reclamations.show');
+    Route::post('/reclamations', [ReclamationController::class, 'store'])->name('reclamations.store');
+    Route::put('/reclamations/{id}', [ReclamationController::class, 'update'])->name('reclamations.update');
+    Route::delete('/reclamations/{id}', [ReclamationController::class, 'destroy'])->name('reclamations.destroy');
+});
+    
+
 // Routes pour les Banques
 Route::apiResource('banques', BanqueController::class);
 Route::post('banques/{id}/restore', [BanqueController::class, 'restore']);

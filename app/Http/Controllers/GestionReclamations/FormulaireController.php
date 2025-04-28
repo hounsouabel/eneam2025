@@ -19,7 +19,7 @@ class FormulaireController extends Controller
     public function index()
     {
         try {
-            $formulaires = Formulaire::with(['user', 'deliberation', 'reclamations', 'classe', 'annee'])->get();
+            $formulaires = Formulaire::with(['user', 'deliberation', 'reclamations'])->get();
 
             return response()->json([
                 'success' => true,
@@ -55,11 +55,13 @@ class FormulaireController extends Controller
                 'type_reclamation' => 'required|string|max:255',
                 'probleme' => 'nullable|string',
                 'decision_jury' => 'nullable|string',
+                'semestre_concerne' => 'nullable|string|max:255',
                 'user_id' => 'required|exists:users,id',
                 'deliberation_id' => 'nullable|exists:deliberations,id',
                 'classe_id' => 'nullable|exists:classes,id',
                 'annee_id' => 'nullable|exists:annees,id',
                 'slug' => 'nullable|string|max:255',
+                'quittance' => 'nullable|string|max:255',
                 'created_by' => 'nullable|integer',
             ]);
 
@@ -139,7 +141,7 @@ class FormulaireController extends Controller
                 'type_reclamation' => 'sometimes|required|string|max:255',
                 'probleme' => 'nullable|string',
                 'decision_jury' => 'nullable|string',
-                'nom_president' => 'nullable|string|max:255',
+                'semestre_concerne' => 'nullable|string|max:255',
                 'user_id' => 'sometimes|required|exists:users,id',
                 'deliberation_id' => 'nullable|exists:deliberations,id',
                 'classe_id' => 'nullable|exists:classes,id',

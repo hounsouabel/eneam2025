@@ -19,10 +19,10 @@ return new class extends Migration
             $table->string('decision_jury')->nullable();
             $table->string('semestre_concerne')->nullable();
             $table->string('annee')->nullable();
-            $table->string('quittance')->nullable();
+            $table->string('classe')->nullable();
             $table->unsignedBigInteger('user_id')->nullable(); // Clé étrangère vers la table users
             $table->unsignedBigInteger('deliberation_id')->nullable(); // Clé étrangère vers deliberations
-            $table->unsignedBigInteger('annee_id')->nullable(); // Clé étrangère vers annee
+            $table->unsignedBigInteger('quittance_id')->nullable(); // Clé étrangère vers quittances
             $table->string('slug')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -44,17 +44,10 @@ return new class extends Migration
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            // Clé étrangère vers la table classes
-            $table->foreign('classe_id')
+            //Clé étrangère vers la table quittances
+            $table->foreign('quittance_id')
                 ->references('id')
-                ->on('classes')
-                ->onUpdate('restrict')
-                ->onDelete('restrict');
-
-            // Clé étrangère vers la table annees
-            $table->foreign('annee_id')
-                ->references('id')
-                ->on('annees')
+                ->on('quittances')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
         });
