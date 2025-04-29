@@ -234,13 +234,22 @@
                                        data-key="t-nestable-list">Départements</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="" class="nav-link"
+                                    <a href="{{ route('filieres.index') }}" class="nav-link"
                                        data-key="t-sweet-alerts">Filières</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{route('cycles.index')}}" class="nav-link"
+                                       data-key="t-sweet-alerts">Cycles</a>
                                 </li>
                                 <li class="nav-item">
                                     <a href="" class="nav-link"
                                        data-key="t-sweet-alerts">Classes</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="{{route('salles.index')}}" class="nav-link"
+                                       data-key="t-sweet-alerts">Salles</a>
+                                </li>
+
                             </ul>
                         </div>
                     </li>

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $id
  * @property string $nom
  * @property int $capacite
+ * @property bool $est_salle_soutenance
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property int|null $deleted_by
@@ -32,6 +33,7 @@ class Salle extends Model
 
 	protected $casts = [
 		'capacite' => 'int',
+		'est_salle_soutenance' => 'bool',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -40,6 +42,7 @@ class Salle extends Model
 	protected $fillable = [
 		'nom',
 		'capacite',
+		'est_salle_soutenance',
 		'created_by',
 		'updated_by',
 		'deleted_by'

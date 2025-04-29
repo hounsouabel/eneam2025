@@ -10,12 +10,11 @@ use Illuminate\Support\Str;
 class DepartementController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Liste des départements.
      */
     public function index()
     {
         $departements = Departement::all();
-        //dd($departements);
         $titlepage = "Gestion des départements";
         $title = "Départements";
 
@@ -23,7 +22,7 @@ class DepartementController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Formulaire de creation.
      */
     public function create()
     {
@@ -34,7 +33,7 @@ class DepartementController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Création d'un nouveau département.
      */
     public function store(Request $request)
     {
@@ -57,7 +56,7 @@ class DepartementController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Fiche de détails d'un département.
      */
     public function show(string $id)
     {
@@ -66,7 +65,7 @@ class DepartementController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Formulaire de mise à jour d'un département.
      */
     public function edit($id)
     {
@@ -78,7 +77,7 @@ class DepartementController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Mise à jour de l'enregistrement d'un département.
      */
     public function update(Request $request, string $id)
     {
@@ -102,14 +101,14 @@ class DepartementController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Suppression (soft delete) d'un département de la base de donnée.
      */
     public function destroy(string $id)
     {
         $departement = Departement::findOrFail($id);
 
         //$departement->deleted_by = auth()->id(); // Si besoin de suivre qui a supprimé
-        $departement->save();
+        //$departement->save();
 
         $departement->delete(); // Soft delete
 

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Salle;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -49,5 +50,12 @@ class SalleSeeder extends Seeder
             'R2D',
             'R2E',
         ];
+
+        foreach ($salles as $salle) {
+            Salle::create([
+                'nom' => $salle,
+                'capacite' => 50
+            ]);
+        }
     }
 }
