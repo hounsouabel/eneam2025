@@ -13,8 +13,13 @@ return new class extends Migration
     {
         Schema::create('formulaires', function (Blueprint $table) {
             $table->bigIncrements('id');
+            $table->string('nom')->nullable();
+            $table->string('prenom')->nullable();
+            $table->string('matricule')->nullable();
+            $table->date('date_delibaration')->nullable();
             $table->date('date_demande')->nullable();
             $table->string('type_reclamation')->nullable();
+            $table->string('matiere')->nullable();
             $table->string('probleme')->nullable();
             $table->string('decision_jury')->nullable();
             $table->string('semestre_concerne')->nullable();
