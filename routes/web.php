@@ -38,9 +38,12 @@ Route::prefix('admin')->group(function () {
     Route::resources([
         'filieres' => FiliereController::class,
     ]);
+    Route::resources([
+        'presences' => PresenceController::class,
+        
+    ]);
     
     // Présences
-    Route::resource('presences', PresenceController::class);
     Route::get('qr-code', [QrCodeController::class, 'form'])->name('qrCode.form');
    //QR CODE
     Route::get('/form', [QrCodeController::class, 'form'])->name('qrCode.form');
