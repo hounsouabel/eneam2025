@@ -242,7 +242,7 @@
                                        data-key="t-sweet-alerts">Cycles</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="" class="nav-link"
+                                    <a href="{{ route('classes.index') }}" class="nav-link"
                                        data-key="t-sweet-alerts">Classes</a>
                                 </li>
                                 <li class="nav-item">

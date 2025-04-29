@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\WEB\CorbeilleController;
 use App\Http\Controllers\WEB\CycleController;
+use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\WEB\SalleController;
@@ -30,6 +31,8 @@ Route::prefix('admin')->group(function () {
     Route::resources([
         'salles' => SalleController::class,
     ]);
+
+    Route::resource('classes', ClasseController::class);
 
     Route::resources([
         'cycles' => CycleController::class,
