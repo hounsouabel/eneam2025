@@ -53,13 +53,15 @@ class FormulaireController extends Controller
             $validated = $request->validate([
                 'date_demande' => 'required|date',
                 'type_reclamation' => 'required|string|max:255',
-                'semestre_concerne' => 'nullable|string|max:255',
                 'probleme' => 'nullable|string',
                 'decision_jury' => 'nullable|string',
-                'nom_president' => 'nullable|string|max:255',
+                'semestre_concerne' => 'nullable|string|max:255',
                 'user_id' => 'required|exists:users,id',
                 'deliberation_id' => 'nullable|exists:deliberations,id',
+                'classe_id' => 'nullable|exists:classes,id',
+                'annee_id' => 'nullable|exists:annees,id',
                 'slug' => 'nullable|string|max:255',
+                'quittance' => 'nullable|string|max:255',
                 'created_by' => 'nullable|integer',
             ]);
 
@@ -137,12 +139,13 @@ class FormulaireController extends Controller
             $validated = $request->validate([
                 'date_demande' => 'sometimes|required|date',
                 'type_reclamation' => 'sometimes|required|string|max:255',
-                'semestre_concerne' => 'nullable|string|max:255',
                 'probleme' => 'nullable|string',
                 'decision_jury' => 'nullable|string',
-                'nom_president' => 'nullable|string|max:255',
+                'semestre_concerne' => 'nullable|string|max:255',
                 'user_id' => 'sometimes|required|exists:users,id',
                 'deliberation_id' => 'nullable|exists:deliberations,id',
+                'classe_id' => 'nullable|exists:classes,id',
+                'annee_id' => 'nullable|exists:annees,id',
                 'slug' => 'nullable|string|max:255',
                 'quittance' => 'nullable|string|max:255',
                 'updated_by' => 'nullable|integer',

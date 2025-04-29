@@ -1,29 +1,38 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Web\PresenceController;
+use App\Http\Controllers\WEB\CorbeilleController;
+use App\Http\Controllers\WEB\CycleController;
 use App\Http\Controllers\WEB\DepartementController;
-use App\Http\Controllers\SuiviPresences\QrCodeController;
+use App\Http\Controllers\WEB\SalleController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
 
 Route::prefix('admin')->group(function () {
 
     Route::get('/', function () {
         return view('app.index');
     });
+
     Route::resources([
         'departements' => DepartementController::class,
     ]);
 
-    // Présences
-    Route::resource('presences', PresenceController::class);
-    Route::get('qr-code', [QrCodeController::class, 'form'])->name('qrCode.form');
-   //QR CODE
-    Route::get('/form', [QrCodeController::class, 'form'])->name('qrCode.form');
-    Route::post('/generer', [QrCodeController::class, 'generer'])->name('qrCode.generer');
-    Route::get('/telecharger/{filename}', [QrCodeController::class, 'telecharger'])->name('qrCode.telecharger');
-    // Route pour télécharger le CSV des présences
-    Route::get('presences/exportCSV', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
-    Route::get('presences/{id}/qr-code', [QrCodeController::class, 'generateQrCode'])->name('presences.qrCode');
+    Route::resources([
+        'salles' => SalleController::class,
+    ]);
 
+    Route::resources([
+        'cycles' => CycleController::class,
+    ]);
+    
+    // Routes n'utilisant pas ressource
+    Route::prefix('corbeille')->name('corbeille.')->group(function () {
+        Route::get('{modelName}', [CorbeilleController::class, 'index'])->name('index');
+        Route::get('{modelName}/restore/{id}', [CorbeilleController::class, 'restore'])->name('restore');
+        Route::get('{modelName}/destroy/{id}', [CorbeilleController::class, 'destroy'])->name('destroy');
+    });
 
 });

@@ -15,13 +15,14 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->date('date_demande')->nullable();
             $table->string('type_reclamation')->nullable();
-            $table->string('semestre_concerne')->nullable();
             $table->string('probleme')->nullable();
             $table->string('decision_jury')->nullable();
-            $table->string('nom_president')->nullable();
-            $table->string('quittance')->nullable(); // Ajout de la colonne pour le fichier
+            $table->string('semestre_concerne')->nullable();
+            $table->string('annee')->nullable();
+            $table->string('classe')->nullable();
             $table->unsignedBigInteger('user_id')->nullable(); // Clé étrangère vers la table users
-            $table->unsignedBigInteger('deliberation_id')->nullable(); // Clé étrangère vers la table deliberations
+            $table->unsignedBigInteger('deliberation_id')->nullable(); // Clé étrangère vers deliberations
+            $table->unsignedBigInteger('quittance_id')->nullable(); // Clé étrangère vers quittances
             $table->string('slug')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -40,6 +41,13 @@ return new class extends Migration
             $table->foreign('deliberation_id')
                 ->references('id')
                 ->on('deliberations')
+                ->onUpdate('restrict')
+                ->onDelete('restrict');
+
+            //Clé étrangère vers la table quittances
+            $table->foreign('quittance_id')
+                ->references('id')
+                ->on('quittances')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
         });
