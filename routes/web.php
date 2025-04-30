@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\WEB\CorbeilleController;
+use App\Http\Controllers\WEB\CoursController;
 use App\Http\Controllers\WEB\CycleController;
 use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
@@ -47,6 +48,9 @@ Route::prefix('admin')->group(function () {
     Route::resources([
         'presences' => PresenceController::class,
         
+    ]);
+    Route::resources([
+        'cours' => CoursController::class,
     ]);
     
     // Routes pour la gestion des QR Codes
