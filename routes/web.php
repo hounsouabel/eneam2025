@@ -9,6 +9,7 @@ use App\Http\Controllers\WEB\SalleController;
 use App\Http\Controllers\WEB\FiliereController;
 use App\Http\Controllers\Web\PresenceController;
 use App\Http\Controllers\SuiviPresences\QrCodeController;
+use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -46,15 +47,18 @@ Route::prefix('admin')->group(function () {
         
     ]);
     
-    // Présences
-    Route::get('qr-code', [QrCodeController::class, 'form'])->name('qrCode.form');
-   //QR CODE
-    Route::get('/form', [QrCodeController::class, 'form'])->name('qrCode.form');
-    Route::post('/generer', [QrCodeController::class, 'generer'])->name('qrCode.generer');
-    Route::get('/telecharger/{filename}', [QrCodeController::class, 'telecharger'])->name('qrCode.telecharger');
-    // Route pour télécharger le CSV des présences
+    // Routes pour la gestion des QR Codes
+    Route::get('qr-code/form', [QrCodeController::class, 'form'])->name('qrCode.form');
+    Route::post('qr-code/generer', [QrCodeController::class, 'generer'])->name('qrCode.generer');
+    Route::get('qr-code/telecharger/{filename}', [QrCodeController::class, 'telecharger'])->name('qrCode.telecharger');
+    Route::get('qr-code/export-presences', [QrCodeController::class, 'exportPresencesCSV'])->name('qrCode.exportPresencesCSV');
+    // Routes pour les sessions QR Code
+Route::get('sessions', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'index'])->name('sessions.index');
+Route::get('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'show'])->name('sessions.show');
+Route::get('sessions/{sessionId}/export', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'exportSession'])->name('sessions.export');
+Route::delete('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'destroy'])->name('sessions.destroy');
+    // Route pour l'export CSV des présences (à partir de la vue index)
     Route::get('presences/exportCSV', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
-    Route::get('presences/{id}/qr-code', [QrCodeController::class, 'generateQrCode'])->name('presences.qrCode');
     // Routes n'utilisant pas ressource
     Route::prefix('corbeille')->name('corbeille.')->group(function () {
         Route::get('{modelName}', [CorbeilleController::class, 'index'])->name('index');

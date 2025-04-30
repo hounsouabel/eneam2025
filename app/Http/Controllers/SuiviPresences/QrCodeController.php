@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\SuiviPresences;
 
 use App\Http\Controllers\Controller;
-use App\Models\Classe;
-use App\Models\Cour;
 use App\Models\Presence;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Carbon\Carbon;
 
 class QrCodeController extends Controller
 {
@@ -17,34 +16,35 @@ class QrCodeController extends Controller
      */
     public function form()
     {
-        $cours = Cour::all();
-        $classes = Classe::all();
-        
-        return view('admin.presences.qrcode-form', compact('cours', 'classes'));
+        return view('admin.presences.qrcode-form');
     }
 
     /**
-     * Génère un QR code pour une séance de cours
+     * Génère un QR code pour une période de présence
      */
     public function generer(Request $request)
-    {
-        $request->validate([
-            'cours_id' => 'required|exists:cours,id',
-            'date' => 'required|date',
-            'duree' => 'required|integer|min:1',
-        ]);
+{
+    $request->validate([
+        'titre' => 'required|string|max:255',
+        'date_debut' => 'required|date',
+        'date_fin' => 'required|date|after:date_debut',
+        'description' => 'nullable|string',
+        'enable_export' => 'nullable|in:0,1',  // Modifié ici
+    ]);
 
-        // Créer un identifiant unique pour cette session de cours
-        $sessionId = uniqid('session_');
-        
-        // Générer les données pour le QR code
-        $qrData = [
-            'session_id' => $sessionId,
-            'cours_id' => $request->cours_id,
-            'date' => $request->date,
-            'duree' => $request->duree,
-            'generated_at' => now()->toIso8601String(),
-        ];
+    // Créer un identifiant unique pour cette session de présence
+    $sessionId = uniqid('session_');
+    
+    // Générer les données pour le QR code
+    $qrData = [
+        'session_id' => $sessionId,
+        'titre' => $request->titre,
+        'date_debut' => $request->date_debut,
+        'date_fin' => $request->date_fin,
+        'description' => $request->description,
+        'enable_export' => $request->input('enable_export') == '1', // Modifié ici
+        'generated_at' => now()->toIso8601String(),
+    ];
         
         // Convertir les données en JSON pour les inclure dans le QR code
         $qrDataJson = json_encode($qrData);
@@ -56,19 +56,22 @@ class QrCodeController extends Controller
                          ->generate($qrDataJson);
         
         // Créer un nom de fichier unique pour le QR code
-        $filename = 'qrcode_' . $sessionId . '.png';
+        $filename = 'qrcode_presence_' . $sessionId . '.png';
         
         // Sauvegarder le QR code dans le stockage
         Storage::disk('public')->put('qrcodes/' . $filename, $qrCode);
         
-        // Récupérer les informations du cours pour l'affichage
-        $cours = Cour::findOrFail($request->cours_id);
+        // Enregistrer les informations du QR code dans la base de données si nécessaire
+        // Cette partie dépendra de votre modèle de données
+        // ...
         
         return view('admin.presences.qrcode-result', [
             'filename' => $filename,
-            'cours' => $cours,
-            'date' => $request->date,
-            'duree' => $request->duree,
+            'titre' => $request->titre,
+            'date_debut' => $request->date_debut,
+            'date_fin' => $request->date_fin,
+            'description' => $request->description,
+            'session_id' => $sessionId,
         ]);
     }
 
@@ -87,40 +90,97 @@ class QrCodeController extends Controller
     }
 
     /**
-     * Génère un QR code pour une présence spécifique
+     * Exporte les données de présence au format CSV
      */
-    public function generateQrCode($id)
+    public function exportPresencesCSV(Request $request)
     {
-        $presence = Presence::with(['user', 'cour'])->findOrFail($id);
+        // Validation des paramètres
+        $request->validate([
+            'session_id' => 'required|string',
+            'date_debut' => 'nullable|date',
+            'date_fin' => 'nullable|date',
+        ]);
+
+        $sessionId = $request->session_id;
+        $dateDebut = $request->date_debut ? Carbon::parse($request->date_debut) : null;
+        $dateFin = $request->date_fin ? Carbon::parse($request->date_fin) : null;
+
+        // Récupérer les présences pour cette session
+        $query = Presence::query();
+        $query->where('session_id', $sessionId);
         
-        // Données à encoder dans le QR code
-        $data = [
-            'presence_id' => $presence->id,
-            'etudiant_id' => $presence->etudiant_id,
-            'cours_id' => $presence->cours_id,
-            'date' => $presence->date_presence->toDateTimeString(),
+        if ($dateDebut) {
+            $query->where('date_presence', '>=', $dateDebut);
+        }
+        
+        if ($dateFin) {
+            $query->where('date_presence', '<=', $dateFin);
+        }
+        
+        $presences = $query->with(['user', 'user.classe'])->get();
+
+        // Générer le fichier CSV
+        $filename = 'presences_' . $sessionId . '_' . date('Ymd_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ];
-        
-        // Générer le QR code
-        $qrCode = QrCode::format('png')
-                         ->size(300)
-                         ->errorCorrection('H')
-                         ->generate(json_encode($data));
-        
-        // Nom de fichier unique pour le QR code
-        $filename = 'presence_qrcode_' . $presence->id . '.png';
-        
-        // Sauvegarder le QR code
-        Storage::disk('public')->put('qrcodes/' . $filename, $qrCode);
-        
-        // Mettre à jour la présence avec le chemin du QR code
-        $presence->update([
-            'qr_code' => $filename
-        ]);
-        
-        return view('admin.presences.qrcode-presence', [
-            'presence' => $presence,
-            'filename' => $filename
-        ]);
+
+        $callback = function() use ($presences) {
+            $file = fopen('php://output', 'w');
+            
+            // En-têtes CSV
+            fputcsv($file, [
+                'ID',
+                'Nom étudiant',
+                'Classe', 
+                'Date de présence',
+                'Statut',
+                'Commentaire'
+            ]);
+            
+            // Données
+            foreach ($presences as $presence) {
+                fputcsv($file, [
+                    $presence->id,
+                    $presence->user->name ?? 'N/A',
+                    $presence->user->classe->nom ?? 'N/A',
+                    $presence->date_presence->format('d/m/Y H:i'),
+                    $presence->status,
+                    $presence->commentaire ?? ''
+                ]);
+            }
+            
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
+    public function enregistrerPresence(Request $request)
+{
+    $request->validate([
+        'session_id' => 'required|string',
+        'user_id' => 'required|exists:users,id',
+        'status' => 'required|in:present,absent,excuse',
+        'commentaire' => 'nullable|string',
+    ]);
+    
+    // Vérifier si la session est encore valide (date de début ≤ maintenant ≤ date de fin)
+    // Cette vérification dépend de comment vous stockez les dates de la session
+    
+    // Créer une nouvelle présence
+    $presence = new Presence();
+    $presence->user_id = $request->user_id;
+    $presence->session_id = $request->session_id;  // Utiliser le session_id du QR code
+    $presence->date_presence = now();
+    $presence->status = $request->status;
+    $presence->commentaire = $request->commentaire;
+    $presence->save();
+    
+    return response()->json([
+        'success' => true,
+        'message' => 'Présence enregistrée avec succès',
+        'presence' => $presence
+    ]);
+}
 }

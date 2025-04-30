@@ -1,8 +1,11 @@
 @extends('layouts.master')
+
 @section('title')
     QR Code généré
 @endsection
+
 @section('content')
+
 @component('components.breadcrumb')
     @slot('title')
         QR Code généré
@@ -14,48 +17,80 @@
         {{ route('presences.index') }}
     @endslot
     @slot('subtitle')
-        QR Code
+        Résultat
     @endslot
 @endcomponent
+
 <div class="row">
-    <div class="col-lg-8 mx-auto">
+    <div class="col-lg-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title mb-0">QR Code pour la séance</h4>
+                <h4 class="card-title mb-0">QR Code de présence généré</h4>
             </div>
             <div class="card-body">
-                <div class="alert alert-success">
-                    <p><i class="ri-check-double-line me-2"></i> Le QR Code a été généré avec succès !</p>
-                </div>
                 <div class="row">
                     <div class="col-md-6">
-                        <div class="qrcode-details mb-4">
-                            <h5>Détails de la séance</h5>
-                            <p><strong>Module:</strong> {{ $module->name }}</p>
-                            <p><strong>Classe:</strong> {{ $class->name }}</p>
-                            <p><strong>Type:</strong> {{ $seance_type }}</p>
-                            <p><strong>Date:</strong> {{ $date_seance }}</p>
-                            <p><strong>Heure début:</strong> {{ $heure_debut }}</p>
-                            <p><strong>Heure fin:</strong> {{ $heure_fin }}</p>
-                            <p><strong>Code de séance:</strong> <code>{{ $code_seance }}</code></p>
+                        <div class="card shadow-none border">
+                            <div class="card-body text-center">
+                                <img src="{{ asset('storage/qrcodes/' . $filename) }}" alt="QR Code" class="img-fluid mb-3" style="max-width: 250px;">
+                                <h5 class="mt-3">{{ $titre }}</h5>
+                                <p class="mb-0">ID Session: {{ $session_id }}</p>
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <a href="{{ route('presences.index') }}" class="btn btn-primary me-2">
-                                <i class="ri-arrow-left-line me-1"></i> Retour à la liste
-                            </a>
-                            <a href="{{ route('presences.print.qrcode', ['code' => $code_seance]) }}" class="btn btn-success" target="_blank">
-                                <i class="ri-printer-line me-1"></i> Imprimer le QR Code
+                        <div class="mt-3 text-center">
+                            <a href="{{ route('qrCode.telecharger', $filename) }}" class="btn btn-primary">
+                                <i class="ri-download-line me-1"></i> Télécharger le QR Code
                             </a>
                         </div>
                     </div>
-                    <div class="col-md-6 text-center">
-                        <div class="qrcode-container p-3 border rounded">
-                            <img src="data:image/png;base64,{{ $qrcode }}" alt="QR Code" class="img-fluid">
+                    <div class="col-md-6">
+                        <div class="card shadow-none border h-100">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Informations</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Titre:</span>
+                                        <span class="fw-medium">{{ $titre }}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Période de validité:</span>
+                                        <span class="fw-medium">
+                                            {{ \Carbon\Carbon::parse($date_debut)->format('d/m/Y H:i') }} - 
+                                            {{ \Carbon\Carbon::parse($date_fin)->format('d/m/Y H:i') }}
+                                        </span>
+                                    </li>
+
+                                    @if(isset($description) && !empty($description))
+                                    <li class="list-group-item">
+                                        <span>Description:</span>
+                                        <div class="mt-2">{{ $description }}</div>
+                                    </li>
+                                    @endif
+                                </ul>
+                            </div>
                         </div>
-                        <div class="mt-3">
-                            <a href="{{ route('presences.download.qrcode', ['code' => $code_seance]) }}" class="btn btn-info">
-                                <i class="ri-download-2-line me-1"></i> Télécharger le QR Code
-                            </a>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card shadow-none border">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Export des données</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>Pour exporter les données de présence liées à ce QR Code, utilisez le lien ci-dessous:</p>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                                    <a href="{{ route('qrCode.exportPresencesCSV', ['session_id' => $session_id]) }}" class="btn btn-success">
+                                        <i class="ri-file-excel-2-line me-1"></i> Exporter les présences (CSV)
+                                    </a>
+                                    <a href="{{ route('presences.index') }}" class="btn btn-light">
+                                        <i class="ri-arrow-left-line me-1"></i> Retour à la liste
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -63,4 +98,5 @@
         </div>
     </div>
 </div>
+
 @endsection

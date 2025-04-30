@@ -81,6 +81,9 @@
                             <a href="{{ route('qrCode.form') }}" class="btn btn-info ms-2">
                                 <i class="ri-qr-code-line me-1"></i> Générer QR Code
                             </a>
+                            <a href="{{ route('sessions.index') }}" class="btn btn-primary ms-2">
+                                <i class="ri-qr-scan-line me-1"></i> Sessions QR Code
+                            </a>
                         </div>
                     </div>
                 </form>
@@ -96,14 +99,13 @@
                                 <th>Classe</th>
                                 <th>Date</th>
                                 <th>Statut</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($presences as $presence)
                             <tr>
                                 <td>{{ $presence->id }}</td>
-                                <td>{{ $presence->user->name ?? 'N/A' }}</td>
+                                <td>{{ $user->nom ?? 'N/A' }}</td>
                                 <td>{{ $presence->cour->ue->libelle ?? 'N/A' }}</td>
                                 <td>{{ $presence->user->classe->nom ?? 'Aucune classe' }}</td>
                                 <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
@@ -117,26 +119,6 @@
                                     @else
                                         <span class="badge bg-secondary">{{ $presence->status }}</span>
                                     @endif
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-2">
-                                        <a href="{{ route('presences.show', $presence->id) }}" class="btn btn-sm btn-info">
-                                            <i class="ri-eye-fill"></i>
-                                        </a>
-                                        <a href="{{ route('presences.edit', $presence->id) }}" class="btn btn-sm btn-primary">
-                                            <i class="ri-pencil-fill"></i>
-                                        </a>
-                                        <a href="{{ route('presences.qrCode', $presence->id) }}" class="btn btn-sm btn-dark" title="Générer QR Code">
-                                            <i class="ri-qr-code-line"></i>
-                                        </a>
-                                        <form action="{{ route('presences.destroy', $presence->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette présence?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger">
-                                                <i class="ri-delete-bin-fill"></i>
-                                            </button>
-                                        </form>
-                                    </div>
                                 </td>
                             </tr>
                             @endforeach

@@ -25,12 +25,6 @@ class PresenceController extends Controller
             $query->whereDate('date_presence', $date);
         }
 
-        // Filtrer par classe si fournie
-        if ($request->has('classe_id') && $request->classe_id) {
-            $query->whereHas('user', function($q) use ($request) {
-                $q->where('classe_id', $request->classe_id);
-            });
-        }
 
         // Filtrer par cours si fourni
         if ($request->has('cours_id') && $request->cours_id) {
@@ -44,6 +38,9 @@ class PresenceController extends Controller
         
         // Récupérer les cours pour le formulaire de filtre
         $cours = Cour::all();
+        
+        // Récupérer les cours pour le formulaire de filtre
+        $classes = Classe::all();
 
         return view('admin.presences.index', compact('presences', 'filieres', 'cours'));
     }
