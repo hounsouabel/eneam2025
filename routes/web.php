@@ -9,6 +9,7 @@ use App\Http\Controllers\WEB\SalleController;
 use App\Http\Controllers\WEB\FiliereController;
 use App\Http\Controllers\Web\PresenceController;
 use App\Http\Controllers\SuiviPresences\QrCodeController;
+use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,7 @@ Route::prefix('admin')->group(function () {
     ]);
 
     Route::resource('classes', ClasseController::class);
+    Route::resource('evaluations', EvaluationController::class);
 
     Route::resources([
         'cycles' => CycleController::class,

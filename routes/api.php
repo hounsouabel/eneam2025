@@ -167,7 +167,7 @@ Route::prefix('/evaluation-enseignements')->group(function () {
 
     // Soumission
     Route::get('/soumissions/from/{etudiantId}', [SoumissionController::class, 'index'])->name('soumissions.index');
-    Route::get('/soumissions/for/{formulaireId}', [SoumissionController::class, 'forFormulaire'])->name('soumissions.forFormulaire');
+    Route::get('/soumissions/for/{evaluationId}', [SoumissionController::class, 'forFormulaire'])->name('soumissions.forFormulaire');
     Route::get('/soumissions/{id}', [SoumissionController::class, 'show'])->name('soumissions.show');
     Route::post('/soumissions/add', [SoumissionController::class, 'store'])->name('soumissons.store');
     Route::delete('/soumissions/{id}/{etudiantId}', [SoumissionController::class, 'destroy'])->name('soumisions.delete');

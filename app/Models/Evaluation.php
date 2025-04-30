@@ -17,7 +17,7 @@ class Evaluation extends Model
     ];
 
     /* TODO: Ajouter la fonction hasMany au model de Cours */
-    public function cours(): BelongsTo
+    public function cour(): BelongsTo
     {
         return $this->belongsTo(Cours::class);
     }

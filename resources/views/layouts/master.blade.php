@@ -268,6 +268,21 @@
                             </ul>
                         </div>
                     </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarEvaluationEnseignement">
+                            <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des enseignements</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarEvaluationEnseignement">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('evaluations.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Evaluations</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
                 </ul>
             </div>
             <!-- Sidebar -->

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Evaluation;
+use App\Models\Question;
 use Illuminate\Database\Seeder;
 
 class EvaluationSeeder extends Seeder
@@ -13,11 +13,38 @@ class EvaluationSeeder extends Seeder
      */
     public function run(): void
     {
-        Evaluation::create([
-            'titre' => 'Evaluation du cours numero 1',
-            'description' => 'Description de l\'evaluation',
-            'date_expireation' => now()->addDays(14),
-            'cour_id' => 1,
-        ]);
+        for ($k = 1; $k <= 6; $k++) {
+
+            $coursId = $k * 5;
+
+            $evaluation = Evaluation::create([
+                'titre' => 'Evaluation du cours numero '.$coursId,
+                'description' => 'Description de l\'evaluation',
+                'date_expiration' => now()->addDays(14),
+                'cour_id' => $coursId,
+            ]);
+
+            for ($i = 0; $i < 5; $i++) {
+                $type_id = rand(1, 2);
+
+                $question = Question::create([
+                    'intitule' => 'Question '.($i + 1),
+                    'obligatoire' => (bool) rand(0, 1),
+                    'type_id' => $type_id,
+                ]);
+
+                if ($type_id === 2) {
+                    for ($j = 0; $j < 3; $j++) {
+                        $question->choices()->create([
+                            'valeur' => "Choix {$j} de la question {$i}",
+                            'position' => $j,
+                        ]);
+                    }
+                }
+
+                $evaluation->addQuestion($question->id);
+            }
+        }
+
     }
 }
