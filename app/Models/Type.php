@@ -12,26 +12,24 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class Type
- * 
+ *
  * @property int $id
  * @property string $nom
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * 
- * @property Collection|Question[] $questions
  *
- * @package App\Models
+ * @property Collection|Question[] $questions
  */
 class Type extends Model
 {
-	protected $table = 'types';
+    protected $table = 'types';
 
-	protected $fillable = [
-		'nom'
-	];
+    protected $fillable = [
+        'nom',
+    ];
 
-	public function questions()
-	{
-		return $this->hasMany(Question::class);
-	}
+    public function questions()
+    {
+        return $this->hasMany(Question::class);
+    }
 }
