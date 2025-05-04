@@ -61,7 +61,7 @@ class Evaluation extends Model
     /**
      * Retourne le prochain index utilisable pour les questions
      *
-     * @return l'index
+     * @return int l'index
      */
     public function nextQuestionIndex(): int
     {

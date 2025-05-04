@@ -292,11 +292,11 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarEvaluationEnseignement">
+                        <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarGestionDeliberation">
                             <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
                         </a>
-                        <div class="collapse menu-dropdown" id="sidebarEvaluationEnseignement">
+                        <div class="collapse menu-dropdown" id="sidebarGestionDeliberation">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
                                     <a href="{{ route('deliberations.index') }}" class="nav-link"
