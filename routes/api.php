@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\BanqueController;
 use App\Http\Controllers\ClasseController;
-use App\Http\Controllers\CommentaireController;
 use App\Http\Controllers\CoursController;
 use App\Http\Controllers\CycleController;
 use App\Http\Controllers\DepartementController;
@@ -22,8 +21,9 @@ use App\Http\Controllers\GestionMemoires\ProjetController;
 use App\Http\Controllers\GestionMemoires\StageController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\ReclamationController;
-use App\Http\Controllers\HistoriqueController;
-use App\Http\Controllers\QuittanceController;
+use App\Http\Controllers\GestionReclamations\CommentaireController;
+use App\Http\Controllers\GestionReclamations\HistoriqueController;
+use App\Http\Controllers\GestionReclamations\QuittanceController;
 use App\Http\Controllers\SuiviPresences\CourController;
 use App\Http\Controllers\SuiviPresences\PresenceController;
 use App\Http\Controllers\UniversiteController;
