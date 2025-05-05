@@ -161,47 +161,44 @@
                 </div>
 
                 <!-- Tableau des présences -->
-                <div class="row">
-                    <div class="col-12">
-                        <h5 class="border-bottom pb-2">Liste des présences</h5>
-                        
-                        <div class="table-responsive mt-3">
-                            <table id="presences-table" class="table table-bordered dt-responsive nowrap table-striped align-middle" style="width:100%">
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Étudiant</th>
-                                        <th>Classe</th>
-                                        <th>Date & Heure</th>
-                                        <th>Statut</th>
-                                        <th>Commentaire</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($presences as $presence)
-                                    <tr>
-                                        <td>{{ $presence->id }}</td>
-                                        <td>{{ $presence->user->id ?? 'N/A' }}</td>
-                                        <td>{{ $presence->user->classe->nom ?? 'N/A' }}</td>
-                                        <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
-                                        <td>
-                                            @if($presence->status == 'present')
-                                                <span class="badge bg-success">Présent</span>
-                                            @elseif($presence->status == 'absent')
-                                                <span class="badge bg-danger">Absent</span>
-                                            @elseif($presence->status == 'retard')
-                                                <span class="badge bg-warning">Retard</span>
-                                            @else
-                                                <span class="badge bg-secondary">{{ $presence->status }}</span>
-                                            @endif
-                                        </td>
-                                        <td>{{ $presence->commentaire }}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                <div class="table-responsive mt-4">
+                    <table id="presences-table" class="table table-bordered dt-responsive nowrap table-striped align-middle" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Étudiant</th>
+                                <th>Cours</th>
+                                <th>Classe</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($presences as $presence)
+                            <tr>
+                                <td>{{ $presence->id }}</td>
+                                <td>@php
+                                    $etudiant = App\Models\User::find($presence->etudiant_id);
+                                @endphp
+                                {{ $etudiant ? $etudiant->nom.' '.$etudiant->prenom : 'N/A' }}</td>
+                                <td>{{ $cour->ue->nom ?? 'N/A' }}</td>
+                                <td>{{ $classe->nom ?? 'Aucune classe' }}</td>
+                                <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
+                                <td>
+                                    @if($presence->status == 'present')
+                                        <span class="badge bg-success">Présent</span>
+                                    @elseif($presence->status == 'absent')
+                                        <span class="badge bg-danger">Absent</span>
+                                    @elseif($presence->status == 'retard')
+                                        <span class="badge bg-warning">Retard</span>
+                                    @else
+                                        <span class="badge bg-secondary">{{ $presence->status }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

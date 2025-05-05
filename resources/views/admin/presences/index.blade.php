@@ -62,8 +62,8 @@
                             <select name="cours_id" id="cours_id" class="form-select">
                                 <option value="">-- Tous les cours --</option>
                                 @foreach($cours as $cour)
-                                    <option value="{{ $cour->id }}" {{ request('cours_id') == $cour->id ? 'selected' : '' }}>
-                                        {{ $cour->ue->libelle ?? 'N/A' }} - {{ $cour->enseignant->name ?? 'N/A' }}
+                                    <option value="{{ $cour->id }}" {{ request('cours_id') == $cour->ue->nom ? 'selected' : '' }}>
+                                        {{ $cour->ue->nom ?? 'N/A' }} 
                                     </option>
                                 @endforeach
                             </select>
@@ -105,9 +105,12 @@
                             @foreach($presences as $presence)
                             <tr>
                                 <td>{{ $presence->id }}</td>
-                                <td>{{ $user->nom ?? 'N/A' }}</td>
-                                <td>{{ $presence->cour->ue->libelle ?? 'N/A' }}</td>
-                                <td>{{ $presence->user->classe->nom ?? 'Aucune classe' }}</td>
+                                <td>@php
+                                    $etudiant = App\Models\User::find($presence->etudiant_id);
+                                @endphp
+                                {{ $etudiant ? $etudiant->nom.' '.$etudiant->prenom : 'N/A' }}</td>
+                                <td>{{ $cour->ue->nom ?? 'N/A' }}</td>
+                                <td>{{ $classe->nom ?? 'Aucune classe' }}</td>
                                 <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
                                 <td>
                                     @if($presence->status == 'present')
