@@ -5,7 +5,6 @@ use App\Models\Role;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role as ModelsRole;
 
 class RoleSeeder extends Seeder
 {
@@ -73,7 +72,7 @@ class RoleSeeder extends Seeder
 
         foreach ($roles as $role) {
 
-            ModelsRole::create([
+            Role::create([
                 'name' => $role['name'],
                 'guard_name' => $role['guard_name'],
             ]);
