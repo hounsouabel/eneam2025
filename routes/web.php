@@ -8,6 +8,8 @@ use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\QuittanceController;
+use App\Http\Controllers\WEB\GestionContrats\ContratController;
+use App\Http\Controllers\WEB\GestionContrats\ProgrammationController;
 use App\Http\Controllers\WEB\SalleController;
 use App\Http\Controllers\WEB\FiliereController;
 use App\Http\Controllers\WEB\PresenceController;
@@ -41,6 +43,14 @@ Route::prefix('admin')->group(function () {
     Route::get('/', function () {
         return view('app.index');
     });
+
+    Route::resources([
+        'programmations' => ProgrammationController::class,
+    ]);
+
+    Route::resources([
+        'contrats' => ContratController::class,
+    ]);
 
     Route::resources([
         'annees' => AnneeController::class,
