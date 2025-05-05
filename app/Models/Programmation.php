@@ -163,12 +163,22 @@ class Programmation extends Model
 		return $this->belongsTo(Contrat::class, 'contrat2_id');
 	}
 
-	public function ecue()
+	public function _ecue1()
+	{
+		return $this->belongsTo(Ecue::class, 'ecue1');
+	}
+
+	public function _ecue2()
 	{
 		return $this->belongsTo(Ecue::class, 'ecue2');
 	}
 
-	public function user()
+	public function user1()
+	{
+		return $this->belongsTo(User::class, 'enseignant1');
+	}
+
+	public function user2()
 	{
 		return $this->belongsTo(User::class, 'enseignant2');
 	}
