@@ -63,6 +63,7 @@
                         <thead>
                             <tr>
                                 <th>ID Session</th>
+                                <th>Titre</th>
                                 <th>Date de début</th>
                                 <th>Date de fin</th>
                                 <th>Nombre de présences</th>
@@ -73,9 +74,10 @@
                             @foreach($sessions as $session)
                             <tr>
                                 <td>{{ $session->session_id }}</td>
+                                <td>{{ $session->titre }}</td>
                                 <td>{{ \Carbon\Carbon::parse($session->date_debut)->format('d/m/Y H:i') }}</td>
                                 <td>{{ \Carbon\Carbon::parse($session->date_fin)->format('d/m/Y H:i') }}</td>
-                                <td>{{ $session->total_presences }}</td>
+                                <td>{{ $session->presences_count }}</td>
                                 <td>
                                     <div class="d-flex gap-2">
                                         <a href="{{ route('sessions.show', $session->session_id) }}" class="btn btn-sm btn-info">

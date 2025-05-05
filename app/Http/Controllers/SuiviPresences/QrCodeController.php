@@ -7,6 +7,7 @@ use App\Models\Presence;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use App\Models\SessionPresence; 
 use Carbon\Carbon;
 
 class QrCodeController extends Controller
@@ -29,51 +30,56 @@ class QrCodeController extends Controller
         'date_debut' => 'required|date',
         'date_fin' => 'required|date|after:date_debut',
         'description' => 'nullable|string',
-        'enable_export' => 'nullable|in:0,1',  // Modifié ici
+        'enable_export' => 'nullable|in:0,1',
     ]);
 
-    // Créer un identifiant unique pour cette session de présence
+    // Générer un ID unique pour la session
     $sessionId = uniqid('session_');
-    
-    // Générer les données pour le QR code
+
+    // Enregistrer la session dans la base de données
+    $session = SessionPresence::create([
+        'session_id'    => $sessionId,
+        'titre'         => $request->titre,
+        'description'   => $request->description,
+        'date_debut'    => $request->date_debut,
+        'date_fin'      => $request->date_fin,
+        'enable_export' => $request->input('enable_export') == '1',
+    ]);
+
+    // Préparer les données du QR code
     $qrData = [
-        'session_id' => $sessionId,
-        'titre' => $request->titre,
-        'date_debut' => $request->date_debut,
-        'date_fin' => $request->date_fin,
-        'description' => $request->description,
-        'enable_export' => $request->input('enable_export') == '1', // Modifié ici
+        'session_id'   => $sessionId,
+        'titre'        => $request->titre,
+        'date_debut'   => $request->date_debut,
+        'date_fin'     => $request->date_fin,
+        'description'  => $request->description,
+        'enable_export'=> $session->enable_export,
         'generated_at' => now()->toIso8601String(),
     ];
-        
-        // Convertir les données en JSON pour les inclure dans le QR code
-        $qrDataJson = json_encode($qrData);
-        
-        // Générer le QR code
-        $qrCode = QrCode::format('png')
-                         ->size(300)
-                         ->errorCorrection('H')
-                         ->generate($qrDataJson);
-        
-        // Créer un nom de fichier unique pour le QR code
-        $filename = 'qrcode_presence_' . $sessionId . '.png';
-        
-        // Sauvegarder le QR code dans le stockage
-        Storage::disk('public')->put('qrcodes/' . $filename, $qrCode);
-        
-        // Enregistrer les informations du QR code dans la base de données si nécessaire
-        // Cette partie dépendra de votre modèle de données
-        // ...
-        
-        return view('admin.presences.qrcode-result', [
-            'filename' => $filename,
-            'titre' => $request->titre,
-            'date_debut' => $request->date_debut,
-            'date_fin' => $request->date_fin,
-            'description' => $request->description,
-            'session_id' => $sessionId,
-        ]);
-    }
+
+    // Convertir les données en JSON
+    $qrDataJson = json_encode($qrData);
+
+    // Générer le QR code
+    $qrCode = QrCode::format('png')
+                    ->size(300)
+                    ->errorCorrection('H')
+                    ->generate($qrDataJson);
+
+    // Sauvegarder le fichier QR code
+    $filename = 'qrcode_presence_' . $sessionId . '.png';
+    Storage::disk('public')->put('qrcodes/' . $filename, $qrCode);
+
+    // Afficher la vue avec les infos
+    return view('admin.presences.qrcode-result', [
+        'filename'     => $filename,
+        'titre'        => $request->titre,
+        'date_debut'   => $request->date_debut,
+        'date_fin'     => $request->date_fin,
+        'description'  => $request->description,
+        'session_id'   => $sessionId,
+    ]);
+}
 
     /**
      * Permet de télécharger un QR code généré

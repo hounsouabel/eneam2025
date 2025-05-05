@@ -4,36 +4,44 @@ namespace Database\Seeders;
 
 use App\Models\Presence;
 use App\Models\User;
-use App\Models\Cours;
+use App\Models\Cour;
+use App\Models\SessionPresence;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 
 class PresenceSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Récupérer quelques étudiants avec un matricule (rôle "etudiant" implicite ici)
-        $etudiants = User::whereNotNull('matricule')->take(5)->get();
-        $cours = Cours::take(3)->get();
+        $etudiants = User::pluck('id')->toArray();
+        $cours = Cour::pluck('id')->toArray();
+        $sessions = SessionPresence::pluck('session_id')->toArray();
 
-        foreach ($etudiants as $etudiant) {
-            foreach ($cours as $coursItem) {
+        if (empty($etudiants) || empty($cours) || empty($sessions)) {
+            $this->command->warn("Aucune donnée dans users, cours ou session_presences !");
+            return;
+        }
+
+        foreach ($sessions as $session_id) {
+            // Simuler entre 10 et 30 présences par session
+            $nombre_presences = rand(10, 30);
+
+            for ($i = 0; $i < $nombre_presences; $i++) {
                 Presence::create([
-                    'etudiant_id' => $etudiant->id,
-                    'cours_id' => $coursItem->id,
-                    'session_id' => 'session_' . Str::random(8),
-                    'date_presence' => Carbon::now()->subDays(rand(0, 10)),
-                    'status' => rand(0, 1) ? 'présent' : 'absent',
-                    'qr_code' => Str::random(10),
-                    'localisation' => 'ENEAM, Salle B' . rand(1, 5),
-                    'valide' => rand(0, 1),
-                    'created_by' => 1,
+                    'etudiant_id' => $etudiants[array_rand($etudiants)],
+                    'cours_id'     => $cours[array_rand($cours)],
+                    'date_presence' => Carbon::now()->subDays(rand(1, 30)),
+                    'status'       => ['present', 'absent', 'retard'][rand(0, 2)],
+                    'qr_code'      => fake()->uuid,
+                    'localisation' => fake()->latitude . ',' . fake()->longitude,
+                    'valide'       => rand(0, 1),
+                    'created_by'   => null,
+                    'updated_by'   => null,
+                    'deleted_by'   => null,
                 ]);
             }
         }
+
+        $this->command->info("Présences générées avec succès !");
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuiviPresences;
 use App\Http\Controllers\Controller;
 use App\Models\Presence;
 use App\Models\SessionQrCode;
+use App\Models\SessionPresence;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -14,29 +15,25 @@ class SessionQrCodeController extends Controller
     /**
      * Affiche la liste des sessions QR Code générées
      */
-    public function index(Request $request)
-    {
-        // Récupérer les sessions QR Code depuis la base de données
-        // On utilise une requête brute pour récupérer les sessions uniques depuis les présences
-        $query = DB::table('presences')
-            ->select('session_id', DB::raw('MIN(date_presence) as date_debut'), DB::raw('MAX(date_presence) as date_fin'), 
-                    DB::raw('COUNT(*) as total_presences'))
-            ->whereNotNull('session_id')
-            ->groupBy('session_id');
-            
-        // Filtrage par date si spécifié
-        if ($request->has('date_debut') && !empty($request->date_debut)) {
-            $query->where('date_presence', '>=', Carbon::parse($request->date_debut)->startOfDay());
-        }
-        
-        if ($request->has('date_fin') && !empty($request->date_fin)) {
-            $query->where('date_presence', '<=', Carbon::parse($request->date_fin)->endOfDay());
-        }
-        
-        $sessions = $query->orderBy('date_debut', 'desc')->paginate(15);
-        
-        return view('admin.presences.sessions.index', compact('sessions'));
+    
+
+public function index(Request $request)
+{
+    $query = SessionPresence::withCount('presences');
+
+    if ($request->filled('date_debut')) {
+        $query->whereDate('date_debut', '>=', $request->date_debut);
     }
+
+    if ($request->filled('date_fin')) {
+        $query->whereDate('date_fin', '<=', $request->date_fin);
+    }
+
+    $sessions = $query->latest()->paginate(10);
+
+    return view('admin.presences.sessions.index', compact('sessions'));
+}
+
     
     /**
      * Affiche les détails d'une session QR Code

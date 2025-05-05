@@ -81,12 +81,8 @@
                                 <h5 class="card-title mb-0">Export des données</h5>
                             </div>
                             <div class="card-body">
-                                <p>Pour exporter les données de présence liées à ce QR Code, utilisez le lien ci-dessous:</p>
-                                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
-                                    <a href="{{ route('qrCode.exportPresencesCSV', ['session_id' => $session_id]) }}" class="btn btn-success">
-                                        <i class="ri-file-excel-2-line me-1"></i> Exporter les présences (CSV)
-                                    </a>
-                                    <a href="{{ route('presences.index') }}" class="btn btn-light">
+
+                                    <a href="{{ route('sessions.index') }}" class="btn btn-light">
                                         <i class="ri-arrow-left-line me-1"></i> Retour à la liste
                                     </a>
                                 </div>
