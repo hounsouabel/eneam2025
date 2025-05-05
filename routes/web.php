@@ -4,6 +4,7 @@ use App\Http\Controllers\WEB\CorbeilleController;
 use App\Http\Controllers\WEB\CycleController;
 use App\Http\Controllers\WEB\DepartementController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
+use App\Http\Controllers\GestionReclamations\QuittanceController;
 use App\Http\Controllers\WEB\SalleController;
 use App\Http\Controllers\WEB\FiliereController;
 use App\Http\Controllers\Web\PresenceController;
@@ -38,6 +39,18 @@ Route::prefix('admin')->group(function () {
     Route::resources([
         'filieres' => FiliereController::class,
     ]);
+
+    Route::resource('quittances', QuittanceController::class);
+
+    Route::get('quittances/file/{file}', function ($file) {
+    $path = storage_path('app/public/' . $file);
+
+    if (!file_exists($path)) {
+        abort(404);
+    }
+
+    return response()->file($path);
+})->name('quittances.file')->middleware('signed');
     
     // Présences
     Route::resource('presences', PresenceController::class);

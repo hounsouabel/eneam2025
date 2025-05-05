@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\GestionReclamations;
 
-use App\Models\Quittance;
+use Illuminate\Support\Facades\URL;
+use App\Models\gestion_reclamation\Quittance;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use thiagoalessio\TesseractOCR\TesseractOCR;
@@ -16,56 +18,56 @@ class QuittanceController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048', // Fichier requis
-        ]);
-
-        // Enregistrer le fichier
-        $filePath = $request->file('file')->store('quittances', 'public');
-
-        // Créer une quittance
-        $quittance = Quittance::create([
-            'file_path' => $filePath,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'data' => $quittance,
-            'message' => 'Quittance importée avec succès.',
-        ], 201);
-    }
-
-    /**
-     * Lister toutes les quittances.
-     *
-     * @return \Illuminate\Http\JsonResponse
-     */
+    
     public function index()
     {
         $quittances = Quittance::all();
-
-        return response()->json([
-            'success' => true,
-            'data' => $quittances,
-        ]);
+        return view('app.quittances.index', compact('quittances'));
     }
 
-    /**
-     * Afficher une quittance spécifique.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function show($id)
+    public function create()
+    {
+        return view('app.quittances.create');
+    }
+
+    public function store(Request $request)
+{
+    $validated = $request->validate([
+        'file' => 'required|file|mimes:pdf|max:2048', // Valider que le fichier est un PDF
+    ]);
+
+    // Stocker le fichier dans le dossier storage/app/public/quittances
+    $filePath = $request->file('file')->store('quittances', 'public');
+
+    // Créer une nouvelle quittance dans la base de données
+    Quittance::create([
+        'file_path' => $filePath,
+    ]);
+
+    return redirect()->route('quittances.index')->with('success', 'Quittance importée avec succès.');
+}
+
+public function show($id)
+{
+    $quittance = Quittance::findOrFail($id);
+
+    // Générer une URL signée pour sécuriser l'accès au fichier
+    $fileUrl = URL::temporarySignedRoute(
+        'quittances.file', now()->addMinutes(30), ['file' => $quittance->file_path]
+    );
+
+    // Passer $fileUrl à la vue
+    return view('app.quittances.show', compact('quittance', 'fileUrl'));
+}
+
+
+    public function destroy($id)
     {
         $quittance = Quittance::findOrFail($id);
+        Storage::disk('public')->delete($quittance->file_path);
+        $quittance->delete();
 
-        return response()->json([
-            'success' => true,
-            'data' => $quittance,
-        ]);
+        return redirect()->route('quittances.index')->with('success', 'Quittance supprimée avec succès.');
     }
 
     /**
@@ -132,25 +134,5 @@ class QuittanceController extends Controller
         ]);
     }
 
-    /**
-     * Supprimer une quittance.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function destroy($id)
-    {
-        $quittance = Quittance::findOrFail($id);
-
-        // Supprimer le fichier du stockage
-        Storage::disk('public')->delete($quittance->file_path);
-
-        // Supprimer la quittance
-        $quittance->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Quittance supprimée avec succès.',
-        ]);
-    }
+    
 }

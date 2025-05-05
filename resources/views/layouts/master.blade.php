@@ -265,6 +265,10 @@
                                     <a href="{{ route('formulaires.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Formulaires</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('quittances.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Quittances</a>
+                                </li>
                             </ul>
                         </div>
                     </li>
