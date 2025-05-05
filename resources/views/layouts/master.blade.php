@@ -277,6 +277,32 @@
                     </li>
 
                     <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarPresences" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarPresences">
+                            <i class="ri-group-line"></i> <span data-key="t-presences">Gestion de suivi des présences</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarPresences">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('presences.index') }}" class="nav-link" data-key="t-liste-presences">
+                                        Liste des présences
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('qrCode.form') }}" class="nav-link" data-key="t-liste-presences">
+                                        Générer Qr Code
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('sessions.index') }}" class="nav-link" data-key="t-liste-presences">
+                                        Sessions QR Code
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
                         <a class="nav-link menu-link" href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
                            aria-expanded="false" aria-controls="sidebarEvaluationEnseignement">
                             <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des enseignements</span>
@@ -290,7 +316,7 @@
                             </ul>
                         </div>
                     </li>
-
+                    
                     <li class="nav-item">
                         <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
                            aria-expanded="false" aria-controls="sidebarGestionDeliberation">

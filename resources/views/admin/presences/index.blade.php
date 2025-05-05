@@ -1,30 +1,31 @@
 @extends('layouts.master')
 
 @section('title')
-    Gestion des présences
+    Gestion de suivi des présences 
 @endsection
 
 @section('css')
-    <link href="https://cdn.datatables.net/v/bs5/jq-3.7.0/jszip-3.10.1/dt-2.1.8/b-3.1.2/b-colvis-3.1.2/b-html5-3.1.2/b-print-3.1.2/r-3.0.3/sb-1.8.1/sp-2.3.3/sl-2.1.0/datatables.min.css" rel="stylesheet">
+    <link
+        href="https://cdn.datatables.net/v/bs5/jq-3.7.0/jszip-3.10.1/dt-2.1.8/b-3.1.2/b-colvis-3.1.2/b-html5-3.1.2/b-print-3.1.2/r-3.0.3/sb-1.8.1/sp-2.3.3/sl-2.1.0/datatables.min.css"
+        rel="stylesheet">
     <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet" type="text/css" />
 @endsection
 
 @section('content')
-
-@component('components.breadcrumb')
-    @slot('title')
-        {{ $titlepage ?? "Gestion des présences" }}
-    @endslot
-    @slot('li_1')
-        {{ $title ?? "Présences" }}
-    @endslot
-    @slot('route')
-        {{ route('presences.index') }}
-    @endslot
-    @slot('subtitle')
-        {{ $titlepage ?? "Liste" }}
-    @endslot
-@endcomponent
+    @component('components.breadcrumb')
+        @slot('title')
+            {{ $titlepage ?? "Gestion de suivi des présences" }}
+        @endslot
+        @slot('li_1')
+            {{ $title ?? 'Présences' }}
+        @endslot
+        @slot('route')
+            {{ route('presences.index') }}
+        @endslot
+        @slot('subtitle')
+            {{ $titlepage ?? 'Liste' }}
+        @endslot
+    @endcomponent
 
 <div class="row">
     <div class="col-lg-12">
