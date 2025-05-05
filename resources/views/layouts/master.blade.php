@@ -158,20 +158,6 @@
                 </ul>
             </li>
             <li>
-                <a href=""
-                   class="nav-link menu-link {{ (request()->is('*cours*')) ? 'activeshow' : '' }}">
-                    <i class="mdi mdi-clock-outline"></i>
-                    <span data-key="t-dashboards">Cours</span>
-                </a>
-            </li>
-            <li>
-                <a href=""
-                   class="nav-link menu-link {{ (request()->is('*presence*')) ? 'activeshow' : '' }}">
-                    <i class="mdi mdi-clock-outline"></i>
-                    <span data-key="t-dashboards">Gestion des présences</span>
-                </a>
-            </li>
-            <li>
                 <a href="#" class="nav-link menu-link {{ (request()->is('*rapports*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-printer-outline"></i>
                     <span data-key="t-dashboards">Rapports</span>
@@ -251,6 +237,10 @@
                                 <li class="nav-item">
                                     <a href="{{ route('classes.index') }}" class="nav-link"
                                        data-key="t-sweet-alerts">Classes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('cours.index') }}" class="nav-link"
+                                       data-key="t-sweet-alerts">Cours</a>
                                 </li>
                                 <li class="nav-item">
                                     <a href="{{route('salles.index')}}" class="nav-link"
