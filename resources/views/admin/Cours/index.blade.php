@@ -65,14 +65,20 @@
                                         <td>{{ $cour->credit }}</td>
                                         <td>{{ $cour->ecue1 }}</td>
                                         <td>{{ $cour->ecue2 }}</td>
-                                        <td><a href="{{ route('cours.show', $cour) }}" class="btn btn-info btn-sm">Voir</a>
-                                            <a href="{{ route('cours.edit', $cour) }}" class="btn btn-warning btn-sm">Modifier</a>
-                                            <form action="{{ route('cours.destroy', $cour) }}" method="POST" class="d-inline"
-                                                onsubmit="return confirm('Confirmer la suppression ?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-danger btn-sm">Supprimer</button>
-                                            </form>
+                                        <td>
+                                            <div class="btn-group rounded-0" role="group">
+                                                <div style="margin-right: 5px;">
+                                                    <a href="{{ route('cours.edit', $cour) }}"
+                                                        class="btn rounded-0 btn-sm btn-warning" title="Modifier">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                </div>
+                                                <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
+                                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                    data-id="{{ $cour->id }}">
+                                                    <i class="ri-delete-bin-2-line"></i>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -82,7 +88,29 @@
             </div>
         </div>
     </div>
-
+    <!-- Modal de confirmation -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="deleteForm" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmer la suppression</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        Voulez-vous vraiment supprimer ce cours ?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @section('script')
@@ -100,4 +128,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 
     <script src="{{ URL::asset('assets/js/pages/datatables.init.js') }}"></script>
+
+    <!-- Script pour gérer la suppression avec modal -->
+    <script>
+        $(document).ready(function () {
+            $('#confirmDeleteModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget); // Button qui a déclenché le modal
+                var id = button.data('id'); // Récupérer l'id depuis data-id
+
+                // Modifier l'action du formulaire pour pointer sur la bonne route
+                var form = $('#deleteForm');
+                form.attr('action', '/admin/cours/' + id); // adapte l'URL ici si besoin
+            });
+        });
+    </script>
 @endsection

@@ -27,10 +27,10 @@ class CoursController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'classe_id' => 'required|integer',
-            'semestre' => 'required|integer',
-            'ue_id' => 'required|integer',
-            'credit' => 'required|integer',
+            'classe_id' => 'integer',
+            'semestre' => 'integer',
+            'ue_id' => 'integer',
+            'credit' => 'integer',
             'code_ue' => 'nullable|string',
             'code_ecue1' => 'nullable|string',
             'ecue1' => 'nullable|integer',
@@ -43,7 +43,7 @@ class CoursController extends Controller
         ]);
 
         Cour::create($data);
-        return redirect()->route('Admin.Cours.index')->with('success', 'Cours créé avec succès');
+        return redirect()->route('cours.index')->with('success', 'Cours créé avec succès');
     }
 
     public function show(Cour $cour)
@@ -56,16 +56,16 @@ class CoursController extends Controller
         $classes = Classe::all();
         $ecues = Ecue::all();
         $ues = Ue::all();
-        return view('Cours.edit', compact('cour', 'classes', 'ecues', 'ues'));
+        return view('Admin.cours.edit', compact('cour', 'classes', 'ecues', 'ues'));
     }
 
     public function update(Request $request, Cour $cour)
     {
         $data = $request->validate([
-            'classe_id' => 'required|integer',
-            'semestre' => 'required|integer',
-            'ue_id' => 'required|integer',
-            'credit' => 'required|integer',
+            'classe_id' => 'integer',
+            'semestre' => 'integer',
+            'ue_id' => 'integer',
+            'credit' => 'integer',
             'code_ue' => 'nullable|string',
             'code_ecue1' => 'nullable|string',
             'ecue1' => 'nullable|integer',
@@ -78,12 +78,12 @@ class CoursController extends Controller
         ]);
 
         $cour->update($data);
-        return redirect()->route('Admin.Cours.index')->with('success', 'Cours mis à jour avec succès');
+        return redirect()->route('cours.index')->with('success', 'Cours mis à jour avec succès');
     }
 
     public function destroy(Cour $cour)
     {
         $cour->delete();
-        return redirect()->route('Admin.Cours.index')->with('success', 'Cours supprimé avec succès');
+        return redirect()->route('cours.index')->with('success', 'Cours supprimé avec succès');
     }
 }
