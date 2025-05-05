@@ -63,7 +63,8 @@
                     <div data-toggle="tooltip" data-placement="top"
                          class="d-flex  text-left justify-items-start align-items-center">
                         <h3 class="mb-0 " style="font-weight: bold; font-size: 20px; text-transform: uppercase">
-                            Ecole Nationale d'Economie Appliquée et de Management (ENEAM)
+                            ENEAM
+
                         </h3>
                     </div>
                     <form class="app-search d-none d-md-block">
@@ -100,7 +101,7 @@
                                          alt="Header Avatar">
                                     <span class="text-start ms-xl-2">
                                         <span
-                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ?  Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
+                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ?  Auth::user()->prenom . " " . Auth::user()->nom : "Victoire HOUNKPATIN" }}</span>
                                         <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">{{ Auth::user()?->getRoleByName(Auth::user()->getRoleNames()[0])->display_name }}</span>
                                     </span>
                                 </span>
@@ -210,7 +211,7 @@
                     <li class="menu-title"><span data-key="t-menu">Menu</span></li>
                     <li class="nav-item">
                         <a class="nav-link menu-link @if (Route::is('dashboard')) active @endif"
-                           href="">
+                           href="{{route('dashboard')}}">
                             <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
                         </a>
                     </li>

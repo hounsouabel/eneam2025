@@ -23,7 +23,7 @@ Route::prefix('admin')->group(function () {
 
     Route::get('/', function () {
         return view('app.index');
-    });
+    })->name('dashboard');
 
     Route::resources([
         'departements' => DepartementController::class,
