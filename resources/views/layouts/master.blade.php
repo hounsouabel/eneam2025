@@ -252,11 +252,11 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarPersonnel" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarPersonnel">
+                        <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarReclamation">
                             <i class="mdi mdi-layers-triple-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
                         </a>
-                        <div class="collapse menu-dropdown" id="sidebarPersonnel">
+                        <div class="collapse menu-dropdown" id="sidebarReclamation">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
                                     <a href="{{ route('formulaires.index') }}" class="nav-link"
@@ -310,7 +310,7 @@
                     <li class="nav-item">
                         <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
                            aria-expanded="false" aria-controls="sidebarGestionDeliberation">
-                            <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
+                            <i class="mdi mdi-television-guide"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
                         </a>
                         <div class="collapse menu-dropdown" id="sidebarGestionDeliberation">
                             <ul class="nav nav-sm flex-column">

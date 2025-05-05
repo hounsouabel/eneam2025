@@ -47,7 +47,7 @@
                                             Titre de l'évaluation <span class="text-danger">*</span>
                                         </label>
                                         <input type="text" name="titre"
-                                            value="hey yall"
+                                            value=""
                                             class="form-control @error('titre') is-invalid @enderror" id="titre"
                                             placeholder="Entrez le titre de l'évaluation">
                                         @error('titre')
