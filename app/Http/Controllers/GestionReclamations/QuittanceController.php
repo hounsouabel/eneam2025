@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\GestionReclamations;
 
+<<<<<<< HEAD
 use Illuminate\Support\Facades\URL;
 use App\Models\gestion_reclamation\Quittance;
 use App\Http\Controllers\Controller;
+=======
+use App\Http\Controllers\Controller;
+use App\Models\Quittance;
+>>>>>>> fd23227a3f61ccaabcf0f12d45e4314e8c5d2ae7
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use thiagoalessio\TesseractOCR\TesseractOCR;

@@ -37,6 +37,7 @@ class Presence extends Model
 
     protected $fillable = [
         'user_id',
+        'session_id',
         'cour_id',
         'date_presence',
         'est_validee',
