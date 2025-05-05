@@ -62,7 +62,7 @@
             <span class="text-danger">*</span>
         </label>
 
-        <select name="cycle_id" id="cycle" class="form-control w-100" data-choices data-choices-search-false>
+        <select name="cycle_id" id="cycle" class="form-control @error('cycle_id') is-invalid @enderror" data-choices data-choices-search-false>
             @foreach ($cycles as $cycle)
                 <option @selected(old('cycle_id', $classe->cycle_id ?? null) === $cycle->id)
                     value="{{ $cycle->id }}">{{ $cycle->nom }}</option>
@@ -80,7 +80,7 @@
             <span class="text-danger">*</span>
         </label>
 
-        <select name="filiere_id" id="filiere" class="form-control w-100" data-choices data-choices-search-false>
+        <select name="filiere_id" id="filiere" class="form-control @error('filiere_id') is-invalid @enderror w-100" data-choices data-choices-search-true>
             @foreach ($filieres as $filiere)
                 <option @selected(old('filiere_id', $classe->filiere_id ?? null) === $filiere->id)
                     value="{{ $filiere->id }}">{{ $filiere->nom }}</option>

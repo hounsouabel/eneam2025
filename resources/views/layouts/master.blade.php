@@ -159,6 +159,13 @@
             </li>
             <li>
                 <a href=""
+                   class="nav-link menu-link {{ (request()->is('*cours*')) ? 'activeshow' : '' }}">
+                    <i class="mdi mdi-clock-outline"></i>
+                    <span data-key="t-dashboards">Cours</span>
+                </a>
+            </li>
+            <li>
+                <a href=""
                    class="nav-link menu-link {{ (request()->is('*presence*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-clock-outline"></i>
                     <span data-key="t-dashboards">Gestion des présences</span>
@@ -264,6 +271,36 @@
                                 <li class="nav-item">
                                     <a href="{{ route('formulaires.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Formulaires</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarEvaluationEnseignement">
+                            <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des enseignements</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarEvaluationEnseignement">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('evaluations.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Evaluations</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarGestionDeliberation">
+                            <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionDeliberation">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('deliberations.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Délibérations</a>
                                 </li>
                             </ul>
                         </div>

@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\BanqueController;
 use App\Http\Controllers\ClasseController;
-use App\Http\Controllers\CommentaireController;
 use App\Http\Controllers\CoursController;
 use App\Http\Controllers\CycleController;
 use App\Http\Controllers\DepartementController;
@@ -22,8 +21,9 @@ use App\Http\Controllers\GestionMemoires\ProjetController;
 use App\Http\Controllers\GestionMemoires\StageController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\ReclamationController;
-use App\Http\Controllers\HistoriqueController;
-use App\Http\Controllers\QuittanceController;
+use App\Http\Controllers\GestionReclamations\CommentaireController;
+use App\Http\Controllers\GestionReclamations\HistoriqueController;
+use App\Http\Controllers\GestionReclamations\QuittanceController;
 use App\Http\Controllers\SuiviPresences\CourController;
 use App\Http\Controllers\SuiviPresences\PresenceController;
 use App\Http\Controllers\UniversiteController;
@@ -167,7 +167,7 @@ Route::prefix('/evaluation-enseignements')->group(function () {
 
     // Soumission
     Route::get('/soumissions/from/{etudiantId}', [SoumissionController::class, 'index'])->name('soumissions.index');
-    Route::get('/soumissions/for/{formulaireId}', [SoumissionController::class, 'forFormulaire'])->name('soumissions.forFormulaire');
+    Route::get('/soumissions/for/{evaluationId}', [SoumissionController::class, 'forFormulaire'])->name('soumissions.forFormulaire');
     Route::get('/soumissions/{id}', [SoumissionController::class, 'show'])->name('soumissions.show');
     Route::post('/soumissions/add', [SoumissionController::class, 'store'])->name('soumissons.store');
     Route::delete('/soumissions/{id}/{etudiantId}', [SoumissionController::class, 'destroy'])->name('soumisions.delete');

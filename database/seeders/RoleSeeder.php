@@ -66,6 +66,7 @@ class RoleSeeder extends Seeder
                 'name' => 'Enseignant',
                 'guard_name' => 'web',
             ],
+            
            
         ];
 
