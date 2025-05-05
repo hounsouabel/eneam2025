@@ -13,6 +13,9 @@ use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
+use App\Http\Controllers\WEB\ParametreController;
+use App\Http\Controllers\WEB\RoleController;
+use App\Http\Controllers\WEB\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -54,6 +57,19 @@ Route::prefix('admin')->group(function () {
         'cours' => CoursController::class,
     ]);
 
+    Route::resources([
+        'parametres' => ParametreController::class,
+    ]);
+
+    Route::resources([
+        'users' => UserController::class,
+    ]);
+
+    Route::resources([
+        'roles' => RoleController::class,
+    ]);
+
+
     // Routes pour la gestion des QR Codes
     Route::get('qr-code/form', [QrCodeController::class, 'form'])->name('qrCode.form');
     Route::post('qr-code/generer', [QrCodeController::class, 'generer'])->name('qrCode.generer');
@@ -66,6 +82,7 @@ Route::prefix('admin')->group(function () {
     Route::delete('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'destroy'])->name('sessions.destroy');
     // Route pour l'export CSV des présences (à partir de la vue index)
     Route::get('presences/exportCSV', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
+
     // Routes n'utilisant pas ressource
     Route::prefix('corbeille')->name('corbeille.')->group(function () {
         Route::get('{modelName}', [CorbeilleController::class, 'index'])->name('index');
@@ -85,5 +102,4 @@ Route::prefix('admin')->group(function () {
         Route::get('/{deliberation}/download', [DeliberationController::class, 'downloadDocument'])->name('download');
         Route::put('/{deliberation}/publish', [DeliberationController::class, 'publish'])->name('publish');
     });
-
 });
