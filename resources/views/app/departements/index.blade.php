@@ -165,7 +165,7 @@ integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="ano
                                 <td>
                                     <div class="btn-group rounded-0" role="group">
                                         <div style="margin-right: 5px;">
-                                            <a href="{{ route('departements.edit', $departement->id) }}"
+                                            <a href="{{ route('departements.edit', encryptid($departement->id)) }}"
                                                class="btn rounded-0 btn-sm btn-warning" title="Modifier">
                                                 <i class="mdi mdi-pencil"></i>
                                             </a>

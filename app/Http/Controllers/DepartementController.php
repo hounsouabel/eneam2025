@@ -69,6 +69,8 @@ class DepartementController extends Controller
      */
     public function edit($id)
     {
+        $id = $id ? decryptid($id) : $id;
+        if (!$id) return redirect()->route('departements.index');
         $departement = Departement::findOrFail($id);
         $titlepage = "Modifier le département";
         $title = "Départements";
