@@ -34,7 +34,7 @@
                 {{-- Formulaire d'importation --}}
                 <form id="quittance-form" action="{{ route('quittances.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    @include('app.quittances.form')
+                    @include('admin.quittances.form')
                 </form>
 
             </div>

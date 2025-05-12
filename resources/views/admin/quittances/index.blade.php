@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('title')
-    Gestion des formulaires
+    Gestion des quittances
 @endsection
 
 @section('css')
@@ -13,13 +13,13 @@
 
 @component('components.breadcrumb')
     @slot('title')
-        {{ $titlepage ?? "Gestion des formulaires" }}
+        {{ $titlepage ?? "Gestion des quittances" }}
     @endslot
     @slot('li_1')
-        {{ $title ?? "formulaires" }}
+        {{ $title ?? "Quittances" }}
     @endslot
     @slot('route')
-        {{ route('formulaires.index') }}
+        {{ route('quittances.index') }}
     @endslot
     @slot('subtitle')
         {{ $titlepage ?? "Liste" }}
@@ -32,11 +32,11 @@
         <div class="card">
             <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                 <div class="card-title mb-0">
-                    Liste des formulaires
+                    Liste des quittances
                 </div>
                 <div class="">
-                    <a href="{{ route('formulaires.create') }}" class="btn btn-secondary">
-                        Créer un formulaire
+                    <a href="{{ route('quittances.create') }}" class="btn btn-secondary">
+                        Importer une quittance
                     </a>
                 </div>
             </div>
@@ -45,56 +45,48 @@
                        style="width:100%;">
                     <thead>
                         <tr>
-                            <th>Nom</th>
-                            <th>Prénom</th>
-                            <th>Matricule</th>
-                            <th>Classe</th>
-                            <th>Année académique</th>
-                            <th>Date de délibération</th>
-                            <th>Date de la demande</th>
-                            <th>Type de réclamation</th>
-                            <th>Matière</th>
-                            <th>Problème</th>
-                            <th>Décision du jury</th>
-                            <th>Semestre concerné</th>
-                            <th width="20px">Actions</th>
+                            <th>#</th>
+                            <th>Nom du fichier</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($formulaires as $formulaire)
+                        @forelse($quittances as $quittance)
                             <tr>
-                                <td>{{ $formulaire->nom }}</td>
-                                <td>{{ $formulaire->prenom }}</td>
-                                <td>{{ $formulaire->matricule }}</td>
-                                <td>{{ $formulaire->classe }}</td>
-                                <td>{{ $formulaire->annee }}</td>
-                                <td>{{ $formulaire->date_delibaration }}</td>
-                                <td>{{ $formulaire->date_demande }}</td>
-                                <td>{{ $formulaire->type_reclamation }}</td>
-                                <td>{{ $formulaire->matiere }}</td>
-                                <td>{{ $formulaire->probleme }}</td>
-                                <td>{{ $formulaire->decision_jury }}</td>
-                                <td>{{ $formulaire->semestre_concerne }}</td>
+                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ basename($quittance->file_path) }}</td>
                                 <td>
-                                    <div class="btn-group rounded-0" role="group">
+                                    <div class="btn-group rounded-0" role="group" >
                                         <div style="margin-right: 5px;">
-                                            <a href="{{ route('formulaires.edit', $formulaire->id) }}"
-                                               class="btn rounded-0 btn-sm btn-warning" title="Modifier">
-                                                <i class="mdi mdi-pencil"></i>
-                                            </a>
-                                        </div>
-                                        <button type="button"
-                                                class="btn rounded-0 btn-sm btn-danger"
-                                                title="Supprimer"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $formulaire->id }}">
+                                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#viewQuittanceModal" data-url="{{ asset('storage/' . $quittance->file_path) }}">
+                                            Voir
+                                        </button>
+                                        <div class="modal fade" id="viewQuittanceModal" tabindex="-1" aria-labelledby="viewQuittanceModalLabel" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="viewQuittanceModalLabel">Visualisation de la quittance</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <iframe id="quittanceIframe" style="width: 100%; height: 600px;" frameborder="0"></iframe>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>                                       
+                                        <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
+                                            data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                            data-id="{{ $quittance->id }}">
                                             <i class="ri-delete-bin-2-line"></i>
                                         </button>
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="3" class="text-center">Aucune quittance importée.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -115,7 +107,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
         </div>
         <div class="modal-body">
-          Voulez-vous vraiment supprimer ce formulaire ?
+          Voulez-vous vraiment supprimer cette quittance ?
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
@@ -125,7 +117,6 @@
     </div>
   </div>
 </div>
-
 @endsection
 
 @section('script')
@@ -144,17 +135,32 @@
 
 <script src="{{ URL::asset('assets/js/pages/datatables.init.js') }}"></script>
 
-<!-- Script pour gérer la suppression avec modal -->
 <script>
 $(document).ready(function() {
     $('#confirmDeleteModal').on('show.bs.modal', function (event) {
         var button = $(event.relatedTarget); // Button qui a déclenché le modal
         var id = button.data('id'); // Récupérer l'id depuis data-id
 
-        // Modifier l'action du formulaire pour pointer sur la bonne route
+        // Modifier l'action du quittance pour pointer sur la bonne route
         var form = $('#deleteForm');
-        form.attr('action', '/admin/formulaires/' + id); // adapte l'URL ici si besoin
+        form.attr('action', '/admin/quittances/' + id); // adapte l'URL ici si besoin
     });
 });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const viewModal = document.getElementById('viewQuittanceModal');
+        viewModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const url = button.getAttribute('data-url');
+            const iframe = document.getElementById('quittanceIframe');
+            iframe.src = url;
+        });
+
+        viewModal.addEventListener('hidden.bs.modal', function () {
+            const iframe = document.getElementById('quittanceIframe');
+            iframe.src = ''; // Réinitialiser l'iframe
+        });
+    });
 </script>
 @endsection

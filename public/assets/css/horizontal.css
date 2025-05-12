@@ -196,17 +196,17 @@
     position: relative;
   }
   
-  .radio-option input[type="radio"] {
+  .radio-option input[type="checkbox"] {
     position: absolute;
     opacity: 0;
   }
   
-  .radio-option input[type="radio"]:checked + .radio-custom {
+  .radio-option input[type="checkbox"]:checked + .radio-custom {
     border-color: #3498db;
     background-color: #3498db;
   }
   
-  .radio-option input[type="radio"]:checked + .radio-custom::after {
+  .radio-option input[type="checkbox"]:checked + .radio-custom::after {
     content: '';
     position: absolute;
     top: 50%;

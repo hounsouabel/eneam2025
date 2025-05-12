@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('title')
-    Gestion des quittances
+    Gestion des formulaires
 @endsection
 
 @section('css')
@@ -13,13 +13,13 @@
 
 @component('components.breadcrumb')
     @slot('title')
-        {{ $titlepage ?? "Gestion des quittances" }}
+        {{ $titlepage ?? "Gestion des formulaires" }}
     @endslot
     @slot('li_1')
-        {{ $title ?? "Quittances" }}
+        {{ $title ?? "formulaires" }}
     @endslot
     @slot('route')
-        {{ route('quittances.index') }}
+        {{ route('formulaires.index') }}
     @endslot
     @slot('subtitle')
         {{ $titlepage ?? "Liste" }}
@@ -32,11 +32,11 @@
         <div class="card">
             <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                 <div class="card-title mb-0">
-                    Liste des quittances
+                    Liste des formulaires
                 </div>
                 <div class="">
-                    <a href="{{ route('quittances.create') }}" class="btn btn-secondary">
-                        Importer une quittance
+                    <a href="{{ route('formulaires.create') }}" class="btn btn-secondary">
+                        Créer un formulaire
                     </a>
                 </div>
             </div>
@@ -45,28 +45,60 @@
                        style="width:100%;">
                     <thead>
                         <tr>
-                            <th>Chemin du fichier</th>
-                            <th>Action</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Matricule</th>
+                            <th>Classe</th>
+                            <th>Année académique</th>
+                            <th>Date de délibération</th>
+                            <th>Date de la demande</th>
+                            <th>Type de réclamation</th>
+                            <th>Matière</th>
+                            <th>Problème</th>
+                            <th>Décision du jury</th>
+                            <th>Semestre concerné</th>
+                            <th width="20px">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($quittances as $quittance)
+                        @foreach($formulaires as $formulaire)
                             <tr>
-                                <td>{{ $quittance->file_path }}</td>
+                                <td>{{ $formulaire->nom }}</td>
+                                <td>{{ $formulaire->prenom }}</td>
+                                <td>{{ $formulaire->matricule }}</td>
+                                <td>{{ $formulaire->classe }}</td>
+                                <td>{{ $formulaire->annee }}</td>
+                                <td>{{ $formulaire->date_delibaration }}</td>
+                                <td>{{ $formulaire->date_demande }}</td>
+                                <td>{{ $formulaire->type_reclamation }}</td>
+                                <td>{{ $formulaire->matiere }}</td>
+                                <td>{{ $formulaire->probleme }}</td>
+                                <td>{{ $formulaire->decision_jury }}</td>
+                                <td>{{ $formulaire->semestre_concerne }}</td>
                                 <td>
-                                    <div class="btn-group rounded-0" role="group" >
-                                        <div style="margin-right: 5px;">
-                                        <a href="{{ route('quittances.show', $quittance->id) }}" class="btn btn-primary btn-sm">
-                                            Lire le PDF
-                                         </a>
-                                        </div>
-                                        <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                            data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                            data-id="{{ $quittance->id }}">
-                                            <i class="ri-delete-bin-2-line"></i>
-                                        </button>
-                                    </div>
-                                </td>
+    <div class="btn-group rounded-0" role="group">
+        <div style="margin-right: 5px;">
+            <a href="{{ route('formulaires.show', $formulaire->id) }}"
+               class="btn rounded-0 btn-sm btn-info" title="Voir les détails">
+                <i class="mdi mdi-eye"></i>
+            </a>
+        </div>
+        <div style="margin-right: 5px;">
+            <a href="{{ route('formulaires.download', $formulaire->id) }}"
+               class="btn rounded-0 btn-sm btn-success" title="Télécharger en PDF">
+                <i class="mdi mdi-download"></i>
+            </a>
+        </div>
+        <button type="button"
+                class="btn rounded-0 btn-sm btn-danger"
+                title="Supprimer"
+                data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal"
+                data-id="{{ $formulaire->id }}">
+            <i class="ri-delete-bin-2-line"></i>
+        </button>
+    </div>
+</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -89,7 +121,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
         </div>
         <div class="modal-body">
-          Voulez-vous vraiment supprimer cette quittance ?
+          Voulez-vous vraiment supprimer ce formulaire ?
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
@@ -99,6 +131,7 @@
     </div>
   </div>
 </div>
+
 @endsection
 
 @section('script')
@@ -117,15 +150,16 @@
 
 <script src="{{ URL::asset('assets/js/pages/datatables.init.js') }}"></script>
 
+<!-- Script pour gérer la suppression avec modal -->
 <script>
 $(document).ready(function() {
     $('#confirmDeleteModal').on('show.bs.modal', function (event) {
         var button = $(event.relatedTarget); // Button qui a déclenché le modal
         var id = button.data('id'); // Récupérer l'id depuis data-id
 
-        // Modifier l'action du quittance pour pointer sur la bonne route
+        // Modifier l'action du formulaire pour pointer sur la bonne route
         var form = $('#deleteForm');
-        form.attr('action', '/admin/quittances/' + id); // adapte l'URL ici si besoin
+        form.attr('action', '/admin/formulaires/' + id); // adapte l'URL ici si besoin
     });
 });
 </script>

@@ -29,10 +29,7 @@ Route::prefix('admin')->group(function () {
     Route::resources([
         'departements' => DepartementController::class,
     ]);
-    Route::resources([
-        'formulaires' => FormulaireController::class,
-    ]);
-
+    
     Route::resources([
         'salles' => SalleController::class,
     ]);
@@ -48,19 +45,6 @@ Route::prefix('admin')->group(function () {
         'filieres' => FiliereController::class,
     ]);
 
-    Route::resource('quittances', QuittanceController::class);
-
-    Route::get('quittances/file/{file}', function ($file) {
-    $path = storage_path('app/public/' . $file);
-
-    if (!file_exists($path)) {
-        abort(404);
-    }
-
-    return response()->file($path);
-})->name('quittances.file')->middleware('signed');
-    
-    
     Route::resources([
         'presences' => PresenceController::class,
 
@@ -101,5 +85,19 @@ Route::prefix('admin')->group(function () {
         Route::get('/{deliberation}/download', [DeliberationController::class, 'downloadDocument'])->name('download');
         Route::put('/{deliberation}/publish', [DeliberationController::class, 'publish'])->name('publish');
     });
+
+    // Routes pour la gestion des réclamations
+    Route::resources(['formulaires' => FormulaireController::class,]);
+    Route::get('formulaires/{formulaire}/download', [FormulaireController::class, 'download'])->name('formulaires.download');
+    Route::resource('quittances', QuittanceController::class);
+    Route::get('quittances/file/{file}', function ($file) {
+        $path = storage_path('app/public/' . $file);
+        if (!file_exists($path)) {
+            abort(404);
+        }
+        return response()->file($path);
+    })->name('quittances.file')->middleware('signed');
+    Route::get('quittances/view/{id}', [QuittanceController::class, 'view'])->name('quittances.view');
+    
 
 });

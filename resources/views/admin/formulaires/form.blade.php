@@ -99,25 +99,55 @@
         </label>
         <div class="radio-options">
             <label class="radio-option">
-                <input type="radio" name="type_reclamation" value="Erreur matérielle de report de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Erreur matérielle de report de note' ? 'checked' : '' }}>
+                <input type="checkbox" name="type_reclamation" value="Erreur matérielle de report de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Erreur matérielle de report de note' ? 'checked' : '' }}>
                 <span class="radio-custom"></span>
-                <span class="radio-label">Erreur matérielle de report de note</span>
+                <span class="radio-label">L'effort fourni ne reflète pas la note obtenue</span>
             </label>
 
             <label class="radio-option">
-                <input type="radio" name="type_reclamation" value="Erreur de calcul de moyenne" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Erreur de calcul de moyenne' ? 'checked' : '' }}>
+                <input type="checkbox" name="type_reclamation" value="Erreur de calcul de moyenne" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Erreur de calcul de moyenne' ? 'checked' : '' }}>
                 <span class="radio-custom"></span>
-                <span class="radio-label">Erreur de calcul de moyenne</span>
+                <span class="radio-label">Ma note de TP n'a pas été prise en compte</span>
             </label>
 
             <label class="radio-option">
-                <input type="radio" name="type_reclamation" value="Absence de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Absence de note' ? 'checked' : '' }}>
+                <input type="checkbox" name="type_reclamation" value="Absence de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Absence de note' ? 'checked' : '' }}>
                 <span class="radio-custom"></span>
-                <span class="radio-label">Absence de note</span>
+                <span class="radio-label">Ma note de contrôle continu n'a pas été prise en compte</span>
             </label>
 
             <label class="radio-option">
-                <input type="radio" name="type_reclamation" value="Autre" id="type_reclamation_autre" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Autre' ? 'checked' : '' }}>
+                <input type="checkbox" name="type_reclamation" value="Absence de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Absence de note' ? 'checked' : '' }}>
+                <span class="radio-custom"></span>
+                <span class="radio-label">Certaines évaluations n'ont pas été prise en compte</span>
+            </label>
+
+            <label class="radio-option">
+                <input type="checkbox" name="type_reclamation" value="Absence de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Absence de note' ? 'checked' : '' }}>
+                <span class="radio-custom"></span>
+                <span class="radio-label">La matière n'a pas été prise en compte</span>
+            </label>
+
+            <label class="radio-option">
+                <input type="checkbox" name="type_reclamation" value="Absence de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Absence de note' ? 'checked' : '' }}>
+                <span class="radio-custom"></span>
+                <span class="radio-label">J'avais déjà validé cette matière</span>
+            </label>
+
+            <label class="radio-option">
+                <input type="checkbox" name="type_reclamation" value="Absence de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Absence de note' ? 'checked' : '' }}>
+                <span class="radio-custom"></span>
+                <span class="radio-label">Mon nom est est sur la liste mais mes résultats sont voilés</span>
+            </label>
+
+            <label class="radio-option">
+                <input type="checkbox" name="type_reclamation" value="Absence de note" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Absence de note' ? 'checked' : '' }}>
+                <span class="radio-custom"></span>
+                <span class="radio-label">Mon nom n'est pas sur la liste</span>
+            </label>
+
+            <label class="radio-option">
+                <input type="checkbox" name="type_reclamation" value="Autre" id="type_reclamation_autre" {{ old('type_reclamation', $formulaire->type_reclamation ?? '') == 'Autre' ? 'checked' : '' }}>
                 <span class="radio-custom"></span>
                 <span class="radio-label">Autre (à préciser)</span>
             </label>
@@ -186,19 +216,45 @@
 <script>
     // Gérer l'affichage du champ "Autre" et la valeur à enregistrer
     document.addEventListener('DOMContentLoaded', function () {
-        const typeReclamationRadios = document.querySelectorAll('input[name="type_reclamation"]');
-        const autreReclamationContainer = document.getElementById('autre_reclamation_container');
-        const autreReclamationTextarea = document.getElementById('autre_reclamation');
+    // Récupérer la case à cocher "Autre"
+    const autreCheckbox = document.getElementById('type_reclamation_autre');
+    const autreReclamationContainer = document.getElementById('autre_reclamation_container');
+    const autreReclamationTextarea = document.getElementById('autre_reclamation');
 
-        typeReclamationRadios.forEach(radio => {
-            radio.addEventListener('change', function () {
-                if (radio.value === 'Autre' && radio.checked) {
+    // Fonction pour gérer l'affichage du champ "Autre"
+    function toggleAutreField() {
+        if (autreCheckbox && autreCheckbox.checked) {
                     autreReclamationContainer.style.display = 'block';
                 } else {
                     autreReclamationContainer.style.display = 'none';
                     autreReclamationTextarea.value = ''; // Réinitialiser le champ texte si "Autre" est désélectionné
                 }
-            });
+    }
+
+    // Initialiser l'état au chargement de la page
+    toggleAutreField();
+
+    // Écouter les changements sur la case à cocher "Autre"
+    if (autreCheckbox) {
+        autreCheckbox.addEventListener('change', toggleAutreField);
+    }
+
+    // Pour permettre de décocher les cases si l'utilisateur clique à nouveau dessus
+    const checkboxes = document.querySelectorAll('input[name="type_reclamation[]"]');
+    checkboxes.forEach(checkbox => {
+        // Ajouter une classe pour styliser les cases cochées différemment si nécessaire
+        checkbox.addEventListener('change', function() {
+            if (this.checked) {
+                this.parentElement.classList.add('checked');
+            } else {
+                this.parentElement.classList.remove('checked');
+            }
+
+            // Si c'est la case "Autre", vérifier si on doit afficher le champ texte
+            if (this.id === 'type_reclamation_autre') {
+                toggleAutreField();
+            }
         });
     });
+});
 </script>

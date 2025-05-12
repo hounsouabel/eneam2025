@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\gestion_reclamation\Formulaire;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Barryvdh\DomPDF\Facade\Pdf; 
+
+
 
 class FormulaireController extends Controller
 {
@@ -19,7 +22,7 @@ class FormulaireController extends Controller
         $titlepage = "Gestion des formulaires";
         $title = "Formulaires";
 
-        return view('app.formulaires.index', compact('formulaires', 'titlepage', 'title'));
+        return view('admin.formulaires.index', compact('formulaires', 'titlepage', 'title'));
     }
 
     /**
@@ -33,7 +36,7 @@ class FormulaireController extends Controller
         // Définir les années académiques (par exemple, de 2020 à l'année actuelle)
         $academicYears = range(date('Y') - 5, date('Y'));
 
-        return view('app.formulaires.create', compact('titlepage', 'title', 'academicYears'));
+        return view('admin.formulaires.create', compact('titlepage', 'title', 'academicYears'));
     }
 
     /**
@@ -57,6 +60,12 @@ class FormulaireController extends Controller
             'classe' => ['nullable', 'string', 'max:255'],
         ]);
 
+        // Gestion du champ autre_reclamation
+        $type_reclamation = $validated['type_reclamation'];
+        if ($request->has('autre_reclamation') && !empty($request->autre_reclamation) && $type_reclamation === 'Autre') {
+            $type_reclamation .= " (" . $request->autre_reclamation . ")";
+        }
+
         // Création du formulaire sans les clés étrangères
         Formulaire::create([
             'nom' => $validated['nom'],
@@ -76,5 +85,40 @@ class FormulaireController extends Controller
         ]);
 
         return redirect()->route('formulaires.index')->with('success', 'Formulaire créé avec succès.');
+    }
+
+    public function show($id)
+    {
+        // Récupérer le formulaire par son ID
+        $formulaire = Formulaire::findOrFail($id);
+    
+        // Définir les titres pour la vue
+        $titlepage = "Détails du formulaire";
+        $title = "Formulaires";
+    
+        // Retourner la vue avec les données du formulaire
+        return view('admin.formulaires.show', compact('formulaire', 'titlepage', 'title'));
+    }
+
+    public function download($id)
+    {
+        $formulaire = Formulaire::findOrFail($id);
+    
+        // Générer le PDF
+        $pdf = Pdf::loadView('admin.formulaires.pdf', compact('formulaire'));
+    
+        // Définir le nom du fichier avec le format souhaité
+        $fileName = 'Formulaire de réclamation de ' . $formulaire->nom . ' ' . $formulaire->prenom . '.pdf';
+    
+        // Télécharger le fichier PDF
+        return $pdf->download($fileName);
+    }
+
+    public function destroy($id)
+    {
+        $formulaire = formulaire::findOrFail($id);
+        $formulaire->delete();
+
+        return redirect()->route('formulaires.index')->with('success', 'formulaire supprimée avec succès.');
     }
 }

@@ -34,7 +34,7 @@
                 {{-- Formulaire de création --}}
                 <form @submit.prevent="submitReclamation" class="elegant-form" id="formulaire-form" action="{{ route('formulaires.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    @include('app.formulaires.form', ['academicYears' => $academicYears])
+                    @include('admin.formulaires.form', ['academicYears' => $academicYears])
                 </form>
 
             </div>
