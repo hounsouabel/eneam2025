@@ -6682,7 +6682,11 @@
       "flagged":false,
       "keywords":[
         "building",
+<<<<<<< HEAD
         "christian",
+=======
+        "frontend",
+>>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
         "church",
         "cross",
         "religion"
@@ -12651,7 +12655,11 @@
       "description":"LATIN CROSS",
       "flagged":false,
       "keywords":[
+<<<<<<< HEAD
         "christian",
+=======
+        "frontend",
+>>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
         "cross",
         "religion"
       ]
@@ -12663,7 +12671,11 @@
       "description":"ORTHODOX CROSS",
       "flagged":false,
       "keywords":[
+<<<<<<< HEAD
         "christian",
+=======
+        "frontend",
+>>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
         "cross",
         "religion"
       ]

@@ -14,10 +14,21 @@ use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
+use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Front\AccueilController;
 
-Route::get('/', function () {
-    return view('welcome');
+require __DIR__.'/front.php';
+
+Route::get('/', [AccueilController::class,'index'])->name('welcome');
+
+Route::prefix('admin')->group(function () {
+    Route::get('/', function () {
+        return view('app.index');
+    });
+    Route::resources([
+        'departements' => DepartementController::class,
+    ]);
 });
 
 Route::prefix('admin')->group(function () {
@@ -101,3 +112,6 @@ Route::prefix('admin')->group(function () {
     
 
 });
+Route::get('/login', function () {
+    return view('welcome');
+})->name('login');
