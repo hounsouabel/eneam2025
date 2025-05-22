@@ -27,7 +27,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('user_id')
+            $table->foreign('user_id') // Clé étrangère pour user_id
                 ->references('id')
                 ->on('users')
                 ->onUpdate('restrict')

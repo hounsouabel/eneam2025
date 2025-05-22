@@ -3,92 +3,201 @@
 namespace App\Http\Controllers;
 
 use App\Models\Grade;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 class GradeController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of grades.
+     *
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function index(Request $request): View
+    public function index()
     {
-        $grades = Grade::with('enseignants')->get();
+        try {
+            $grades = Grade::with('enseignants')->get();
 
-        return view('grades.index', compact('grades'));
+            return response()->json([
+                'success' => true,
+                'data' => $grades,
+                'message' => 'Liste des grades récupérée avec succès.'
+            ], Response::HTTP_OK);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Store a newly created grade in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function create(Request $request): View
+    public function store(Request $request)
     {
-        return view('grades.create');
+        try {
+            $validated = $request->validate([
+                'code' => 'required|string|max:255',
+                'nom' => 'required|string|max:255',
+                'slug' => 'nullable|string|max:255',
+                'created_by' => 'nullable|integer',
+            ]);
+
+            $grade = Grade::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'data' => $grade,
+                'message' => 'Grade créé avec succès.'
+            ], Response::HTTP_CREATED);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation échouée',
+                'message' => $e->errors()
+            ], Response::HTTP_BAD_REQUEST);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display the specified grade.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function store(Request $request): RedirectResponse
+    public function show($id)
     {
-        $validated = $request->validate([
-            'code' => 'required|string|max:255',
-            'nom' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255',
-            'created_by' => 'nullable|integer',
-        ]);
+        try {
+            $grade = Grade::with('enseignants')->findOrFail($id);
 
-        Grade::create($validated);
-
-        notyf()->addSuccess('Grade créé avec succès.');
-        return redirect()->route('grades.create');
+            return response()->json([
+                'success' => true,
+                'data' => $grade,
+                'message' => 'Grade trouvé avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Grade non trouvé',
+                'message' => 'Le grade avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Display the specified resource.
+     * Update the specified grade in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function show(Request $request, Grade $grade): View
+    public function update(Request $request, $id)
     {
-        $grade->load('enseignants');
+        try {
+            $grade = Grade::findOrFail($id);
 
-        return view('grades.show', compact('grade'));
+            $validated = $request->validate([
+                'code' => 'required|string|max:255',
+                'nom' => 'required|string|max:255',
+                'slug' => 'nullable|string|max:255',
+                'updated_by' => 'nullable|integer',
+            ]);
+
+            $grade->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'data' => $grade,
+                'message' => 'Grade mis à jour avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Grade non trouvé',
+                'message' => 'Le grade avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Validation échouée',
+                'message' => $e->errors()
+            ], Response::HTTP_BAD_REQUEST);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur de base de données',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Remove the specified grade from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
-    public function edit(Request $request, Grade $grade): View
+    public function destroy($id)
     {
-        return view('grades.edit', compact('grade'));
-    }
+        try {
+            $grade = Grade::findOrFail($id);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Grade $grade): RedirectResponse
-    {
-        $validated = $request->validate([
-            'code' => 'required|string|max:255',
-            'nom' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255',
-            'updated_by' => 'nullable|integer',
-        ]);
+            $grade->delete();
 
-        $grade->update($validated);
-
-        notyf()->addSuccess('Grade modifié avec succès.');
-        return redirect()->route('grades.index');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Request $request, Grade $grade): RedirectResponse
-    {
-        $grade->delete();
-
-        notyf()->addSuccess('Grade supprimé avec succès.');
-        return redirect()->route('grades.index');
+            return response()->json([
+                'success' => true,
+                'message' => 'Grade supprimé avec succès.'
+            ], Response::HTTP_OK);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Grade non trouvé',
+                'message' => 'Le grade avec cet ID n\'existe pas.'
+            ], Response::HTTP_NOT_FOUND);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => $e->getMessage()
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 }

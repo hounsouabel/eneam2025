@@ -158,13 +158,6 @@
                 </ul>
             </li>
             <li>
-                <a href=""
-                   class="nav-link menu-link {{ (request()->is('*presence*')) ? 'activeshow' : '' }}">
-                    <i class="mdi mdi-clock-outline"></i>
-                    <span data-key="t-dashboards">Gestion des présences</span>
-                </a>
-            </li>
-            <li>
                 <a href="#" class="nav-link menu-link {{ (request()->is('*rapports*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-printer-outline"></i>
                     <span data-key="t-dashboards">Rapports</span>
@@ -188,19 +181,19 @@
             <!-- Dark Logo-->
             <a href="" class="logo logo-dark">
                     <span class="logo-sm">
-                        <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 <span class="logo-lg">
-                        <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
             </a>
             <!-- Light Logo-->
             <a href="{" class="logo logo-light">
                     <span class="logo-sm">
-                        <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 <span class="logo-lg">
-                        <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
             </a>
             <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover"
@@ -234,12 +227,100 @@
                                        data-key="t-nestable-list">Départements</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="" class="nav-link"
+                                    <a href="{{ route('filieres.index') }}" class="nav-link"
                                        data-key="t-sweet-alerts">Filières</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="" class="nav-link"
+                                    <a href="{{route('cycles.index')}}" class="nav-link"
+                                       data-key="t-sweet-alerts">Cycles</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('classes.index') }}" class="nav-link"
                                        data-key="t-sweet-alerts">Classes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('cours.index') }}" class="nav-link"
+                                       data-key="t-sweet-alerts">Cours</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{route('salles.index')}}" class="nav-link"
+                                       data-key="t-sweet-alerts">Salles</a>
+                                </li>
+
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarReclamation">
+                            <i class="mdi mdi-comment-alert-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarReclamation">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('formulaires.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Formulaires</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('quittances.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Quittances</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarPresences" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarPresences">
+                            <i class="ri-group-line"></i> <span data-key="t-presences">Gestion de suivi des présences</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarPresences">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('presences.index') }}" class="nav-link" data-key="t-liste-presences">
+                                        Liste des présences
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('qrCode.form') }}" class="nav-link" data-key="t-liste-presences">
+                                        Générer Qr Code
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('sessions.index') }}" class="nav-link" data-key="t-liste-presences">
+                                        Sessions QR Code
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarEvaluationEnseignement">
+                            <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des enseignements</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarEvaluationEnseignement">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('evaluations.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Evaluations</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarGestionDeliberation">
+                            <i class="mdi mdi-television-guide"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionDeliberation">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('deliberations.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Délibérations</a>
                                 </li>
                             </ul>
                         </div>

@@ -30,7 +30,18 @@ class DatabaseSeeder extends Seeder
             $this->call(BanqueSeeder::class);
             $this->call(GradeSeeder::class);
             $this->call(StatusSeeder::class);
-            $this->call(CoursSeeder::class);    
+            $this->call(CoursSeeder::class);  
+            $this->call(SalleSeeder::class);
+            $this->call(EvaluationSeeder::class);
+            // pour les tests
+            $this->call(TestSeeder::class);
+            $this->call(TestProjetsSeeder::class);
+            $this->call(ParametreSeeder::class);
+            $this->call([
+                SessionPresenceSeeder::class,
+                PresenceSeeder::class,
+            ]);
+  
         }); 
     }
 }

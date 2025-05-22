@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Carbon\Carbon;
+
+/**
+ * Class Presence
+ * 
+ * @property int $id
+ * @property int $user_id
+ * @property int $cour_id
+ * @property Carbon $date
+ * @property bool $est_validee
+ * @property string|null $localisation
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * 
+ * @property Cour $cour
+ * @property User $user
+ */
+class Presence extends Model
+{
+    use SoftDeletes;
+
+    protected $table = 'presences';
+
+    protected $casts = [
+        'user_id' => 'int',
+        'cour_id' => 'int',
+        'date_presence' => 'datetime',
+        'est_validee' => 'bool'
+    ];
+
+    protected $fillable = [
+        'user_id',
+        'session_id',
+        'cour_id',
+        'date_presence',
+        'est_validee',
+        'localisation',
+    ];
+
+    public function cour()
+    {
+        return $this->belongsTo(Cour::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+    public function etudiant()
+{
+    return $this->belongsTo(User::class, 'etudiant_id')->where('role', 'etudiant');
+    
+}
+
+}

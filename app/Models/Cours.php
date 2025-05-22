@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Class Cour
- * 
+ *
  * @property int $id
  * @property int $classe_id
  * @property int $semestre
@@ -34,72 +34,82 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
- * 
+ *
  * @property Classe $class
  * @property Ecue|null $ecue
  * @property Enseignant|null $enseignant
+ * @property Evaluation $evaluations
  * @property Ue $ue
- *
- * @package App\Models
  */
 class Cours extends Model
 {
-	use SoftDeletes;
-	protected $table = 'cours';
+    use SoftDeletes;
 
-	protected $casts = [
-		'classe_id' => 'int',
-		'semestre' => 'int',
-		'ue_id' => 'int',
-		'credit' => 'int',
-		'ecue1' => 'int',
-		'enseignant1' => 'int',
-		'heure_theorique1' => 'int',
-		'ecue2' => 'int',
-		'enseignant2' => 'int',
-		'heure_theorique2' => 'int',
-		'created_by' => 'int',
-		'updated_by' => 'int',
-		'deleted_by' => 'int'
-	];
+    protected $table = 'cours';
 
-	protected $fillable = [
-		'classe_id',
-		'semestre',
-		'code_ue',
-		'ue_id',
-		'credit',
-		'code_ecue1',
-		'ecue1',
-		'enseignant1',
-		'heure_theorique1',
-		'code_ecue2',
-		'ecue2',
-		'enseignant2',
-		'heure_theorique2',
-		'slug',
-		'created_by',
-		'updated_by',
-		'deleted_by'
-	];
+    protected $casts = [
+        'classe_id' => 'int',
+        'semestre' => 'int',
+        'ue_id' => 'int',
+        'credit' => 'int',
+        'ecue1' => 'int',
+        'enseignant1' => 'int',
+        'heure_theorique1' => 'int',
+        'ecue2' => 'int',
+        'enseignant2' => 'int',
+        'heure_theorique2' => 'int',
+        'created_by' => 'int',
+        'updated_by' => 'int',
+        'deleted_by' => 'int',
+    ];
 
-	public function class()
-	{
-		return $this->belongsTo(Classe::class, 'classe_id');
-	}
+    protected $fillable = [
+        'classe_id',
+        'semestre',
+        'code_ue',
+        'ue_id',
+        'credit',
+        'code_ecue1',
+        'ecue1',
+        'enseignant1',
+        'heure_theorique1',
+        'code_ecue2',
+        'ecue2',
+        'enseignant2',
+        'heure_theorique2',
+        'slug',
+        'created_by',
+        'updated_by',
+        'deleted_by',
+    ];
 
-	public function ecue()
-	{
-		return $this->belongsTo(Ecue::class, 'ecue2');
-	}
+    public function class()
+    {
+        return $this->belongsTo(Classe::class, 'classe_id');
+    }
 
-	public function enseignant()
-	{
-		return $this->belongsTo(Enseignant::class, 'enseignant2');
-	}
+    public function ecue()
+    {
+        return $this->belongsTo(Ecue::class, 'ecue2');
+    }
 
-	public function ue()
-	{
-		return $this->belongsTo(Ue::class);
-	}
+    public function enseignant()
+    {
+        return $this->belongsTo(Enseignant::class, 'enseignant2');
+    }
+
+    public function ue()
+    {
+        return $this->belongsTo(Ue::class);
+    }
+
+    public function presences()
+    {
+        return $this->hasMany(Presence::class);
+    }
+
+    public function evaluations()
+    {
+        return $this->hasMany(Evaluation::class);
+    }
 }

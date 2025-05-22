@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models\gestion_reclamation;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Formulaire extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    /**
+     * Les attributs qui peuvent être assignés en masse.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'nom',
+        'prenom',
+        'matricule',
+        'date_delibaration',
+        'date_demande',
+        'type_reclamation',
+        'matiere',
+        'probleme',
+        'decision_jury',
+        'semestre_concerne',
+        'annee',
+        'classe',
+        'user_id',
+        'deliberation_id',
+        'quittance_id',
+        'slug',
+        'created_by',
+        'updated_by',
+        'deleted_by',
+    ];
+
+    /**
+     * Relation avec le modèle User.
+     */
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class);
+    }
+
+    /**
+     * Relation avec le modèle Deliberation.
+     */
+    public function deliberation()
+    {
+        return $this->belongsTo(\App\Models\Deliberation::class);
+    }
+
+    /**
+     * Relation avec le modèle Quittance.
+     */
+    public function quittance()
+    {
+        return $this->belongsTo(\App\Models\Quittance::class);
+    }
+}

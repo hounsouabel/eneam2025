@@ -61,7 +61,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Classe $class
  * @property Contrat|null $contrat
  * @property Ecue|null $ecue
- * @property Enseignant|null $enseignant
+ * @property User|null $user
  * @property Ue $ue
  * @property Ufr $ufr
  * @property Collection|Cahier[] $cahiers
@@ -168,7 +168,7 @@ class Programmation extends Model
 		return $this->belongsTo(Ecue::class, 'ecue2');
 	}
 
-	public function enseignant()
+	public function user()
 	{
 		return $this->belongsTo(User::class, 'enseignant2');
 	}

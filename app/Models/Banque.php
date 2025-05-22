@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Collection|Enseignant[] $enseignants
+ * @property Collection|User[] $users
  *
  * @package App\Models
  */
@@ -50,6 +51,21 @@ class Banque extends Model
 	];
 
 	public function enseignants()
+	{
+		return $this->hasMany(User::class);
+	}
+
+	public function creator()
+	{
+		return $this->hasMany(User::class);
+	}
+
+	public function updater()
+	{
+		return $this->hasMany(User::class);
+	}
+
+	public function deleter()
 	{
 		return $this->hasMany(User::class);
 	}
