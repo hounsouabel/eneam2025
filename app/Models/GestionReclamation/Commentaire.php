@@ -4,13 +4,13 @@
  * Created by Reliese Model.
  */
 
-namespace App\Models\gestion_reclamation;
+namespace App\Models\GestionReclamation; // Corrected namespace
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
-use App\Models\gestion_reclamation\Reclamation;
+use App\Models\GestionReclamation\Reclamation; // Corrected namespace
 
 /**
  * Class Commentaire
@@ -31,7 +31,7 @@ use App\Models\gestion_reclamation\Reclamation;
  * @property Reclamation|null $reclamation
  * @property User|null $user
  *
- * @package App\Models\gestion_reclamation
+ * @package App\Models\GestionReclamation // Corrected package
  */
 class Commentaire extends Model
 {

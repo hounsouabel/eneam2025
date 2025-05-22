@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\GestionReclamations;
 
 use App\Http\Controllers\Controller;
-use App\Models\gestion_reclamation\Commentaire;
+use App\Models\GestionReclamation\Commentaire;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;

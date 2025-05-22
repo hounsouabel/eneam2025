@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\gestion_reclamation;
+namespace App\Models\GestionReclamation;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

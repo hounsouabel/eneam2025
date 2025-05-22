@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Models\gestion_reclamation;
+namespace App\Models\GestionReclamation;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\GestionReclamation\Formulaire;
 
 /**
  * Class Quittance
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * 
- * @package App\Models
+ * @package App\Models\GestionReclamation
  */
 class Quittance extends Model
 {

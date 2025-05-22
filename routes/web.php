@@ -16,7 +16,6 @@ use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\Front\AccueilController;
 
 require __DIR__.'/front.php';

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\GestionReclamations;
 
 use App\Http\Controllers\Controller;
-use App\Models\gestion_reclamation\Formulaire;
+use App\Models\GestionReclamation\Formulaire;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf; 
