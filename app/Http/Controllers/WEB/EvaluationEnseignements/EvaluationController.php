@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Cours;
 use App\Models\Defaut;
 use App\Models\Evaluation;
+use Illuminate\Http\Request;
+use App\Models\Type;
 
 class EvaluationController extends Controller
 {
@@ -21,8 +23,10 @@ class EvaluationController extends Controller
     public function create()
     {
         $defauts = Defaut::with(['question.choices', 'question.type'])->get();
+        $types = Type::select('id', 'nom')->get();
 
         $cours = Cours::all();
+        // $cours = Cours::select('id', 'nom')->get();
         // TODO: Peut être qu'il faudra aussi envoyer la liste des classes
         // on pourra ainsi, sélectionner la classe et voir le dropdown des cours
         // se mettre a jour. Il faudra voir comment implémenter avec du javascript surement
@@ -30,7 +34,11 @@ class EvaluationController extends Controller
         $titlepage = 'Créer une évaluation';
         $title = 'Classe';
 
-        return view('app.evaluations.create', compact('defauts', 'cours', 'titlepage', 'title'));
+        return view('app.evaluations.create', compact('cours', 'defauts', 'title', 'titlepage', 'types'));
+    }
+
+    public function store(Request $request) {
+        dd($request->all());
     }
 
     public function destroy($id)
