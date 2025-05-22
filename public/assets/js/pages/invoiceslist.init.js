@@ -566,14 +566,22 @@ var Invoices = [{
     notes: 'All accounts are to be paid within 7 days from receipt of invoice. To be paid by cheque or credit card or direct payment online. If account is not paid within 7 days the credits details supplied as confirmation of work undertaken will be charged the agreed quoted fee noted above.'
 }, {
     invoice_no: '25000359',
+<<<<<<< HEAD
     customer: 'Christian Cardenas',
+=======
+    customer: 'frontend Cardenas',
+>>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
     img: 'avatar-1.jpg',
     email: "id.erat@aol.org",
     date: new Date(2022, 1, d - 20, 21, 58),
     invoice_amount: 875,
     status: 'Paid',
     billing_address: {
+<<<<<<< HEAD
         full_name: 'Christian Cardenas',
+=======
+        full_name: 'frontend Cardenas',
+>>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
         address: '414-240 Odio. Rd Vietnam. Louisville 41715',
         phone: '1-681-342-7158',
         tax: '123456789'
