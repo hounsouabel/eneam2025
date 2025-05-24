@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\WEB\GestionContrats\CahierController;
 use App\Http\Controllers\WEB\GestionContrats\Cours_Controller;
 use App\Http\Controllers\WEB\AnneeController;
 use App\Http\Controllers\WEB\CorbeilleController;
@@ -45,6 +46,8 @@ Route::prefix('admin')->group(function () {
         return view('app.index');
     });
 
+    Route::resource('cahiers', CahierController::class);
+
     Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index');
     Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show');
     Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit');
@@ -63,6 +66,7 @@ Route::prefix('admin')->group(function () {
     Route::post('/programmation/evaluations', [ProgrammationController::class, 'post_evaluations'])->name('programmation.post-evaluations');
     Route::get('/programmation/pdfProgrammation', [ProgrammationController::class, 'generatePDF'])->name('programmation.post-pdf');
 
+  
     Route::resources([
         'programmations' => ProgrammationController::class,
     ]);
