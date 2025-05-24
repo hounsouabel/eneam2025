@@ -134,6 +134,7 @@
                     <li><a href={{route('cours_.transmettre')}}>Transféré</a></li>
                     <li><a href={{route('programmation.index')}}>Programmation</a></li>
                     <li><a href={{route('programmation.evaluations')}}>Evaluations</a></li>
+                    <li><a href={{route('cahiers.index')}}>Cahiers</a></li>
                 </ul>
             </li>
             <li>
