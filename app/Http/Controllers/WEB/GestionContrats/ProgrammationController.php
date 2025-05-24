@@ -3,417 +3,202 @@
 namespace App\Http\Controllers\WEB\GestionContrats;
 
 use App\Http\Controllers\Controller;
-use App\Models\Contrat;
-use App\Models\Ecue;
-use App\Models\Programmation;
-use App\Models\Ufr;
+use App\Models\Cycle;
+use App\Models\Departement;
+use App\Models\Filiere;
+use App\Exports\ProgrammationsExport;
 use App\Models\Ue;
-use App\Models\Annee;
-use App\Models\Classe;
 use App\Models\User;
 use Carbon\Carbon;
+use App\Models\Ufr;
+use App\Models\Ecue;
+use App\Models\Cours;
+use App\Models\Classe;
+use Barryvdh\DomPDF\PDF;
+use Illuminate\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use App\Models\Programmation;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Barryvdh\DomPDF\PDF as DomPDFPDF;
+use Illuminate\Http\RedirectResponse;
+use Barryvdh\DomPDF\Facade\Pdf as FacadePdf;
+use App\Http\Requests\ProgrammationStoreRequest;
+use App\Http\Requests\ProgrammationUpdateRequest;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 class ProgrammationController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
+        /* $user = Auth::user(); */
+        $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
+        if ($user->hasRole('Administrateur')) {
+            $classes = Classe::get();
+        } else if ($user->hasRole('Ufr')) {
+            $classes = Classe::with('filiere.departement.ufr')->whereHas('filiere.departement', function ($query) use ($user) {
+                $query->where('ufr_id', $user->ufr_id);
+            })->get();
+        } else {
+            $classes = null;
+        }
+        return view('app.programmation.index', compact('classes'));
+    }
+    public function show(Classe $classe): View
+    {
+        return view('app.programmation.show', compact('classe'));
+    }
+
+    public function programmer($id): View
+    {
+        $cours = Programmation::find($id);
+        $ue = Programmation::findOrFail($id);
+
+        // Récupérer toutes les programmations liées à cette UE (ECUEs de cette UE)
+        $ecues = Programmation::where('ue_id', $ue->ue_id)
+            ->where('classe_id', $ue->classe_id)
+            ->where('semestre', $ue->semestre)
+            ->where('annee_id', $ue->annee_id)
+            ->get();
+        return view('app.programmation.programmer', compact('cours', 'ue', 'ecues'));
+    }
+
+    public function update(ProgrammationUpdateRequest $request): RedirectResponse
+    {
+        $cours = Programmation::find($request->cours);
+        if (!$cours) {
+            /* notyf()->addError("Cours introuvable."); */
+            return back();
+        }
+        /* dd($request); */
+        foreach ($request->enseignant as $ecueId => $enseignantId) {
+            $coursProgrammation = Programmation::find($ecueId);
+            $coursProgrammation->montant = $coursProgrammation->classe->cycle->montant;
+            if ($coursProgrammation) {
+                $coursProgrammation->enseignant = $enseignantId;
+                $coursProgrammation->date_debut = !empty($request->date_debut[$ecueId])
+                    ? Carbon::createFromFormat('d/m/Y', $request->date_debut[$ecueId])->format('Y-m-d')
+                    : null;
+                $coursProgrammation->date_fin = !empty($request->date_fin[$ecueId])
+                    ? Carbon::createFromFormat('d/m/Y', $request->date_fin[$ecueId])->format('Y-m-d')
+                    : null;
+                $coursProgrammation->plage_debut = $request->plage_debut[$ecueId] ?? null;
+                $coursProgrammation->plage_fin = $request->plage_fin[$ecueId] ?? null;
+                $coursProgrammation->date_composition = !empty($request->date_composition[$ecueId])
+                    ? Carbon::createFromFormat('d/m/Y H:i', $request->date_composition[$ecueId])->format('Y-m-d H:i')
+                    : null;
+                $coursProgrammation->salle = $request->salle[$ecueId] ?? null;
+                /* $coursProgrammation->etat = 1; */
+
+                $coursProgrammation->save();
+            }
+        }
+
+
+        $cours->save();
+
+        /* notyf()->addSuccess('Cours programmé avec succès.'); */
+        return redirect()->route('programmation.edit', ['classe' => $cours->classe->id])->with('success', 'Cours programmé avec succès.');
+
+    }
+
+    public function edit(Classe $classe): View
+    {
+        return view('app.programmation.edit', compact('classe'));
+    }
+
+    public function evaluations(): View
+    {
+        $cycles = Cycle::get();
         $programmations = Programmation::with([
-            'annee',
-            'class',
-            'contrat',
-            '_ecue1',
-            '_ecue2',
-            'user1',
-            'user2',
-            'ue',
-            'ufr',
-            'cahiers'
-        ])->get();
-
-        $titlepage = "Gestion des programmations";
-        $title = "Programmations";
-
-        return view('app.programmations.index', compact('programmations', 'titlepage', 'title'));
+            'classe.filiere.departement',
+            '_ecue',
+        ])->whereNotNull('date_composition')->get();
+        return view('app.programmation.evaluations', compact('cycles', 'programmations'));
     }
 
-    public function create()
+    public function post_evaluations(Request $request)
     {
-        $ufrs = Ufr::all();
-        $ues = Ue::all();
-        $annees = Annee::all();
-        $classes = Classe::all();
-        $contrats = Contrat::all();
-        $ecues = Ecue::all();
-        $enseignants = User::role('enseignant')->get();
-        $titlepage = "Créer une programmation";
-        $title = "Programmation";
+        $cycles = Cycle::get();
+        $dateInput = $request->input('programmation');
+        $cycle = $request->input('cycle');
+        $annee = $request->input('annee_licence');
 
-        return view('app.programmations.create', compact(
-            'ufrs',
-            'ues',
-            'annees',
-            'classes',
-            'contrats',
-            'ecues',
-            'enseignants',
-            'titlepage',
-            'title'
-        ));
-    }
+        // Formatage de la date
+        $dateProgrammation = \Carbon\Carbon::createFromFormat('d/m/Y', $dateInput);
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'ufr_id' => 'nullable|exists:ufrs,id',
-            'annee_id' => 'required|exists:annees,id',
-            'classe_id' => 'required|exists:classes,id',
-            'semestre' => 'nullable|integer',
-            'code_ue' => 'nullable|string',
-            'ue_id' => 'required|exists:ues,id',
-            'credit' => 'nullable|integer',
-            'montant' => 'nullable|string',
-            'contrat1_id' => 'nullable|exists:contrats,id',
-            'code_ecue1' => 'nullable|string',
-            'ecue1' => 'nullable|exists:ecues,id',
-            'enseignant1' => 'nullable|exists:users,id',
-            'heure_theorique1' => 'nullable|integer',
-            'heure_execute1' => 'nullable|integer',
-            'etat1' => 'required|integer',
-            'plage_debut1' => 'nullable|string',
-            'plage_fin1' => 'nullable|string',
-            'date_debut1' => 'nullable|string',
-            'date_fin1' => 'nullable|string',
-            'date_composition1' => 'nullable|string',
-            'salle1' => 'nullable|string',
-            'code_ecue2' => 'nullable|string',
-            'contrat2_id' => 'nullable|exists:contrats,id',
-            'ecue2' => 'nullable|exists:ecues,id',
-            'enseignant2' => 'nullable|exists:users,id',
-            'heure_theorique2' => 'nullable|integer',
-            'heure_execute2' => 'nullable|integer',
-            'etat2' => 'nullable|integer',
-            'plage_debut2' => 'nullable|string',
-            'plage_fin2' => 'nullable|string',
-            'date_debut2' => 'nullable|string',
-            'date_fin2' => 'nullable|string',
-            'date_composition2' => 'nullable|string',
-            'salle2' => 'nullable|string',
-            'slug' => 'nullable|string|unique:programmations,slug',
-            'created_by' => 'nullable|exists:users,id',
+        // Calcul du niveau (ex: Licence 1 => 1, Licence 2 => 2, etc.)
+        $niveau = $cycle + $annee;
+
+        // Récupération des programmations avec relations nécessaires
+        $programmations = Programmation::with([
+            'classe.filiere.departement',
+            '_ecue',
+        ])
+            ->whereHas('classe', function ($query) use ($niveau) {
+                $query->where('niveau', '=', $niveau);
+            })
+            ->whereDate('date_composition', '=', $dateProgrammation->toDateString())
+            ->get();
+
+        // Libellés de cycles pour affichage
+        $cyclesLibelles = [
+            1 => 'Licence 1',
+            2 => 'Licence 2',
+            3 => 'Licence 3',
+            4 => 'Master 1',
+            5 => 'Master 2',
+            6 => 'Doctorat 1',
+            7 => 'Doctorat 2',
+            8 => 'Doctorat 3'
+        ];
+        $cycleLibelle = $cyclesLibelles[$niveau] ?? 'Cycle Inconnu';
+
+        // Stocker en session si besoin
+        session([
+            'programmations' => $programmations,
+            'cycle' => $cycleLibelle,
         ]);
 
-        // Set UFR ID to 1
-        $validated['ufr_id'] = 1;
-
-        // Get UE code from selected UE
-        if (!empty($validated['ue_id'])) {
-            $ue = Ue::find($validated['ue_id']);
-            $validated['code_ue'] = $ue->code;
-        }
-
-        // Get ECUE1 code from selected ECUE1
-        if (!empty($validated['ecue1'])) {
-            $ecue1 = Ecue::find($validated['ecue1']);
-            $validated['code_ecue1'] = $ecue1->code;
-        }
-
-        // Get ECUE2 code from selected ECUE2
-        if (!empty($validated['ecue2'])) {
-            $ecue2 = Ecue::find($validated['ecue2']);
-            $validated['code_ecue2'] = $ecue2->code;
-        }
-
-        // Convert and validate dates for part 1
-        if (!empty($validated['date_debut1']) && !empty($validated['date_fin1'])) {
-            $debutDate1 = Carbon::createFromFormat('d/m/Y', $validated['date_debut1'])->format('Y-m-d');
-            $finDate1 = Carbon::createFromFormat('d/m/Y', $validated['date_fin1'])->format('Y-m-d');
-
-            if ($finDate1 <= $debutDate1) {
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['date_fin1' => 'La date de fin 1 doit être postérieure à la date de début 1'])
-                    ->with('error', 'La date de fin 1 doit être postérieure à la date de début 1');
-                }
-            $validated['date_debut1'] = $debutDate1;
-            $validated['date_fin1'] = $finDate1;
-        }
-
-        // Convert and validate dates for part 2
-        if (!empty($validated['date_debut2']) && !empty($validated['date_fin2'])) {
-            $debutDate2 = Carbon::createFromFormat('d/m/Y', $validated['date_debut2'])->format('Y-m-d');
-            $finDate2 = Carbon::createFromFormat('d/m/Y', $validated['date_fin2'])->format('Y-m-d');
-
-            if ($finDate2 <= $debutDate2) {
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['date_fin2' => 'La date de fin 2 doit être postérieure à la date de début 2'])
-                    ->with('error', 'La date de fin 2 doit être postérieure à la date de début 2');
-            }
-            $validated['date_debut2'] = $debutDate2;
-            $validated['date_fin2'] = $finDate2;
-        }
-
-        // Validate plage times for part 1
-        if (!empty($validated['plage_debut1']) && !empty($validated['plage_fin1'])) {
-            $plageDebut1 = Carbon::createFromFormat('H:i', $validated['plage_debut1']);
-            $plageFin1 = Carbon::createFromFormat('H:i', $validated['plage_fin1']);
-
-            if ($plageFin1 <= $plageDebut1) {
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['plage_fin1' => 'La plage horaire de fin 1 doit être postérieure à la plage horaire de début 1']);
-            }
-        }
-
-        // Validate plage times for part 2
-        if (!empty($validated['plage_debut2']) && !empty($validated['plage_fin2'])) {
-            $plageDebut2 = Carbon::createFromFormat('H:i', $validated['plage_debut2']);
-            $plageFin2 = Carbon::createFromFormat('H:i', $validated['plage_fin2']);
-
-            if ($plageFin2 <= $plageDebut2) {
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['plage_fin2' => 'La plage horaire de fin 2 doit être postérieure à la plage horaire de début 2']);
-            }
-        }
-
-        // Conversion des dates
-        $datesToFormat = [
-            'date_debut1',
-            'date_fin1',
-            'date_debut2',
-            'date_fin2',
-            'date_composition1',
-            'date_composition2'
-        ];
-
-        foreach ($datesToFormat as $dateField) {
-            if (isset($validated[$dateField])) {
-                $formattedDate = $this->formatDate($validated[$dateField]);
-                if ($formattedDate === null) {
-                    return redirect()->back()
-                        ->withInput()
-                        ->withErrors([$dateField => "Format de date invalide pour $dateField. Utilisez le format jj/mm/aaaa"]);
-                }
-                $validated[$dateField] = $formattedDate;
-            }
-        }
-
-
-        $validated['slug'] = Str::slug($validated['code_ue'] . '-' . time());
-        $validated['created_by'] = auth()->id();
-
-        Programmation::create($validated);
-
-        return redirect()->route('programmations.index')
-            ->with('success', 'Programmation créée avec succès.');
+        // Retour à la vue avec les données
+        return view('app.programmation.evaluations', compact('programmations', 'cycleLibelle', 'request'));
     }
 
-    public function edit($id)
+    public function generatePdf()
     {
-        $programmation = Programmation::with([
-            'annee',
-            'class',
-            'contrat',
-            '_ecue1',
-            '_ecue2',
-            'user1',
-            'user2',
-            'ue',
-            'ufr',
-            'cahiers'
-        ])->findOrFail($id);
+        $programmations = session('programmations');
+    $cycle = session('cycle');
 
-        $ufrs = Ufr::all();
-        $ues = Ue::all();
-        $annees = Annee::all();
-        $classes = Classe::all();
-        $ecues = Ecue::all();
-        $contrats = Contrat::all();
-        $enseignants = User::role('enseignant')->get();
-
-        $titlepage = "Modifier la programmation";
-        $title = "Programmation";
-
-        return view('app.programmations.edit', compact(
-            'programmation',
-            'ufrs',
-            'ues',
-            'ecues',
-            'enseignants',
-            'annees',
-            'classes',
-            'contrats',
-            'titlepage',
-            'title'
-        ));
+    // Vérification au cas où la session serait vide
+    if (!$programmations) {
+        return redirect()->back()->with('error', 'Aucune donnée de programmation trouvée.');
     }
 
-    private function formatDate($date)
-    {
-        if (empty($date)) {
-            return null;
-        }
+    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('app.programmation.pdfProgrammation', compact('programmations', 'cycle'));
 
-        try {
-            // Nettoyage de la date
-            $date = trim($date);
-
-            // Tentative de conversion avec le format d/m/Y
-            return Carbon::createFromFormat('d/m/Y', $date)->format('Y-m-d');
-        } catch (\Exception $e) {
-            try {
-                // Tentative alternative avec le format Y-m-d
-                return Carbon::parse($date)->format('Y-m-d');
-            } catch (\Exception $e) {
-                return null;
-            }
-        }
-    }
-    public function update(Request $request, $id)
-    {
-        $programmation = Programmation::findOrFail($id);
-
-        $validated = $request->validate([
-
-            /* 'ufr_id' => 'required|exists:ufrs,id', */
-            'annee_id' => 'required|exists:annees,id',
-            'classe_id' => 'required|exists:classes,id',
-            'semestre' => 'nullable|integer',
-            'code_ue' => 'nullable|string',
-            'ue_id' => 'required|exists:ues,id',
-            'credit' => 'nullable|integer',
-            'montant' => 'nullable|string',
-            'contrat1_id' => 'nullable|exists:contrats,id',
-            'code_ecue1' => 'nullable|string',
-            'ecue1' => 'nullable|exists:ecues,id',
-            'enseignant1' => 'nullable|exists:users,id',
-            'heure_theorique1' => 'nullable|integer',
-            'heure_execute1' => 'nullable|integer',
-            'etat1' => 'required|integer',
-            'plage_debut1' => 'nullable|string',
-            'plage_fin1' => 'nullable|string',
-            'date_debut1' => 'nullable|string',
-            'date_fin1' => 'nullable|string',
-            'date_composition1' => 'nullable|string',
-            'salle1' => 'nullable|string',
-            'code_ecue2' => 'nullable|string',
-            'contrat2_id' => 'nullable|exists:contrats,id',
-            'ecue2' => 'nullable|exists:ecues,id',
-            'enseignant2' => 'nullable|exists:users,id',
-            'heure_theorique2' => 'nullable|integer',
-            'heure_execute2' => 'nullable|integer',
-            'etat2' => 'required|integer',
-            'plage_debut2' => 'nullable|string',
-            'plage_fin2' => 'nullable|string',
-            'date_debut2' => 'nullable|string',
-            'date_fin2' => 'nullable|string',
-            'date_composition2' => 'nullable|string',
-            'salle2' => 'nullable|string',
-            'slug' => 'nullable|string|unique:programmations,slug',
-            'created_by' => 'nullable|exists:users,id',
-        ]);
-
-        // Convert and validate dates for part 1
-        if (!empty($validated['date_debut1']) && !empty($validated['date_fin1'])) {
-            $debutDate1 = Carbon::createFromFormat('d/m/Y', $validated['date_debut1'])->format('Y-m-d');
-            $finDate1 = Carbon::createFromFormat('d/m/Y', $validated['date_fin1'])->format('Y-m-d');
-
-            if ($finDate1 <= $debutDate1) {
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['date_fin1' => 'La date de fin 1 doit être postérieure à la date de début 1']);
-            }
-            $validated['date_debut1'] = $debutDate1;
-            $validated['date_fin1'] = $finDate1;
-        }
-
-        // Convert and validate dates for part 2
-        if (!empty($validated['date_debut2']) && !empty($validated['date_fin2'])) {
-            $debutDate2 = Carbon::createFromFormat('d/m/Y', $validated['date_debut2'])->format('Y-m-d');
-            $finDate2 = Carbon::createFromFormat('d/m/Y', $validated['date_fin2'])->format('Y-m-d');
-
-            if ($finDate2 <= $debutDate2) {
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['date_fin2' => 'La date de fin 2 doit être postérieure à la date de début 2']);
-            }
-            $validated['date_debut2'] = $debutDate2;
-            $validated['date_fin2'] = $finDate2;
-        }
-
-        // Validate plage times for part 1
-        if (!empty($validated['plage_debut1']) && !empty($validated['plage_fin1'])) {
-            $plageDebut1 = Carbon::createFromFormat('H:i', $validated['plage_debut1']);
-            $plageFin1 = Carbon::createFromFormat('H:i', $validated['plage_fin1']);
-
-            if ($plageFin1 <= $plageDebut1) {
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['plage_fin1' => 'La plage horaire de fin 1 doit être postérieure à la plage horaire de début 1']);
-            }
-        }
-
-        // Validate plage times for part 2
-        if (!empty($validated['plage_debut2']) && !empty($validated['plage_fin2'])) {
-            $plageDebut2 = Carbon::createFromFormat('H:i', $validated['plage_debut2']);
-            $plageFin2 = Carbon::createFromFormat('H:i', $validated['plage_fin2']);
-
-            if ($plageFin2 <= $plageDebut2) {
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['plage_fin2' => 'La plage horaire de fin 2 doit être postérieure à la plage horaire de début 2']);
-            }
-        }
-
-        // Conversion des dates
-        $datesToFormat = [
-            'date_debut1',
-            'date_fin1',
-            'date_debut2',
-            'date_fin2',
-            'date_composition1',
-            'date_composition2'
-        ];
-
-        foreach ($datesToFormat as $dateField) {
-            if (isset($validated[$dateField])) {
-                $formattedDate = $this->formatDate($validated[$dateField]);
-                if ($formattedDate === null) {
-                    return redirect()->back()
-                        ->withInput()
-                        ->withErrors([$dateField => "Format de date invalide pour $dateField. Utilisez le format jj/mm/aaaa"]);
-                }
-                $validated[$dateField] = $formattedDate;
-            }
-        }
-
-        $validated['updated_by'] = auth()->id();
-
-        $programmation->update($validated);
-
-        return redirect()->route('programmations.index')
-            ->with('success', 'Programmation mise à jour avec succès.');
+    return $pdf->stream('programmation.pdf');
     }
 
-    public function destroy($id)
+    public function export()
     {
-        $programmation = Programmation::findOrFail($id);
-
-        // Check for related records before deletion
-        if ($programmation->cahiers()->count() > 0) {
-            return redirect()->route('programmations.index')
-                ->with('error', 'Impossible de supprimer cette programmation car elle est liée à des cahiers de texte.');
-        }
-
-        $programmation->forceDelete();
-
-        return redirect()->route('programmations.index')
-            ->with('success', 'Programmation supprimée avec succès');
+        //        \Maatwebsite\Excel\Excel::create('New file', function($excel) {
+//
+//            $excel->sheet('New sheet', function($sheet) {
+//                $programmations = Programmation::where('annee_id', getAnnee()->id)->get();
+//
+//                $sheet->loadView('exports.programmation_annuelle', compact('programmations'));
+//
+//            });
+//
+//        })->export('xls');
+//        try {
+//            return \Maatwebsite\Excel\Facades\Excel::download(new ProgrammationsExport, 'programmations.xlsx');
+//        } catch (\PhpOffice\PhpSpreadsheet\Reader\Exception $e) {
+//            // Log or print the exception message
+//            echo 'Error loading file: ' . $e->getMessage();
+//        }
+        $programmations = Programmation::where('annee_id', getAnnee()->id)->get();
+        return \view('exports.programmation_annuelle', compact('programmations'));
     }
 }
-
-

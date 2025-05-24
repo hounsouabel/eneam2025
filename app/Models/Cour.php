@@ -56,12 +56,9 @@ class Cour extends Model
 		'semestre' => 'int',
 		'ue_id' => 'int',
 		'credit' => 'int',
-		'ecue1' => 'int',
-		'enseignant1' => 'int',
-		'heure_theorique1' => 'int',
-		'ecue2' => 'int',
-		'enseignant2' => 'int',
-		'heure_theorique2' => 'int',
+		'ecue' => 'int',
+		'enseignant' => 'int',
+		'heure_theorique' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -73,14 +70,10 @@ class Cour extends Model
 		'code_ue',
 		'ue_id',
 		'credit',
-		'code_ecue1',
-		'ecue1',
-		'enseignant1',
-		'heure_theorique1',
-		'code_ecue2',
-		'ecue2',
-		'enseignant2',
-		'heure_theorique2',
+		'code_ecue',
+		'ecue',
+		'enseignant',
+		'heure_theorique',
 		'slug',
 		'created_by',
 		'updated_by',
@@ -92,14 +85,19 @@ class Cour extends Model
 		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
+	public function classe()
+    {
+        return $this->belongsTo('App\Models\Classe', 'classe_id');
+    }
+
 	public function ecue()
 	{
-		return $this->belongsTo(Ecue::class, 'ecue2');
+		return $this->belongsTo(Ecue::class, 'ecue');
 	}
 
 	public function enseignant()
 	{
-		return $this->belongsTo(User::class, 'enseignant2');
+		return $this->belongsTo(User::class, 'enseignant');
 	}
 
 	public function ue()

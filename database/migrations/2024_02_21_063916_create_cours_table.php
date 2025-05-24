@@ -19,15 +19,11 @@ return new class extends Migration {
             $table->unsignedBigInteger('ue_id');
             $table->integer('credit');
 
-            $table->string('code_ecue1')->nullable();
-            $table->unsignedBigInteger('ecue1')->nullable();
-            $table->unsignedBigInteger('enseignant1')->nullable();
-            $table->integer('heure_theorique1')->nullable();
+            $table->string('code_ecue')->nullable();
+            $table->unsignedBigInteger('ecue')->nullable();
+            $table->unsignedBigInteger('enseignant')->nullable();
+            $table->integer('heure_theorique')->nullable();
 
-            $table->string('code_ecue2')->nullable();
-            $table->unsignedBigInteger('ecue2')->nullable();
-            $table->unsignedBigInteger('enseignant2')->nullable();
-            $table->integer('heure_theorique2')->nullable();
 
             $table->string('slug')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
@@ -48,30 +44,17 @@ return new class extends Migration {
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            $table->foreign('ecue1')
+            $table->foreign('ecue')
                 ->references('id')
                 ->on('ecues')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            $table->foreign('enseignant1')
+            $table->foreign('enseignant')
                 ->references('id')
                 ->on('users')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
-
-            $table->foreign('ecue2')
-                ->references('id')
-                ->on('ecues')
-                ->onUpdate('restrict')
-                ->onDelete('restrict');
-
-            $table->foreign('enseignant2')
-                ->references('id')
-                ->on('users')
-                ->onUpdate('restrict')
-                ->onDelete('restrict');
-
             
         });
     }

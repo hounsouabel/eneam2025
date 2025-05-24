@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
             'nom' => 'COMLAN',
             'prenom' => 'Maurice',
             'email' => 'maurice.comlan@uac.bj',
-            'ufr_id' => null,
+            'ufr_id' => 1,
             'password' => Hash::make('CMEneam@2024'),
             'email_verified_at'=>'2022-01-02 17:04:58',
             //'avatar' => 'avatar-1.jpg',

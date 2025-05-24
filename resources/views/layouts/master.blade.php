@@ -130,9 +130,10 @@
                     <span data-key="t-dashboards">Gestion des contrats</span>
                 </a>
                 <ul class="dropdownhorizontal">
-                    <li><a href={{ route('cours.index') }}>Table de spécification</a></li>
-                    <li><a href="">Gestion des Commandes</a></li>
-                    <li><a href="">Gestions des Livraisons</a></li>
+                    <li><a href={{ route('cours_.index') }}>Table de spécification</a></li>
+                    <li><a href={{route('cours_.transmettre')}}>Transféré</a></li>
+                    <li><a href={{route('programmation.index')}}>Programmation</a></li>
+                    <li><a href={{route('programmation.evaluations')}}>Evaluations</a></li>
                 </ul>
             </li>
             <li>

@@ -80,28 +80,17 @@ class Programmation extends Model
 		'semestre' => 'int',
 		'ue_id' => 'int',
 		'credit' => 'int',
-		'contrat1_id' => 'int',
-		'ecue1' => 'int',
-		'enseignant1' => 'int',
-		'heure_theorique1' => 'int',
-		'heure_execute1' => 'int',
-		'etat1' => 'int',
-		'plage_debut1' => 'datetime',
-		'plage_fin1' => 'datetime',
-		'date_debut1' => 'datetime',
-		'date_fin1' => 'datetime',
-		'date_composition1' => 'datetime',
-		'contrat2_id' => 'int',
-		'ecue2' => 'int',
-		'enseignant2' => 'int',
-		'heure_theorique2' => 'int',
-		'heure_execute2' => 'int',
-		'etat2' => 'int',
-		'plage_debut2' => 'datetime',
-		'plage_fin2' => 'datetime',
-		'date_debut2' => 'datetime',
-		'date_fin2' => 'datetime',
-		'date_composition2' => 'datetime',
+		'contrat_id' => 'int',
+		'ecue' => 'int',
+		'enseignant' => 'int',
+		'heure_theorique' => 'int',
+		'heure_execute' => 'int',
+		'etat' => 'int',
+		'plage_debut' => 'datetime',
+		'plage_fin' => 'datetime',
+		'date_debut' => 'datetime',
+		'date_fin' => 'datetime',
+		'date_composition' => 'datetime',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -116,32 +105,19 @@ class Programmation extends Model
 		'ue_id',
 		'credit',
 		'montant',
-		'contrat1_id',
-		'code_ecue1',
-		'ecue1',
-		'enseignant1',
-		'heure_theorique1',
-		'heure_execute1',
-		'etat1',
-		'plage_debut1',
-		'plage_fin1',
-		'date_debut1',
-		'date_fin1',
-		'date_composition1',
-		'salle1',
-		'code_ecue2',
-		'contrat2_id',
-		'ecue2',
-		'enseignant2',
-		'heure_theorique2',
-		'heure_execute2',
-		'etat2',
-		'plage_debut2',
-		'plage_fin2',
-		'date_debut2',
-		'date_fin2',
-		'date_composition2',
-		'salle2',
+		'contrat_id',
+		'code_ecue',
+		'ecue',
+		'enseignant',
+		'heure_theorique',
+		'heure_execute',
+		'etat',
+		'plage_debut',
+		'plage_fin',
+		'date_debut',
+		'date_fin',
+		'date_composition',
+		'salle',
 		'slug',
 		'created_by',
 		'updated_by',
@@ -158,34 +134,39 @@ class Programmation extends Model
 		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
+	public function classe()
+	{
+		return $this->belongsTo(Classe::class, 'classe_id');
+	}
+
 	public function contrat()
 	{
-		return $this->belongsTo(Contrat::class, 'contrat2_id');
+		return $this->belongsTo(Contrat::class, 'contrat_id');
 	}
 
-	public function _ecue1()
+	public function _ecue()
 	{
-		return $this->belongsTo(Ecue::class, 'ecue1');
+		return $this->belongsTo(Ecue::class, 'ecue');
 	}
 
-	public function _ecue2()
+	public function user()
 	{
-		return $this->belongsTo(Ecue::class, 'ecue2');
-	}
-
-	public function user1()
-	{
-		return $this->belongsTo(User::class, 'enseignant1');
-	}
-
-	public function user2()
-	{
-		return $this->belongsTo(User::class, 'enseignant2');
+		return $this->belongsTo(User::class, 'enseignant');
 	}
 
 	public function ue()
 	{
-		return $this->belongsTo(Ue::class);
+		return $this->belongsTo(Ue::class, 'ue_id');
+	}
+
+	public function ecueRelation()
+	{
+		return $this->belongsTo(Ecue::class, 'ecue', 'id');
+	}
+
+	public function enseignantRelation()
+	{
+		return $this->belongsTo(User::class, 'enseignant');
 	}
 
 	public function ufr()

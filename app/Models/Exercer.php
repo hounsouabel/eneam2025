@@ -34,7 +34,7 @@ class Exercer extends Model
 	public $incrementing = false;
 
 	protected $casts = [
-		'enseignant_id' => 'int',
+		'user_id' => 'int',
 		'ufr_id' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
@@ -42,7 +42,7 @@ class Exercer extends Model
 	];
 
 	protected $fillable = [
-		'enseignant_id',
+		'user_id',
 		'ufr_id',
 		'created_by',
 		'updated_by',
