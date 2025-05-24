@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\WEB\GestionContrats\Cours_Controller;
 use App\Http\Controllers\WEB\AnneeController;
 use App\Http\Controllers\WEB\CorbeilleController;
 use App\Http\Controllers\WEB\CoursController;
@@ -43,6 +44,24 @@ Route::prefix('admin')->group(function () {
     Route::get('/', function () {
         return view('app.index');
     });
+
+    Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index');
+    Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show');
+    Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit');
+    Route::get('/cours_/create', [Cours_Controller::class, 'create'])->name('cours_.create');
+    Route::post('/cours_/store', [Cours_Controller::class, 'store'])->name('cours_.store');
+    Route::post('/cours_/copier', [Cours_Controller::class, 'copier'])->name('cours_.copier');
+    Route::get('/cours_/transmettre', [Cours_Controller::class, 'transmettre'])->name('cours_.transmettre');
+    Route::get('/cours_/post_transmettre', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre');
+
+    Route::get('/programmation', [ProgrammationController::class, 'index'])->name('programmation.index');
+    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show');
+    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit');
+    Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer');
+    Route::post('/programmation/update', [ProgrammationController::class, 'update'])->name('programmation.update');
+    Route::get('/programmation/evaluations', [ProgrammationController::class, 'evaluations'])->name('programmation.evaluations');
+    Route::post('/programmation/evaluations', [ProgrammationController::class, 'post_evaluations'])->name('programmation.post-evaluations');
+    Route::get('/programmation/pdfProgrammation', [ProgrammationController::class, 'generatePDF'])->name('programmation.post-pdf');
 
     Route::resources([
         'programmations' => ProgrammationController::class,

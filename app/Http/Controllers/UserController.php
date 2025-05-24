@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Classe;
+use App\Models\Exercer;
 use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
@@ -118,6 +119,17 @@ class UserController extends Controller
             // Assigner les rôles
             if (!empty($validated['roles'])) {
                 $user->assignRole($validated['roles']);
+            }
+
+            if (!empty($validated['roles']) && in_array('Enseignant', $validated['roles'])) {
+                // On vérifie que l'ufr_id est bien fourni
+                \App\Models\Exercer::create([
+                    'user_id' => $user->id,
+                    'ufr_id' => 1,
+                    'created_by' => $validated['created_by'],
+                    'updated_by' => $validated['updated_by'] ?? null,
+                ]);
+
             }
 
             // Charger toutes les relations

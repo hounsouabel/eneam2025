@@ -208,5 +208,10 @@ class User extends Model
     {
         return $this->hasMany(Soumission::class);
     }
+
+    public function exercer()
+    {
+        return $this->hasMany(Exercer::class);
+    }
 }
 
