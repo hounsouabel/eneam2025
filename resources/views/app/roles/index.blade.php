@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('title')
-    Gestion evaluations d'enseignements
+    Gestion des rôles
 @endsection
 
 @section('css')
@@ -12,19 +12,20 @@
 @endsection
 
 @section('content')
+
     @component('components.breadcrumb')
-        @slot('title')
-            {{ $titlepage ?? "Gestion evaluations d'enseignements" }}
-        @endslot
-        @slot('li_1')
-            {{ $title ?? 'formulaires' }}
-        @endslot
-        @slot('route')
-            {{ route('evaluations.index') }}
-        @endslot
-        @slot('subtitle')
-            {{ $titlepage ?? 'Liste' }}
-        @endslot
+    @slot('title')
+    {{ $titlepage ?? "Gestion des rôles" }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? "rôles" }}
+    @endslot
+    @slot('route')
+    {{ route('roles.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? "Liste" }}
+    @endslot
     @endcomponent
 
     <div class="row">
@@ -33,11 +34,11 @@
             <div class="card">
                 <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                     <div class="card-title mb-0">
-                        Liste des evaluations d'enseignements
+                        Liste des rôles
                     </div>
                     <div class="">
-                        <a href="{{ route('evaluations.create') }}" class="btn btn-secondary">
-                            Créer une evaluation
+                        <a href="{{ route('roles.create') }}" class="btn btn-secondary">
+                            Créer un rôle
                         </a>
                     </div>
                 </div>
@@ -46,31 +47,25 @@
                         style="width:100%;">
                         <thead>
                             <tr>
-                                <th>Titre</th>
-                                <th>Cours concerné (id)</th>
-                                <th>Classe concernée</th>
-                                <th>Expire le</th>
+                                <th>Nom du role</th>
                                 <th width="20px">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($evaluations as $evaluation)
+                            @foreach($roles as $role)
                                 <tr>
-                                    <td>{{ $evaluation->titre }}</td>
-                                    <td>{{ $evaluation->cour?->id }}</td>
-                                    <td>{{ $evaluation->cour?->class->nom }}</td>
-                                    <td>{{ $evaluation->date_expiration?->diffForHumans() ?? 'Non renseigné' }}</td>
+                                    <td>{{ $role->name }}</td>
                                     <td>
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">
-                                                <a href="{{ route('formulaires.edit', $evaluation->id) }}"
+                                                <a href="{{ route('roles.edit', $role->id) }}"
                                                     class="btn rounded-0 btn-sm btn-warning" title="Modifier">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
                                             </div>
                                             <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
                                                 data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $evaluation->id }}">
+                                                data-id="{{ $role->id }}">
                                                 <i class="ri-delete-bin-2-line"></i>
                                             </button>
                                         </div>
@@ -98,7 +93,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
                     <div class="modal-body">
-                        Voulez-vous vraiment supprimer cette evalution ?
+                        Voulez-vous vraiment supprimer ce rôle ?
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
@@ -108,6 +103,7 @@
             </div>
         </div>
     </div>
+
 @endsection
 
 @section('script')
@@ -128,14 +124,14 @@
 
     <!-- Script pour gérer la suppression avec modal -->
     <script>
-        $(document).ready(function() {
-            $('#confirmDeleteModal').on('show.bs.modal', function(event) {
+        $(document).ready(function () {
+            $('#confirmDeleteModal').on('show.bs.modal', function (event) {
                 var button = $(event.relatedTarget); // Button qui a déclenché le modal
                 var id = button.data('id'); // Récupérer l'id depuis data-id
 
                 // Modifier l'action du formulaire pour pointer sur la bonne route
                 var form = $('#deleteForm');
-                form.attr('action', '/admin/evaluations/' + id); // adapte l'URL ici si besoin
+                form.attr('action', '/admin/roles/' + id); // adapte l'URL ici si besoin
             });
         });
     </script>

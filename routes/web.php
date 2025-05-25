@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DefautController;
 use App\Http\Controllers\WEB\GestionContrats\CahierController;
 use App\Http\Controllers\WEB\GestionContrats\Cours_Controller;
 use App\Http\Controllers\WEB\AnneeController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\QuittanceController;
+use App\Http\Controllers\WEB\RoleController;
 use App\Http\Controllers\WEB\GestionContrats\ContratController;
 use App\Http\Controllers\WEB\GestionContrats\ProgrammationController;
 use App\Http\Controllers\WEB\SalleController;
@@ -19,6 +21,7 @@ use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
+use App\Http\Controllers\WEB\UserController;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
@@ -27,18 +30,22 @@ require __DIR__ . '/front.php';
 
 Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 
-Route::prefix('admin')->group(function () {
-    Route::get('/', function () {
-        return view('app.index');
-    });
-    Route::resources([
-        'departements' => DepartementController::class,
-    ]);
+// Route::prefix('admin')->group(function () {
+//     Route::get('/', function () {
+//         return view('app.index');
+//     });
+//     Route::resources([
+//         'departements' => DepartementController::class,
+//     ]);
+// });
+
+
+Route::prefix('auth')->group(function () {
+    Route::get('/login', function () {
+        return view('app.auth.login');
+    })->name('login');
 });
 
-Route::get('/login', function () {
-    return view('welcome');
-})->name('login');
 
 Route::prefix('admin')->group(function () {
 
@@ -91,6 +98,11 @@ Route::prefix('admin')->group(function () {
     Route::resource('classes', ClasseController::class);
     Route::resource('evaluations', EvaluationController::class);
 
+    Route::get('defauts', [DefautController::class, 'index'])->name('defauts.index');
+    Route::patch('defauts', [DefautController::class, 'update'])->name('defauts.update');
+
+    /* Route::resource('defauts', DefautController::class)->only(['index', 'update']); */
+
     Route::resources([
         'cycles' => CycleController::class,
     ]);
@@ -105,6 +117,13 @@ Route::prefix('admin')->group(function () {
     ]);
     Route::resources([
         'cours' => CoursController::class,
+    ]);
+    Route::resources([
+        'users' => UserController::class,
+    ]);
+
+    Route::resources([
+        'roles' => RoleController::class,
     ]);
 
     // Routes pour la gestion des QR Codes

@@ -97,7 +97,7 @@
                                         <div class="col-md-2">
                                             <label>Code UE</label>
                                             <input style="height: 40px; font-size: small;" type="text" class="form-control"
-                                                required :name="`programmation${semestre . numero}[${ueIndex}][code_ue]`"
+                                                 :name="`programmation${semestre . numero}[${ueIndex}][code_ue]`"
                                                 x-model="ue.code_ue" placeholder="Code UE">
                                             {{-- <small x-show="!ue.code_ue" class="text-danger">Ce champ est
                                                 requis.</small> --}}
@@ -105,7 +105,7 @@
                                         <div class="col-md-8">
                                             <label>Unité d'Enseignement</label>
                                             <select style="height: 40px; font-size: small;" class="form-select form-control"
-                                                required :name="`programmation${semestre . numero}[${ueIndex}][ue]`"
+                                                 :name="`programmation${semestre . numero}[${ueIndex}][ue]`"
                                                 x-model="ue.ue">
                                                 <option value="">Sélectionner une UE</option>
                                                 @foreach ($ues as $ueOption)
@@ -116,8 +116,8 @@
                                         <div class="col-md-2">
                                             <label>Crédit</label>
                                             <input style="height: 40px; font-size: small;" type="number"
-                                                class="form-control" required
-                                                :name="`programmation${semestre . numero}[${ueIndex}][credit]`"
+                                                class="form-control" 
+                                               required :name="`programmation${semestre . numero}[${ueIndex}][credit]`"
                                                 x-model="ue.credit">
                                         </div>
                                     </div>
@@ -129,13 +129,13 @@
                                             <div class="row mb-2 mt-2">
                                                 <hr>
                                                 <div class="col-md-2">
-                                                    <input required style="height: 40px; font-size: small;" type="text"
+                                                    <input  style="height: 40px; font-size: small;" type="text"
                                                         class="form-control" placeholder="Code EC"
                                                         :name="`programmation${semestre . numero}[${ueIndex}][ecues][${ecueIndex}][code_ecue]`"
                                                         x-model="ecue.code_ecue">
                                                 </div>
                                                 <div class="col-md-3">
-                                                    <select required style="height: 40px; font-size: small;"
+                                                    <select  style="height: 40px; font-size: small;"
                                                         class="form-select" :name="`programmation${semestre . numero}[${ueIndex}][ecues][${ecueIndex}][ecue]`"
                                                         x-model="ecue.ecue">
                                                         <option value="">Sélectionner un EC</option>
