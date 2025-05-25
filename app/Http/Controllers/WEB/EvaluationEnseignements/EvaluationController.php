@@ -21,7 +21,7 @@ class EvaluationController extends Controller
         $titlepage = "Gestion des evaluations d'enseignements";
         $title = "Evaluations d'enseignements";
 
-        return view('app.evaluations.index', compact('evaluations', 'titlepage', 'title'));
+        return view('admin.evaluations.index', compact('evaluations', 'titlepage', 'title'));
     }
 
     public function create()
@@ -38,7 +38,7 @@ class EvaluationController extends Controller
         $titlepage = 'Créer une évaluation';
         $title = "Evaluation d'enseignements";
 
-        return view('app.evaluations.create', compact('cours', 'defauts', 'title', 'titlepage', 'types'));
+        return view('admin.evaluations.create', compact('cours', 'defauts', 'title', 'titlepage', 'types'));
     }
 
     public function store(Request $request)
@@ -134,7 +134,7 @@ class EvaluationController extends Controller
         $titlepage = 'Créer une évaluation';
         $title = "Evaluation d'enseignements";
 
-        return view('app.evaluations.show', compact('evaluation', 'title', 'titlepage'));
+        return view('admin.evaluations.show', compact('evaluation', 'title', 'titlepage'));
 
     }
 

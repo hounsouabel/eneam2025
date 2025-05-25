@@ -8,7 +8,7 @@
         'title' => $titlepage ?? 'Gestion des évaluations',
         'li_1' => $title ?? 'Évaluations',
         'route' => route('evaluations.index'),
-        'subtitle' => $titlepage ?? 'Création',
+        'subtitle' => $titlepage ?? "Modifier questions d'évaluation",
     ])
 
     <div class="row">
@@ -23,79 +23,9 @@
                 <div class="card-body">
 
                     {{-- Formulaire de création --}}
-                    <form id="salle-form" action="{{ route('evaluations.store') }}" method="POST"
-                        enctype="multipart/form-data">
+                    <form id="salle-form" action="{{ route('defauts.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
-
-                        <div class="card mb-4">
-                            <div class="card-header">
-                                <h4 class="card-title">Informations de base</h4>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-
-                                    {{-- Titre de l'évaluation --}}
-                                    <div class="col-12 mb-3">
-                                        <label for="titre" class="form-label">
-                                            Titre de l'évaluation <span class="text-danger">*</span>
-                                        </label>
-                                        <input name="titre" value="{{ old('titre') }}"
-                                            class="form-control @error('titre') is-invalid @enderror" id="titre"
-                                            placeholder="Entrez le titre de l'évaluation">
-                                        @error('titre')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-
-                                    {{-- Date d'expiration --}}
-                                    <div class="col-12 mb-3">
-                                        <label for="date_expiration" class="form-label">
-                                            Date expiration
-                                        </label>
-                                        <input name="date_expiration" value="{{ old('date_expiration') }}"
-                                            data-provider="flatpickr" data-date-format="d M, Y"
-                                            {{-- Consider making minDate dynamic or removing if not strictly needed --}}
-                                            class="form-control @error('date_expiration') is-invalid @enderror"
-                                            id="date_expiration" placeholder="Entrez la date d'expiration de l'évaluation">
-                                        @error('date_expiration')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-
-                                    {{-- Description --}}
-                                    <div class="col-12 mb-3">
-                                        <label for="description" class="form-label">
-                                            Description <span class="text-danger">*</span>
-                                        </label>
-                                        <textarea name="description" class="form-control @error('description') is-invalid @enderror" id="description"
-                                            rows="3" placeholder="Décrivez cette évaluation">{{ old('description') }}</textarea>
-                                        @error('description')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-
-                                    {{-- Cours concerné --}}
-                                    <div class="col-12">
-                                        <label for="cour" class="form-label">
-                                            Cours concerné <span class="text-danger">*</span>
-                                        </label>
-                                        <select name="cour_id" id="cour"
-                                            class="form-control @error('cour_id') is-invalid @enderror" data-choices
-                                            data-choices-search-true>
-                                            <option value="" selected disabled>Sélectionner un cours</option>
-                                            @foreach ($cours as $cour)
-                                                <option value="{{ $cour->id }}" @selected(old('cour_id') == $cour->id)>
-                                                    {{ $cour->ue->nom }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @error('cour_id')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        @method('PATCH')
 
                         <div class="card shadow-sm">
                             <div class="card-header bg-light">
@@ -177,7 +107,7 @@
                                                                                 name="questions[{{ $index }}][choices][{{ $choiceIndex }}][id]"
                                                                                 value="{{ $choice->id ?? '' }}">
 
-                                                                            <input 
+                                                                            <input
                                                                                 name="questions[{{ $index }}][choices][{{ $choiceIndex }}][valeur]"
                                                                                 value="{{ $choice->valeur }}"
                                                                                 class="form-control border-start-0"
@@ -257,7 +187,7 @@
         </div>
     </div>
     <div id="question-template" style="display: none;">
-        @include('app.evaluations.partials.question-template')
+        @include('admin.evaluations.partials.question-template')
     </div>
 @endsection
 

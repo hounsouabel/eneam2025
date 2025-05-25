@@ -307,6 +307,10 @@
                                     <a href="{{ route('evaluations.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Evaluations</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('defauts.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Questions d'évaluation</a>
+                                </li>
                             </ul>
                         </div>
                     </li>

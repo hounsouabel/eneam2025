@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DefautController;
 use App\Http\Controllers\WEB\CorbeilleController;
 use App\Http\Controllers\WEB\CoursController;
 use App\Http\Controllers\WEB\CycleController;
@@ -51,6 +52,11 @@ Route::prefix('admin')->group(function () {
 
     Route::resource('classes', ClasseController::class);
     Route::resource('evaluations', EvaluationController::class);
+
+    Route::get('defauts', [DefautController::class, 'index'])->name('defauts.index');
+    Route::patch('defauts', [DefautController::class, 'update'])->name('defauts.update');
+
+    /* Route::resource('defauts', DefautController::class)->only(['index', 'update']); */
 
     Route::resources([
         'cycles' => CycleController::class,
