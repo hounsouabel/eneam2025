@@ -39,7 +39,7 @@
                                         <label for="titre" class="form-label">
                                             Titre de l'évaluation <span class="text-danger">*</span>
                                         </label>
-                                        <input type="text" name="titre" value="{{ old('titre') }}"
+                                        <input name="titre" value="{{ old('titre') }}"
                                             class="form-control @error('titre') is-invalid @enderror" id="titre"
                                             placeholder="Entrez le titre de l'évaluation">
                                         @error('titre')
@@ -52,8 +52,8 @@
                                         <label for="date_expiration" class="form-label">
                                             Date expiration
                                         </label>
-                                        <input type="text" name="date_expiration" value="{{ old('date_expiration') }}"
-                                            data-provider="flatpickr" data-date-format="d M, Y" {{-- data-minDate="21 5, 2025" --}}
+                                        <input name="date_expiration" value="{{ old('date_expiration') }}"
+                                            data-provider="flatpickr" data-date-format="d M, Y"
                                             {{-- Consider making minDate dynamic or removing if not strictly needed --}}
                                             class="form-control @error('date_expiration') is-invalid @enderror"
                                             id="date_expiration" placeholder="Entrez la date d'expiration de l'évaluation">
@@ -114,7 +114,7 @@
                                                 </div>
 
                                                 <div class="d-flex justify-content-between align-items-center mb-3 ps-4">
-                                                    <input type="text" name="questions[{{ $index }}][intitule]"
+                                                    <input name="questions[{{ $index }}][intitule]"
                                                         value="{{ $defaut->question->intitule }}"
                                                         class="form-control form-control-lg border-0 h5 mb-0 question-title-input flex-grow-1"
                                                         placeholder="Titre de la question">
@@ -177,7 +177,7 @@
                                                                                 name="questions[{{ $index }}][choices][{{ $choiceIndex }}][id]"
                                                                                 value="{{ $choice->id ?? '' }}">
 
-                                                                            <input type="text"
+                                                                            <input 
                                                                                 name="questions[{{ $index }}][choices][{{ $choiceIndex }}][valeur]"
                                                                                 value="{{ $choice->valeur }}"
                                                                                 class="form-control border-start-0"
@@ -373,7 +373,7 @@
                     <span class="input-group-text bg-light">
                         <i class="mdi mdi-circle-small"></i>
                     </span>
-                    <input type="text" 
+                    <input 
                            name="questions[${questionIndex}][choices][${choiceIndex}][valeur]" 
                            class="form-control border-start-0" 
                            placeholder="Option ${choiceIndex + 1}">
