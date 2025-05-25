@@ -17,7 +17,7 @@
             <div class="card">
                 <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                     <div class="card-title mb-0">
-                        Créer une évaluation
+                        Modifier les questions d'évaluation
                     </div>
                 </div>
                 <div class="card-body">
