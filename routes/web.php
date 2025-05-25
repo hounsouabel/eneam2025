@@ -23,9 +23,9 @@ use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
 
-require __DIR__.'/front.php';
+require __DIR__ . '/front.php';
 
-Route::get('/', [AccueilController::class,'index'])->name('welcome');
+Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 
 Route::prefix('admin')->group(function () {
     Route::get('/', function () {
@@ -66,14 +66,15 @@ Route::prefix('admin')->group(function () {
     Route::post('/programmation/evaluations', [ProgrammationController::class, 'post_evaluations'])->name('programmation.post-evaluations');
     Route::get('/programmation/pdfProgrammation', [ProgrammationController::class, 'generatePDF'])->name('programmation.post-pdf');
 
-  
-    Route::resources([
-        'programmations' => ProgrammationController::class,
-    ]);
-
-    Route::resources([
-        'contrats' => ContratController::class,
-    ]);
+    Route::get('/contrats', [ContratController::class, 'index'])->name('contrats.index');
+    Route::get('/contrats/create/{enseignant_id?}', [ContratController::class, 'create'])->name('contrats.create')->where('enseignant_id', '.*');
+    Route::get('/contrats/show/{enseignant_id?}', [ContratController::class, 'show'])->name('contrats.show')->where('enseignant_id', '.*');
+    Route::get('/contrats/edit/{contrat_id}', [ContratController::class, 'edit'])->name('contrats.edit')->where('contrat_id', '.*');
+    Route::post('/contrats/store', [ContratController::class, 'store'])->name('contrats.store');
+    Route::post('/contrats/update/{contrat_id}', [ContratController::class, 'update'])->name('contrats.update');
+    Route::get('/contrats/destroy/{contrat_id}', [ContratController::class, 'destroy'])->name('contrats.destroy')->where('contrat_id', '.*');
+    Route::get('/contrats/imprimer/{contrat_id}', [ContratController::class, 'imprimer'])->name('contrats.imprimer')->where('contrat_id', '.*');
+    Route::get('/contrats/telecharger/{contrat_id}', [ContratController::class, 'telecharger'])->name('contrats.telecharger')->where('contrat_id', '.*');
 
     Route::resources([
         'annees' => AnneeController::class,
@@ -82,7 +83,7 @@ Route::prefix('admin')->group(function () {
     Route::resources([
         'departements' => DepartementController::class,
     ]);
-    
+
     Route::resources([
         'salles' => SalleController::class,
     ]);
@@ -116,7 +117,7 @@ Route::prefix('admin')->group(function () {
     Route::get('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'show'])->name('sessions.show');
     Route::get('sessions/{sessionId}/export', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'exportSession'])->name('sessions.export');
     Route::delete('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'destroy'])->name('sessions.destroy');
-    
+
     // Route pour l'export CSV des présences (à partir de la vue index)
     Route::get('presences/exportCSV', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
     // Routes n'utilisant pas ressource
@@ -151,6 +152,6 @@ Route::prefix('admin')->group(function () {
         return response()->file($path);
     })->name('quittances.file')->middleware('signed');
     Route::get('quittances/view/{id}', [QuittanceController::class, 'view'])->name('quittances.view');
-    
+
 
 });

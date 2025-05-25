@@ -1,164 +1,109 @@
 @extends('layouts.master')
-
-@section('css')
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-@endsection
-
 @section('title')
-    Gestion des contrats
+Modification d'un contrat
 @endsection
-
+@section('css')
+<link rel="stylesheet" href="{{ URL::asset('build/css/flatpickr.min.css')}}">
+<link href="{{ URL::asset('build/css/select2.min.css') }}" rel="stylesheet" type="text/css" />
+@endsection
 @section('content')
-    @component('components.breadcrumb')
-        @slot('title')
-            {{ $titlepage ?? 'Gestion des contrats' }}
-        @endslot
-        @slot('li_1')
-            {{ $title ?? 'Contrats' }}
-        @endslot
-        @slot('route')
-            {{ route('contrats.index') }}
-        @endslot
-        @slot('subtitle')
-            {{ $titlepage ?? 'Modification' }}
-        @endslot
-    @endcomponent
-
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card">
-                <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
-                    <div class="card-title mb-0">
-                        Modifier le contrat
-                    </div>
+<form action="{{ route('contrats.update',['contrat_id' => $contrat->id]) }}" method="post">
+    @csrf
+    <div class="border card rounded-0">
+        <div class="card-header" style="background-color: #e8effb !important;">
+            <h2 class="card-title" style="color: #6691e7 !important;">{{ $contrat->enseignant->nom }} {{ $contrat->enseignant->prenoms }} - {{ $contrat->cycle->nom }}</h2>
+        </div>
+        <div class="card-body">
+            <div class="live-preview">
+                <div class="py-2 row">
+                        <div class="col-md-6" >
+                            <label for="" class="form-label">Numéro du contrat</label>
+                            <input type="texte" class="form-control" name="numero" value="{{ $contrat->numero }}">
+                        </div>
+                        <div class="col-md-6" >
+                            <label for="" class="form-label">Date du contrat</label>
+                            <input type="text" value="{{ $contrat->date_contrat }}" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                        </div>
                 </div>
+                <div class="py-2 row">
+                    <div class="col-md-12" >
+                        <div class="card">
+                            <div class="card-header align-items-center d-flex">
+                                <h4 class="card-title mb-0 flex-grow-1">Liste des cours </h4>
+                            </div><!-- end card header -->
 
-                <form action="{{ route('contrats.update', $contrat->id) }}" method="POST">
-                    @csrf
-                    @method('PUT')
+                            <div class="card-body">
+                                <div class="table-responsive table-card">
+                                    <table class="table table-borderless table-hover table-nowrap align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr class="text-muted">
+                                                <th scope="col" style="width: 10px;"></th>
+                                                <th scope="col">Département</th>
+                                                <th scope="col">Filière</th>
+                                                <th scope="col">Classe</th>
+                                                <th scope="col">Cycle</th>
+                                                <th scope="col">UE</th>
+                                                <th scope="col">ECUE</th>
+                                                <th scope="col">Masse</th>
+                                                <th scope="col">Date début</th>
+                                                <th scope="col">Date fin</th>
+                                            </tr>
+                                        </thead>
 
-                    <div class="card-body">
-                        @if ($errors->any())
-                            <div class="alert alert-danger">
-                                <ul class="mb-0">
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        @endif
-
-                        <div class="row mb-3">
-                            <div class="col-lg-4">
-                                <label for="numero" class="form-label">Numéro du contrat <span class="text-danger">*</span></label>
-                                <input type="text" id="numero" name="numero" class="form-control" required
-                                    value="{{ old('numero', $contrat->numero) }}">
-                                @error('numero')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="col-lg-4">
-                                <label for="date_contrat" class="form-label">Date du contrat <span class="text-danger">*</span></label>
-                                <input type="text" id="date_contrat" name="date_contrat" class="form-control flatpickr" required
-                                    value="{{ old('date_contrat', $contrat->date_contrat ? \Carbon\Carbon::parse($contrat->date_contrat)->format('d/m/Y') : '') }}"
-                                    placeholder="Sélectionnez une date">
-                                @error('date_contrat')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="col-lg-4">
-                                <label for="fichier" class="form-label">Fichier <span class="text-danger">*</span></label>
-                                <input type="text" id="fichier" name="fichier" class="form-control" required
-                                    value="{{ old('fichier', $contrat->fichier) }}">
-                                @error('fichier')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-lg-4">
-                                <label for="user_id" class="form-label">Enseignant <span class="text-danger">*</span></label>
-                                <select class="form-select" id="user_id" name="user_id" required>
-                                    <option value="">Sélectionnez un enseignant</option>
-                                    @foreach($users as $user)
-                                        <option value="{{ $user->id }}" {{ old('user_id', $contrat->user_id) == $user->id ? 'selected' : '' }}>
-                                            {{ $user->nom }} {{ $user->prenom }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('user_id')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="col-lg-4">
-                                <label for="cycle_id" class="form-label">Cycle <span class="text-danger">*</span></label>
-                                <select class="form-select" id="cycle_id" name="cycle_id" required>
-                                    <option value="">Sélectionnez un cycle</option>
-                                    @foreach($cycles as $cycle)
-                                        <option value="{{ $cycle->id }}" {{ old('cycle_id', $contrat->cycle_id) == $cycle->id ? 'selected' : '' }}>
-                                            {{ $cycle->nom }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('cycle_id')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="col-lg-4">
-                                <label for="annee_id" class="form-label">Année académique <span class="text-danger">*</span></label>
-                                <select class="form-select" id="annee_id" name="annee_id" required>
-                                    <option value="">Sélectionnez une année</option>
-                                    @foreach($annees as $annee)
-                                        <option value="{{ $annee->id }}" {{ old('annee_id', $contrat->annee_id) == $annee->id ? 'selected' : '' }}>
-                                            {{ $annee->nom }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('annee_id')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
+                                        <tbody>
+                                            @foreach ( getCoursByEnseignantByCycleByUfr($contrat->enseignant->id,$contrat->cycle_id,$contrat->ufr_id) as $cours)
+                                                <tr>
+                                                    <th scope="row">
+                                                        <div class="form-check">
+                                                            <input class="form-check-input fs-15" type="checkbox"  {{ $cours->contrat_id ? 'checked disabled' : '' }} value="{{ $cours->cours_id }}_{{ $cours->ecue_id }}" name="ecues[]">
+                                                        </div>
+                                                    </th>
+                                                    <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}</td>
+                                                    <td>{{ rechercherClasse($cours->classe_id)->filiere->code }}</td>
+                                                    <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
+                                                    <td>{{ rechercherClasse($cours->classe_id)->cycle->nom }}</td>
+                                                    <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
+                                                    <td> {{ rechercherEcue($cours->ecue_id)->nom }}</td>
+                                                    <td>{{ $cours->heure_theorique }}</td>
+                                                    <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : ''}}</td>
+                                                    <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) :''}}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody><!-- end tbody -->
+                                    </table><!-- end table -->
+                                </div><!-- end table responsive -->
+                            </div><!-- end card body -->
                         </div>
                     </div>
-
-                    <div class="card-footer">
-                        <div class="row">
-                            <div class="d-flex justify-content-between">
-                                <a href="{{ route('contrats.index') }}" type="button"
-                                    class="btn btn-info d-flex align-items-center justify-content-center gap-2"
-                                    style="height: 40px;">
-                                    <i class="ri-arrow-left-line label-icon fs-2"></i> Annuler
-                                </a>
-
-                                <button type="submit"
-                                    class="btn btn-success d-flex justify-content-center align-items-center gap-2"
-                                    style="height: 40px;">
-                                    <i class="ri-save-3-line label-icon align-middle fs-2"></i>
-                                    <span class="text-btn">Mettre à jour</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
+                </div> 
+                
             </div>
         </div>
-    </div>
-@endsection
+        <div class="card-footer">
+            <div class="d-flex justify-content-between">
+                <a href="{{ route('contrats.show',['enseignant_id'=>encryptid($contrat->enseignant_id)]) }}" type="button"
+                    class="btn btn-info rounded-0 btn-label waves-effect waves-light"><i
+                        class="align-middle ri-arrow-drop-left-line label-icon fs-16 me-2"></i> Annuler </a>
+                    <button type="submit" class="btn btn-success rounded-0 btn-label waves-effect waves-light"><i
+                        class="align-middle ri-check-line label-icon fs-16 me-2"></i> Modifier</button>
 
+            </div>
+        </div>
+
+    </div>
+</form>
+@endsection
 @section('script')
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script>
-        flatpickr(".flatpickr", {
-            dateFormat: "d/m/Y",
-            allowInput: true,
-            altInput: true,
-            altFormat: "d/m/Y",
-            locale: "fr",
-        });
-    </script>
+    
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"
+    integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="{{ URL::asset('build/js/pages/flatpickr.min.js')}}"></script>
+ <script src="{{ URL::asset('build/js/pages/flatpickr_fr.js')}}"></script>
+ <script>
+    flatpickr("#datepicker", {
+        enableTime: false, // Enable time selection
+        dateFormat: "d/m/Y", // Customize the date and time format as needed
+        locale : "fr",
+    });
+</script>
 @endsection
