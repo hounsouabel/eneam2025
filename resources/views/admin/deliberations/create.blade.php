@@ -2,7 +2,7 @@
 
 @push('styles')
 <style>
-    /* Uniform height for inputs, selects, file inputs and labels */
+    /* Uniform height for all inputs, selects, file inputs and checkboxes */
     .uniform-input .form-control,
     .uniform-input .custom-file-input,
     .uniform-input .custom-file-label,
@@ -17,11 +17,11 @@
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <div class="card">
+             <div class="card shadow-sm border-primary mb-4">
                 <div class="card-header">
-                    <h4 class="card-title">Nouvelle Délibération</h4>
+                    <h4 class="card-title mb-0">Nouvelle Délibération</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body bg-light p-4">
                     @if ($errors->any())
                         <div class="alert alert-danger">
                             <ul>
@@ -34,7 +34,7 @@
                     
                     <form id="deliberation-form" class="uniform-input" action="{{ route('deliberations.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        <div class="row">
+                        <div class="row mb-4">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="type">Type de délibération</label>
@@ -48,7 +48,7 @@
                             </div>
                         </div>
                         
-                        <div class="row">
+                        <div class="row mb-4">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="classe_id">Classe <span class="text-danger">*</span></label>
@@ -64,7 +64,7 @@
                             </div>
                         </div>
                         
-                        <div class="row">
+                        <div class="row mb-4">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="date">Date de la délibération <span class="text-danger">*</span></label>
@@ -73,7 +73,7 @@
                             </div>
                         </div>
                         
-                        <div class="row">
+                        <div class="row mb-4">
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="document">Fichier Excel des résultats <span class="text-danger">*</span></label>
@@ -90,7 +90,7 @@
                             </div>
                         </div>
                         
-                        <div class="row">
+                        <div class="row mb-4">
                             <div class="col-md-12">
                                 <div class="form-check">
                                     <input type="checkbox" class="form-check-input" id="isfinal" name="isfinal" {{ old('isfinal') ? 'checked' : '' }}>
