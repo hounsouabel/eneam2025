@@ -174,10 +174,10 @@ function getContratByUfr($ufr_id)
 
 function getContratByUfrByEnseignant($ufr_id, $enseignant_id)
 {
-    $contrats = Contrat::with('enseignant.exercer')
-        ->whereHas('enseignant.exercer', function ($query) use ($ufr_id, $enseignant_id) {
+    $contrats = Contrat::with('user.exercer')
+        ->whereHas('user.exercer', function ($query) use ($ufr_id, $enseignant_id) {
             $query->where('ufr_id', $ufr_id)
-                ->where('enseignant_id', $enseignant_id)
+                ->where('user_id', $enseignant_id)
                 ->where('annee_id', getAnnee()->id);
         })
         ->get();

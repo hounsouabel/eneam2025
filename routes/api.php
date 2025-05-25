@@ -69,14 +69,6 @@ Route::prefix('/admin')->group(function () {
 });
 
 Route::prefix('/gestioncontrat')->group(function () {
-
-    // Routes pour Contrats
-    Route::get('/contrats/show', [ContratController::class, 'getAllContrat'])->name('contrats.index');
-    Route::get('/contrats/{id}', [ContratController::class, 'getOneContrat'])->name('contrats.show');
-    Route::post('/contrats/create', [ContratController::class, 'create'])->name('contrats.create');
-    Route::put('/contrats/{id}', [ContratController::class, 'update'])->name('contrats.update');
-    Route::delete('/contrats/{id}', [ContratController::class, 'destroy'])->name('contrats.delete');
-    Route::get('/contrats/enseignant/{user_id}', [ContratController::class, 'getContratsByEnseignant'])->name('contrats.by.enseignant');
     
     // Routes pour Cours
     Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');

@@ -131,9 +131,10 @@
                 </a>
                 <ul class="dropdownhorizontal">
                     <li><a href={{ route('cours_.index') }}>Table de spécification</a></li>
-                    <li><a href={{route('cours_.transmettre')}}>Transféré</a></li>
-                    <li><a href={{route('programmation.index')}}>Programmation</a></li>
+                    <li><a href={{route('cours_.transmettre')}}>Transféré les TS</a></li>
+                    <li><a href={{route('programmation.index')}}>Programmations</a></li>
                     <li><a href={{route('programmation.evaluations')}}>Evaluations</a></li>
+                    <li><a href={{route('contrats.index')}}>Contrats</a></li>
                     <li><a href={{route('cahiers.index')}}>Cahiers</a></li>
                 </ul>
             </li>

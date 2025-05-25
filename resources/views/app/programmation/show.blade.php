@@ -94,7 +94,7 @@
             </div><!-- end card-body -->
             <div class="card-footer">
                 <div class="d-flex justify-content-between">
-                    <a href="{{ route('programmations.index') }}" type="button"
+                    <a href="{{ route('programmation.index') }}" type="button"
                         class="btn btn-info rounded-0 btn-label waves-effect waves-light"><i
                             class="align-middle ri-arrow-drop-left-line label-icon fs-16 me-2"></i> Annuler </a>
                     <a href="{{ route('programmation.edit',['classe'=>$classe->id]) }}">
