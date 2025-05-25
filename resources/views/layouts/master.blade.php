@@ -123,7 +123,7 @@
         </div>
 
         <ul class="menuhorizontal d-flex" style="margin-bottom: 5px !important;">
-            <li>
+            {{-- <li>
                 <a href="#"
                    class="nav-link menu-link {{ (request()->is('*commercial*') || request()->is('*livraison*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-cart-outline"></i>
@@ -137,7 +137,7 @@
                     <li><a href={{route('contrats.index')}}>Contrats</a></li>
                     <li><a href={{route('cahiers.index')}}>Cahiers</a></li>
                 </ul>
-            </li>
+            </li> --}}
             <li>
                 <a href="#"
                    class="nav-link menu-link {{ (request()->is('*achat*')||request()->is('*besoins*')) ? 'activeshow' : '' }}">
@@ -257,25 +257,41 @@
                             </ul>
                         </div>
                     </li>
-
-                    {{-- <li class="nav-item">
+                    
+                    <li class="nav-item">
                         <a class="nav-link menu-link" href="#sidebarGestionContrats" data-bs-toggle="collapse" role="button"
                            aria-expanded="false" aria-controls="sidebarGestionContrats">
-                            <i class="mdi mdi-layers-triple-outline"></i> <span data-key="t-advance-ui">Gestion des contrats</span>
+                            <i class="mdi mdi-clipboard-text-outline"></i> <span data-key="t-advance-ui">Gestion des contrats</span>
                         </a>
                         <div class="collapse menu-dropdown" id="sidebarGestionContrats">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
-                                    <a href="{{ route('programmations.index') }}" class="nav-link"
+                                    <a href="{{ route('cours_.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Table de spécification</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('cours_.transmettre') }}" class="nav-link"
+                                       data-key="t-nestable-list">Transféré les TS</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('programmation.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Programmations</a>
                                 </li>
                                 <li class="nav-item">
+                                    <a href="{{ route('programmation.evaluations') }}" class="nav-link"
+                                       data-key="t-nestable-list">Evaluations</a>
+                                </li>
+                                {{-- <li class="nav-item">
                                     <a href="{{ route('contrats.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Contrats</a>
-                                </li>
+                                </li> --}}
+                                {{-- <li class="nav-item">
+                                    <a href="{{ route('cahiers.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Cahiers</a>
+                                </li> --}}
                             </ul>
                         </div>
-                    </li> --}}
+                    </li>
 
                     <li class="nav-item">
                         <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
