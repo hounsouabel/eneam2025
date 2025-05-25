@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
             'nom' => 'COMLAN',
             'prenom' => 'Maurice',
             'email' => 'maurice.comlan@uac.bj',
-            'ufr_id' => null,
+            'ufr_id' => 1,
             'password' => Hash::make('CMEneam@2024'),
             'email_verified_at'=>'2022-01-02 17:04:58',
             //'avatar' => 'avatar-1.jpg',
@@ -118,5 +118,19 @@ class UserSeeder extends Seeder
 
         $responsable->assignRole('Responsable');
 
+        // Création d'un étudiant pour les tests de délibération
+        $etudiant = User::create([
+            'nom' => 'ETUDIANT',
+            'prenom' => 'Test',
+            'email' => 'etudiant.test@etu.uac.bj',
+            'matricule' => '1096223',
+            'classe_id' => 1,
+            'ufr_id' => 1,
+            'password' => Hash::make('Etudiant@2024'),
+            'email_verified_at' => '2022-01-02 17:04:58',
+            'created_at' => now(),
+        ]);
+
+        $etudiant->assignRole('Responsable');
     }
 }

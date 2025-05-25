@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -22,34 +21,20 @@ return new class extends Migration
             $table->integer('credit')->nullable();
             $table->string('montant')->nullable();
 
-            $table->unsignedBigInteger('contrat1_id')->nullable();
-            $table->string('code_ecue1')->nullable();
-            $table->unsignedBigInteger('ecue1')->nullable();
-            $table->unsignedBigInteger('enseignant1')->nullable();
-            $table->integer('heure_theorique1')->nullable();
-            $table->integer('heure_execute1')->nullable();
-            $table->integer('etat1')->default(0);
-            $table->time('plage_debut1')->nullable();
-            $table->time('plage_fin1')->nullable();
-            $table->date('date_debut1')->nullable();
-            $table->date('date_fin1')->nullable();
-            $table->datetime('date_composition1')->nullable();
-            $table->string('salle1')->nullable();
+            $table->unsignedBigInteger('contrat_id')->nullable();
+            $table->string('code_ecue')->nullable();
+            $table->unsignedBigInteger('ecue')->nullable();
+            $table->unsignedBigInteger('enseignant')->nullable();
+            $table->integer('heure_theorique')->nullable();
+            $table->integer('heure_execute')->nullable();
+            $table->integer('etat')->default(0);
+            $table->time('plage_debut')->nullable();
+            $table->time('plage_fin')->nullable();
+            $table->date('date_debut')->nullable();
+            $table->date('date_fin')->nullable();
+            $table->datetime('date_composition')->nullable();
+            $table->string('salle')->nullable();
 
-            $table->string('code_ecue2')->nullable();
-            $table->unsignedBigInteger('contrat2_id')->nullable();
-            $table->unsignedBigInteger('ecue2')->nullable();
-            $table->unsignedBigInteger('enseignant2')->nullable();
-            $table->integer('heure_theorique2')->nullable();
-            $table->integer('heure_execute2')->nullable();
-            $table->integer('etat2')->default(0);
-            $table->time('plage_debut2')->nullable();
-            $table->time('plage_fin2')->nullable();
-            $table->date('date_debut2')->nullable();
-            $table->date('date_fin2')->nullable();
-            $table->datetime('date_composition2')->nullable();
-            $table->string('salle2')->nullable();
-            
             $table->string('slug')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -80,40 +65,22 @@ return new class extends Migration
                 ->on('ues')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
-            
-            $table->foreign('contrat1_id')
+
+            $table->foreign('contrat_id')
                 ->references('id')
                 ->on('contrats')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            $table->foreign('contrat2_id')
-                ->references('id')
-                ->on('contrats')
-                ->onUpdate('restrict')
-                ->onDelete('restrict');
-
-                $table->foreign('ecue1')
+            $table->foreign('ecue')
                 ->references('id')
                 ->on('ecues')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            $table->foreign('enseignant1')
+            $table->foreign('enseignant')
                 ->references('id')
-                ->on('enseignants')
-                ->onUpdate('restrict')
-                ->onDelete('restrict');
-            
-            $table->foreign('ecue2')
-                ->references('id')
-                ->on('ecues')
-                ->onUpdate('restrict')
-                ->onDelete('restrict');
-            
-            $table->foreign('enseignant2')
-                ->references('id')
-                ->on('enseignants')
+                ->on('users')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
         });

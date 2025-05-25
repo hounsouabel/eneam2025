@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $numero
  * @property Carbon|null $date_contrat
  * @property string|null $fichier
- * @property int $enseignant_id
+ * @property int $user_id
  * @property int $ufr_id
  * @property int $annee_id
  * @property int $cycle_id
@@ -32,8 +32,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @property Annee $annee
  * @property Cycle $cycle
- * @property Enseignant $enseignant
- * @property Ufr $ufr
+ * @property User $user
+ * @property Collection|Cour[] $cours
  * @property Collection|Programmation[] $programmations
  *
  * @package App\Models
@@ -45,7 +45,7 @@ class Contrat extends Model
 
 	protected $casts = [
 		'date_contrat' => 'datetime',
-		'enseignant_id' => 'int',
+		'user_id' => 'int',
 		'ufr_id' => 'int',
 		'annee_id' => 'int',
 		'cycle_id' => 'int',
@@ -58,7 +58,7 @@ class Contrat extends Model
 		'numero',
 		'date_contrat',
 		'fichier',
-		'enseignant_id',
+		'user_id',
 		'ufr_id',
 		'annee_id',
 		'cycle_id',
@@ -73,23 +73,29 @@ class Contrat extends Model
 		return $this->belongsTo(Annee::class);
 	}
 
+	public function ufr()
+	{
+		return $this->belongsTo(related: Ufr::class);
+	}
+
 	public function cycle()
 	{
 		return $this->belongsTo(Cycle::class);
 	}
 
-	public function enseignant()
+	public function user()
 	{
-		return $this->belongsTo(Enseignant::class);
+		return $this->belongsTo(User::class);
 	}
 
-	public function ufr()
+	/* public function cours()
 	{
-		return $this->belongsTo(Ufr::class);
-	}
+		return $this->hasMany(Cour::class);
+	} */
 
 	public function programmations()
 	{
 		return $this->hasMany(Programmation::class, 'contrat2_id');
 	}
+
 }

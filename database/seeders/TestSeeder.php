@@ -1,0 +1,136 @@
+<?php
+
+namespace Database\Seeders;
+
+
+use App\Model\GestionMemoires\Binome;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Faker\Factory as Faker;
+use Spatie\Permission\Models\Role;
+use Illuminate\Support\Str;
+
+class TestSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run()
+    {
+        $faker = Faker::create('fr_FR');
+
+        // Ensure roles exist
+        Role::firstOrCreate(['name' => 'Enseignant']);
+        Role::firstOrCreate(['name' => 'Etudiant']);
+
+        // Fetch existing data from external tables
+        $ufrIds = \App\Models\Ufr::pluck('id')->toArray();
+        $departementIds = \App\Models\Departement::pluck('id')->toArray();
+        $classeIds = \App\Models\Classe::pluck('id')->toArray();
+        $gradeIds = \App\Models\Grade::pluck('id')->toArray();
+        $banqueIds = \App\Models\Banque::pluck('id')->toArray();
+        $statusIds = \App\Models\Status::pluck('id')->toArray();
+
+        // Seed 20 teachers
+        $teachers = [];
+        for ($i = 0; $i < 20; $i++) {
+            $teacher = User::create([
+                'nom' => $faker->lastName,
+                'prenom' => $faker->firstName,
+                'telephone' => $faker->phoneNumber,
+                'sexe' => $faker->randomElement(['M', 'F']),
+                'email' => $faker->unique()->safeEmail,
+                'ufr_id' => $faker->randomElement($ufrIds),
+                'departement_id' => $faker->randomElement($departementIds),
+                'email_verified_at' => now(),
+                'password' => Hash::make('password123'),
+                'avatar' => $faker->imageUrl(200, 200, 'people'),
+                'remember_token' => Str::random(10),
+                'slug' => Str::slug($faker->unique()->userName),
+                'created_by' => null,
+                'updated_by' => null,
+                'deleted_by' => null,
+                // Teacher-specific fields
+                'npi' => $faker->unique()->numerify('NPI#####'),
+                'civilite' => $faker->randomElement(['M.', 'Mme', 'Dr', 'Prof']),
+                'adresse' => $faker->address,
+                'compte' => $faker->bankAccountNumber,
+                'ifu' => $faker->unique()->numerify('IFU#####'),
+                'nationalite' => $faker->country,
+                'profession' => $faker->randomElement(['Enseignant', 'Professeur', 'Maître de Conférences']),
+                'date_naissance' => $faker->dateTimeBetween('-60 years', '-30 years'),
+                'lieu_naissance' => $faker->city,
+                'status_id' => $faker->randomElement($statusIds),
+                'structure_origine' => $faker->company,
+                'corps_cames' => $faker->randomElement(['CAMES1', 'CAMES2', 'CAMES3']),
+                'annee_inscription_cames' => $faker->year,
+                'premiere_annee_collaboration' => $faker->year,
+                'corps_fonction_publique' => $faker->randomElement(['Fonctionnaire', 'Contractuel']),
+                'grade' => $faker->randomElement(['Assistant', 'Maître Assistant', 'Professeur Titulaire']),
+                'indice' => $faker->numerify('IND###'),
+                'nb_enfants' => $faker->numberBetween(0, 5),
+                'poste_administratif' => $faker->randomElement([null, 'Directeur', 'Chef de Département']),
+                'date_prise_service' => $faker->date('Y-m-d', '-10 years'),
+                'diplome_recrutement' => $faker->randomElement(['Doctorat', 'Master']),
+                'specialite_diplome_recrutement' => $faker->randomElement(['Informatique', 'Mathématiques', 'Physique']),
+                'diplome_actuel' => $faker->randomElement(['Doctorat', 'Habilitation']),
+                'specialite_diplome_actuel' => $faker->randomElement(['Informatique', 'Mathématiques', 'Physique']),
+                'limite_etudiants' => $faker->numberBetween(5, 20),
+                'grade_id' => $faker->randomElement($gradeIds),
+                'banque_id' => $faker->randomElement($banqueIds),
+            ]);
+
+            $teacher->assignRole('enseignant');
+            $teachers[] = $teacher;
+        }
+
+        // Seed 60 students
+        $students = [];
+        for ($i = 0; $i < 60; $i++) {
+            $student = User::create([
+                'nom' => $faker->lastName,
+                'prenom' => $faker->firstName,
+                'telephone' => $faker->phoneNumber,
+                'sexe' => $faker->randomElement(['M', 'F']),
+                'email' => $faker->unique()->safeEmail,
+                'ufr_id' => $faker->randomElement($ufrIds),
+                'departement_id' => $faker->randomElement($departementIds),
+                'classe_id' => $faker->randomElement($classeIds),
+                'email_verified_at' => now(),
+                'password' => Hash::make('password123'),
+                'avatar' => $faker->imageUrl(200, 200, 'people'),
+                'remember_token' => Str::random(10),
+                'slug' => Str::slug($faker->unique()->userName),
+                'created_by' => null,
+                'updated_by' => null,
+                'deleted_by' => null,
+                // Student-specific fields
+                'matricule' => $faker->unique()->numerify('MAT#####'),
+                'date_naissance' => $faker->dateTimeBetween('-25 years', '-18 years'),
+                'lieu_naissance' => $faker->city,
+                'nationalite' => $faker->country,
+            ]);
+
+            $student->assignRole('etudiant');
+            $students[] = $student;
+        }
+
+        // Create binomes (30 binomes from 60 students)
+        $shuffledStudents = collect($students)->shuffle(); // Remove ->toArray()
+        for ($i = 0; $i < 30; $i += 2) {
+            $binome = \App\Models\GestionMemoires\Binome::create([
+                'statut_attribution' => $faker->randomElement(['en attente', 'attribué']),
+                'etudiant1_id' => $shuffledStudents[$i]->id, // Now works because $shuffledStudents[$i] is a User object
+                'etudiant2_id' => $shuffledStudents[$i + 1]->id,
+                'choix_professeur_1_id' => $faker->randomElement($teachers)->id,
+                'choix_professeur_2_id' => $faker->randomElement($teachers)->id,
+                'choix_professeur_3_id' => $faker->randomElement($teachers)->id,
+                'maitre_memoire_attribue_id' => $faker->randomElement([null, $faker->randomElement($teachers)->id]),
+                'created_by' => null,
+                'updated_by' => null,
+                'deleted_by' => null,
+            ]);
+        }
+    }
+}

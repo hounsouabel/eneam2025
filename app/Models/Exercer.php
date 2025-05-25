@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property Enseignant $enseignant
+ * @property User $enseignant
  * @property Ufr $ufr
  *
  * @package App\Models
@@ -34,7 +34,7 @@ class Exercer extends Model
 	public $incrementing = false;
 
 	protected $casts = [
-		'enseignant_id' => 'int',
+		'user_id' => 'int',
 		'ufr_id' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
@@ -42,16 +42,16 @@ class Exercer extends Model
 	];
 
 	protected $fillable = [
-		'enseignant_id',
+		'user_id',
 		'ufr_id',
 		'created_by',
 		'updated_by',
 		'deleted_by'
 	];
 
-	public function enseignant()
+	public function user()
 	{
-		return $this->belongsTo(Enseignant::class);
+		return $this->belongsTo(User::class);
 	}
 
 	public function ufr()
