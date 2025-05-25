@@ -7,7 +7,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Traits\HasPermissions;
 use Spatie\Permission\Traits\HasRoles;
@@ -67,7 +67,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Grade|null $grade_relation
  * @property Status|null $status
  */
-class User extends Model
+class User extends Authenticatable
 {
     use HasPermissions, HasRoles;
     use SoftDeletes;

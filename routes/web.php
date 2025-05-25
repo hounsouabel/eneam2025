@@ -25,6 +25,7 @@ use App\Http\Controllers\WEB\UserController;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
+use App\Http\Controllers\WEB\AuthController;
 
 require __DIR__ . '/front.php';
 
@@ -41,9 +42,10 @@ Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 
 
 Route::prefix('auth')->group(function () {
-    Route::get('/login', function () {
-        return view('app.auth.login');
-    })->name('login');
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1'); // 5 attempts per minute
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    
 });
 
 
