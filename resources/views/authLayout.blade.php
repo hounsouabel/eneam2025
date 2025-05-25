@@ -42,7 +42,7 @@
 
             <div class="lg:col-span-3 h-screen overflow-hidden flex items-center justify-center bg-grayIbgs">
                 <div class="relative">
-                    <img class="w-full mx-auto  object-cover h-[100vh] object-center scale-100 relative " src="{{ asset('images/img_ibgs3.jpeg')  }}" alt="" />
+                    <img class="w-full mx-auto  object-cover h-[100vh] object-center scale-100 relative " src="{{ asset('images/404_error.png')  }}" alt="" />
 
                     <div class=" absolute inset-0 bg-gradient-to-r from-black/80 to-transparent pb-24 ">
                         <div class="flex flex-col justify-end h-full px-24">
