@@ -1,8 +1,6 @@
 @extends('layouts.master')
 
-@section('title')
-    Gestion evaluations d'enseignements
-@endsection
+@section('title', 'Gestion des évaluations d\'enseignements')
 
 @section('css')
     <link
@@ -12,20 +10,13 @@
 @endsection
 
 @section('content')
-    @component('components.breadcrumb')
-        @slot('title')
-            {{ $titlepage ?? "Gestion evaluations d'enseignements" }}
-        @endslot
-        @slot('li_1')
-            {{ $title ?? 'formulaires' }}
-        @endslot
-        @slot('route')
-            {{ route('evaluations.index') }}
-        @endslot
-        @slot('subtitle')
-            {{ $titlepage ?? 'Liste' }}
-        @endslot
-    @endcomponent
+
+    @include('components.breadcrumb', [
+        'title' => $titlepage ?? "Gestion evaluations d'enseignements",
+        'li_1' => $title ?? 'formulaires',
+        'route' => route('evaluations.index'),
+        'subtitle' => $titlepage ?? 'Liste',
+    ])
 
     <div class="row">
         <div class="col-lg-12">
@@ -47,7 +38,7 @@
                         <thead>
                             <tr>
                                 <th>Titre</th>
-                                <th>Cours concerné (id)</th>
+                                <th>Cours concerné</th>
                                 <th>Classe concernée</th>
                                 <th>Expire le</th>
                                 <th width="20px">Actions</th>
@@ -57,13 +48,19 @@
                             @foreach ($evaluations as $evaluation)
                                 <tr>
                                     <td>{{ $evaluation->titre }}</td>
-                                    <td>{{ $evaluation->cour?->id }}</td>
+                                    <td>{{ $evaluation->cour?->ue->nom }}</td>
                                     <td>{{ $evaluation->cour?->class->nom }}</td>
                                     <td>{{ $evaluation->date_expiration?->diffForHumans() ?? 'Non renseigné' }}</td>
                                     <td>
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">
-                                                <a href="{{ route('formulaires.edit', $evaluation->id) }}"
+                                                <a href="{{ route('evaluations.show', $evaluation->id) }}"
+                                                    class="btn rounded-0 btn-sm btn-success" title="Voir">
+                                                    <i class="mdi mdi-eye"></i>
+                                                </a>
+                                            </div>
+                                            <div style="margin-right: 5px;">
+                                                <a href="{{ route('evaluations.edit', $evaluation->id) }}"
                                                     class="btn rounded-0 btn-sm btn-warning" title="Modifier">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
