@@ -5,7 +5,7 @@
             <span class="text-danger">*</span>
         </label>
 
-        <input type="text" name="code" value="{{ $classe ?? null ? $classe->code : old('code') }}"
+        <input  name="code" value="{{ $classe ?? null ? $classe->code : old('code') }}"
             class="form-control @error('code') is-invalid @enderror" id="code" placeholder="Code">
 
         @error('code')
@@ -19,7 +19,7 @@
             <span class="text-danger">*</span>
         </label>
 
-        <input type="text" name="nom" value="{{ $classe ?? null ? $classe->nom : old('nom') }}"
+        <input  name="nom" value="{{ $classe ?? null ? $classe->nom : old('nom') }}"
             class="form-control @error('nom') is-invalid @enderror" id="nom" placeholder="Nom de la classe">
 
         @error('nom')
@@ -33,7 +33,7 @@
             {{-- <span class="text-danger">*</span> --}}
         </label>
 
-        <input type="text" name="effectif" value="{{ $classe ?? null ? $classe->effectif : old('effectif') }}"
+        <input  name="effectif" value="{{ $classe ?? null ? $classe->effectif : old('effectif') }}"
             class="form-control @error('effectif') is-invalid @enderror" id="effectif"
             placeholder="effectif de la classe">
 
@@ -48,7 +48,7 @@
             <span class="text-danger">*</span>
         </label>
 
-        <input type="text" name="niveau" value="{{ $classe ?? null ? $classe->niveau : old('niveau') }}"
+        <input  name="niveau" value="{{ $classe ?? null ? $classe->niveau : old('niveau') }}"
             class="form-control @error('niveau') is-invalid @enderror" id="niveau" placeholder="niveau de la classe">
 
         @error('niveau')

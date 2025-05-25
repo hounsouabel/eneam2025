@@ -1,7 +1,7 @@
 <div class="row">
     <div class="mb-3 col-lg-12">
         <label for="code" class="form-label">Code du cycle <span class="text-danger">*</span> </label>
-        <input type="text" name="code" value="{{($cycle ?? null) ? $cycle->code : old('code')}}" class="form-control @error("code") is-invalid @enderror" id="code" placeholder="Code">
+        <input name="code" value="{{($cycle ?? null) ? $cycle->code : old('code')}}" class="form-control @error("code") is-invalid @enderror" id="code" placeholder="Code">
 
         @error('code')
             <span class="invalid-feedback"> {{ $message }} </span>
@@ -10,7 +10,7 @@
 
     <div class="mb-3 col-lg-12">
         <label for="nom" class="form-label">Nom du cycle <span class="text-danger">*</span> </label>
-        <input type="text" name="nom" value="{{($cycle ?? null) ? $cycle->nom : old('nom')}}" class="form-control @error("nom") is-invalid @enderror" id="nom" placeholder="Nom du cycle">
+        <input name="nom" value="{{($cycle ?? null) ? $cycle->nom : old('nom')}}" class="form-control @error("nom") is-invalid @enderror" id="nom" placeholder="Nom du cycle">
 
         @error('nom')
             <span class="invalid-feedback"> {{ $message }} </span>
