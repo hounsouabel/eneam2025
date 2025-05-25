@@ -98,6 +98,9 @@ Route::prefix('admin')->group(function () {
         return response()->file($path);
     })->name('quittances.file')->middleware('signed');
     Route::get('quittances/view/{id}', [QuittanceController::class, 'view'])->name('quittances.view');
+    Route::get('/presences', [PresenceController::class, 'index'])->name('presences.index');
+    Route::get('/presences/export', [PresenceController::class, 'export'])->name('presences.export');
+
     
 
 });
