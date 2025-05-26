@@ -2008,6 +2008,7 @@ File: Main Css File
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
   -webkit-mask-image: -webkit-radial-gradient(circle, white 100%, black 100%);
+  mask-image: radial-gradient(circle, white 100%, black 100%);
 }
 
 .waves-button,
@@ -2064,6 +2065,7 @@ File: Main Css File
 
 .waves-float {
   -webkit-mask-image: none;
+  mask-image: none;
   -webkit-box-shadow: 0px 1px 1.5px 1px rgba(0, 0, 0, 0.12);
   box-shadow: 0px 1px 1.5px 1px rgba(0, 0, 0, 0.12);
   -webkit-transition: all 300ms;
@@ -2961,6 +2963,7 @@ code {
   overflow: hidden;
   text-overflow: ellipsis;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   white-space: normal;
@@ -9500,7 +9503,7 @@ button.gridjs-sort-asc, button.gridjs-sort-desc {
      -moz-appearance: none;
           appearance: none;
   -webkit-print-color-adjust: exact;
-          color-adjust: exact;
+  print-color-adjust: exact;
 }
 .gridjs-td .gridjs-checkbox[type=checkbox] {
   border-radius: 0.25em;
@@ -11982,6 +11985,7 @@ span.flatpickr-weekday {
 .timeline-2 .timeline-year p span {
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -14584,9 +14588,4 @@ span.flatpickr-weekday {
 }
 [data-layout-mode=dark] .layout-wrapper.landing footer.bg-dark {
   background-color: var(--vz-card-bg) !important;
-<<<<<<< HEAD
 }
-
-=======
-}
->>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
