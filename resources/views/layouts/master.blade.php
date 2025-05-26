@@ -304,13 +304,33 @@
                     <li class="nav-item">
                         <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
-                            <i class="mdi mdi-layers-triple-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                            <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
                         </a>
                         <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
-                                    <a href="{{ route('formulaires.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Formulaires</a>
+                                    <a class="nav-link menu-link" href="#sidebarFormulaires" data-bs-toggle="collapse" role="button"
+                                        aria-expanded="false" aria-controls="sidebarFormulaires">
+                                        <i class="mdi mdi-form-select"></i>
+                                        <span data-key="t-nestable-list">Formulaires</span>
+                                    </a>
+                                    <div class="collapse menu-dropdown" id="sidebarFormulaires">
+                                        <ul class="nav nav-sm flex-column">
+                                            @if(isset($classesMenu) && $classesMenu->count())
+                                                @foreach($classesMenu as $classe)
+                                                    <li class="nav-item">
+                                                        <a href="{{ route('formulaires.index') }}" class="nav-link">
+                                                            {{ $classe->nom }}
+                                                        </a>
+                                                    </li>
+                                                @endforeach
+                                            @else
+                                                <li class="nav-item">
+                                                    <span class="nav-link text-muted">Aucune classe</span>
+                                                </li>
+                                            @endif
+                                        </ul>
+                                    </div>
                                 </li>
                                 <li class="nav-item">
                                     <a href="{{ route('quittances.index') }}" class="nav-link"

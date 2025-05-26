@@ -160,7 +160,8 @@ Route::prefix('admin')->group(function () {
     });
 
     // Routes pour la gestion des réclamations
-    Route::resources(['formulaires' => FormulaireController::class,]);
+    Route::resource('formulaires', \App\Http\Controllers\GestionReclamations\FormulaireController::class);
+    Route::get('/formulaires/{classe?}', [FormulaireController::class, 'index'])->name('formulaires.index');
     Route::get('formulaires/{formulaire}/download', [FormulaireController::class, 'download'])->name('formulaires.download');
     Route::resource('quittances', QuittanceController::class);
     Route::get('quittances/file/{file}', function ($file) {

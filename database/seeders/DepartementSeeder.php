@@ -17,25 +17,25 @@ class DepartementSeeder extends Seeder
             [
                 'code' => 'IG',
                 'nom' => "Informatique de Gestion",
-                'ufr_id' => 1,
+                'ufr_id' => 58,
             ],
 
             [
                 'code' => 'STAT',
                 'nom' => "Statistiques",
-                'ufr_id' => 1,
+                'ufr_id' => 58,
             ],
 
             [
                 'code' => 'PLAN',
                 'nom' => "Planification du Développement",
-                'ufr_id' => 1,
+                'ufr_id' => 58,
             ],
 
             [
                 'code' => 'MO',
                 'nom' => "Management des Organisations",
-                'ufr_id' => 1,
+                'ufr_id' => 58,
             ],
         ];
         foreach ($departements as $departement) {
