@@ -158,8 +158,6 @@
                 </ul>
             </li>
             <li>
-<<<<<<< HEAD
-=======
                 <a href=""
                    class="nav-link menu-link {{ (request()->is('*presence*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-clock-outline"></i>
@@ -167,7 +165,6 @@
                 </a>
             </li>
             <li>
->>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
                 <a href="#" class="nav-link menu-link {{ (request()->is('*rapports*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-printer-outline"></i>
                     <span data-key="t-dashboards">Rapports</span>
@@ -191,33 +188,19 @@
             <!-- Dark Logo-->
             <a href="" class="logo logo-dark">
                     <span class="logo-sm">
-<<<<<<< HEAD
-                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
-                    </span>
-                <span class="logo-lg">
-                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
-=======
                         <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
                     </span>
                 <span class="logo-lg">
                         <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
->>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
                     </span>
             </a>
             <!-- Light Logo-->
             <a href="{" class="logo logo-light">
                     <span class="logo-sm">
-<<<<<<< HEAD
-                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
-                    </span>
-                <span class="logo-lg">
-                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
-=======
                         <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
                     </span>
                 <span class="logo-lg">
                         <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
->>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
                     </span>
             </a>
             <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover"
@@ -251,7 +234,6 @@
                                        data-key="t-nestable-list">Départements</a>
                                 </li>
                                 <li class="nav-item">
-<<<<<<< HEAD
                                     <a href="{{ route('filieres.index') }}" class="nav-link"
                                        data-key="t-sweet-alerts">Filières</a>
                                 </li>
@@ -347,7 +329,6 @@
                                     <a href="{{ route('deliberations.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Délibérations</a>
                                 </li>
-=======
                                     <a href="" class="nav-link"
                                        data-key="t-sweet-alerts">Filières</a>
                                 </li>
@@ -355,7 +336,6 @@
                                     <a href="" class="nav-link"
                                        data-key="t-sweet-alerts">Classes</a>
                                 </li>
->>>>>>> 0c61dd909afe4dcaa6bb576806c1570f71120919
                             </ul>
                         </div>
                     </li>

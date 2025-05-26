@@ -29,6 +29,7 @@ use App\Http\Controllers\Front\PartenaireController;
 use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
+use App\Http\Controllers\Front\ReclamationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,9 @@ Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-m
 Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
 Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
 Route::get('/dépots/plaintes', [DepotController::class,'plainte'])->name('depot-plainte');
+Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
+Route::get('/consultations/reclamations/formulaire', [ReclamationController::class,'reclamation'])->name('form-reclamation');
+
 Route::get('/consultations/resultats', [ConsultationController::class,'index'])->name('consultation');
 Route::get('/actualités', [ActualiteController::class,'index'])->name('actualite');
 Route::get('/actualités/{id}', [ActualiteController::class,'read'])->name('lire-article');
