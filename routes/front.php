@@ -29,11 +29,14 @@ use App\Http\Controllers\Front\PartenaireController;
 use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
+use App\Http\Controllers\WEB\DeliberationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 
 // Routes Front
+
+Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
     // ACCUEIL
 Route::get('/', [AccueilController::class,'index'])->name('welcome');
