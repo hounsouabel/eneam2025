@@ -281,10 +281,14 @@
                                     <a href="{{ route('programmation.evaluations') }}" class="nav-link"
                                        data-key="t-nestable-list">Evaluations</a>
                                 </li>
-                                {{-- <li class="nav-item">
+                                <li class="nav-item">
                                     <a href="{{ route('contrats.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Contrats</a>
-                                </li> --}}
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('contrats.show') }}" class="nav-link"
+                                       data-key="t-nestable-list">Imprimer des contrats</a>
+                                </li>
                                 {{-- <li class="nav-item">
                                     <a href="{{ route('cahiers.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Cahiers</a>

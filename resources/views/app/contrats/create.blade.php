@@ -16,7 +16,7 @@ Etablissement d'un nouveau contrat
                 <div class="py-2 row">
                     <div class="col-md-12">
                         <h6>Sélectionner un enseignant</h6>
-                        <select class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
+                        <select style="height: 38px; font-size: small; padding-left: 5px;" class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
                             <option value="">Sélectionner un enseignant</option>
                             @foreach ($enseignants as $e)
                                 <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenoms}}</option>
@@ -99,11 +99,11 @@ Etablissement d'un nouveau contrat
                                             @if(nombreCoursSansContratByCycleByUfr($enseignant->id,$cycle->id,$ufr_id ))
                                                 <div class="col-md-6" >
                                                     <label for="" class="form-label">Numéro du contrat</label>
-                                                    <input type="texte" class="form-control" name="numero" value="">
+                                                    <input placeholder="Numéro du contrat" type="texte" class="form-control" name="numero" value="">
                                                 </div>
                                                 <div class="col-md-6" >
                                                     <label for="" class="form-label">Date du contrat</label>
-                                                    <input type="text" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                                                    <input style="height: 40px; font-size: small;" placeholder="Sélectionner une date" type="text" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
                                                 </div>
                                             @endif
                                         </div>
@@ -137,7 +137,7 @@ Etablissement d'un nouveau contrat
                                                                         <tr>
                                                                             <th scope="row">
                                                                                 <div class="form-check">
-                                                                                    <input class="form-check-input fs-15" type="checkbox" checked {{ $cours->contrat_id ? 'disabled' : '' }} value="{{ $cours->cours_id }}_{{ $cours->ecue_id }}" name="ecues[]">
+                                                                                    <input class="form-check-input fs-15" type="checkbox" checked {{ $cours->contrat_id ? 'disabled' : '' }} value="{{ $cours->cours_id }}_{{ $cours->ecue }}" name="ecues[]">
                                                                                 </div>
                                                                             </th>
                                                                             <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}</td>
@@ -145,7 +145,7 @@ Etablissement d'un nouveau contrat
                                                                             <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
                                                                             <td>{{ rechercherClasse($cours->classe_id)->cycle->nom }}</td>
                                                                             <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
-                                                                            <td> {{ rechercherEcue($cours->ecue_id)->nom }}</td>
+                                                                            <td> {{ rechercherEcue($cours->ecue)->nom }}</td>
                                                                             <td>{{ $cours->heure_theorique }}</td>
                                                                             <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : ''}}</td>
                                                                             <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) :''}}</td>

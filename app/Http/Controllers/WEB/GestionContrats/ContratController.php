@@ -50,7 +50,7 @@ class ContratController extends Controller
         
         $enseignant = $enseignant_id ? User::find(decryptid($enseignant_id)) : null;
 
-        return view('contrats.create', compact('enseignants', 'cycles', 'enseignant', 'ufr_id'));
+        return view('app.contrats.create', compact('enseignants', 'cycles', 'enseignant', 'ufr_id'));
     }
 
     /**
@@ -58,13 +58,14 @@ class ContratController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $user = Auth::user();
+        /* $user = Auth::user(); */
+        $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
         $enseignant = User::find(decryptid($request->enseignant));
         if ($enseignant) {
             foreach ($request->niveaux as $niveau) {
                 $contrat = new Contrat();
                 $contrat->numero = $niveau['numero'];
-                $contrat->enseignant_id = $enseignant->id;
+                $contrat->user_id = $enseignant->id;
                 $contrat->ufr_id = $user->ufr_id;
                 $contrat->annee_id = getAnnee()->id;
                 $contrat->cycle_id = $niveau['cycle'];

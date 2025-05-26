@@ -11,6 +11,7 @@ use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\QuittanceController;
+use App\Http\Controllers\WEB\GestionContrats\EnseignantController;
 use App\Http\Controllers\WEB\RoleController;
 use App\Http\Controllers\WEB\GestionContrats\ContratController;
 use App\Http\Controllers\WEB\GestionContrats\ProgrammationController;
@@ -82,6 +83,10 @@ Route::prefix('admin')->group(function () {
     Route::get('/contrats/destroy/{contrat_id}', [ContratController::class, 'destroy'])->name('contrats.destroy')->where('contrat_id', '.*');
     Route::get('/contrats/imprimer/{contrat_id}', [ContratController::class, 'imprimer'])->name('contrats.imprimer')->where('contrat_id', '.*');
     Route::get('/contrats/telecharger/{contrat_id}', [ContratController::class, 'telecharger'])->name('contrats.telecharger')->where('contrat_id', '.*');
+
+    Route::resources([
+        "enseignants" => EnseignantController::class,
+    ]);
 
     Route::resources([
         'annees' => AnneeController::class,

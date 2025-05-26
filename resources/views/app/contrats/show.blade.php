@@ -18,7 +18,7 @@ Les contrats d'un enseignant
                     <div class="py-2 row">
                         <div class="col-md-12">
                             <h6>Sélectionner un enseignant</h6>
-                            <select class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
+                            <select style="height: 40px; font-size: small; padding: 10px;" class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
                                 <option value="">Sélectionner un enseignant</option>
                                 @foreach ($enseignants as $e)
                                     <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenoms}}</option>
@@ -33,7 +33,7 @@ Les contrats d'un enseignant
                                             <i class="align-bottom ri-add-line me-1"></i> Créer un contrat
                                         </button>
                                     </a>
-                                    <a href="{{ route('enseignants.show',['enseignant' => $enseignant->slug]) }}" target="_blank" >
+                                    <a href="{{ route('enseignants.show',['enseignant' => $enseignant->id]) }}" target="_blank" >
                                         <button type="button" class="btn btn-primary rounded-0 btn-label waves-effect waves-light"><i
                                             class="align-middle ri-eye-line label-icon fs-16 me-2"></i> Voir les détails de l'enseignant </button>
                                     </a>                    
