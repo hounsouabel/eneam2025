@@ -19,19 +19,21 @@ class DeliberationImport implements ToCollection
     private int $deliberationId;
     private string $filePath;
     private array $ueAndEcueData = [];
-    private ?Worksheet $sheet = null; 
-
-    private const MOYENNE_UE_IDENTIFIER = 'Moy';
+    private ?Worksheet $sheet = null;     private const MOYENNE_UE_IDENTIFIER = 'Moy';
     private const GLOBAL_RESULT_COLUMNS = [
-        'Nbre UE Validé', 'Nbre Crédits validés', 'Moyenne Semestre', 'Total Crédits Semestre', 'Décision du Jury', 'Session'
+        'Nbre UE Validé', 'Nbre Crédits validés', 'Nbre UE Cumulé', 'Nbre Crédits cumulés',
+        'Nbre d\'UE à reprendre', '% Crédit Validé', 'Moyenne annuelle', 'Grade ECTS', 'Décision'
     ];
     private const GLOBAL_RESULT_COLUMN_TO_MODEL_ATTRIBUTE_MAP = [
         'Nbre UE Validé' => 'nbre_ue_valide',
         'Nbre Crédits validés' => 'nbre_credits_valide',
-        'Moyenne Semestre' => 'moyenne_semestre',
-        'Total Crédits Semestre' => 'total_credits_semestre',
-        'Décision du Jury' => 'decision_jury',
-        'Session' => 'session_exam',
+        'Nbre UE Cumulé' => 'nbre_ue_cumule',
+        'Nbre Crédits cumulés' => 'nbre_credits_cumules',
+        'Nbre d\'UE à reprendre' => 'nbre_ue_a_reprendre',
+        '% Crédit Validé' => 'pourcentage_credit_valide',
+        'Moyenne annuelle' => 'moyenne_annuelle',
+        'Grade ECTS' => 'grade_ects',
+        'Décision' => 'decision',
     ];
 
     public function __construct(int $deliberationId, string $filePath)
@@ -60,45 +62,87 @@ class DeliberationImport implements ToCollection
             // pour que le contrôleur puisse informer l'utilisateur.
             throw $e; // Relancer pour que le job/contrôleur puisse le gérer
         }
-    }
-
-    private function cleanNoteValue($value, string $type): string|float|null
+    }    /**
+     * Nettoie et convertit une valeur en fonction de son type.
+     * Préserve la casse originale pour les valeurs textuelles comme "vALidée".
+     *
+     * @param mixed $value La valeur à nettoyer
+     * @param string $type Le type de donnée (colonne)
+     * @return string|float|int|null La valeur nettoyée
+     */
+    private function cleanNoteValue($value, string $type): string|float|int|null
     {
         if (is_null($value) || $value === '') {
             return null;
         }
-        $valueStr = trim(strtoupper((string)$value));
+
+        // Pour les colonnes "decision", "decision_jury", ou "grade_ects", préserver la casse originale
+        if (str_contains(strtolower($type), 'decision') || str_contains(strtolower($type), 'grade')) {
+            return trim((string)$value); // Préserver la casse exactement comme dans Excel
+        }
+        
+        $valueStr = trim((string)$value);
+        $valueStrUpper = strtoupper($valueStr);
 
         $specialValues = ["ABI", "ACA", "ARD", "ACQ"]; // Absent Injustifié, Acquis par Compensation Annuelle, A Refaire Définitif, Acquis
-        if (in_array($valueStr, $specialValues)) {
-            return $valueStr;
+        if (in_array($valueStrUpper, $specialValues)) {
+            return $valueStrUpper; // Standardiser ces codes spéciaux en majuscules
         }
 
         // Remplacer la virgule par un point pour la conversion numérique
         $valueStr = str_replace(',', '.', $valueStr);
 
         if (is_numeric($valueStr)) {
-            $floatVal = (float)$valueStr;
-            if ($floatVal >= 0 && $floatVal <= 20) { // Supposant que les notes/moyennes sont entre 0 et 20
+            // Si le type contient 'nbre' ou 'credits', convertir en entier
+            if (str_contains(strtolower($type), 'nbre') || str_contains(strtolower($type), 'credits')) {
+                $intVal = (int)$valueStr;
+                Log::debug("Converted '{$valueStr}' to int: {$intVal} for type '{$type}'");
+                return $intVal;
+            } else {
+                $floatVal = (float)$valueStr;
+                // Notes/moyennes sont généralement entre 0 et 20, mais d'autres valeurs numériques pourraient être valides
+                if (str_contains(strtolower($type), 'moyenne') || str_contains(strtolower($type), 'note')) {
+                    if ($floatVal < 0 || $floatVal > 20) {
+                        Log::warning("Valeur numérique '{$valueStr}' hors de l'intervalle [0, 20] pour le type '{$type}'. Retour de la valeur telle quelle.");
+                    }
+                }
+                Log::debug("Converted '{$valueStr}' to float: {$floatVal} for type '{$type}'");
                 return $floatVal;
             }
-            Log::warning("Valeur numérique '{$valueStr}' hors de l'intervalle [0, 20] pour le type '{$type}'. Retour de la valeur telle quelle.");
-            return $floatVal; // Ou retourner null / lancer une exception si c'est une erreur critique
         }
-        Log::warning("Valeur non numérique ou non gérée '{$value}' rencontrée pour le type '{$type}'. Retour de null.");
-        return null;
-    }
-
-    private function findGlobalResultsStartColumn(Worksheet $sheet, int $headerRowIndex, int $maxColumnIndex): ?int
+        
+        // Pour toutes les autres valeurs textuelles, préserver la valeur originale
+        Log::debug("Valeur textuelle '{$valueStr}' préservée telle quelle pour le type '{$type}'");
+        return $valueStr;
+    }private function findGlobalResultsStartColumn(Worksheet $sheet, int $headerRowIndex, int $maxColumnIndex): ?int
     {
+        $foundHeaders = [];
         for ($col = 1; $col <= $maxColumnIndex; $col++) {
             $header = trim((string)$sheet->getCellByColumnAndRow($col, $headerRowIndex)->getValue());
+            
+            // Recherche exacte
             if (in_array($header, self::GLOBAL_RESULT_COLUMNS, true)) {
-                Log::info("Found global results start column at index {$col} with header '{$header}' on row {$headerRowIndex}");
-                return $col;
+                Log::info("Found global results column at index {$col} with exact header match: '{$header}' on row {$headerRowIndex}");
+                $foundHeaders[$col] = $header;
+                // On continue à chercher pour journaliser toutes les colonnes trouvées
+            }
+            
+            // Recherche approximative pour aider au débogage
+            foreach (self::GLOBAL_RESULT_COLUMNS as $expectedHeader) {
+                if (stripos($header, $expectedHeader) !== false && !in_array($header, self::GLOBAL_RESULT_COLUMNS, true)) {
+                    Log::info("Found potential global results column at index {$col} with partial match: '{$header}' (expected: '{$expectedHeader}') on row {$headerRowIndex}");
+                }
             }
         }
-        Log::warning("Global results start column not found on row {$headerRowIndex} up to column {$maxColumnIndex}.");
+        
+        if (!empty($foundHeaders)) {
+            // Trouver l'index de colonne le plus petit (la première colonne des résultats globaux)
+            $firstColumn = min(array_keys($foundHeaders));
+            Log::info("Using column {$firstColumn} with header '{$foundHeaders[$firstColumn]}' as the first global results column");
+            return $firstColumn;
+        }
+        
+        Log::warning("Global results columns not found on row {$headerRowIndex} up to column {$maxColumnIndex}.");
         return null;
     }
 
@@ -250,9 +294,23 @@ class DeliberationImport implements ToCollection
         }
         Log::info("UEs found (initial pass): " . json_encode($uesFoundTmp));
         
-        $globalResultsStartCol = $this->findGlobalResultsStartColumn($sheet, $ecueRowIndex, $lastColumnIndex);
+        $globalResultsStartCol = $this->findGlobalResultsStartColumn($sheet, $ecueRowIndex, $lastColumnIndex); // Ligne 11
         if (!$globalResultsStartCol) {
-            $globalResultsStartCol = $this->findGlobalResultsStartColumn($sheet, $ueRowIndex, $lastColumnIndex);
+            Log::info("Global results headers not found on ECUE row ({$ecueRowIndex}). Trying UE row ({$ueRowIndex}).");
+            $globalResultsStartCol = $this->findGlobalResultsStartColumn($sheet, $ueRowIndex, $lastColumnIndex); // Ligne 10
+        }
+        if (!$globalResultsStartCol) {
+            Log::info("Global results headers not found on UE row ({$ueRowIndex}). Trying semester row ({$semesterRowIndex}).");
+            $globalResultsStartCol = $this->findGlobalResultsStartColumn($sheet, $semesterRowIndex, $lastColumnIndex); // Ligne 9
+            if ($globalResultsStartCol) {
+                Log::info("Global results start column found on semester row ({$semesterRowIndex}) for bounding UEs: column " . Coordinate::stringFromColumnIndex($globalResultsStartCol));
+            }
+        }
+
+        if (!$globalResultsStartCol) {
+            Log::warning("Could not determine global results start column after checking rows {$ecueRowIndex}, {$ueRowIndex}, and {$semesterRowIndex}. The last UE might extend too far or not far enough.");
+        } else {
+            Log::info("Global results start column for UE bounding determined to be: " . Coordinate::stringFromColumnIndex($globalResultsStartCol) . " ({$globalResultsStartCol})");
         }
 
         for ($i = 0; $i < count($uesFoundTmp); $i++) {
@@ -408,16 +466,18 @@ class DeliberationImport implements ToCollection
         $lastDataColumnLetter = $sheet->getHighestDataColumn();
         $lastDataColumnIndex = Coordinate::columnIndexFromString($lastDataColumnLetter);
         
-        $candidateHeaderRowsForGlobalResults = [11, 10, 12]; // Ordre de priorité
+        // Prioritize rows 9, 10, 11 for global result headers, as they might be merged vertically.
+        $candidateHeaderRowsForGlobalResults = [9, 10, 11]; 
         $globalResultsStartColumnIndex = null;
         $headerRowForGlobalResults = null;
 
         foreach($candidateHeaderRowsForGlobalResults as $candidateRow){
+            Log::info("Attempting to find global results headers on row {$candidateRow} for parsing student data.");
             $tempStartCol = $this->findGlobalResultsStartColumn($sheet, $candidateRow, $lastDataColumnIndex);
             if($tempStartCol){
                 $globalResultsStartColumnIndex = $tempStartCol;
                 $headerRowForGlobalResults = $candidateRow;
-                Log::info("Global results will be read from headers on row {$headerRowForGlobalResults} starting at column {$globalResultsStartColumnIndex}.");
+                Log::info("Global results headers for student data found on row {$headerRowForGlobalResults}, starting at column " . Coordinate::stringFromColumnIndex($globalResultsStartColumnIndex) . " ({$globalResultsStartColumnIndex}).");
                 break;
             }
         }
@@ -499,25 +559,39 @@ class DeliberationImport implements ToCollection
                 }
             }
 
-            if ($globalResultsStartColumnIndex && $headerRowForGlobalResults) {
-                $globalResultsDataToUpdate = [];
-                for ($col = $globalResultsStartColumnIndex; $col <= $lastDataColumnIndex; $col++) {                    $headerValue = trim((string)$sheet->getCellByColumnAndRow($col, $headerRowForGlobalResults)->getValue());
+            if ($globalResultsStartColumnIndex && $headerRowForGlobalResults) {                $globalResultsDataToUpdate = [];
+                for ($col = $globalResultsStartColumnIndex; $col <= $lastDataColumnIndex; $col++) {
+                    $headerValue = trim((string)$sheet->getCellByColumnAndRow($col, $headerRowForGlobalResults)->getValue());
                     
-                    if (in_array($headerValue, self::GLOBAL_RESULT_COLUMNS, true)) {                        $modelAttribute = self::GLOBAL_RESULT_COLUMN_TO_MODEL_ATTRIBUTE_MAP[$headerValue] ?? null;
-                        if ($modelAttribute) {
-                            $cellValue = $sheet->getCellByColumnAndRow($col, $rowIndex)->getValue();
-                            if (str_contains(strtolower($modelAttribute), 'moyenne') || str_contains(strtolower($modelAttribute), 'nbre') || str_contains(strtolower($modelAttribute), 'total_credits')) {
-                                $globalResultsDataToUpdate[$modelAttribute] = $this->cleanNoteValue($cellValue, $modelAttribute);
-                            } else {
-                                $globalResultsDataToUpdate[$modelAttribute] = trim((string)$cellValue);
-                            }
+                    if (in_array($headerValue, self::GLOBAL_RESULT_COLUMNS, true)) {
+                        $modelAttribute = self::GLOBAL_RESULT_COLUMN_TO_MODEL_ATTRIBUTE_MAP[$headerValue] ?? null;
+                        if ($modelAttribute) {                            $cellValue = $sheet->getCellByColumnAndRow($col, $rowIndex)->getValue();
+                            Log::debug("Processing global result for student {$matriculeEtudiant} at row {$rowIndex}, column {$col}: '{$headerValue}' => '{$modelAttribute}', value: " . var_export($cellValue, true));
+                            
+                            // Utiliser cleanNoteValue pour tous les types de valeurs
+                            // Cette méthode a été améliorée pour préserver la casse des valeurs textuelles
+                            $cleanedValue = $this->cleanNoteValue($cellValue, $modelAttribute);
+                            $globalResultsDataToUpdate[$modelAttribute] = $cleanedValue;
+                            Log::debug("Cleaned value for '{$modelAttribute}': " . var_export($cleanedValue, true));
+                        } else {
+                            Log::warning("No model attribute mapping found for header '{$headerValue}' at column {$col}");
                         }
                     }
                 }
 
                 if (!empty($globalResultsDataToUpdate)) {
-                    $resultat->update($globalResultsDataToUpdate);
-                    Log::info("Updated global results for student {$matriculeEtudiant}: " . json_encode($globalResultsDataToUpdate));
+                    Log::info("Data to be updated for student {$matriculeEtudiant}: " . json_encode($globalResultsDataToUpdate));
+                    try {
+                        $resultat->update($globalResultsDataToUpdate);
+                        Log::info("Successfully updated global results for student {$matriculeEtudiant}");
+                        // Vérifier les données après la mise à jour
+                        $updatedResultat = Resultat::find($resultat->id);
+                        Log::info("Data in DB after update for student {$matriculeEtudiant}: " . json_encode($updatedResultat->toArray()));
+                    } catch (\Exception $e) {
+                        Log::error("Error updating global results for student {$matriculeEtudiant}: " . $e->getMessage());
+                    }
+                } else {
+                    Log::warning("globalResultsDataToUpdate is empty for student {$matriculeEtudiant}. No update performed.");
                 }
             } else {
                  Log::warning("Global results start column or header row not definitively found. Skipping global results update for student {$matriculeEtudiant} at row {$rowIndex}.");

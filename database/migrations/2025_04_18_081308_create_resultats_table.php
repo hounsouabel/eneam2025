@@ -14,24 +14,23 @@ return new class extends Migration
         Schema::create('resultats', function (Blueprint $table) {
             $table->id();
             $table->string('matricule_etudiant')->nullable(); // Ajouté
-            $table->string('nom_etudiant')->nullable(); // Ajouté
-
-            // Suppression des anciennes colonnes moins spécifiques
-            // $table->float('moyenne_generale'); // Sera remplacé par moyenne_generale_annuelle
-            // $table->integer('credits_obtenus'); // Sera remplacé par total_credits_valides_annuel
-            // $table->integer('credits_cumules'); // Sera remplacé par total_credits_cumules
-            // $table->integer('nombre_ue_validees'); // Sera remplacé par nombre_ue_valide_annuel
-            // $table->string('decision'); // Sera remplacé par decision_annuelle
-
-            $table->integer('nombre_ue_valide_annuel')->nullable(); // Nouveau
-            $table->integer('total_credits_valides_annuel')->nullable(); // Nouveau
-            $table->integer('nombre_ue_cumule')->nullable(); // Nouveau
-            $table->integer('total_credits_cumules')->nullable(); // Nouveau
-            $table->integer('nombre_ue_a_reprendre')->nullable(); // Nouveau
-            $table->float('pourcentage_credit_valide')->nullable(); // Nouveau
-            $table->float('moyenne_generale_annuelle')->nullable(); // Renommé et nullable
-            $table->string('grade_ects')->nullable(); // Nouveau
-            $table->string('decision_annuelle')->nullable(); // Renommé et nullable
+            $table->string('nom_etudiant')->nullable(); // Ajouté            // Colonnes pour les résultats globaux (après les UEs)
+            // Utilisation des noms exacts comme définis dans DeliberationImport::GLOBAL_RESULT_COLUMNS
+            $table->integer('nbre_ue_valide')->nullable()->comment('Nombre d\'UE validées');
+            $table->integer('nbre_credits_valide')->nullable()->comment('Nombre de crédits validés');
+            $table->integer('nbre_ue_cumule')->nullable()->comment('Nombre d\'UE cumulées');
+            $table->integer('nbre_credits_cumules')->nullable()->comment('Nombre de crédits cumulés');
+            $table->integer('nbre_ue_a_reprendre')->nullable()->comment('Nombre d\'UE à reprendre');
+            $table->float('pourcentage_credit_valide')->nullable()->comment('Pourcentage de crédits validés');
+            $table->float('moyenne_annuelle')->nullable()->comment('Moyenne annuelle');
+            $table->string('grade_ects')->nullable()->comment('Grade ECTS');
+            $table->string('decision')->nullable()->comment('Décision du jury');
+            
+            // Colonnes pour les résultats semestriels (informations supplémentaires)
+            $table->float('moyenne_semestre')->nullable()->comment('Moyenne du semestre');
+            $table->integer('total_credits_semestre')->nullable()->comment('Total des crédits du semestre');
+            $table->string('decision_jury')->nullable()->comment('Décision du jury pour le semestre');
+            $table->string('session_exam')->nullable()->comment('Session d\'examen');
 
             $table->unsignedBigInteger('user_id')->nullable(); // Rendu nullable
             $table->unsignedBigInteger('deliberation_id');
