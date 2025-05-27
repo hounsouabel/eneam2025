@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AccesEtudiant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,7 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'abilities' => CheckAbilities::class,
-            'ability' => CheckForAnyAbility::class,  
+            'ability' => CheckForAnyAbility::class, 
+            'etudiant.acces' => AccesEtudiant::class, 
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

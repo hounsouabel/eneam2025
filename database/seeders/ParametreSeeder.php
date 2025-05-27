@@ -47,6 +47,7 @@ class ParametreSeeder extends Seeder
                 'group' => 'module_memoire',
                 'description' => 'Date de clôture des soumissions de mémoires',
             ],
+            // 
         ];
 
         foreach ($params as $param) {

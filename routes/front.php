@@ -29,6 +29,7 @@ use App\Http\Controllers\Front\PartenaireController;
 use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
+use App\Http\Controllers\WEB\EtudiantController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -37,9 +38,13 @@ use Illuminate\Support\Facades\Route;
 
     // ACCUEIL
 Route::get('/', [AccueilController::class,'index'])->name('welcome');
-Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire');
+Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire')->middleware('etudiant.acces');
 Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
 Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
+Route::get('/choix/maitres-memoires/licence', [DepotController::class,'master'])->name('form-choix');
+Route::post('/dépots/memoires/licence', [EtudiantController::class, 'depotMemoireLicence'])->name('upload-licence');
+Route::post('/dépots/memoires/master', [EtudiantController::class, 'depotMemoireMaster'])->name('upload-master');
+
 Route::get('/dépots/plaintes', [DepotController::class,'plainte'])->name('depot-plainte');
 Route::get('/consultations/resultats', [ConsultationController::class,'index'])->name('consultation');
 Route::get('/actualités', [ActualiteController::class,'index'])->name('actualite');
