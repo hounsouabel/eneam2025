@@ -4,10 +4,31 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 
 class AccesEtudiant
 {
+    public function sessionValide()
+    {
+        $etudiantId = session('etudiant_id');
+        $expiresAt = session('expires_at');
+
+        // Vérifier si les informations de session existent
+        if (! $etudiantId || ! $expiresAt) {
+            return false;
+        }
+
+        // Vérifier si la session n'est pas expiré
+        if (now()->greaterThan($expiresAt)) {
+
+            // Si oui, effacer les informations stockées
+            session()->forget(['etudiant_id', 'expires_at']);
+
+            return false;
+        }
+
+        return true;
+    }
+
     /**
      * Handle an incoming request.
      *
@@ -15,11 +36,9 @@ class AccesEtudiant
      */
     public function handle($request, Closure $next)
     {
-        // Si l'utilisateur n'est pas connecté ou si la session a expiré
-        if (!session('etudiant_id') || session('expires_at') < now()) {
-            // Si la requête est une requête GET (page accessible directement via URL)
-            // et que ce n'est pas déjà la page de connexion, stocke l'URL de destination
-            if ($request->isMethod('GET') && !$request->routeIs('etudiant.access')) {
+        // Session invalide
+        if (! $this->sessionValide()) {
+            if ($request->isMethod('GET') && ! $request->routeIs('etudiant.access')) {
                 session(['url.intended' => $request->fullUrl()]);
             }
 

@@ -46,8 +46,8 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::middleware('throttle:5,1')->group(function () {
-    Route::post('/etudiant/check-matricule', [EtudiantController::class, 'checkMatricule']);
-    Route::post('/etudiant/verify-answer', [EtudiantController::class, 'verifyAnswer']);
+    Route::post('/etudiant/check-matricule', [EtudiantController::class, 'checkMatricule'])->name('check-matricule');
+    Route::post('/etudiant/verify-answer', [EtudiantController::class, 'verifyAnswer'])->name('verify-answer');
 });
 
 
