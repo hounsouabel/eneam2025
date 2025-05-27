@@ -15,12 +15,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Class Resultat
  * 
  * @property int $id
- * @property float $moyenne_generale
- * @property int $credits_obtenus
- * @property int $credits_cumules
- * @property int $nombre_ue_validees
- * @property string $decision
- * @property int $user_id
+ * @property string|null $matricule_etudiant
+ * @property string|null $nom_etudiant
+ * @property int|null $nombre_ue_valide_annuel
+ * @property int|null $total_credits_valides_annuel
+ * @property int|null $nombre_ue_cumule
+ * @property int|null $total_credits_cumules
+ * @property int|null $nombre_ue_a_reprendre
+ * @property float|null $pourcentage_credit_valide
+ * @property float|null $moyenne_generale_annuelle
+ * @property string|null $grade_ects
+ * @property string|null $decision_annuelle
+ * @property int|null $user_id
  * @property int $deliberation_id
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -30,8 +36,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Deliberation $deliberation
- * @property User $user
- * @property Collection|Note[] $notes
+ * @property User|null $user
+ * @property Collection|DeliberationStudentNote[] $deliberationStudentNotes
  *
  * @package App\Models
  */
@@ -41,10 +47,13 @@ class Resultat extends Model
 	protected $table = 'resultats';
 
 	protected $casts = [
-		'moyenne_generale' => 'float',
-		'credits_obtenus' => 'int',
-		'credits_cumules' => 'int',
-		'nombre_ue_validees' => 'int',
+		'nombre_ue_valide_annuel' => 'int',
+		'total_credits_valides_annuel' => 'int',
+		'nombre_ue_cumule' => 'int',
+		'total_credits_cumules' => 'int',
+		'nombre_ue_a_reprendre' => 'int',
+		'pourcentage_credit_valide' => 'float',
+		'moyenne_generale_annuelle' => 'float',
 		'user_id' => 'int',
 		'deliberation_id' => 'int',
 		'created_by' => 'int',
@@ -53,11 +62,17 @@ class Resultat extends Model
 	];
 
 	protected $fillable = [
-		'moyenne_generale',
-		'credits_obtenus',
-		'credits_cumules',
-		'nombre_ue_validees',
-		'decision',
+		'matricule_etudiant',
+		'nom_etudiant',
+		'nombre_ue_valide_annuel',
+		'total_credits_valides_annuel',
+		'nombre_ue_cumule',
+		'total_credits_cumules',
+		'nombre_ue_a_reprendre',
+		'pourcentage_credit_valide',
+		'moyenne_generale_annuelle',
+		'grade_ects',
+		'decision_annuelle',
 		'user_id',
 		'deliberation_id',
 		'created_by',
@@ -75,8 +90,9 @@ class Resultat extends Model
 		return $this->belongsTo(User::class);
 	}
 
-	public function notes()
+	// Relation avec les notes individuelles des ECUEs pour cette délibération
+	public function deliberationStudentNotes()
 	{
-		return $this->hasMany(Note::class);
+		return $this->hasMany(DeliberationStudentNote::class);
 	}
 }

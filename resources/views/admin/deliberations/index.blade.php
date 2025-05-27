@@ -41,7 +41,6 @@
                                     <th>Type</th>
                                     <th>Date</th>
                                     <th>Classe</th>
-                                    <th>Semestre</th>
                                     <th>Année</th>
                                     <th>Statut</th>
                                     <th>Actions</th>
@@ -55,7 +54,6 @@
                                         <td>{{ $deliberation->type ?? 'Non spécifié' }}</td>
                                         <td>{{ $deliberation->date->format('d/m/Y') }}</td>
                                         <td>{{ $deliberation->class->nom }}</td>
-                                        <td>{{ $deliberation->semestre }}</td>
                                         <td>{{ $deliberation->annee->nom }}</td>
                                         <td>
                                             @if ($deliberation->isfinal)
@@ -96,7 +94,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="text-center">Aucune délibération disponible</td>
+                                        <td colspan="8" class="text-center">Aucune délibération disponible</td>
                                     </tr>
                                 @endforelse
                             </tbody>
