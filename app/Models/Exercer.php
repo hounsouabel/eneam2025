@@ -36,6 +36,7 @@ class Exercer extends Model
 	protected $casts = [
 		'user_id' => 'int',
 		'ufr_id' => 'int',
+		'annee_id' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -44,6 +45,7 @@ class Exercer extends Model
 	protected $fillable = [
 		'user_id',
 		'ufr_id',
+		'annee_id',
 		'created_by',
 		'updated_by',
 		'deleted_by'

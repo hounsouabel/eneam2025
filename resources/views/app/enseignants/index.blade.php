@@ -19,7 +19,7 @@
         <div class="card">
 
             <div class="card-body">
-                @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur') or auth()->user()->hasRole('Manager'))
+                {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur') or auth()->user()->hasRole('Manager')) --}}
                     <div class="mb-3">
                         <a href="{{ route('enseignants.search') }}">
                             <button type="button" class="btn btn-success add-btn">
@@ -28,66 +28,66 @@
                         </a>
                         <button class="btn btn-soft-danger" id="delete-record"><i class="ri-delete-bin-2-line"></i></button>
                     </div>
-                @endif
+                {{-- @endif --}}
                 <div class="table-responsive">
                     <table id="enseignantsTable" class="table align-middle table-bordered table-striped"
                         style="width:100%">
                         <thead>
                             <tr>
-                                @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur'))
+                                {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur')) --}}
                                         <th scope="col" style="width: 10px;"></th>
-                                    @endif
+                                    {{-- @endif --}}
                                 <th>Civilité</th>
                                 <th>Nom</th>
                                 <th>Prénoms</th>
                                 <th>Email</th>
                                 <th>Téléphone</th>
                                 <th>Profession</th>
-                                @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur'))
+                                {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur')) --}}
                                     <th class="" data-sort="action" style="width: 40px;">Actions</th>
-                                @endif
+                                {{-- @endif --}}
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($enseignants as $item)
                                 <tr>
-                                    @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur'))
+                                    {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur')) --}}
                                             <th scope="row">
                                                 <div class="form-check">
                                                     <input class="form-check-input fs-15" type="checkbox" name="check"
                                                         value="{{ $item->id }}">
                                                 </div>
                                             </th>
-                                        @endif
+                                        {{-- @endif --}}
                                     <td>{{ $item->civilite }}</td>
                                     <td>{{ $item->nom }}</td>
                                     <td>{{ $item->prenoms }}</td>
                                     <td>{{ $item->email }}</td>
                                     <td>{{ $item->telephone }}</td>
                                     <td>{{ $item->profession }}</td>
-                                    @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur'))
+                                    {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur')) --}}
                                         <td>
                                             <div class="d-flex">
-                                                <a href="{{ route('enseignants.show', ['enseignant' => $item->slug]) }}"
+                                                <a href="{{ route('enseignants.show', ['enseignant' => $item->id]) }}"
                                                     type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                                     title="Voir"
                                                     class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"><i
                                                         class="ri-eye-line"></i></a>
-                                                    <a href="{{ route('enseignants.edit', ['enseignant' => $item->slug]) }}"
+                                                    <a href="{{ route('enseignants.edit', ['enseignant' => $item->id]) }}"
                                                         type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                                         title="Editer"
                                                         class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"><i
                                                             class="ri-edit-line"></i>
                                                     </a>
 
-                                                    <button type="button" data-enseignant="{{ $item->slug }}"
+                                                    <button type="button" data-enseignant="{{ $item->id }}"
                                                         data-bs-toggle="tooltip" data-bs-placement="bottom"
                                                         title="Supprimer" id="{{ $item->id }}"
                                                         class="mb-1 ms-1 btn-delete btn btn-sm btn-danger btn-icon waves-effect waves-light"><i
                                                             class="ri-close-line"></i></button>
                                             </div>
                                         </td>
-                                    @endif
+                                    {{-- @endif --}}
                                 </tr>
                             @endforeach
                         </tbody>

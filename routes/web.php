@@ -87,6 +87,8 @@ Route::prefix('admin')->group(function () {
     Route::resources([
         "enseignants" => EnseignantController::class,
     ]);
+    Route::get('search-enseignant-by-npi', [EnseignantController::class, 'searchByNpi'])->name('enseignants.search');
+    Route::post('find-enseignant-by-npi', [EnseignantController::class, 'findByNpi'])->name('find-by-npi');
 
     Route::resources([
         'annees' => AnneeController::class,

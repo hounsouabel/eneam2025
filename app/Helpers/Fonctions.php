@@ -221,10 +221,22 @@ function resumeCours($cours)
 
 function getCoursByContrat($contrat_id)
 {
-    $cours = DB::select("SELECT ue_id, ecue1 as ecue_id, contrat1_id as contrat_id, classe_id, semestre, montant, heure_theorique1 as heure_theorique, heure_execute1 as heure_execute, etat1 as etat, date_debut1 as date_debut, date_fin1 as date_fin from programmations where contrat1_id=" . $contrat_id . "
-                        UNION
-                        SELECT ue_id, ecue2 as ecue_id, contrat2_id as contrat_id, classe_id, semestre, montant, heure_theorique2 as heure_theorique, heure_execute2 as heure_execute, etat2 as etat, date_debut2 as date_debut, date_fin2 as date_fin from programmations where contrat2_id=" . $contrat_id);
-    return $cours;
+    return DB::table('programmations')
+        ->where('contrat_id', $contrat_id)
+        ->select(
+            'ue_id',
+            'ecue',
+            'contrat_id',
+            'classe_id',
+            'semestre',
+            'montant',
+            'heure_theorique',
+            'heure_execute',
+            'etat',
+            'date_debut',
+            'date_fin'
+        )
+        ->get();
 }
 function getCoursByEnseignantByCycleByUfr($enseignant_id, $cycle_id, $ufr_id)
 {
@@ -407,7 +419,7 @@ function getStatusColor($etat, $date)
     }
 }
 
-function encryptid($id)
+/* function encryptid($id)
 {
     if ($id) {
         $key = "@EC0ntr@T@2024$";
@@ -420,9 +432,9 @@ function encryptid($id)
     } else {
         return null;
     }
-}
+} */
 
-function decryptid($id)
+/* function decryptid($id)
 {
     if ($id) {
         $key = "@EC0ntr@T@2024$";
@@ -442,7 +454,7 @@ function decryptid($id)
     } else {
         return null;
     }
-}
+} */
 
 function tronque($chaine, $max)
 {

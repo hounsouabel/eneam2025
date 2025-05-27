@@ -19,7 +19,7 @@ Etablissement d'un nouveau contrat
                         <select style="height: 38px; font-size: small; padding-left: 5px;" class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
                             <option value="">Sélectionner un enseignant</option>
                             @foreach ($enseignants as $e)
-                                <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenoms}}</option>
+                                <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenom}}</option>
                             @endforeach
                         </select>
                     </div>

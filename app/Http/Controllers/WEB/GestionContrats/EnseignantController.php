@@ -35,7 +35,7 @@ class EnseignantController extends Controller
         }
   
 
-        return view('enseignants.index', compact('enseignants'));
+        return view('app.enseignants.index', compact('enseignants'));
     }
 
     /**
@@ -64,8 +64,9 @@ class EnseignantController extends Controller
         $user = Auth::user();
         if ($user->hasRole('Manager')) {
             Exercer::create([
-                'enseignant_id' => $enseignant->id,
-                'ufr_id' => $user->ufr_id
+                'user_id' => $enseignant->id,
+                'ufr_id' => $user->ufr_id,
+                'annee_id' => getAnnee()->id,
             ]);
         }
         $user->assignRole('Enseignant');

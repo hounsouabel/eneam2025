@@ -45,9 +45,9 @@ class ContratController extends Controller
         $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
         $ufr_id = $user->ufr_id;
         $cycles = Cycle::get();
-        
+
         $enseignants = getEnseignantsByUfr($user->ufr_id);
-        
+
         $enseignant = $enseignant_id ? User::find(decryptid($enseignant_id)) : null;
 
         return view('app.contrats.create', compact('enseignants', 'cycles', 'enseignant', 'ufr_id'));
@@ -61,8 +61,13 @@ class ContratController extends Controller
         /* $user = Auth::user(); */
         $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
         $enseignant = User::find(decryptid($request->enseignant));
+
         if ($enseignant) {
             foreach ($request->niveaux as $niveau) {
+                if (!isset($niveau['ecues']) || empty($niveau['ecues'])) {
+                    /* notyf()->addError('Veuillez sélectionner au moins un ECUE pour chaque niveau.'); */
+                    return redirect()->route('contrats.create', ['enseignant_id' => encryptid($enseignant->id)])->with('error', 'Veuillez sélectionner au moins un EC pour valider le contrat');
+                }
                 $contrat = new Contrat();
                 $contrat->numero = $niveau['numero'];
                 $contrat->user_id = $enseignant->id;
@@ -72,22 +77,27 @@ class ContratController extends Controller
                 $contrat->save();
                 foreach ($niveau['ecues'] as $ecue) {
                     $valeurs = explode("_", $ecue);
-                    $cours = Programmation::find($valeurs[0]);
-                    if ($cours->ecue1 == $valeurs[1]) {
-                        $cours->contrat1_id = $contrat->id;
+                    $programmation_id = $valeurs[0];
+                    // Optionnel si tu veux encore vérifier que le bon ECUE est ciblé :
+                    $ecue_id = $valeurs[1];
+
+                    $programmation = Programmation::find($programmation_id);
+
+                    if ($programmation) {
+                        // Tu peux vérifier que c’est bien le bon ECUE si tu veux
+                        if ($programmation->ecue == $ecue_id) {
+                            $programmation->contrat_id = $contrat->id;
+                            $programmation->save();
+                        }
                     }
-                    if ($cours->ecue2 == $valeurs[1]) {
-                        $cours->contrat2_id = $contrat->id;
-                    }
-                    $cours->save();
                 }
             }
             /* notyf()->addSuccess('Contrat créée avec success.'); */
-            return redirect()->route('contrats.show', ['enseignant_id' => encryptid($enseignant->id)])->with('success','Contrat créée avec success.');
+            return redirect()->route('contrats.show', ['enseignant_id' => encryptid($enseignant->id)])->with('success', 'Contrat créée avec success.');
         } else {
             dd('ici');
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer"); */
-            return redirect()->route('contrats.create')->with('error','Une erreur s\'est produite. Veuillez réessayer');
+            return redirect()->route('contrats.create')->with('error', 'Une erreur s\'est produite. Veuillez réessayer');
         }
     }
 
@@ -99,7 +109,7 @@ class ContratController extends Controller
         /* $user = Auth::user(); */
         $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
         $enseignants = getEnseignantsByUfr($user->ufr_id);
-        $enseignant = $enseignant_id ? User::find(decryptid($enseignant_id)) : null; 
+        $enseignant = $enseignant_id ? User::find(decryptid($enseignant_id)) : null;
         $contrats = null;
         if ($enseignant) {
             $contrats = getContratByUfrByEnseignant($user->ufr_id, $enseignant->id);
@@ -114,10 +124,10 @@ class ContratController extends Controller
     {
         $contrat = Contrat::find(decryptid($contrat_id));
         if ($contrat) {
-            return view('contrats.edit', compact('contrat'));
+            return view('app.contrats.edit', compact('contrat'));
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer"); */
-            return redirect()->route('contrats.index')->with('error','Une erreur s\'est produite. Veuillez réessayer');
+            return redirect()->route('contrats.index')->with('error', 'Une erreur s\'est produite. Veuillez réessayer');
         }
     }
 
@@ -159,14 +169,16 @@ class ContratController extends Controller
     {
         $contrat = Contrat::find(decryptid($contrat_id));
         if ($contrat) {
-            DB::select("UPDATE programmations set contrat1_id= null where contrat1_id=" . $contrat->id);
-            DB::select("UPDATE programmations set contrat2_id= null where contrat2_id=" . $contrat->id);
+            // Mettre à null tous les enregistrements liés dans "programmations"
+            DB::table('programmations')
+                ->where('contrat_id', $contrat->id)
+                ->update(['contrat_id' => null]);
             $contrat->delete();
             /* notyf()->addSuccess('Contrat supprimé avec success.'); */
             return redirect()->route('contrats.show', ['enseignant_id' => encryptid($contrat->enseignant_id)])->with('success', 'Contrat supprimé avec success.');
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
-            return redirect()->route('contrats.index')->with('success','Une erreur s\'est produite. Veuillez réessayer.');
+            return redirect()->route('contrats.index')->with('success', 'Une erreur s\'est produite. Veuillez réessayer.');
         }
     }
 
@@ -174,7 +186,7 @@ class ContratController extends Controller
     {
         $contrat = Contrat::find(decryptid($contrat_id));
         if ($contrat) {
-            dd('imprimer');
+            dd('imprimer le contrat', $contrat);
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
             return redirect()->route('contrats.index')->with('success', 'Une erreur s\'est produite. Veuillez réessayer.');
@@ -252,7 +264,7 @@ class ContratController extends Controller
 
             $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
             $textRun->addText($ufr->nom_designation . ' (' . $ufr->code . ')' . ',' . $ufr->lieu . ', représenté(e) par ' . $ufr->appellation_directeur . ' ');
-            $textRun->addText($ufr->directeur, array('bold' => true, 'italic' => true,));
+            $textRun->addText($ufr->directeur, array('bold' => true, 'italic' => true, ));
             $textRun->addText(' téléphone : ' . $ufr->telephone . ', adresse : ' . $ufr->adresse . ', E-mail professionnel : ' . $ufr->email . ' ci-après dénommé « ETABLISSEMENT » d’une part, ');
 
             $section->addText('Et', array('bold' => true));
@@ -293,12 +305,12 @@ class ContratController extends Controller
             $section->addText("ci-après dénommé « L’ENSEIGNANT PRESTATAIRE » d’autre part");
             $section->addText("qui déclare être disponible pour fournir les prestations objet du présent contrat, ci-après dénommé « PRESTATIONS D’ENSEIGNEMENT »,", null, $justificationStyle);
 
-            $section->addText("Considérant que " .  $ufr->code_designation . " est disposée à faciliter à l’enseignant prestataire l’exécution de ses prestations, conformément aux clauses et conditions du présent contrat ;", null, $justificationStyle);
+            $section->addText("Considérant que " . $ufr->code_designation . " est disposée à faciliter à l’enseignant prestataire l’exécution de ses prestations, conformément aux clauses et conditions du présent contrat ;", null, $justificationStyle);
 
             $section->addText("Les parties au présent contrat ont convenu de ce qui suit :", null, $justificationStyle);
             $section->addText('');
             $section->addText('         1- Objet du contrat', array('bold' => true), $justificationStyle);
-            $section->addText("Le présent contrat a pour objet la fourniture de prestations d’enseignement à " .  $ufr->code_designation . " dans les conditions de délai, normes académiques et de qualité conformément aux clauses et conditions ci-après énoncées.", null, $justificationStyle);
+            $section->addText("Le présent contrat a pour objet la fourniture de prestations d’enseignement à " . $ufr->code_designation . " dans les conditions de délai, normes académiques et de qualité conformément aux clauses et conditions ci-après énoncées.", null, $justificationStyle);
 
             $section->addText("");
             $section->addText('         2-   Nature des prestations', array('bold' => true), $justificationStyle);
@@ -356,7 +368,7 @@ class ContratController extends Controller
 
             $section->addText('');
             $section->addText('         4-   Temps de présence', array('bold' => true), $justificationStyle);
-            $section->addText("Dans l’exécution du présent contrat, « L’ENSEIGNANT PRESTATAIRE » " .  $enseignant->nom . " " . $enseignant->prenoms . " assurera également un volume horaire hebdomadaire de……………………de travaux dirigés et de travaux pratiques s’il y en a lieu. En outre, il surveillera les travaux de recherche des apprenants dans les conditions prévues par les textes de " . $ufr->code_designation . '.', null, $justificationStyle);
+            $section->addText("Dans l’exécution du présent contrat, « L’ENSEIGNANT PRESTATAIRE » " . $enseignant->nom . " " . $enseignant->prenoms . " assurera également un volume horaire hebdomadaire de……………………de travaux dirigés et de travaux pratiques s’il y en a lieu. En outre, il surveillera les travaux de recherche des apprenants dans les conditions prévues par les textes de " . $ufr->code_designation . '.', null, $justificationStyle);
 
             $section->addText("");
             $section->addText('         5-   Termes de paiement et prélèvements', array('bold' => true), $justificationStyle);
@@ -397,14 +409,14 @@ class ContratController extends Controller
 
             $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
             $textRun->addText('L\'enseignant prestataire,', array('bold' => true));
-            $textRun->addText('                                                                                                 Le Directeur,', array('bold' => true, 'italic' => true,));
+            $textRun->addText('                                                                                                 Le Directeur,', array('bold' => true, 'italic' => true, ));
 
             $section->addText("");
             $section->addText("");
             $section->addText("");
             $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
             $textRun->addText($enseignant->civilite . ' ' . $enseignant->nom . ' ' . $enseignant->prenoms . '                                                                              ', array('bold' => true));
-            $textRun->addText($ufr->directeur, array('bold' => true, 'underline' => 'single', 'italic' => true,));
+            $textRun->addText($ufr->directeur, array('bold' => true, 'underline' => 'single', 'italic' => true, ));
 
             $section->addText("");
             $section->addText("");
@@ -421,7 +433,7 @@ class ContratController extends Controller
             return response()->download($tempFilePath, 'Contrat-' . $enseignant->nom . '-' . $enseignant->prenoms . '-' . getAnnee()->nom . '.docx')->deleteFileAfterSend(true);
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
-            return redirect()->route('contrats.index')->with('success','Une erreur s\'est produite. Veuillez réessayer.');
+            return redirect()->route('contrats.index')->with('success', 'Une erreur s\'est produite. Veuillez réessayer.');
         }
     }
 

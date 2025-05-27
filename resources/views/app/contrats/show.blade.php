@@ -21,7 +21,7 @@ Les contrats d'un enseignant
                             <select style="height: 40px; font-size: small; padding: 10px;" class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
                                 <option value="">Sélectionner un enseignant</option>
                                 @foreach ($enseignants as $e)
-                                    <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenoms}}</option>
+                                    <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenom}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -125,7 +125,7 @@ Les contrats d'un enseignant
                                                             <td>{{ rechercherClasse($cours->classe_id)->filiere->code }}</td>
                                                             <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
                                                             <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
-                                                            <td> {{ rechercherEcue($cours->ecue_id)->nom }}</td>
+                                                            <td> {{ rechercherEcue($cours->ecue)->nom }}</td>
                                                             <td>{{ $cours->heure_theorique }}</td>
                                                             <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : ''}}</td>
                                                             <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) :''}}</td>
