@@ -189,7 +189,7 @@
                 </button>
                 <a href="{{ route('welcome') }}"
                    class="bg-gray-500 text-white text-center px-6 py-3 rounded hover:bg-gray-600 transition">
-                    Retour à l'accueil
+                    Retour
                 </a>
             </div>
         </form>

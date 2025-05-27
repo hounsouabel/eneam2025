@@ -44,7 +44,7 @@ Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name(
 Route::get('/dépots/plaintes', [DepotController::class,'plainte'])->name('depot-plainte');
 Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
 Route::get('/consultations/reclamations/formulaire', [ReclamationController::class,'reclamation'])->name('form-reclamation');
-
+Route::get('/consultations/reclamations/suivie', [ReclamationController::class,'suivie'])->name('suivie-reclamation');
 Route::get('/consultations/resultats', [ConsultationController::class,'index'])->name('consultation');
 Route::get('/actualités', [ActualiteController::class,'index'])->name('actualite');
 Route::get('/actualités/{id}', [ActualiteController::class,'read'])->name('lire-article');
