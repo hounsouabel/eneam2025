@@ -6,10 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Deliberation;
 use App\Models\Annee;
 use App\Models\Classe;
-use App\Models\User; // Ajouté pour la recherche d'étudiants par matricule
-// Remplacer NotesImport par le futur DeliberationImport
-// use App\Imports\NotesImport; 
-use App\Imports\DeliberationImport; // Supposons que ce sera notre nouvelle classe d'importation
+use App\Imports\DeliberationImport; 
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
@@ -17,12 +14,22 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use Throwable;
-use PhpOffice\PhpSpreadsheet\IOFactory; // Ajouté pour lire des cellules spécifiques
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate; // Ajouté pour la manipulation des coordonnées de cellules
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class DeliberationController extends Controller
-{
+{    /**
+     * Affiche la liste de toutes les délibérations.
+     *
+     * @return \Illuminate\View\View
+     */    public function index()
+    {
+        $deliberations = Deliberation::with(['class', 'annee'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+        
+        return view('admin.deliberations.index', compact('deliberations'));
+    }
+    
     /**
      * Affiche le formulaire de création d'une nouvelle délibération.
      *
@@ -43,24 +50,28 @@ class DeliberationController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'titre' => 'required|string|max:255', // Ajouté pour le nom de la délibération
             'type' => 'required|string|in:Délibération Partielle,Délibération Finale,Rattrapage',
             'classe_id' => 'required|exists:classes,id',
             'date' => 'required|date',
-            'document' => 'required|file|mimes:xlsx,xls',
-            'isfinal' => 'nullable|boolean',
+            'fichier_deliberation' => 'required|file|mimes:xlsx,xls', // Modifié de 'document' à 'fichier_deliberation'
+            'isfinal' => 'nullable|boolean', // isfinal est géré par $request->has('isfinal')
         ]);
 
-        $file = $request->file('document');
-        $originalFileName = $file->getClientOriginalName();
-        // Stocke le fichier dans storage/app/deliberations_excel et $filePath contient 'deliberations_excel/filename.xlsx'
-        $filePath = $file->storeAs('deliberations_excel', uniqid() . '_' . $originalFileName, 'local');
+        $filePath = null; // Initialisation pour le bloc catch
 
         DB::beginTransaction();
 
         try {
-            // 1. Charger le fichier Excel pour lire les métadonnées initiales
-            // Obtenir le chemin absolu du fichier stocké
-            $absoluteFilePath = Storage::disk('local')->path($filePath);
+            $file = $request->file('fichier_deliberation');
+            // Utiliser le nom original pour plus de clarté, préfixé par le timestamp pour l'unicité
+            $originalName = $file->getClientOriginalName();
+            $filename = time() . '_' . $originalName;
+            // Stocker dans 'public/deliberations'
+            $filePath = $file->storeAs('deliberations', $filename, 'public'); 
+            $absoluteFilePath = Storage::disk('public')->path($filePath);
+
+            Log::info("Fichier de délibération stocké publiquement : {$filePath} (Absolu: {$absoluteFilePath})");
 
             if (!file_exists($absoluteFilePath)) {
                 DB::rollBack();
@@ -71,150 +82,50 @@ class DeliberationController extends Controller
             $spreadsheet = IOFactory::load($absoluteFilePath);
             $sheet = $spreadsheet->getActiveSheet();
 
-            // Extraire les informations académiques (Lignes 1-5)
-            // Exemple (à adapter précisément à votre fichier Excel) :
             $departement = $sheet->getCell('A1')->getValue(); 
             $option = $sheet->getCell('A2')->getValue();      
             $niveau = $sheet->getCell('A3')->getValue();      
 
-            // Extraire les informations de semestre (Ligne 9)
-            $semesterColumnMappings = $this->extractSemesterColumnMappings($sheet);
-            if (empty($semesterColumnMappings)) {
-                DB::rollBack();
-                Log::error("Impossible d\'extraire les informations de semestre et leurs colonnes à partir de la ligne 9 du fichier Excel.");
-                // Pas besoin de supprimer le fichier ici si la transaction rollback et qu'on veut investiguer
-                return redirect()->back()->with('error', "Impossible d\'extraire les informations de semestre (ligne 9). Vérifiez le format du fichier.")->withInput();
-            }
-
-            // 2. Créer l\'enregistrement de la délibération
             $classe = Classe::findOrFail($request->input('classe_id'));
-            $annee = Annee::latest()->firstOrFail(); // Modifié pour prendre la dernière année créée
+            $annee = Annee::latest()->firstOrFail();
 
             $deliberation = Deliberation::create([
-                'nom' => $request->input('type') . ' - ' . $classe->nom . ' - ' . $annee->nom,
+                'nom' => $request->input('titre'), // Utiliser 'titre' du formulaire pour 'nom'
                 'type' => $request->input('type'),
-                'document' => $filePath, // Stocker le chemin relatif pour la BDD
+                'document' => $filePath, // Stocker le chemin relatif public
                 'date' => $request->input('date'),
-                'isfinal' => $request->input('isfinal', false),
+                'isfinal' => $request->has('isfinal'), // Gérer la checkbox
                 'classe_id' => $classe->id,
                 'annee_id' => $annee->id,
                 'departement' => $departement, 
                 'option' => $option,          
-                'niveau' => $niveau,          
+                'niveau' => $niveau,
+                'created_by' => Auth::id(), // Assurez-vous que created_by est fillable
             ]);
+            Log::info("Enregistrement Deliberation créé avec ID: {$deliberation->id}");
 
-            // 3. Importer les données détaillées (UEs, ECUEs, Résultats)
-            // L'instance DeliberationImport attend un chemin absolu pour son constructeur si elle doit lire le fichier elle-même.
-            // Cependant, Maatwebsite/Excel::import peut gérer le chemin relatif si le disque est spécifié.
-            // Assurons-nous que DeliberationImport utilise le chemin qui lui est passé de manière cohérente.
-            // Si DeliberationImport n'utilise pas le $filePath dans son constructeur pour lire le fichier (car Maatwebsite le fait),
-            // alors le passer n'est que pour information.
-            // La méthode collection() de DeliberationImport reçoit les données lues par Maatwebsite.
-
-            $import = new DeliberationImport($deliberation->id, $absoluteFilePath, $semesterColumnMappings);
-            // Excel::import prend le fichier à importer (peut être un objet UploadedFile, ou un chemin)
-            // et le chemin de stockage (si le premier arg est un UploadedFile et qu'on veut le stocker d'abord)
-            // ou le disque de stockage si le chemin est relatif.
-            // Ici, le fichier est déjà stocké, donc on passe le chemin relatif ($filePath) et le disque ('local').
-            Excel::import($import, $filePath, 'local'); 
-            $import->processImport(); 
+            // DeliberationImport prend l'ID de la délibération et le chemin absolu du fichier.
+            // Il n'a plus besoin de semesterColumnMappings.
+            $import = new DeliberationImport($deliberation->id, $absoluteFilePath);
+            
+            // Maatwebsite Excel::import peut prendre directement le chemin absolu.
+            // Le troisième argument (disk) n'est pas nécessaire si le chemin est absolu.
+            Excel::import($import, $absoluteFilePath); 
+            // Supprimer l'appel à $import->processImport(); si la logique est dans collection()
 
             DB::commit();
+            Log::info("Importation de la délibération terminée avec succès pour ID: {$deliberation->id}");
             return redirect()->route('deliberations.index')->with('success', 'Délibération importée et créée avec succès.');
 
         } catch (Throwable $e) {
             DB::rollBack();
             Log::error("Erreur lors de l'importation de la délibération: " . $e->getMessage() . " Stack: " . $e->getTraceAsString());
-            if (isset($filePath) && Storage::disk('local')->exists($filePath)) {
-                Storage::disk('local')->delete($filePath);
+            if ($filePath && Storage::disk('public')->exists($filePath)) {
+                Storage::disk('public')->delete($filePath); // Utiliser le bon disque
             }
             return redirect()->back()->with('error', 'Une erreur est survenue lors de l\'importation : ' . $e->getMessage())->withInput();
         }
-    }
-
-    // ... Les autres méthodes du contrôleur (index, show, edit, update, destroy, download, publish)
-    // que vous avez peut-être déjà ou que vous ajouterez.
-    // Assurez-vous que la méthode index existe si redirect()->route('deliberations.index') est utilisé.
-    public function index()
-    {
-        // Logique pour afficher la liste des délibérations
-        $deliberations = Deliberation::with(['class', 'annee'])->orderBy('date', 'desc')->paginate(15); // Exemple
-        return view('admin.deliberations.index', compact('deliberations'));
-    }
-
-    /**
-     * Extrait les informations de semestre et leurs plages de colonnes à partir de la ligne 9.
-     *
-     * @param Worksheet $sheet
-     * @return array Format: ['SEMESTRE X' => ['start_col_index' => Y, 'end_col_index' => Z]]
-     */
-    private function extractSemesterColumnMappings(Worksheet $sheet): array
-    {
-        $semesterMappings = [];
-        $semesterRow = 9;
-        $highestColumn = $sheet->getHighestDataColumn($semesterRow);
-        $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
-
-        $currentSemesterName = null;
-        $currentSemesterStartCol = -1;
-
-        for ($col = 1; $col <= $highestColumnIndex; $col++) {
-            $cellCoordinate = Coordinate::stringFromColumnIndex($col) . $semesterRow;
-            $cellValue = $sheet->getCell($cellCoordinate)->getValue();
-            $isMerged = false;
-            $mergedRange = null;
-
-            foreach ($sheet->getMergeCells() as $mergedCells) {
-                if ($sheet->getCell($cellCoordinate)->isInRange($mergedCells)) {
-                    $isMerged = true;
-                    $mergedRange = $mergedCells; // e.g., 'F9:AB9'
-                    // La valeur du semestre est dans la cellule supérieure gauche de la plage fusionnée
-                    list($startCell,) = explode(':', $mergedCells);
-                    $cellValue = $sheet->getCell($startCell)->getValue(); 
-                    break;
-                }
-            }
-
-            if (!empty(trim((string)$cellValue))) {
-                if ($currentSemesterName === null || trim((string)$cellValue) !== $currentSemesterName) {
-                    // Si un semestre précédent était en cours de suivi, le sauvegarder
-                    if ($currentSemesterName !== null && $currentSemesterStartCol !== -1) {
-                        $semesterMappings[$currentSemesterName] = [
-                            'start_col_index' => $currentSemesterStartCol -1, // Convertir en index 0-based
-                            'end_col_index' => ($col - 2) // Colonne précédente, index 0-based
-                        ];
-                    }
-                    // Commencer le suivi du nouveau semestre
-                    $currentSemesterName = trim((string)$cellValue);
-                    if ($isMerged && $mergedRange) {
-                        list($startCellCoord,) = explode(':', $mergedRange);
-                        $currentSemesterStartCol = Coordinate::columnIndexFromString(preg_replace('/[0-9]+/','', $startCellCoord));
-                    } else {
-                        $currentSemesterStartCol = $col;
-                    }
-                }
-            }
-            
-            // Si c'est une cellule fusionnée, avancer $col à la fin de la plage fusionnée
-            if ($isMerged && $mergedRange) {
-                list(,$endCellCoord) = explode(':', $mergedRange);
-                $col = Coordinate::columnIndexFromString(preg_replace('/[0-9]+/','', $endCellCoord));
-            }
-        }
-
-        // Sauvegarder le dernier semestre détecté
-        if ($currentSemesterName !== null && $currentSemesterStartCol !== -1) {
-            $semesterMappings[$currentSemesterName] = [
-                'start_col_index' => $currentSemesterStartCol -1, // Convertir en index 0-based
-                'end_col_index' => $highestColumnIndex -1 // Jusqu'à la dernière colonne de données, index 0-based
-            ];
-        }
-        
-        Log::info("Semester Mappings Extracted: " . json_encode($semesterMappings));
-        return $semesterMappings;
-    }
-
-    /**
+    }    /**
      * Publie une délibération.
      *
      * @param  \App\Models\Deliberation  $deliberation
@@ -222,14 +133,7 @@ class DeliberationController extends Controller
      */
     public function publish(Deliberation $deliberation)
     {
-        if ($deliberation->isfinal) {
-            return redirect()->route('deliberations.index')->with('warning', 'Cette délibération est déjà publiée.');
-        }
-
-        $deliberation->update(['isfinal' => true, 'date_publication' => Carbon::now()]);
-
-        // Logique supplémentaire si nécessaire, par exemple, notifier les étudiants.
-
+        $deliberation->update(['isfinal' => true]);
         return redirect()->route('deliberations.index')->with('success', 'La délibération a été publiée avec succès.');
     }
 
@@ -241,18 +145,16 @@ class DeliberationController extends Controller
      */
     public function download(Deliberation $deliberation)
     {
-        if (empty($deliberation->document) || !Storage::disk('local')->exists($deliberation->document)) {
+        // Assurer la cohérence avec la méthode store: utiliser le disque 'public'
+        if (empty($deliberation->document) || !Storage::disk('public')->exists($deliberation->document)) {
             return redirect()->route('deliberations.index')->with('error', 'Le fichier de la délibération est introuvable.');
         }
 
-        $filePath = storage_path('app/' . $deliberation->document);
-        $originalFileName = basename($deliberation->document); // Ou stocker le nom original lors de l'upload
+        // Le nom original peut être reconstruit ou stocké séparément si nécessaire.
+        // Pour l'instant, basename() sur le chemin stocké suffira.
+        $originalFileName = basename($deliberation->document); 
 
-        // Tenter de récupérer un nom plus convivial si l'actuel est un UUID
-        // Par exemple, si vous avez stocké le nom original dans un autre champ ou si vous pouvez le reconstruire
-        // Pour l'instant, on utilise le nom stocké.
-
-        return Storage::disk('local')->download($deliberation->document, $originalFileName);
+        return Storage::disk('public')->download($deliberation->document, $originalFileName);
     }
 
     /**
@@ -331,8 +233,8 @@ class DeliberationController extends Controller
             $deliberation->deliberationUes()->delete();
             
             // Supprimer le fichier stocké
-            if (!empty($deliberation->document) && Storage::disk('local')->exists($deliberation->document)) {
-                Storage::disk('local')->delete($deliberation->document);
+            if (!empty($deliberation->document) && Storage::disk('public')->exists($deliberation->document)) {
+                Storage::disk('public')->delete($deliberation->document);
             }
             
             // Supprimer la délibération elle-même

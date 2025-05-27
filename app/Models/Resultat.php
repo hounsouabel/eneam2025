@@ -95,4 +95,10 @@ class Resultat extends Model
 	{
 		return $this->hasMany(DeliberationStudentNote::class);
 	}
+
+	// Relation avec les moyennes des UEs pour cette délibération
+	public function deliberationStudentUeMoyennes()
+	{
+		return $this->hasMany(DeliberationStudentUeMoyenne::class);
+	}
 }

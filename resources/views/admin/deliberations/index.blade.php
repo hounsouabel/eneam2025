@@ -48,8 +48,7 @@
                             </thead>
                             <tbody>
                                 @forelse ($deliberations as $deliberation)
-                                    <tr>
-                                        <td>{{ $deliberation->id }}</td>
+                                    <tr>                                        <td>{{ $deliberation->id }}</td>
                                         <td>{{ $deliberation->nom }}</td>
                                         <td>{{ $deliberation->type ?? 'Non spécifié' }}</td>
                                         <td>{{ $deliberation->date->format('d/m/Y') }}</td>
