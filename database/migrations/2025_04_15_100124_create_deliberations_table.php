@@ -18,8 +18,9 @@ return new class extends Migration
             $table->string('document');
             $table->date('date');
             $table->boolean('isfinal')->default(false);
-            $table->integer('semestre');
-          
+            $table->string('departement')->nullable(); // Ajouté
+            $table->string('option')->nullable();    // Ajouté
+            $table->string('niveau')->nullable();      // Ajouté         
 
             $table->unsignedBigInteger('annee_id');
           
