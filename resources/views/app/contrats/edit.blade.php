@@ -18,11 +18,11 @@ Modification d'un contrat
                 <div class="py-2 row">
                         <div class="col-md-6" >
                             <label for="" class="form-label">Numéro du contrat</label>
-                            <input type="texte" class="form-control" name="numero" value="{{ $contrat->numero }}">
+                            <input style="height: 40px; font-size: small;" type="texte" class="form-control" name="numero" value="{{ $contrat->numero }}">
                         </div>
                         <div class="col-md-6" >
                             <label for="" class="form-label">Date du contrat</label>
-                            <input style="height: 40px; font-size: small;" type="text" value="{{ $contrat->date_contrat }}" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                            <input style="height: 40px; font-size: small;" type="text" value="{{ \Carbon\Carbon::parse($contrat->date_contrat)->format('d/m/Y') }}" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
                         </div>
                 </div>
                 <div class="py-2 row">

@@ -15,6 +15,7 @@ use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 class EnseignantController extends Controller
 {
@@ -27,13 +28,13 @@ class EnseignantController extends Controller
 
         /* $user = Auth::user(); */
         $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
-        
+
         $enseignants = getEnseignantsByUfr($user->ufr_id);
         if ($user->hasRole('Administrateur')) {
             $enseignants = User::role('Enseignant')
                 ->get();
         }
-  
+
 
         return view('app.enseignants.index', compact('enseignants'));
     }
@@ -102,28 +103,66 @@ class EnseignantController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(
-        UpdateEnseignantRequest $request,
-        User              $enseignant
-    ): RedirectResponse
-    {
+    public function update(Request $request, $id) {
         // $this->authorize('update', $enseignant);
-        $validated = $request->validated();
-
-        $enseignant->update($validated);
+        $validator = Validator::make($request->all(), [
+            'nom' => ['required', 'max:191', 'string'],
+            'prenom' => ['required', 'max:191', 'string'],
+            'adresse' => ['required', 'max:191', 'string'],
+            'telephone' => ['required', 'max:191', 'string'],
+            'civilite' => ['required', 'max:191', 'string'],
+            'npi' => ['required', 'max:191', 'string'],
+            'banque_id' => ['required', 'max:10', 'integer', 'exists:banques,id'],
+            'compte' => ['required', 'max:191', 'string'],
+            'ifu' => ['required', 'numeric'],
+            'nationalite' => ['required', 'max:191', 'string'],
+            'sexe' => ['required', 'max:191', 'string'],
+            'email' => ['required', 'max:191', 'string', 'email'],
+            'profession' => ['required', 'max:191', 'string'],
+            'date_naissance' => ['required', 'date_format:d/m/Y', 'before:today'],
+            'slug' => ['max:191', 'string'],
+            'lieu_naissance' => ['required', 'max:191', 'string'],
+            'structure_origine' => ['required','max:191', 'string'],
+            'corps_cames' => ['max:191', 'string'],
+            'annee_inscription_cames' => ['required','digits:4', 'integer', 'lt:' . now()->year],
+            'premiere_annee_collaboration' => ['required', 'digits:4', 'integer', 'lte:' . date('Y')],
+            'corps_fonction_publique' => ['required','max:191', 'string'],
+            'grade_id' => ['required','max:10'],
+            'status_id' => ['required','max:10'],
+            'indice' => ['required','max:191', 'string'],
+            'nb_enfants' => ['required','integer'],
+            'poste_administratif' => ['max:191', 'string'],
+            'date_prise_service' => ['date_format:d/m/Y','before:today'],
+            'diplome_recrutement' => ['max:191', 'string'],
+            'specialite_diplome_recrutement' => ['required', 'max:191', 'string'],
+            'diplome_actuel' => ['required','max:191', 'string'],
+            'specialite_diplome_actuel' => ['required','max:191', 'string'],
+        ]);
+        
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+        
+        $enseignant = User::findOrFail($id);
+        $data = $validator->validated();
+        $data['date_prise_service'] = \Carbon\Carbon::createFromFormat('d/m/Y', $data['date_prise_service'])->format('Y-m-d');
+        $data['date_naissance'] = \Carbon\Carbon::createFromFormat('d/m/Y', $data['date_naissance'])->format('Y-m-d');
+        $enseignant->update($data);
+        $enseignant->assignRole('Enseignant');
         /* notyf()->addSuccess('Enseignant modifiée avec success.'); */
         return redirect()
-            ->route('enseignants.index');
+            ->route('enseignants.index')->with('success', 'Enseignant modifié avec succès.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(
-        Request    $request,
+        Request $request,
         User $enseignant
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         // $this->authorize('delete', $enseignant);
 
         $enseignant->delete();
