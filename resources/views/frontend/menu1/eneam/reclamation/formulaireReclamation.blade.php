@@ -8,7 +8,7 @@
 @section('top-image')
 <style>
     .haut {
-        background-image: url(' {{ asset('images/img_bolore2.jpg') }} ');
+        background-image: url('{{ asset('images/img_bolore2.jpg') }}');
         background-repeat: no-repeat;
         background-size: cover;
         background-position: center;
@@ -43,16 +43,12 @@
                 <span>Votre réclamation a été soumise avec succès !!!</span>
             </div>
             <div class="mt-3">
-                <button onclick="window.location.href=" 
+                <button onclick="window.location.href='{{ route('suivie-reclamation') }}'" 
                         class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
                     Voir mes réclamations
                 </button>
             </div>
         </div>
-
-        <p class="mb-6">
-            <span class="text-red-500">* Tous les champs sont obligatoires</span>
-        </p>
 
         <form id="reclamationForm" enctype="multipart/form-data">
             @csrf
@@ -166,10 +162,10 @@
                        placeholder="Veuillez préciser votre réclamation...">
             </div>
 
-            {{-- Détails --}}
+            {{-- Détails (optionnel) --}}
             <div class="mt-4">
-                <label for="details" class="block text-gray-700 mb-1">Détails de la réclamation *</label>
-                <textarea id="details" name="details" rows="5" required 
+                <label for="details" class="block text-gray-700 mb-1">Détails de la réclamation</label>
+                <textarea id="details" name="details" rows="5" 
                           class="w-full p-2 border border-gray-300 rounded"
                           placeholder="Décrivez précisément le problème..."></textarea>
             </div>
