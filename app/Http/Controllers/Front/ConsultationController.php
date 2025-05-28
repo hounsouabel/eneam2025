@@ -12,6 +12,11 @@ class ConsultationController extends Controller
         return view('frontend.menu2.consultations.resultat.index');
     }
 
+    public function accesDeliberation()
+    {
+        return view('frontend.menu2.consultations.deliberation.acces');
+    }
+
     public function deliberation()
     {
         // Exemple de données en dur à remplacer plus tard par tes requêtes réelles

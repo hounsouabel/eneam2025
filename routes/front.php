@@ -36,7 +36,13 @@ use Illuminate\Support\Facades\Route;
 
 // Routes Front
 
-Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
+// Page d'accès (pré-délibération)
+Route::get('/consultations/deliberations/acces', [ConsultationController::class, 'accesDeliberation'])->name('deliberation.acces');
+
+// Page principale (delibérations)
+Route::post('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
+
+// Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
     // ACCUEIL
 Route::get('/', [AccueilController::class,'index'])->name('welcome');
