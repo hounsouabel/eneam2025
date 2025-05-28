@@ -34,4 +34,12 @@ class DeliberationUe extends Model
     {
         return $this->hasMany(DeliberationEcue::class);
     }
+
+    /**
+     * Les moyennes obtenues par les étudiants pour cette UE dans le cadre de cette délibération.
+     */
+    public function deliberationStudentUeMoyennes()
+    {
+        return $this->hasMany(DeliberationStudentUeMoyenne::class);
+    }
 }

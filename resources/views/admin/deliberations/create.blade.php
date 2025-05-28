@@ -37,6 +37,12 @@
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 <div class="form-group">
+                                    <label for="titre">Titre de la délibération <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="titre" name="titre" value="{{ old('titre') }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
                                     <label for="type">Type de délibération</label>
                                     <select class="form-control" id="type" name="type">
                                         <option value="">Sélectionner</option>
@@ -78,13 +84,11 @@
                                 <div class="form-group">
                                     <label for="document">Fichier Excel des résultats <span class="text-danger">*</span></label>
                                     <div class="custom-file">
-                                        <input type="file" class="custom-file-input" id="document" name="document" accept=".xlsx,.xls,.csv" required>
-                                        <label class="custom-file-label" for="document">Choisir un fichier</label>
+                                        <input type="file" class="custom-file-input" id="fichier_deliberation" name="fichier_deliberation" accept=".xlsx,.xls,.csv" required>
+                                        <label class="custom-file-label" for="fichier_deliberation">Choisir un fichier</label>
                                     </div>
                                     <small class="form-text text-muted">
-                                        Le fichier doit contenir les colonnes suivantes : matricule, code_ue, code_ecue1, note_ecue1, 
-                                        code_ecue2, note_ecue2, moyenne_ue, moyenne_generale, credits_obtenus, credits_cumules, 
-                                        nombre_ue_validees, decision
+                                        Le fichier doit être au format Excel (.xlsx, .xls).
                                     </small>
                                 </div>
                             </div>
