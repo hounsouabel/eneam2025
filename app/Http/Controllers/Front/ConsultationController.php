@@ -17,6 +17,11 @@ class ConsultationController extends Controller
         return view('frontend.menu2.consultations.deliberation.acces');
     }
 
+    public function verificationDeliberation()
+    {
+        return view('frontend.menu2.consultations.deliberation.verification');
+    }
+
     public function deliberation()
     {
         // Exemple de données en dur à remplacer plus tard par tes requêtes réelles

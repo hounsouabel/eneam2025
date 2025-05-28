@@ -40,9 +40,9 @@
 <div class="container mx-auto mt-10">
     <h2 class="text-2xl font-bold text-center text-blue-600">Accès à la consultation des délibérations</h2>
     
-    <form action="{{ route('deliberation') }}" method="POST" class="mt-6 max-w-md mx-auto bg-white p-6 rounded shadow">
+    <form action="{{ route('deliberation.verification') }}" method="POST" class="mt-6 max-w-md mx-auto bg-white p-6 rounded shadow">
         @csrf
-        <label for="matricule" class="block mb-2 font-semibold">Entrez votre identifiant :</label>
+        <label for="matricule" class="block mb-2 font-semibold">Entrez votre Email :</label>
         <input type="text" name="matricule" id="matricule" class="w-full border p-2 rounded" required>
 
         <button type="submit" class="mt-4 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Consulter</button>
