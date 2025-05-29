@@ -10,8 +10,7 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('resultats', function (Blueprint $table) {
+    {        Schema::create('resultats', function (Blueprint $table) {
             $table->id();
             $table->string('matricule_etudiant')->nullable(); // Ajouté
             $table->string('nom_etudiant')->nullable(); // Ajouté            // Colonnes pour les résultats globaux (après les UEs)
@@ -32,7 +31,7 @@ return new class extends Migration
             $table->string('decision_jury')->nullable()->comment('Décision du jury pour le semestre');
             $table->string('session_exam')->nullable()->comment('Session d\'examen');
 
-            $table->unsignedBigInteger('user_id')->nullable(); // Rendu nullable
+            $table->unsignedBigInteger('user_id')->nullable(); //null temporaire
             $table->unsignedBigInteger('deliberation_id');
             
             $table->foreign('user_id')->references('id')->on('users')->onDelete('restrict');

@@ -37,18 +37,22 @@
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="titre">Titre de la délibération <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="titre" name="titre" value="{{ old('titre') }}" required>
+                                    <label for="type">Type de délibération <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="type" name="type" required>
+                                        <option value="">Sélectionner</option>
+                                        <option value="Délibération avant réclamation" {{ old('type') == 'Délibération avant réclamation' ? 'selected' : '' }}>Délibération avant réclamation</option>
+                                        <option value="Délibération après réclamation" {{ old('type') == 'Délibération après réclamation' ? 'selected' : '' }}>Délibération après réclamation</option>
+                                        <option value="Délibération Finale" {{ old('type') == 'Délibération Finale' ? 'selected' : '' }}>Délibération Finale</option>
+                                        <option value="Rattrapage" {{ old('type') == 'Rattrapage' ? 'selected' : '' }}>Rattrapage</option>
+                                        <option value="Rattrapage après réclamation" {{ old('type') == 'Rattrapage après réclamation' ? 'selected' : '' }}>Rattrapage après réclamation</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="type">Type de délibération</label>
-                                    <select class="form-control" id="type" name="type">
-                                        <option value="">Sélectionner</option>
-                                        <option value="Délibération Partielle" {{ old('type') == 'Délibération Partielle' ? 'selected' : '' }}>Délibération Partielle</option>
-                                        <option value="Délibération Finale" {{ old('type') == 'Délibération Finale' ? 'selected' : '' }}>Délibération Finale</option>
-                                        <option value="Rattrapage" {{ old('type') == 'Rattrapage' ? 'selected' : '' }}>Rattrapage</option>
+                                    <label for="semestres">Semestre(s) concerné(s) <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="semestres" name="semestres" required>
+                                        <option value="">Sélectionner d'abord un type de délibération</option>
                                     </select>
                                 </div>
                             </div>
@@ -68,9 +72,6 @@
                                     </select>
                                 </div>
                             </div>
-                        </div>
-                        
-                        <div class="row mb-4">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="date">Date de la délibération <span class="text-danger">*</span></label>
@@ -127,12 +128,111 @@
 
 @section('scripts')
 <script>
-    $(document).ready(function() {
-        // Pour afficher le nom du fichier sélectionné
-        $('.custom-file-input').on('change', function() {
-            var fileName = $(this).val().split('\\').pop();
-            $(this).next('.custom-file-label').html(fileName);
-        });
+    console.log("Script de la page de délibération chargé!");
+    
+    // S'assurer que jQuery est chargé avant d'exécuter le code
+    document.addEventListener("DOMContentLoaded", function() {
+        console.log("DOM chargé dans la page de délibération");
+        // Attendre un peu que jQuery soit complètement chargé
+        setTimeout(function() {
+            console.log("Tentative d'exécution après délai");
+            if (typeof $ === 'undefined') {
+                console.error("jQuery n'est pas chargé. Utilisons le JavaScript natif.");
+                
+                // VERSION EN JAVASCRIPT NATIF
+                
+                // Pour afficher le nom du fichier sélectionné
+                document.querySelectorAll('.custom-file-input').forEach(function(input) {
+                    input.addEventListener('change', function() {
+                        var fileName = this.value.split('\\').pop();
+                        this.nextElementSibling.textContent = fileName;
+                    });
+                });
+                
+                // Pour gérer la dépendance entre Type et Semestres
+                var typeSelect = document.getElementById('type');
+                var semestresSelect = document.getElementById('semestres');
+                
+                function updateSemestres() {
+                    var type = typeSelect.value;
+                    
+                    // Vider le select des semestres
+                    semestresSelect.innerHTML = '<option value="">Sélectionner</option>';
+                    
+                    if (type === 'Délibération Finale') {
+                        // Options pour Délibération Finale
+                        var options = [
+                            '<option value="Semestre 1 & 2">Semestres 1 & 2</option>',
+                            '<option value="Semestre 3 & 4">Semestres 3 & 4</option>',
+                            '<option value="Semestre 5 & 6">Semestres 5 & 6</option>'
+                        ];
+                        semestresSelect.innerHTML += options.join('');
+                    } else if (type) {
+                        // Options pour les autres types de délibération
+                        for (var i = 1; i <= 6; i++) {
+                            semestresSelect.innerHTML += '<option value="Semestre ' + i + '">Semestre ' + i + '</option>';
+                        }
+                    }
+                    
+                    // Restaurer la sélection précédente si elle existe
+                    var oldSemestres = "{{ old('semestres') }}";
+                    if (oldSemestres) {
+                        semestresSelect.value = oldSemestres;
+                    }
+                }
+                
+                if (typeSelect) {
+                    typeSelect.addEventListener('change', updateSemestres);
+                    
+                    // Appliquer la sélection initiale
+                    if (typeSelect.value) {
+                        updateSemestres();
+                    }
+                }
+                
+            } else {
+                console.log("jQuery est correctement chargé, utilisons-le.");
+                
+                // VERSION JQUERY
+                
+                // Pour afficher le nom du fichier sélectionné
+                $('.custom-file-input').on('change', function() {
+                    var fileName = $(this).val().split('\\').pop();
+                    $(this).next('.custom-file-label').html(fileName);
+                });
+                
+                // Pour gérer la dépendance entre Type et Semestres
+                $('#type').on('change', function() {
+                    var type = $(this).val();
+                    var semestresSelect = $('#semestres');
+                    
+                    // Vider le select des semestres
+                    semestresSelect.empty();
+                    semestresSelect.append('<option value="">Sélectionner</option>');
+                    
+                    if (type === 'Délibération Finale') {
+                        // Options pour Délibération Finale
+                        semestresSelect.append('<option value="Semestre 1 & 2">Semestre 1 & 2</option>');
+                        semestresSelect.append('<option value="Semestre 3 & 4">Semestre 3 & 4</option>');
+                        semestresSelect.append('<option value="Semestre 5 & 6">Semestre 5 & 6</option>');
+                    } else if (type) {
+                        // Options pour les autres types de délibération
+                        for (var i = 1; i <= 6; i++) {
+                            semestresSelect.append('<option value="Semestre ' + i + '">Semestre ' + i + '</option>');
+                        }
+                    }
+                });
+                
+                // Appliquer la sélection précédente après un rechargement de page si nécessaire
+                if ($('#type').val()) {
+                    $('#type').trigger('change');
+                    var oldSemestres = "{{ old('semestres') }}";
+                    if (oldSemestres) {
+                        $('#semestres').val(oldSemestres);
+                    }
+                }
+            }
+        }, 100); // Un petit délai pour s'assurer que jQuery est chargé
     });
 </script>
 @endsection

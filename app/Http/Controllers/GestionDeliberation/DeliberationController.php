@@ -50,13 +50,33 @@ class DeliberationController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'titre' => 'required|string|max:255', // Ajouté pour le nom de la délibération
-            'type' => 'required|string|in:Délibération Partielle,Délibération Finale,Rattrapage',
+            'type' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
+            'semestres' => 'required|string',
             'classe_id' => 'required|exists:classes,id',
             'date' => 'required|date',
             'fichier_deliberation' => 'required|file|mimes:xlsx,xls', // Modifié de 'document' à 'fichier_deliberation'
             'isfinal' => 'nullable|boolean', // isfinal est géré par $request->has('isfinal')
-        ]);
+        ]);        // Générer automatiquement le titre de la délibération
+        $type = $request->input('type');
+        $semestres = $request->input('semestres');
+        $classe = Classe::findOrFail($request->input('classe_id'));
+        
+        // Récupérer l'année académique actuelle ou la dernière par date de fin
+        $anneeActuelle = Annee::getAnneeActuelle();
+        if ($anneeActuelle->id) {
+            $annee = $anneeActuelle;
+            Log::info("Utilisation de l'année académique actuelle: {$annee->nom}");
+        } else {
+            $annee = Annee::orderBy('fin', 'desc')->firstOrFail();
+            Log::info("Année académique actuelle non trouvée, utilisation de la dernière année: {$annee->nom}");
+        }
+
+        // Générer le titre en fonction du type de délibération
+        if ($type === 'Délibération Finale') {
+            $titre = "Délibération Finale de l'année académique {$annee->nom} - {$classe->nom}";
+        } else {
+            $titre = "{$type} {$semestres} - {$classe->nom} ({$annee->nom})";
+        }
 
         $filePath = null; // Initialisation pour le bloc catch
 
@@ -86,11 +106,8 @@ class DeliberationController extends Controller
             $option = $sheet->getCell('A2')->getValue();      
             $niveau = $sheet->getCell('A3')->getValue();      
 
-            $classe = Classe::findOrFail($request->input('classe_id'));
-            $annee = Annee::latest()->firstOrFail();
-
             $deliberation = Deliberation::create([
-                'nom' => $request->input('titre'), // Utiliser 'titre' du formulaire pour 'nom'
+                'nom' => $titre, // Utiliser le titre généré automatiquement
                 'type' => $request->input('type'),
                 'document' => $filePath, // Stocker le chemin relatif public
                 'date' => $request->input('date'),

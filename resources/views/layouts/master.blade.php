@@ -478,6 +478,8 @@
 
 </script>
 
+<!-- Scripts spécifiques à chaque page -->
+@yield('scripts')
 
 </body>
 
