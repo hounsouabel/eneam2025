@@ -203,7 +203,7 @@
                                         <hr class="my-2">
                                     </li>
                                     <li class="mb-4">
-                                        <a href="{{ route('deliberation') }}" class="hover:text-bleu">Délibérations</a>
+                                        <a href="{{ route('deliberation.acces') }}" class="hover:text-bleu">Délibérations</a>
                                         <hr class="my-2">
                                     </li>
                                     {{-- <li class="mb-4">
