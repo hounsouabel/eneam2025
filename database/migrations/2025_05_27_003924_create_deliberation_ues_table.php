@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('deliberation_id')->constrained('deliberations')->onDelete('cascade');
             $table->string('nom'); // Nom de l'UE
-            $table->string('code_ue')->nullable(); // Code de l'UE (tel que dans le fichier)
             $table->string('semestre'); // Semestre (ex: "SEMESTRE 1")
             // Ajoutez ici d'autres colonnes si nécessaire (ex: crédits de l'UE)
             $table->timestamps();

@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('deliberation_ue_id')->constrained('deliberation_ues')->onDelete('cascade');
             $table->string('nom'); // Nom de l'ECUE
-            $table->string('code_ecue')->nullable(); // Code de l'ECUE (tel que dans le fichier)
-            $table->float('moyenne')->nullable(); // Moyenne de l'ECUE pour cette délibération
             // Ajoutez ici d'autres colonnes si nécessaire
             $table->timestamps();
         });

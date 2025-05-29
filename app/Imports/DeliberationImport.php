@@ -415,16 +415,13 @@ class DeliberationImport implements ToCollection
         }
 
         foreach ($this->ueAndEcueData as $ueName => &$ueData) { 
-            try {
-                $deliberationUe = DeliberationUe::updateOrCreate(
+            try {                $deliberationUe = DeliberationUe::updateOrCreate(
                     [
                         'deliberation_id' => $this->deliberationId,
                         'nom' => $ueData['name'],
                         'semestre' => $ueData['semester'],
                     ],
-                    [
-                        'code_ue' => $ueData['name'], 
-                    ]
+                    []
                 );
                 $ueData['deliberation_ue_id'] = $deliberationUe->id;
                 Log::info("Saved/Updated UE: {$ueData['name']} (ID: {$deliberationUe->id}), Semestre: {$ueData['semester']}");
@@ -434,15 +431,12 @@ class DeliberationImport implements ToCollection
                         if (empty($ecueDetails['name'])) {
                             Log::warning("Empty ECUE name found for UE {$ueData['name']}, column {$ecueDetails['column']}. Skipping.");
                             continue;
-                        }
-                        $deliberationEcue = DeliberationEcue::updateOrCreate(
+                        }                        $deliberationEcue = DeliberationEcue::updateOrCreate(
                             [
                                 'deliberation_ue_id' => $deliberationUe->id,
                                 'nom' => $ecueDetails['name'],
                             ],
-                            [
-                                'code_ecue' => $ecueDetails['name'], 
-                            ]
+                            []
                         );
                         $ecueDetails['deliberation_ecue_id'] = $deliberationEcue->id;
                         Log::info("Saved/Updated ECUE: {$ecueDetails['name']} (ID: {$deliberationEcue->id}) for UE ID: {$deliberationUe->id}");

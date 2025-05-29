@@ -204,11 +204,11 @@ class DeliberationController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Deliberation  $deliberation
      * @return \Illuminate\Http\RedirectResponse
-     */
-    public function update(Request $request, Deliberation $deliberation)
+     */    public function update(Request $request, Deliberation $deliberation)
     {
         $request->validate([
-            'type' => 'required|string|in:Délibération Partielle,Délibération Finale,Rattrapage',
+            'type' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
+            'semestres' => 'required|string',
             'classe_id' => 'required|exists:classes,id',
             'date' => 'required|date',
             'isfinal' => 'nullable|boolean',
@@ -216,13 +216,23 @@ class DeliberationController extends Controller
         ]);
 
         $classe = Classe::findOrFail($request->input('classe_id'));
-        $annee = $deliberation->annee; // Conserver l'année originale ou la rendre modifiable
+        $annee = $deliberation->annee; // Conserver l'année originale
+        
+        // Générer le titre en fonction du type de délibération
+        $type = $request->input('type');
+        $semestres = $request->input('semestres');
+        
+        if ($type === 'Délibération Finale') {
+            $titre = "Délibération Finale de l'année académique {$annee->nom} - {$classe->nom}";
+        } else {
+            $titre = "{$type} {$semestres} - {$classe->nom} ({$annee->nom})";
+        }
 
         $deliberation->update([
-            'nom' => $request->input('type') . ' - ' . $classe->nom . ' - ' . $annee->nom,
-            'type' => $request->input('type'),
+            'nom' => $titre,
+            'type' => $type,
             'date' => $request->input('date'),
-            'isfinal' => $request->input('isfinal', $deliberation->isfinal), // Conserver l'état si non fourni
+            'isfinal' => $request->has('isfinal'),
             'classe_id' => $classe->id,
             // Mettre à jour departement, option, niveau si nécessaire et si modifiables
         ]);
