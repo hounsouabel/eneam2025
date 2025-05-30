@@ -7,6 +7,21 @@
     <link href="{{ URL::asset('build/css/select2.min.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+    @component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Programmation des cours' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Programmations' }}
+    @endslot
+    @slot('route')
+    {{ route('programmation.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+
     @if ($errors->any())
         <div class="alert alert-danger">
             <strong>Error!</strong>
@@ -17,7 +32,7 @@
             </ul>
         </div>
     @endif
-    
+
     <form action="{{ route('programmation.update') }}" method="post">
         @csrf
         <input type="hidden" name="cours" value="{{ $cours->id }}">
@@ -30,7 +45,8 @@
                     @foreach($ecues as $ecue)
                         <div class="card mb-4">
                             <div class="card-header">
-                                <h6 class="card-title mb-0">{{ $ecue->ecue ? rechercherEcue($ecue->ecue)->nom : '' }} ({{ $ecue->heure_theorique }}H)</h6>
+                                <h6 class="card-title mb-0">{{ $ecue->ecue ? rechercherEcue($ecue->ecue)->nom : '' }}
+                                    ({{ $ecue->heure_theorique }}H)</h6>
                             </div>
                             <div class="card-body">
                                 <div class="py-2 row">
@@ -40,40 +56,59 @@
                                             <option value="">Sélectionner un enseignant</option>
                                             @foreach(getEnseignantsByUfr(getUfr()->id) as $enseignant)
                                                 <option value="{{ $enseignant->id }}" {{ $ecue->enseignant == $enseignant->id ? 'selected' : '' }}>
-                                                    {{ $enseignant->nom }} {{ $enseignant->prenoms }}
+                                                    {{ $enseignant->nom }} {{ $enseignant->prenom }}
                                                 </option>
                                             @endforeach
                                         </select>
                                     </div>
-            
+
                                     <div class="mb-3 col-md-4">
                                         <label class="form-label">Date de démarrage <span class="text-danger">*</span></label>
-                                        <input style="height: 40px; font-size: small;" type="text" name="date_debut[{{ $ecue->id }}]" value="{{ \Carbon\Carbon::parse($ecue->date_debut)->format('d/m/Y') }}" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                                        <input style="height: 40px; font-size: small;" type="text"
+                                            name="date_debut[{{ $ecue->id }}]"
+                                            value="{{ \Carbon\Carbon::parse($ecue->date_debut)->format('d/m/Y') }}"
+                                            class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
                                     </div>
-            
+
                                     <div class="mb-3 col-md-4">
                                         <label class="form-label">Date fin <span class="text-danger">*</span></label>
-                                        <input style="height: 40px; font-size: small;" type="text" name="date_fin[{{ $ecue->id }}]" value="{{ \Carbon\Carbon::parse($ecue->date_fin)->format('d/m/Y') }}" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                                        <input style="height: 40px; font-size: small;" type="text"
+                                            name="date_fin[{{ $ecue->id }}]"
+                                            value="{{ \Carbon\Carbon::parse($ecue->date_fin)->format('d/m/Y') }}"
+                                            class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
                                     </div>
-            
+
                                     <div class="mb-3 col-md-2">
                                         <label class="form-label">Heure début <span class="text-danger">*</span></label>
-                                        <input style="height: 40px; font-size: small;" type="text" name="plage_debut[{{ $ecue->id }}]" value="{{ \Carbon\Carbon::parse($ecue->plage_debut)->format('H:i') }}" class="form-control" data-provider="flatpickr" data-enable-time="true" data-no-calendar="true" data-date-format="H:i">
+                                        <input style="height: 40px; font-size: small;" type="text"
+                                            name="plage_debut[{{ $ecue->id }}]"
+                                            value="{{ \Carbon\Carbon::parse($ecue->plage_debut)->format('H:i') }}"
+                                            class="form-control" data-provider="flatpickr" data-enable-time="true"
+                                            data-no-calendar="true" data-date-format="H:i">
                                     </div>
-            
+
                                     <div class="mb-3 col-md-2">
                                         <label class="form-label">Heure fin <span class="text-danger">*</span></label>
-                                        <input style="height: 40px; font-size: small;" type="text" name="plage_fin[{{ $ecue->id }}]" value="{{ \Carbon\Carbon::parse($ecue->plage_fin)->format('H:i') }}" class="form-control" data-provider="flatpickr" data-enable-time="true" data-no-calendar="true" data-date-format="H:i">
+                                        <input style="height: 40px; font-size: small;" type="text"
+                                            name="plage_fin[{{ $ecue->id }}]"
+                                            value="{{ \Carbon\Carbon::parse($ecue->plage_fin)->format('H:i') }}"
+                                            class="form-control" data-provider="flatpickr" data-enable-time="true"
+                                            data-no-calendar="true" data-date-format="H:i">
                                     </div>
-            
+
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label">Date de composition</label>
-                                        <input style="height: 40px; font-size: small;" type="text" name="date_composition[{{ $ecue->id }}]" value="{{ \Carbon\Carbon::parse($ecue->date_composition)->format('d/m/Y H:i') }}"  class="form-control datetimepicker" data-provider="flatpickr" data-date-format="d/m/Y H:i">
+                                        <input style="height: 40px; font-size: small;" type="text"
+                                            name="date_composition[{{ $ecue->id }}]"
+                                            value="{{ \Carbon\Carbon::parse($ecue->date_composition)->format('d/m/Y H:i') }}"
+                                            class="form-control datetimepicker" data-provider="flatpickr"
+                                            data-date-format="d/m/Y H:i">
                                     </div>
-            
+
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label">Salle(s) de composition</label>
-                                        <input style="height: 40px; font-size: small;" type="text" name="salle[{{ $ecue->id }}]" value="{{ $ecue->salle }}" class="form-control">
+                                        <input style="height: 40px; font-size: small;" type="text" name="salle[{{ $ecue->id }}]"
+                                            value="{{ $ecue->salle }}" class="form-control">
                                     </div>
                                 </div>
                             </div>
@@ -81,7 +116,7 @@
                     @endforeach
                 </div>
             </div>
-            
+
             <div class="card-footer">
                 <div class="d-flex justify-content-between">
                     <a href="{{ route('programmation.index') }}" type="button"
@@ -101,7 +136,7 @@
 
 @section('script')
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"
-    integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 
     <script src="{{ URL::asset('build/js/pages/select2.min.js') }}"></script>
 
@@ -119,15 +154,15 @@
         flatpickr(".datetimepicker", {
             enableTime: true, // Enable time selection
             dateFormat: "d/m/Y H:i",
-            time_24hr: true ,
+            time_24hr: true,
             enableSeconds: false,
-            locale : "fr",
+            locale: "fr",
         });
 
         flatpickr(".datepicker", {
             enableTime: false, // Enable time selection
             dateFormat: "d/m/Y", // Customize the date and time format as needed
-            locale : "fr",
+            locale: "fr",
         });
 
         flatpickr(".timepicker", {
@@ -135,7 +170,7 @@
             noCalendar: true,
             enableSeconds: false,
             dateFormat: "H:i", // Customize the date and time format as needed
-            locale : "fr",
+            locale: "fr",
         });
     </script>
 

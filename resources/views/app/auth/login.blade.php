@@ -1,4 +1,4 @@
-@extends('authLayout') <!-- Assurez-vous que le layout est nommé 'auth' dans votre structure -->
+@extends('layouts.auth') <!-- Updated to match the layout path -->
 
 @section('title', 'Connexion')
 
@@ -26,12 +26,19 @@
             Accédez à votre compte
         </p>
 
+        <!-- Display throttle error -->
+        @error('throttle')
+            <div class="mb-4 text-center text-sm text-red-600">
+                {{ $message }}
+            </div>
+        @enderror
+
         <form class="mt-8 space-y-6" action="{{ route('login') }}" method="POST">
             @csrf
 
             <!-- Champ Email -->
             <div>
-                <label for="email" class="block text-sm font-medium text-gray-700">Adresse e-mail</label>
+                <label for="email" class="block text-sm FONT-medium text-gray-700">Adresse e-mail</label>
                 <div class="mt-1">
                     <input id="email" name="email" type="email" autocomplete="email" required
                            class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none input-focus sm:text-sm"
@@ -64,12 +71,12 @@
                     <label for="remember" class="ml-2 block text-sm text-gray-900">Se souvenir de moi</label>
                 </div>
 
-                <div class="text-sm">
-                    <a href="route('password.request')"
+                {{-- <div class="text-sm">
+                    <a href="{{ route('password.request') }}"
                        class="font-medium text-blue-600 hover:text-blue-500">
                         Mot de passe oublié ?
                     </a>
-                </div>
+                </div> --}}
             </div>
 
             <!-- Bouton de soumission -->
@@ -82,22 +89,23 @@
         </form>
 
         <!-- Lien vers l'inscription -->
-        {{-- <p class="mt-6 text-center text-sm text-gray-600">
-            Pas de compte ? 
-            <a href="route('register')" class="font-medium text-blue-600 hover:text-blue-500">
-                S'inscrire
-            </a>
-        </p> --}}
+        @if (Route::has('register'))
+            <p class="mt-6 text-center text-sm text-gray-600">
+                Pas de compte ?
+                <a href="{{ route('register') }}" class="font-medium text-blue-600 hover:text-blue-500">
+                    S'inscrire
+                </a>
+            </p>
+        @endif
     </div>
 @endsection
 
 @section('scripts')
     <script>
-        // Script optionnel pour gérer les interactions dynamiques
         document.addEventListener('DOMContentLoaded', function () {
             const form = document.querySelector('form');
             form.addEventListener('submit', function (e) {
-                // Vous pouvez ajouter des validations JS ici si nécessaire
+                // Validations JS supplémentaires si nécessaire
             });
         });
     </script>
