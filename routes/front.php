@@ -49,7 +49,7 @@ Route::get('/bourses-d\'études', [LMDController::class,'bourse'])->name('bourse
 
 // ENEAM
 Route::get('/historique', [HistoriqueController::class,'index'])->name('historique');
-Route::get('/missions et vocation', [MissionController::class,'index'])->name('mission');
+Route::get('/missions et vocation', action: [MissionController::class,'index'])->name('mission');
 Route::get('/fonctionnement', [FonctionnementController::class,'index'])->name('fonctionnement');
 Route::get('/service', [ServiceController::class,'index'])->name('service');
 Route::get('/administration', [AdministrationController::class,'index'])->name('administration');
