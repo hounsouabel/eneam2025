@@ -45,13 +45,22 @@ class ProgrammationController extends Controller
         }
         return view('app.programmation.index', compact('classes'));
     }
-    public function show(Classe $classe): View
+    public function show(string $classe): View
     {
+        $classe_id = decryptid($classe);
+        if (!$classe_id) {
+            return view('app.index');
+        }
+        $classe = Classe::findOrFail($classe_id);
         return view('app.programmation.show', compact('classe'));
     }
 
-    public function programmer($id): View
+    public function programmer(string $id): View
     {
+        $id = decryptid($id);
+        if (!$id) {
+            return view('app.index');
+        }
         $cours = Programmation::find($id);
         $ue = Programmation::findOrFail($id);
 
@@ -99,22 +108,60 @@ class ProgrammationController extends Controller
         $cours->save();
 
         /* notyf()->addSuccess('Cours programmé avec succès.'); */
-        return redirect()->route('programmation.edit', ['classe' => $cours->classe->id])->with('success', 'Cours programmé avec succès.');
+        return redirect()->route('programmation.edit', ['classe' => encryptid($cours->classe->id)])->with('success', 'Cours programmé avec succès.');
 
     }
 
-    public function edit(Classe $classe): View
+    public function edit(string $classe): View
     {
+        $classe_id = decryptid($classe);
+        if (!$classe_id) {
+            return view('app.index');
+        }
+        $classe = Classe::findOrFail($classe_id);
         return view('app.programmation.edit', compact('classe'));
     }
 
     public function evaluations(): View
     {
         $cycles = Cycle::get();
+
+        // Valeurs par défaut
+        $cycle = 1;
+        $annee = 1;
+        $niveau = $cycle + $annee;
+        $dateProgrammation = Carbon::today();
+
+        // Récupération des programmations pour aujourd'hui, cycle 1, année 1
         $programmations = Programmation::with([
             'classe.filiere.departement',
             '_ecue',
-        ])->whereNotNull('date_composition')->get();
+        ])
+            ->whereHas('classe', function ($query) use ($niveau) {
+                $query->where('niveau', '=', $niveau);
+            })
+            ->whereDate('date_composition', '=', $dateProgrammation->toDateString())
+            ->get();
+
+        // Libellé du cycle
+        $cyclesLibelles = [
+            1 => 'Licence 1',
+            2 => 'Licence 2',
+            3 => 'Licence 3',
+            4 => 'Master 1',
+            5 => 'Master 2',
+            6 => 'Doctorat 1',
+            7 => 'Doctorat 2',
+            8 => 'Doctorat 3'
+        ];
+        $cycleLibelle = $cyclesLibelles[$niveau] ?? 'Cycle Inconnu';
+
+        // Stocker en session
+        session([
+            'programmations' => $programmations,
+            'cycle' => $cycleLibelle,
+        ]);
+
         return view('app.programmation.evaluations', compact('cycles', 'programmations'));
     }
 
@@ -168,16 +215,16 @@ class ProgrammationController extends Controller
     public function generatePdf()
     {
         $programmations = session('programmations');
-    $cycle = session('cycle');
+        $cycle = session('cycle');
 
-    // Vérification au cas où la session serait vide
-    if (!$programmations) {
-        return redirect()->back()->with('error', 'Aucune donnée de programmation trouvée.');
-    }
+        // Vérification au cas où la session serait vide
+        if (!$programmations) {
+            return redirect()->back()->with('error', 'Aucune donnée de programmation trouvée.');
+        }
 
-    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('app.programmation.pdfProgrammation', compact('programmations', 'cycle'));
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('app.programmation.pdfProgrammation', compact('programmations', 'cycle'));
 
-    return $pdf->stream('programmation.pdf');
+        return $pdf->stream('programmation.pdf');
     }
 
     public function export()

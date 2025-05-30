@@ -7,6 +7,21 @@ Les contrats d'un enseignant
 <link href="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+@component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Gestion des contrats' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Contrats' }}
+    @endslot
+    @slot('route')
+    {{ route('contrats.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+
     @php
         $etat = 0;
     @endphp
@@ -91,10 +106,11 @@ Les contrats d'un enseignant
                                             <span class="text-muted">Actions<i class="mdi mdi-dots-vertical"></i></span>
                                         </a>
                                         <div class="dropdown-menu dropdown-menu-end" style="">
-                                            <a class="dropdown-item" href="{{ route('contrats.imprimer',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-printer"></i>Imprimer</a>
-                                            <a class="dropdown-item" href="{{ route('contrats.telecharger',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-download"></i>Télécharger</a>
+                                            <a class="dropdown-item" href="{{ route('contrats.imprimer',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-printer"></i> Imprimer</a>
+                                            <a class="dropdown-item" href="{{ route('contrats.telecharger',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-download"></i> Télécharger</a>
                                             <a class="dropdown-item" href="{{ route('contrats.edit',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-pencil-outline"></i> Modifier</a>
-                                            <a class="dropdown-item delete-contrat" href="{{ route('contrats.destroy',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-trash-can-outline"></i>Supprimer</a>
+                                            <a class="dropdown-item" href="{{ route('contrats.edit',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-content-save"></i> Sauvegarder</a>
+                                            <a class="dropdown-item delete-contrat" href="{{ route('contrats.destroy',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-trash-can-outline"></i> Supprimer</a>
                                         </div>
                                     </div>
                                 </div>

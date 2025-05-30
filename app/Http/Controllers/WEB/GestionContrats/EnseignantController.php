@@ -103,7 +103,8 @@ class EnseignantController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id) {
+    public function update(Request $request, $id)
+    {
         // $this->authorize('update', $enseignant);
         $validator = Validator::make($request->all(), [
             'nom' => ['required', 'max:191', 'string'],
@@ -122,29 +123,29 @@ class EnseignantController extends Controller
             'date_naissance' => ['required', 'date_format:d/m/Y', 'before:today'],
             'slug' => ['max:191', 'string'],
             'lieu_naissance' => ['required', 'max:191', 'string'],
-            'structure_origine' => ['required','max:191', 'string'],
+            'structure_origine' => ['required', 'max:191', 'string'],
             'corps_cames' => ['max:191', 'string'],
-            'annee_inscription_cames' => ['required','digits:4', 'integer', 'lt:' . now()->year],
+            'annee_inscription_cames' => ['required', 'digits:4', 'integer', 'lt:' . now()->year],
             'premiere_annee_collaboration' => ['required', 'digits:4', 'integer', 'lte:' . date('Y')],
-            'corps_fonction_publique' => ['required','max:191', 'string'],
-            'grade_id' => ['required','max:10'],
-            'status_id' => ['required','max:10'],
-            'indice' => ['required','max:191', 'string'],
-            'nb_enfants' => ['required','integer'],
+            'corps_fonction_publique' => ['required', 'max:191', 'string'],
+            'grade_id' => ['required', 'max:10'],
+            'status_id' => ['required', 'max:10'],
+            'indice' => ['required', 'max:191', 'string'],
+            'nb_enfants' => ['required', 'integer'],
             'poste_administratif' => ['max:191', 'string'],
-            'date_prise_service' => ['date_format:d/m/Y','before:today'],
+            'date_prise_service' => ['date_format:d/m/Y', 'before:today'],
             'diplome_recrutement' => ['max:191', 'string'],
             'specialite_diplome_recrutement' => ['required', 'max:191', 'string'],
-            'diplome_actuel' => ['required','max:191', 'string'],
-            'specialite_diplome_actuel' => ['required','max:191', 'string'],
+            'diplome_actuel' => ['required', 'max:191', 'string'],
+            'specialite_diplome_actuel' => ['required', 'max:191', 'string'],
         ]);
-        
+
         if ($validator->fails()) {
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
         }
-        
+
         $enseignant = User::findOrFail($id);
         $data = $validator->validated();
         $data['date_prise_service'] = \Carbon\Carbon::createFromFormat('d/m/Y', $data['date_prise_service'])->format('Y-m-d');
@@ -165,10 +166,13 @@ class EnseignantController extends Controller
     ): RedirectResponse {
         // $this->authorize('delete', $enseignant);
 
+        // Supprimer tous les enregistrements "exercer" liés à cet enseignant
+        Exercer::where('user_id', $enseignant->id)->delete();
         $enseignant->delete();
+
         /* notyf()->addSuccess('Enseignant supprimé avec success.'); */
         return redirect()
-            ->route('enseignants.index');
+            ->route('enseignants.index')->with('success', 'Enseignant supprimé avec succès.');
     }
 
     public function searchByNpi()

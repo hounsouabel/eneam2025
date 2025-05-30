@@ -13,26 +13,41 @@
     <link href="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+    @component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Transmision des TS' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Cours' }}
+    @endslot
+    @slot('route')
+    {{ route('cours_.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
 
-@if(isTransmis($departement->id))
-    <div class=" mb-3 alert alert-danger alert-dismissible alert-additional fade show mb-xl-0" role="alert">
-        <div class="alert-body">
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            <div class="d-flex">
-                <div class="flex-shrink-0 me-3">
-                    <i class="ri-alert-line fs-16 align-middle"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <h5 class="alert-heading">Transmission des TS !</h5>
-                    <p class="mb-0">Vous avez déjà transmis vos TS au service de programmation des cours.</p>
+    @if(isTransmis($departement->id))
+        <div class=" mb-3 alert alert-danger alert-dismissible alert-additional fade show mb-xl-0" role="alert">
+            <div class="alert-body">
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <div class="d-flex">
+                    <div class="flex-shrink-0 me-3">
+                        <i class="ri-alert-line fs-16 align-middle"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="alert-heading">Transmission des TS !</h5>
+                        <p class="mb-0">Vous avez déjà transmis vos TS au service de programmation des cours.</p>
+                    </div>
                 </div>
             </div>
+            <div class="alert-content">
+                <p class="mb-0">Si vous transmettez à nouveau, toutes les anciennes données de toutes vos classes seront
+                    perdues.</p>
+            </div>
         </div>
-        <div class="alert-content">
-            <p class="mb-0">Si vous transmettez à nouveau, toutes les anciennes données de toutes vos classes seront perdues.</p>
-        </div>
-    </div>
-@endif
+    @endif
 
     <div class="row mt-3">
         <div class="col-lg-12">
@@ -42,7 +57,8 @@
                     <div class="mb-3">
                         <a href="{{ route('cours_.post_transmettre') }}">
                             <button type="button" class="btn btn-success add-btn">
-                                <i class="align-middle ri-check-line label-icon fs-16 me-2"></i> Transmettre les TS au service de programmation
+                                <i class="align-middle ri-check-line label-icon fs-16 me-2"></i> Transmettre les TS au
+                                service de programmation
                             </button>
                         </a>
                     </div>
@@ -67,9 +83,8 @@
                                         <td></td>
                                         <td>
                                             <div class="d-flex">
-                                                <a href="{{ route('cours_.show', ['classe' => $classe->id]) }}"
-                                                    type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                                    title="Voir le TS"
+                                                <a href="{{ route('cours_.show', ['classe' => encryptid($classe->id)]) }}" type="button"
+                                                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir le TS"
                                                     class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"><i
                                                         class="ri-eye-line"></i></a>
                                             </div>

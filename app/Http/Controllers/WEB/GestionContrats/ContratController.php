@@ -34,6 +34,15 @@ class ContratController extends Controller
         $user = User::first();
         $enseignants = getEnseignantsByUfr($user->ufr_id);
 
+        // On ajoute manuellement les compteurs à chaque enseignant
+        $enseignants->each(function ($enseignant) {
+            $enseignant->contrats_count = $enseignant->contrats()->count();
+            $enseignant->programmations_count = $enseignant->programmations()->count();
+            $enseignant->contractes_count = $enseignant->programmations()
+                ->whereDate('date_fin', '<=', now())
+                ->count();
+        });
+
         return view('app.contrats.index', compact('enseignants'));
     }
 
@@ -309,6 +318,7 @@ class ContratController extends Controller
             $textRun->addText($numberTransformer->toWords(getTotalHeureByContrat($contrat->id)) . " (" . getTotalHeureByContrat($contrat->id) . ")", array('bold' => true));
             $textRun->addText(" heures d’enseignement des cours de : ");
             $table = $section->addTable(array(
+                'borderSize' => 1,
                 'cellMargin' => 50,
                 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER,
             ));
@@ -339,21 +349,21 @@ class ContratController extends Controller
             );
             $table = $section->addTable($tableStyle);
             $table->addRow();
-            $table->addCell(3000)->addText('Département', array('bold' => true));
+            $table->addCell(1500)->addText('Département', array('bold' => true));
             $table->addCell(2000)->addText('Année d\'étude', array('bold' => true));
-            $table->addCell(3000)->addText('            ECUE            ', array('bold' => true));
-            $table->addCell(2000)->addText('Nombre d\'heures', array('bold' => true));
-            $table->addCell(1500)->addText('Date de démarrage', array('bold' => true));
-            $table->addCell(1500)->addText('Date de fin', array('bold' => true));
+            $table->addCell(2500)->addText('            ECUE            ', array('bold' => true));
+            $table->addCell(1500)->addText('Nombre d\'heures', array('bold' => true));
+            $table->addCell(1750)->addText('Date de démarrage', array('bold' => true));
+            $table->addCell(1750)->addText('Date de fin', array('bold' => true));
 
             foreach ($cours as $item) {
                 $table->addRow();
-                $table->addCell(2000)->addText(rechercherClasse($item->classe_id)->filiere->departement->code);
-                $table->addCell(3000)->addText(rechercherClasse($item->classe_id)->nom . " " . rechercherClasse($item->classe_id)->niveau);
-                $table->addCell(2000)->addText(rechercherEcue($item->ecue)->nom);
-                $table->addCell(2000)->addText($item->heure_theorique . 'H');
-                $table->addCell(2000)->addText(formaterDate($item->date_debut));
-                $table->addCell(2000)->addText(formaterDate($item->date_fin));
+                $table->addCell(1500)->addText(rechercherClasse($item->classe_id)->filiere->departement->code);
+                $table->addCell(2000)->addText(rechercherClasse($item->classe_id)->nom . " " . rechercherClasse($item->classe_id)->niveau);
+                $table->addCell(2500)->addText(rechercherEcue($item->ecue)->nom);
+                $table->addCell(1500)->addText($item->heure_theorique . 'H');
+                $table->addCell(1750)->addText(formaterDate($item->date_debut));
+                $table->addCell(1750)->addText(formaterDate($item->date_fin));
             }
 
             $section->addText('');
@@ -566,6 +576,7 @@ class ContratController extends Controller
             $textRun->addText($numberTransformer->toWords(getTotalHeureByContrat($contrat->id)) . " (" . getTotalHeureByContrat($contrat->id) . ")", array('bold' => true));
             $textRun->addText(" heures d’enseignement des cours de : ");
             $table = $section->addTable(array(
+                'borderSize' => 1,
                 'cellMargin' => 50,
                 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER,
             ));
@@ -596,21 +607,21 @@ class ContratController extends Controller
             );
             $table = $section->addTable($tableStyle);
             $table->addRow();
-            $table->addCell(3000)->addText('Département', array('bold' => true));
+            $table->addCell(1500)->addText('Département', array('bold' => true));
             $table->addCell(2000)->addText('Année d\'étude', array('bold' => true));
-            $table->addCell(3000)->addText('            ECUE            ', array('bold' => true));
-            $table->addCell(2000)->addText('Nombre d\'heures', array('bold' => true));
-            $table->addCell(1500)->addText('Date de démarrage', array('bold' => true));
-            $table->addCell(1500)->addText('Date de fin', array('bold' => true));
+            $table->addCell(2500)->addText('            ECUE            ', array('bold' => true));
+            $table->addCell(1500)->addText('Nombre d\'heures', array('bold' => true));
+            $table->addCell(1750)->addText('Date de démarrage', array('bold' => true));
+            $table->addCell(1750)->addText('Date de fin', array('bold' => true));
 
             foreach ($cours as $item) {
                 $table->addRow();
-                $table->addCell(2000)->addText(rechercherClasse($item->classe_id)->filiere->departement->code);
-                $table->addCell(3000)->addText(rechercherClasse($item->classe_id)->nom . " " . rechercherClasse($item->classe_id)->niveau);
-                $table->addCell(2000)->addText(rechercherEcue($item->ecue)->nom);
-                $table->addCell(2000)->addText($item->heure_theorique . 'H');
-                $table->addCell(2000)->addText(formaterDate($item->date_debut));
-                $table->addCell(2000)->addText(formaterDate($item->date_fin));
+                $table->addCell(1500)->addText(rechercherClasse($item->classe_id)->filiere->departement->code);
+                $table->addCell(2000)->addText(rechercherClasse($item->classe_id)->nom . " " . rechercherClasse($item->classe_id)->niveau);
+                $table->addCell(2500)->addText(rechercherEcue($item->ecue)->nom);
+                $table->addCell(1500)->addText($item->heure_theorique . 'H');
+                $table->addCell(1750)->addText(formaterDate($item->date_debut));
+                $table->addCell(1750)->addText(formaterDate($item->date_fin));
             }
 
             $section->addText('');

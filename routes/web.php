@@ -57,8 +57,8 @@ Route::prefix('admin')->group(function () {
     Route::resource('cahiers', CahierController::class);
 
     Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index');
-    Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show');
-    Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit');
+    Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
+    Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit')->where('classe', '.*');
     Route::get('/cours_/create', [Cours_Controller::class, 'create'])->name('cours_.create');
     Route::post('/cours_/store', [Cours_Controller::class, 'store'])->name('cours_.store');
     Route::post('/cours_/copier', [Cours_Controller::class, 'copier'])->name('cours_.copier');
@@ -66,9 +66,9 @@ Route::prefix('admin')->group(function () {
     Route::get('/cours_/post_transmettre', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre');
 
     Route::get('/programmation', [ProgrammationController::class, 'index'])->name('programmation.index');
-    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show');
-    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit');
-    Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer');
+    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show')->where('classe', '.*');
+    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit')->where('classe', '.*');
+    Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer')->where('cours', '.*');
     Route::post('/programmation/update', [ProgrammationController::class, 'update'])->name('programmation.update');
     Route::get('/programmation/evaluations', [ProgrammationController::class, 'evaluations'])->name('programmation.evaluations');
     Route::post('/programmation/evaluations', [ProgrammationController::class, 'post_evaluations'])->name('programmation.post-evaluations');

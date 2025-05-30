@@ -151,7 +151,7 @@
                                                         x-model="ecue.enseignant">
                                                         <option value="">Sélectionner un enseignant</option>
                                                         @foreach (getEnseignantsByUfr(getUfr()->id) as $ens)
-                                                            <option value="{{ $ens->id }}">{{ $ens->nom }} {{ $ens->prenoms }}
+                                                            <option value="{{ $ens->id }}">{{ $ens->nom }} {{ $ens->prenom }}
                                                             </option>
                                                         @endforeach
                                                     </select>
