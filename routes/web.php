@@ -26,7 +26,9 @@ use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
+use App\Http\Controllers\WEB\EntrepriseController;
 use App\Http\Controllers\WEB\EtudiantController;
+use App\Http\Controllers\WEB\StageController;
 
 require __DIR__ . '/front.php';
 
@@ -175,6 +177,21 @@ Route::prefix('admin')->group(function () {
         return response()->file($path);
     })->name('quittances.file')->middleware('signed');
     Route::get('quittances/view/{id}', [QuittanceController::class, 'view'])->name('quittances.view');
+    
+    // Planification de soutenance
+    // Route::resource('jurys', JuryController::class);
+    // Route::resource('binomes', BinomeController::class);
+  Route::resources([
+        'entreprises' => EntrepriseController::class,
+    ]);
+
+  Route::resources([
+        'stages' => StageController::class,
+    ]);
+    // Route::get('test', [PlanificationSoutenanceController::class, 'test']);
+ 
+    // Route::get('planifier-soutenance', [PlanificationSoutenanceController::class, 'showPage'])->name('planifier-soutenance');
+ 
 });
 
 

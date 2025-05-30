@@ -29,21 +29,6 @@
         @endslot
     @endcomponent
 
-    @component('components.breadcrumb')
-    @slot('title')
-    {{ $titlepage ?? "Gestion des départements" }}
-    @endslot
-    @slot('li_1')
-    {{ $title ?? "Départements" }}
-    @endslot
-    @slot('route')
-    {{ route('departements.index') }}
-    @endslot
-    @slot('subtitle')
-    {{ $titlepage ?? "Liste" }}
-    @endslot
-    @endcomponent
-
     <div class="row">
         <div class="col-lg-12">
 

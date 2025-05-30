@@ -1,16 +1,17 @@
 <?php
-
+ 
 namespace Database\Seeders;
-
-
-use App\Model\GestionMemoires\Binome;
+ 
+use App\Models\GestionMemoires\Entreprise;
+use App\Models\GestionMemoires\Stage;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Faker\Factory as Faker;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Str;
-
+use App\Models\Annee;
+ 
 class TestSeeder extends Seeder
 {
     /**
@@ -19,11 +20,11 @@ class TestSeeder extends Seeder
     public function run()
     {
         $faker = Faker::create('fr_FR');
-
+ 
         // Ensure roles exist
         Role::firstOrCreate(['name' => 'Enseignant']);
         Role::firstOrCreate(['name' => 'Etudiant']);
-
+ 
         // Fetch existing data from external tables
         $ufrIds = \App\Models\Ufr::pluck('id')->toArray();
         $departementIds = \App\Models\Departement::pluck('id')->toArray();
@@ -31,7 +32,7 @@ class TestSeeder extends Seeder
         $gradeIds = \App\Models\Grade::pluck('id')->toArray();
         $banqueIds = \App\Models\Banque::pluck('id')->toArray();
         $statusIds = \App\Models\Status::pluck('id')->toArray();
-
+ 
         // Seed 20 teachers
         $teachers = [];
         for ($i = 0; $i < 20; $i++) {
@@ -80,11 +81,11 @@ class TestSeeder extends Seeder
                 'grade_id' => $faker->randomElement($gradeIds),
                 'banque_id' => $faker->randomElement($banqueIds),
             ]);
-
+ 
             $teacher->assignRole('enseignant');
             $teachers[] = $teacher;
         }
-
+ 
         // Seed 60 students
         $students = [];
         for ($i = 0; $i < 60; $i++) {
@@ -111,17 +112,17 @@ class TestSeeder extends Seeder
                 'lieu_naissance' => $faker->city,
                 'nationalite' => $faker->country,
             ]);
-
+ 
             $student->assignRole('etudiant');
             $students[] = $student;
         }
-
+ 
         // Create binomes (30 binomes from 60 students)
-        $shuffledStudents = collect($students)->shuffle(); // Remove ->toArray()
+        $shuffledStudents = collect($students)->shuffle();
         for ($i = 0; $i < 30; $i += 2) {
             $binome = \App\Models\GestionMemoires\Binome::create([
                 'statut_attribution' => $faker->randomElement(['en attente', 'attribué']),
-                'etudiant1_id' => $shuffledStudents[$i]->id, // Now works because $shuffledStudents[$i] is a User object
+                'etudiant1_id' => $shuffledStudents[$i]->id,
                 'etudiant2_id' => $shuffledStudents[$i + 1]->id,
                 'choix_professeur_1_id' => $faker->randomElement($teachers)->id,
                 'choix_professeur_2_id' => $faker->randomElement($teachers)->id,
@@ -132,5 +133,40 @@ class TestSeeder extends Seeder
                 'deleted_by' => null,
             ]);
         }
-    }
-}
+ 
+        // Seed 10 entreprises
+        $entreprises = [];
+        for ($i = 0; $i < 10; $i++) {
+            $entreprise = Entreprise::create([
+                'nom' => $faker->company,
+                'adresse' => $faker->address,
+                'created_by' => null,
+                'updated_by' => null,
+                'deleted_by' => null,
+            ]);
+            $entreprises[] = $entreprise;
+        }
+ 
+
+ 
+        foreach ($shuffledStudents->chunk(2) as $chunk) {
+            if ($chunk->count() === 2) {
+                $etudiant = $chunk->first();
+                $entreprise = $faker->randomElement($entreprises);
+                
+                Stage::create([
+                    'maitre_stage' => $faker->name,
+                    'date_debut' => $faker->dateTimeBetween('-6 months', '-3 months'),
+                    'date_fin' => $faker->dateTimeBetween('-2 months', '+1 month'),
+                    'service' => $faker->randomElement(['IT', 'RH', 'Marketing', 'Finance']),
+                    'contact_maitre_stage' => $faker->phoneNumber,
+                    'created_by' => null,
+                    'updated_by' => null,
+                    'deleted_by' => null,
+                    'etudiant_id' => $etudiant->id,
+                    'entreprise_id' => $entreprise->id,
+                    'annee_id' => 2
+                ]);
+            }
+        }
+    }}
