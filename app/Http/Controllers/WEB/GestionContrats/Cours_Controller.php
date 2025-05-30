@@ -37,8 +37,13 @@ class Cours_Controller extends Controller
 
         return view('app.cours_.index', compact('classes', 'departement', 'titlepage', 'title'));
     }
-    public function show(Classe $classe): View
+    public function show(string $classe): View
     {
+        $classe_id = decryptid($classe);
+        if (!$classe_id) {
+            return view('app.index');
+        }
+        $classe = Classe::findOrFail($classe_id);
         return view('app.cours_.show', compact('classe'));
     }
 
@@ -129,8 +134,13 @@ class Cours_Controller extends Controller
         return redirect()->route('cours_.index')->with('success', 'Table de spécification créée avec succès.');
     }
 
-    public function edit(Classe $classe): View
+    public function edit(string $classe): View
     {
+        $classe_id = decryptid($classe);
+        if (!$classe_id) {
+            return view('app.index');
+        }
+        $classe = Classe::findOrFail($classe_id);
         /* $user = Auth::user();
         $departement = $user->departement; */
         $departement = DB::table('departements')->first(); // Prend le premier département

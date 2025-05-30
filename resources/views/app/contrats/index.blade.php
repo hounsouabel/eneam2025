@@ -1,6 +1,6 @@
 @extends('layouts.master')
 @section('title')
-    Gestion des contrats 
+    Gestion des contrats
 @endsection
 @section('css')
     <!--datatable css-->
@@ -13,6 +13,21 @@
     <link href="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+    @component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Gestion des contrats' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Contrats' }}
+    @endslot
+    @slot('route')
+    {{ route('contrats.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+
     <div class="row">
         <div class="col-lg-12">
             <div class="card">
@@ -24,16 +39,17 @@
 
                 <div class="card-body">
                     {{-- @if(Auth::user()->hasRole('Personnel')) --}}
-                        <div class="mb-3">
-                            <a href="{{ route('contrats.create') }}">
-                                <button type="button" class="btn btn-success add-btn">
-                                    <i class="align-bottom ri-add-line me-1"></i> Créer un contrat
-                                </button>
-                            </a>
-                        </div>
+                    <div class="mb-3">
+                        <a href="{{ route('contrats.create') }}">
+                            <button type="button" class="btn btn-success add-btn">
+                                <i class="align-bottom ri-add-line me-1"></i> Créer un contrat
+                            </button>
+                        </a>
+                    </div>
                     {{-- @endif --}}
                     <div class="table-responsive">
-                        <table id="contratsTable" class="table align-middle table-bordered table-striped" style="width:100%">
+                        <table id="contratsTable" class="table align-middle table-bordered table-striped"
+                            style="width:100%">
                             <thead>
                                 <tr>
                                     <th>Enseignant</th>
@@ -41,17 +57,17 @@
                                     <th>Programmé</th>
                                     <th>Contracté</th>
                                     {{-- @if (Auth::user()->hasRole('Personnel')) --}}
-                                        <th class="" data-sort="action" style="width: 40px;">Actions</th>
+                                    <th class="" data-sort="action" style="width: 40px;">Actions</th>
                                     {{-- @endif --}}
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($enseignants as $enseignant)
                                     <tr>
-                                        <td>{{ $enseignant->nom }} {{ $enseignant->prenoms }}</td>
-                                        <td>9</td>
-                                        <td>0</td>
-                                        <td>0</td>
+                                        <td>{{ $enseignant->nom }} {{ $enseignant->prenom }}</td>
+                                        <td>{{ $enseignant->contrats_count }}</td>
+                                        <td>{{ $enseignant->programmations_count }}</td>
+                                        <td>{{ $enseignant->contractes_count }}</td>
                                         <td>
                                             <div class="d-flex">
                                                 <a href="{{ route('contrats.show', ['enseignant_id' => encryptid($enseignant->id)]) }}"
