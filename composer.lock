@@ -4899,10 +4899,7 @@
                 "reference": "8deb3d899ecbef7e8e1dad16e3e7b57997582abc",
                 "shasum": ""
             },
-            "require": {
-                "ext-imagick": "*",
-                "php": ">=5.5.0"
-            },
+           
             "require-dev": {
                 "phpunit/phpunit": "^6.2"
             },
