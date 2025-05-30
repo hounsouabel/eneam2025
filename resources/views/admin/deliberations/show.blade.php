@@ -1,160 +1,315 @@
 @extends('layouts.master')
 
-@push('styles')
-<style>
-    .table-responsive {
-        max-height: 70vh; /* Adjust as needed */
-    }
-    .table th, .table td {
-        white-space: nowrap; /* Prevent text wrapping */
-        vertical-align: middle;
-    }
-    .sticky-header th {
-        position: sticky;
-        top: 0;
-        background-color: #f8f9fa; /* Match with card-header or table background */
-        z-index: 1;
-    }
-    .card-title {
-        margin-bottom: 0;
-    }
-</style>
-@endpush
+@section('title')
+    Détails de la Délibération
+@endsection
+
+@section('css')
+    <style>
+        .table-responsive {
+            max-height: 70vh;
+        }
+        .table th, .table td {
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .sticky-header th {
+            position: sticky;
+            top: 0;
+            background-color: #f8f9fa;
+            z-index: 1;
+        }
+        .card-title {
+            margin-bottom: 0;
+        }
+    </style>
+@endsection
 
 @section('content')
-<div class="container-fluid">
-    <!-- Bouton Retour -->
-    <div class="row mb-3">
-        <div class="col-12">
-            <a href="{{ route('deliberations.index') }}" class="btn btn-info">
-                <i class="ri-arrow-left-line"></i> Retour à la liste
-            </a>
-            <a href="{{ route('deliberations.edit', $deliberation->id) }}" class="btn btn-warning">
-                <i class="ri-pencil-line"></i> Modifier
-            </a>
-            @if(!$deliberation->is_final)
-            <form action="{{ route('deliberations.publish', $deliberation->id) }}" method="POST" class="d-inline">
-                @csrf
-                @method('PUT')
-                <button type="submit" class="btn btn-success">
-                    <i class="ri-check-line"></i> Publier la Délibération
-                </button>
-            </form>
-            @endif
-            <a href="{{ route('deliberations.download', $deliberation->id) }}" class="btn btn-primary">
-                <i class="ri-download-2-line"></i> Télécharger le PV (Excel)
-            </a>
+    @component('components.breadcrumb')
+        @slot('title')
+            Détails de la Délibération
+        @endslot
+        @slot('li_1')
+            Délibérations
+        @endslot
+        @slot('route')
+            {{ route('deliberations.index') }}
+        @endslot
+        @slot('subtitle')
+            Détails
+        @endslot
+    @endcomponent
+
+    <div class="row">
+        <div class="col-12 mb-3">
+            <div class="d-flex gap-2">
+                <a href="{{ route('deliberations.index') }}" class="btn btn-info">
+                    <i class="ri-arrow-left-line align-bottom me-1"></i> Retour à la liste
+                </a>
+              <!--  <a href="{{ route('deliberations.edit', $deliberation->id) }}" class="btn btn-warning">
+                    <i class="ri-pencil-line align-bottom me-1"></i> Modifier
+                </a> -->
+                @if(!$deliberation->isfinal)
+                <form action="{{ route('deliberations.publish', $deliberation) }}" method="POST" class="d-inline publish-form">
+                    @csrf
+                    @method('PUT')
+                    <button type="submit" class="btn btn-success">
+                        <i class="ri-check-line align-bottom me-1"></i> Publier
+                    </button>
+                </form>
+                @endif
+                <a href="{{ route('deliberations.download', $deliberation) }}" class="btn btn-primary">
+                    <i class="ri-download-2-line align-bottom me-1"></i> Télécharger l'Excel
+                </a>
+            </div>
         </div>
     </div>
 
-    <!-- Informations sur la Délibération -->
-    <div class="card shadow-sm border-primary mb-4">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h5 class="card-title text-white">Détails de la Délibération</h5>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <p><strong>Type:</strong> {{ $deliberation->type ?? 'N/A' }}</p>
-                    <p><strong>Date:</strong> {{ $deliberation->date_deliberation ? $deliberation->date_deliberation->format('d/m/Y') : 'N/A' }}</p>
-                    <p><strong>Année Académique:</strong> {{ $deliberation->anneeScolaire->nom ?? 'N/A' }}</p>
+    <!-- Informations sur la délibération -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header bg-soft-primary">
+                    <h5 class="card-title mb-0">Détails de la Délibération</h5>
                 </div>
-                <div class="col-md-6">                    <p><strong>Département:</strong> {{ $deliberation->departement ?? ($deliberation->class && $deliberation->class->filiere && $deliberation->class->filiere->departement ? $deliberation->class->filiere->departement->nom : 'N/A') }}</p>
-                    <p><strong>Option/Filière:</strong> {{ $deliberation->option ?? ($deliberation->class && $deliberation->class->filiere ? $deliberation->class->filiere->nom : 'N/A') }}</p>
-                    <p><strong>Niveau:</strong> {{ $deliberation->niveau ?? ($deliberation->class && $deliberation->class->niveau ? $deliberation->class->niveau->nom : 'N/A') }}</p>
-                    <p><strong>Classe:</strong> {{ $deliberation->class->nom ?? 'N/A' }}</p>
-                    <p><strong>Statut:</strong> <span class="badge bg-{{ $deliberation->is_final ? 'success' : 'warning' }}">{{ $deliberation->is_final ? 'Publiée' : 'Non Publiée' }}</span></p>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled mb-0">
+                                <li class="py-1">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-xs">
+                                                <div class="avatar-title rounded-circle bg-soft-primary text-primary">
+                                                    <i class="ri-file-list-3-line"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0">
+                                                <span class="fw-medium">Nom:</span> {{ $deliberation->nom }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="py-1">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-xs">
+                                                <div class="avatar-title rounded-circle bg-soft-primary text-primary">
+                                                    <i class="ri-calendar-line"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0">
+                                                <span class="fw-medium">Date:</span> {{ $deliberation->date->format('d/m/Y') }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li class="py-1">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-xs">
+                                                <div class="avatar-title rounded-circle bg-soft-primary text-primary">
+                                                    <i class="ri-building-line"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0">
+                                                <span class="fw-medium">Département:</span> {{ $deliberation->departement ?? 'Non spécifié' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled mb-0">
+                                <li class="py-1">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-xs">
+                                                <div class="avatar-title rounded-circle bg-soft-primary text-primary">
+                                                    <i class="ri-user-3-line"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0">
+                                                <span class="fw-medium">Type:</span> {{ $deliberation->type ?? 'Non spécifié' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li class="py-1">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-xs">
+                                                <div class="avatar-title rounded-circle bg-soft-primary text-primary">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 0.585693L18 6.58569V9H22V19H23V21H1V19H2V9H6V6.58569L12 0.585693ZM18 19H20V11H18V19ZM6 11H4V19H6V11ZM8 7.41412V18.9999H11V12H13V18.9999H16V7.41412L12 3.41412L8 7.41412Z"></path></svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0">
+                                                <span class="fw-medium">Classe:</span> {{ $deliberation->class->nom ?? 'Non spécifiée' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li class="py-1">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar-xs">
+                                                <div class="avatar-title rounded-circle bg-soft-primary text-primary">
+                                                    <i class="ri-calendar-check-line"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0">
+                                                <span class="fw-medium">Statut:</span> 
+                                                <span class="badge {{ $deliberation->isfinal ? 'bg-success' : 'bg-warning' }}">
+                                                    {{ $deliberation->isfinal ? 'Publiée' : 'Non Publiée' }}
+                                                </span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Résultats des Étudiants -->
-    <div class="card shadow-sm border-success">
-        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-            <h5 class="card-title text-white">Résultats des Étudiants</h5>
-        </div>
-        <div class="card-body p-0">
-            @if($deliberation->resultats && $deliberation->resultats->count() > 0)
-                @php
-                    $ues = $deliberation->deliberationUes->sortBy('nom_ue');
-                @endphp
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped table-bordered mb-0">
-                        <thead class="sticky-header">
-                            <tr>
-                                <th>#</th>
-                                <th>Matricule</th>
-                                <th>Nom & Prénoms</th>
-                                @foreach($ues as $ue)
-                                    @foreach($ue->deliberationEcues->sortBy('nom_ecue') as $ecue)
-                                        <th title="{{ $ue->nom_ue }} - {{ $ecue->nom_ecue }}">ECUE: {{ Str::limit($ecue->nom_ecue, 15) }}</th>
-                                    @endforeach
-                                    <th title="Moyenne {{ $ue->nom_ue }}">Moy. UE: {{ Str::limit($ue->nom_ue, 15) }}</th>
-                                @endforeach
-                                <!-- Colonnes de résultats globaux -->
-                                <th title="Nombre d'UE Validées (Semestriel)">UE Val. (S)</th>
-                                <th title="Total Crédits Validés (Semestriel)">Crédits Val. (S)</th>
-                                <th title="Moyenne Générale (Semestrielle)">Moy. Gén. (S)</th>
-                                <th title="Décision (Semestrielle)">Décision (S)</th>
-                                <th title="Session (Semestrielle)">Session (S)</th>
-                                <th title="Mention (Semestrielle)">Mention (S)</th>
-                                
-                                <th title="Nombre d'UE Validées (Annuel)">UE Val. (A)</th>
-                                <th title="Total Crédits Validés (Annuel)">Crédits Val. (A)</th>
-                                <th title="Moyenne Générale (Annuelle)">Moy. Gén. (A)</th>
-                                <th title="Décision (Annuelle)">Décision (A)</th>
-                                <th title="Session (Annuelle)">Session (A)</th>
-                                <th title="Mention (Annuelle)">Mention (A)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($deliberation->resultats as $index => $resultat)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $resultat->matricule_etudiant ?? 'N/A' }}</td>
-                                    <td>{{ $resultat->nom_etudiant ?? 'N/A' }}</td>
-                                    @foreach($ues as $ue)
-                                        @foreach($ue->deliberationEcues->sortBy('nom_ecue') as $ecue)
-                                            @php
-                                                $noteEcue = $resultat->deliberationStudentNotes->where('deliberation_ecue_id', $ecue->id)->first();
-                                            @endphp
-                                            <td>{{ $noteEcue ? (is_numeric($noteEcue->note) ? number_format($noteEcue->note, 2, ',', ' ') : $noteEcue->note) : '-' }}</td>
-                                        @endforeach
-                                        @php
-                                            $moyenneUe = $resultat->deliberationStudentUeMoyennes->where('deliberation_ue_id', $ue->id)->first();
-                                        @endphp
-                                        <td><strong>{{ $moyenneUe ? number_format($moyenneUe->moyenne, 2, ',', ' ') : '-' }}</strong></td>
-                                    @endforeach
-                                    <!-- Affichage des résultats globaux -->
-                                    <td>{{ $resultat->nombre_ue_valide_semestriel ?? '-' }}</td>
-                                    <td>{{ $resultat->total_credits_valides_semestriel ?? '-' }}</td>
-                                    <td>{{ is_numeric($resultat->moyenne_generale_semestrielle) ? number_format($resultat->moyenne_generale_semestrielle, 2, ',', ' ') : ($resultat->moyenne_generale_semestrielle ?? '-') }}</td>
-                                    <td>{{ $resultat->decision_semestrielle ?? '-' }}</td>
-                                    <td>{{ $resultat->session_semestrielle ?? '-' }}</td>
-                                    <td>{{ $resultat->mention_semestrielle ?? '-' }}</td>
-
-                                    <td>{{ $resultat->nombre_ue_valide_annuel ?? '-' }}</td>
-                                    <td>{{ $resultat->total_credits_valides_annuel ?? '-' }}</td>
-                                    <td>{{ is_numeric($resultat->moyenne_generale_annuelle) ? number_format($resultat->moyenne_generale_annuelle, 2, ',', ' ') : ($resultat->moyenne_generale_annuelle ?? '-') }}</td>
-                                    <td>{{ $resultat->decision_annuelle ?? '-' }}</td>
-                                    <td>{{ $resultat->session_annuelle ?? '-' }}</td>
-                                    <td>{{ $resultat->mention_annuelle ?? '-' }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header bg-soft-success">
+                    <h5 class="card-title mb-0">Résultats des Étudiants</h5>
                 </div>
-            @else
-                <div class="alert alert-info m-3">Aucun résultat étudiant trouvé pour cette délibération.</div>
-            @endif
+                <div class="card-body">
+                    @if($deliberation->resultats && $deliberation->resultats->count() > 0)
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped align-middle table-nowrap mb-0">
+                                <thead class="table-light sticky-header">
+                                    <tr>
+                                        <th scope="col" class="text-center">#</th>
+                                        <th scope="col">Matricule</th>
+                                        <th scope="col">Nom & Prénoms</th>
+                                        
+                                        @foreach($deliberation->deliberationUes as $ue)
+                                            <th scope="col" colspan="{{ $ue->deliberationEcues->count() + 1 }}" class="text-center bg-light">
+                                                {{ $ue->nom }} ({{ $ue->semestre }})
+                                            </th>
+                                        @endforeach
+                                        
+                                        <th scope="col" class="bg-light">UE Validées</th>
+                                        <th scope="col" class="bg-light">Crédits Validés</th>
+                                        <th scope="col" class="bg-light">Moyenne</th>
+                                        <th scope="col" class="bg-light">Décision</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3"></th>
+                                        @foreach($deliberation->deliberationUes as $ue)
+                                            @foreach($ue->deliberationEcues as $ecue)
+                                                <th>{{ $ecue->nom }}</th>
+                                            @endforeach
+                                            <th class="bg-soft-light">Moy. UE</th>
+                                        @endforeach
+                                        <th colspan="4"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($deliberation->resultats as $index => $resultat)
+                                        <tr>
+                                            <td class="text-center">{{ $index + 1 }}</td>
+                                            <td>{{ $resultat->matricule_etudiant ?? 'N/A' }}</td>
+                                            <td>{{ $resultat->nom_etudiant ?? 'N/A' }}</td>
+                                            
+                                            @foreach($deliberation->deliberationUes as $ue)
+                                                @foreach($ue->deliberationEcues as $ecue)
+                                                    @php
+                                                        $noteEcue = $resultat->deliberationStudentNotes
+                                                            ->where('deliberation_ecue_id', $ecue->id)
+                                                            ->first();
+                                                    @endphp
+                                                    <td class="{{ isset($noteEcue->note) && $noteEcue->note >= 10 ? 'table-success' : (isset($noteEcue->note) ? 'table-danger' : '') }}">
+                                                        {{ isset($noteEcue->note) ? number_format($noteEcue->note, 2) : '-' }}
+                                                    </td>
+                                                @endforeach
+                                                
+                                                @php
+                                                    $moyenneUe = $resultat->deliberationStudentUeMoyennes
+                                                        ->where('deliberation_ue_id', $ue->id)
+                                                        ->first();
+                                                @endphp
+                                                <td class="fw-bold {{ isset($moyenneUe->moyenne) && $moyenneUe->moyenne >= 10 ? 'table-success' : (isset($moyenneUe->moyenne) ? 'table-danger' : '') }} bg-soft-light">
+                                                    {{ isset($moyenneUe->moyenne) ? number_format($moyenneUe->moyenne, 2) : '-' }}
+                                                </td>
+                                            @endforeach
+                                            
+                                            <td>{{ $resultat->nbre_ue_valide ?? '-' }}</td>
+                                            <td>{{ $resultat->nbre_credits_valide ?? '-' }}</td>
+                                            <td class="fw-bold">{{ isset($resultat->moyenne_annuelle) ? number_format($resultat->moyenne_annuelle, 2) : '-' }}</td>
+                                            <td>
+                                                @if(isset($resultat->decision))
+                                                    <span class="badge {{ str_contains(strtolower($resultat->decision), 'admis') ?  'bg-danger' :'bg-success'  }}">
+                                                        {{ $resultat->decision }}
+                                                    </span>
+                                                @else
+                                                    -
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <div class="alert alert-info">
+                            <i class="ri-information-line me-2"></i>
+                            Aucun résultat étudiant trouvé pour cette délibération.
+                        </div>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
-</div>
 @endsection
 
-@push('scripts')
-<script>
-    // Vous pouvez ajouter du JS spécifique ici si nécessaire
-</script>
-@endpush
+@section('script')
+    <script>
+        // Confirmation pour publication
+        document.addEventListener('DOMContentLoaded', function() {
+            const publishForm = document.querySelector('.publish-form');
+            if (publishForm) {
+                publishForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: "Publier cette délibération ?",
+                        text: "Les résultats seront visibles par les étudiants.",
+                        icon: "question",
+                        showCancelButton: true,
+                        confirmButtonColor: "#28a745",
+                        cancelButtonColor: "#6c757d",
+                        confirmButtonText: "Oui, publier",
+                        cancelButtonText: "Annuler"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.submit();
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+@endsection
