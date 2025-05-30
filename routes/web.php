@@ -160,18 +160,11 @@ Route::prefix('admin')->group(function () {
     });
 
     // Routes pour la gestion des réclamations
-    Route::resource('formulaires', \App\Http\Controllers\GestionReclamations\FormulaireController::class);
-    Route::get('/formulaires/{classe?}', [FormulaireController::class, 'index'])->name('formulaires.index');
-    Route::get('formulaires/{formulaire}/download', [FormulaireController::class, 'download'])->name('formulaires.download');
-    Route::resource('quittances', QuittanceController::class);
-    Route::get('quittances/file/{file}', function ($file) {
-        $path = storage_path('app/public/' . $file);
-        if (!file_exists($path)) {
-            abort(404);
-        }
-        return response()->file($path);
-    })->name('quittances.file')->middleware('signed');
-    Route::get('quittances/view/{id}', [QuittanceController::class, 'view'])->name('quittances.view');
+    Route::prefix('reclamations')->name('reclamations.')->group(function () {
+        Route::get('/admin/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
+        Route::get('/admin/formulaires/{formulaire}', [FormulaireController::class, 'show'])->name('formulaires.show');
+        Route::get('/admin/formulaires/{formulaire}/download', [FormulaireController::class, 'download'])->name('formulaires.download');
+    });
 
 
 });

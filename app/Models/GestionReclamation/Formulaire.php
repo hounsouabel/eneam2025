@@ -4,6 +4,7 @@ namespace App\Models\GestionReclamation;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\GestionReclamation\Quittance;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Formulaire extends Model
@@ -58,6 +59,6 @@ class Formulaire extends Model
      */
     public function quittance()
     {
-        return $this->belongsTo(\App\Models\Quittance::class);
+        return $this->belongsTo(\App\Models\GestionReclamation\Quittance::class);
     }
 }

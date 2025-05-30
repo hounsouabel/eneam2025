@@ -319,7 +319,7 @@
                                             @if(isset($classesMenu) && $classesMenu->count())
                                                 @foreach($classesMenu as $classe)
                                                     <li class="nav-item">
-                                                        <a href="{{ route('formulaires.index') }}" class="nav-link">
+                                                        <a href="{{ route('reclamations.formulaires.index', ['classe' => $classe->nom]) }}" class="nav-link">
                                                             {{ $classe->nom }}
                                                         </a>
                                                     </li>

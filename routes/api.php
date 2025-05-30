@@ -19,7 +19,7 @@ use App\Http\Controllers\GestionMemoires\EntrepriseController;
 use App\Http\Controllers\GestionMemoires\MemoireController;
 use App\Http\Controllers\GestionMemoires\ProjetController;
 use App\Http\Controllers\GestionMemoires\StageController;
-use App\Http\Controllers\GestionReclamations\FormulaireController;
+// use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\ReclamationController;
 use App\Http\Controllers\GestionReclamations\CommentaireController;
 use App\Http\Controllers\GestionReclamations\HistoriqueController;
@@ -30,6 +30,7 @@ use App\Http\Controllers\UniversiteController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SuiviPresences\ResponsableController;
 use App\Http\Controllers\SuiviPresences\AdminController;
+use App\Http\Controllers\GestionReclamations\FormulaireApiController;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -189,11 +190,12 @@ Route::prefix('/gestionreclamation')->group(function () {
     Route::delete('/commentaires/{id}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
 
     // Routes pour les Formulaires
-    Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
-    Route::get('/formulaires/{id}', [FormulaireController::class, 'show'])->name('formulaires.show');
-    Route::post('/formulaires', [FormulaireController::class, 'store'])->name('formulaires.store');
-    Route::put('/formulaires/{id}', [FormulaireController::class, 'update'])->name('formulaires.update');
-    Route::delete('/formulaires/{id}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
+    Route::post('/formulaires', [FormulaireApiController::class, 'store']);
+    // Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
+    // Route::get('/formulaires/{id}', [FormulaireController::class, 'show'])->name('formulaires.show');
+    // Route::post('/formulaires', [FormulaireController::class, 'store'])->name('formulaires.store');
+    // Route::put('/formulaires/{id}', [FormulaireController::class, 'update'])->name('formulaires.update');
+    // Route::delete('/formulaires/{id}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
 
     // Routes pour les Historiques
     Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');
@@ -262,5 +264,7 @@ Route::prefix('/gestion-memoires')->group(function () {
     // Route::post('memoires/{id}/restore', [MemoireController::class, 'restore']);    
     // Route pour les binomes
     //Route::post('binomes/{id}/restore', [BinomeController::class, 'restore']);
+
+    
 
 });

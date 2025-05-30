@@ -19,7 +19,7 @@
         {{ $title ?? "formulaires" }}
     @endslot
     @slot('route')
-        {{ route('formulaires.index') }}
+        {{ route('reclamations.formulaires.index') }}
     @endslot
     @slot('subtitle')
         {{ $titlepage ?? "Liste" }}
@@ -33,11 +33,9 @@
             <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                 <div class="card-title mb-0">
                     Liste des formulaires
-                </div>
-                <div class="">
-                    <a href="{{ route('formulaires.create') }}" class="btn btn-secondary">
-                        Créer un formulaire
-                    </a>
+                    @if(isset($classe) && $classe)
+                        <span class="badge bg-primary ms-2">{{ $classe }}</span>
+                    @endif
                 </div>
             </div>
             <div class="card-body">
@@ -49,42 +47,75 @@
                             <th>Prénom</th>
                             <th>Matricule</th>
                             <th>Classe</th>
-                            <th>Année académique</th>
                             <th>Date de délibération</th>
                             <th>Date de la demande</th>
                             <th>Type de réclamation</th>
                             <th>Matière</th>
                             <th>Problème</th>
-                            <th>Décision du jury</th>
                             <th>Semestre concerné</th>
+                            <th>Quittance</th>
                             <th width="20px">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
+                        @php
+                            $reclamationTypes = [
+                                '1' => "L'effort fourni ne reflète pas la note obtenue",
+                                '2' => "Ma note de TP n'a pas été prise en compte",
+                                '3' => "Ma note de contrôle continu n'a pas été prise en compte",
+                                '4' => "Certaines évaluations n'ont pas été prises en compte",
+                                '5' => "La matière n'a pas été prise en compte",
+                                '6' => "J'avais déjà validé cette matière",
+                                '7' => "Mon nom est sur la liste mais mes résultats sont voilés",
+                                '8' => "Mon nom n'est pas sur la liste",
+                                '9' => "",
+                            ];
+                        @endphp
                         @foreach($formulaires as $formulaire)
                             <tr>
                                 <td>{{ $formulaire->nom }}</td>
                                 <td>{{ $formulaire->prenom }}</td>
                                 <td>{{ $formulaire->matricule }}</td>
                                 <td>{{ $formulaire->classe }}</td>
-                                <td>{{ $formulaire->annee }}</td>
                                 <td>{{ $formulaire->date_delibaration }}</td>
                                 <td>{{ $formulaire->date_demande }}</td>
-                                <td>{{ $formulaire->type_reclamation }}</td>
+                                <td>
+                                    @php
+                                        $types = explode(',', $formulaire->type_reclamation);
+                                        $labels = [];
+                                        foreach ($types as $type) {
+                                            $type = trim($type);
+                                            if (str_starts_with($type, 'Autres:')) {
+                                                $labels[] = 'Autres : ' . trim(substr($type, strlen('Autres:')));
+                                            } elseif (isset($reclamationTypes[$type])) {
+                                                $labels[] = $reclamationTypes[$type];
+                                            } else {
+                                                $labels[] = $type;
+                                            }
+                                        }
+                                        echo implode(' ', $labels);
+                                    @endphp
+                                </td>
                                 <td>{{ $formulaire->matiere }}</td>
                                 <td>{{ $formulaire->probleme }}</td>
-                                <td>{{ $formulaire->decision_jury }}</td>
                                 <td>{{ $formulaire->semestre_concerne }}</td>
+                                <td>
+                                    @if($formulaire->quittance_id && $formulaire->quittance)
+                                        <a href="{{ asset('storage/' . $formulaire->quittance->file_path) }}" target="_blank">Voir PDF</a>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
                                 <td>
     <div class="btn-group rounded-0" role="group">
         <div style="margin-right: 5px;">
-            <a href="{{ route('formulaires.show', $formulaire->id) }}"
+            <a href="{{ route('reclamations.formulaires.show', $formulaire->id) }}"
                class="btn rounded-0 btn-sm btn-info" title="Voir les détails">
                 <i class="mdi mdi-eye"></i>
             </a>
         </div>
         <div style="margin-right: 5px;">
-            <a href="{{ route('formulaires.download', $formulaire->id) }}"
+            <a href="{{ route('reclamations.formulaires.download', $formulaire->id) }}"
                class="btn rounded-0 btn-sm btn-success" title="Télécharger en PDF">
                 <i class="mdi mdi-download"></i>
             </a>
@@ -162,5 +193,10 @@ $(document).ready(function() {
         form.attr('action', '/admin/formulaires/' + id); // adapte l'URL ici si besoin
     });
 });
+</script>
+<script>
+    $(document).ready(function() {
+        $('#example').DataTable();
+    });
 </script>
 @endsection

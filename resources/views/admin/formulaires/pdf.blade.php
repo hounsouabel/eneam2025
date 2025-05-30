@@ -66,10 +66,6 @@
             <td>{{ $formulaire->probleme }}</td>
         </tr>
         <tr>
-            <th>Décision du jury</th>
-            <td>{{ $formulaire->decision_jury }}</td>
-        </tr>
-        <tr>
             <th>Semestre concerné</th>
             <td>{{ $formulaire->semestre_concerne }}</td>
         </tr>

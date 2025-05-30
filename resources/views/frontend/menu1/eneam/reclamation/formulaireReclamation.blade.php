@@ -83,13 +83,13 @@
                     <label for="classe" class="block text-gray-700 mb-1">Filière Année Groupe *</label>
                     <input type="text" id="classe" name="classe" required 
                            class="w-full p-2 border border-gray-300 rounded" 
-                           placeholder="Ex: IG2A">
+                           placeholder="Ex: IG2-A">
                 </div>
 
                 {{-- Dates --}}
                 <div>
-                    <label for="date_deliberation" class="block text-gray-700 mb-1">Date de délibération *</label>
-                    <input type="date" id="date_deliberation" name="date_deliberation" required 
+                    <label for="date_delibaration" class="block text-gray-700 mb-1">Date de délibération *</label>
+                    <input type="date" id="date_delibaration" name="date_delibaration" required 
                            class="w-full p-2 border border-gray-300 rounded">
                 </div>
                 <div>
@@ -102,7 +102,7 @@
                 {{-- Semestre et Matière --}}
                 <div>
                     <label for="semestre" class="block text-gray-700 mb-1">Semestre concerné *</label>
-                    <select id="semestre" name="semestre" required 
+                    <select id="semestre_concerne" name="semestre_concerne" required 
                             class="w-full p-2 border border-gray-300 rounded">
                         <option value="">Sélectionnez le semestre</option>
                         @for($i = 1; $i <= 6; $i++)
@@ -138,7 +138,7 @@
 
                     @foreach($reclamationTypes as $key => $type)
                         <div class="flex items-center">
-                            <input type="checkbox" id="type_{{ $key }}" name="types_reclamation[]" 
+                            <input type="checkbox" id="type_{{ $key }}" name="type_reclamation[]" 
                                    value="{{ $key }}" class="mr-2 h-5 w-5 text-bleu focus:ring-bleu"
                                    onchange="toggleFileInput(this)">
                             <label for="type_{{ $key }}">{{ $key }}- {{ $type }}</label>
@@ -157,22 +157,27 @@
                        class="w-full p-2 border border-gray-300 rounded">
                 <p class="text-sm text-gray-500 mt-1">Seulement requis pour le type de réclamation 1</p>
             </div>
+            <!-- Aperçu PDF quittance -->
+            <div id="quittancePreviewContainer" class="mt-2" style="display:none;">
+                <label class="block text-gray-700 mb-1">Aperçu de la quittance :</label>
+                <iframe id="quittancePreview" src="" width="100%" height="400px" class="border rounded"></iframe>
+            </div>
 
             {{-- Champ supplémentaire pour "Autres" --}}
             <div id="otherInputContainer" class="mt-4 hidden">
-                <label for="autre_precision" class="block text-gray-700 mb-1">Précisez votre réclamation *</label>
-                <input type="text" id="autre_precision" name="autre_precision" 
+                <label for="type_reclamation" class="block text-gray-700 mb-1">Précisez votre réclamation *</label>
+                <input type="text" id="type_reclamation_autre" 
                        class="w-full p-2 border border-gray-300 rounded" 
                        placeholder="Veuillez préciser votre réclamation...">
             </div>
 
             {{-- Détails --}}
-            <div class="mt-4">
-                <label for="details" class="block text-gray-700 mb-1">Détails de la réclamation *</label>
-                <textarea id="details" name="details" rows="5" required 
-                          class="w-full p-2 border border-gray-300 rounded"
-                          placeholder="Décrivez précisément le problème..."></textarea>
-            </div>
+<div class="mt-4">
+    <label for="probleme" class="block text-gray-700 mb-1">Détails de la réclamation (optionnel) *</label>
+    <textarea id="probleme" name="probleme" rows="5" 
+              class="w-full p-2 border border-gray-300 rounded"
+              placeholder="Décrivez précisément le problème..."></textarea>
+</div>
             
             {{-- Boutons --}}
             <div class="flex flex-col md:flex-row gap-4 mt-6">
@@ -205,82 +210,125 @@
     });
 
     // Gestion des champs conditionnels
-    function toggleFileInput(checkbox) {
-        const fileInputContainer = document.getElementById('fileInputContainer');
-        const quittanceInput = document.getElementById('quittance');
-        
-        if (checkbox.value === '1' && checkbox.checked) {
-            fileInputContainer.classList.remove('hidden');
-            quittanceInput.required = true;
-        } else if (checkbox.value === '1' && !checkbox.checked) {
-            fileInputContainer.classList.add('hidden');
-            quittanceInput.required = false;
-        }
-        
-        // Gérer le type "Autres"
-        const otherCheckbox = document.getElementById('type_9');
-        const otherInputContainer = document.getElementById('otherInputContainer');
-        
-        if (otherCheckbox.checked) {
-            otherInputContainer.classList.remove('hidden');
-            document.getElementById('autre_precision').required = true;
-        } else {
-            otherInputContainer.classList.add('hidden');
-            document.getElementById('autre_precision').required = false;
-        }
+function toggleFileInput(checkbox) {
+    const fileInputContainer = document.getElementById('fileInputContainer');
+    const quittanceInput = document.getElementById('quittance');
+    
+    if (checkbox.value === '1' && checkbox.checked) {
+        fileInputContainer.classList.remove('hidden');
+        quittanceInput.required = true;
+    } else if (checkbox.value === '1' && !checkbox.checked) {
+        fileInputContainer.classList.add('hidden');
+        quittanceInput.required = false;
+    }
+    
+    // Gérer le type "Autres"
+    const otherCheckbox = document.getElementById('type_9');
+    const otherInputContainer = document.getElementById('otherInputContainer');
+    const autreInput = document.getElementById('type_reclamation_autre');
+
+    if (otherCheckbox && otherCheckbox.checked) {
+        otherInputContainer.classList.remove('hidden');
+        if (autreInput) autreInput.required = true;
+    } else {
+        otherInputContainer.classList.add('hidden');
+        if (autreInput) autreInput.required = false;
+    }
+}
+
+// Soumission du formulaire avec AJAX
+document.getElementById('reclamationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const submitButton = document.getElementById('submitButton');
+    const submitText = document.getElementById('submitText');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const successMessage = document.getElementById('successMessage');
+
+    // Ajout dynamique du champ "Autres" dans type_reclamation[]
+    const type9Checkbox = document.getElementById('type_9');
+    const autrePrecision = document.getElementById('type_reclamation_autre');
+    // Supprime tout champ caché "type_reclamation[]" ajouté précédemment
+    Array.from(form.querySelectorAll('input[type="hidden"][name="type_reclamation[]"]')).forEach(el => el.remove());
+    if (type9Checkbox && type9Checkbox.checked && autrePrecision && autrePrecision.value.trim() !== "") {
+        let hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'type_reclamation[]';
+        hiddenInput.value = 'Autres: ' + autrePrecision.value.trim();
+        form.appendChild(hiddenInput);
     }
 
-    // Soumission du formulaire avec AJAX
-    document.getElementById('reclamationForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const form = this;
-        const submitButton = document.getElementById('submitButton');
-        const submitText = document.getElementById('submitText');
-        const loadingIndicator = document.getElementById('loadingIndicator');
-        const successMessage = document.getElementById('successMessage');
-        
-        // Désactiver le bouton et afficher l'indicateur de chargement
-        submitButton.disabled = true;
-        submitText.style.display = 'none';
-        loadingIndicator.style.display = 'inline-flex';
-        
-        // Simuler un envoi (remplacez par votre appel AJAX réel)
-        setTimeout(() => {
-            // Ici vous feriez normalement un fetch ou axios.post vers votre backend
-            console.log('Formulaire soumis:', new FormData(form));
-            
-            // Simulation de succès après 2 secondes
+    submitButton.disabled = true;
+    submitText.style.display = 'none';
+    loadingIndicator.style.display = 'inline-flex';
+
+    let formData = new FormData(form);
+
+    fetch('/api/gestionreclamation/formulaires', {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
             form.style.display = 'none';
             successMessage.style.display = 'block';
-            
-            // Réactiver le bouton (au cas où)
             submitButton.disabled = false;
             submitText.style.display = 'inline';
             loadingIndicator.style.display = 'none';
-            
-            // Redirection simulée après 5 secondes
-            setTimeout(() => {
-                window.location.href = "#";
-            }, 5000);
-            
-        }, 2000);
+        } else if (data.errors) {
+            alert('Erreur: ' + JSON.stringify(data.errors));
+            submitButton.disabled = false;
+            submitText.style.display = 'inline';
+            loadingIndicator.style.display = 'none';
+        } else {
+            alert('Erreur lors de la soumission. Veuillez réessayer.');
+            submitButton.disabled = false;
+            submitText.style.display = 'inline';
+            loadingIndicator.style.display = 'none';
+        }
+    })
+    .catch(() => {
+        alert('Erreur lors de la soumission.');
+        submitButton.disabled = false;
+        submitText.style.display = 'inline';
+        loadingIndicator.style.display = 'none';
     });
+});
 
-    // Initial check on page load
-    document.addEventListener('DOMContentLoaded', function() {
-        const type1Checkbox = document.getElementById('type_1');
-        const type9Checkbox = document.getElementById('type_9');
-        
-        if (type1Checkbox && type1Checkbox.checked) {
-            document.getElementById('fileInputContainer').classList.remove('hidden');
-            document.getElementById('quittance').required = true;
-        }
-        
-        if (type9Checkbox && type9Checkbox.checked) {
-            document.getElementById('otherInputContainer').classList.remove('hidden');
-            document.getElementById('autre_precision').required = true;
-        }
-    });
+// Initial check on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const type1Checkbox = document.getElementById('type_1');
+    const type9Checkbox = document.getElementById('type_9');
+    const autreInput = document.getElementById('type_reclamation_autre');
+    if (type1Checkbox && type1Checkbox.checked) {
+        document.getElementById('fileInputContainer').classList.remove('hidden');
+        document.getElementById('quittance').required = true;
+    }
+    if (type9Checkbox && type9Checkbox.checked) {
+        document.getElementById('otherInputContainer').classList.remove('hidden');
+        if (autreInput) autreInput.required = true;
+    }
+});
+
+    // Aperçu PDF quittance
+document.getElementById('quittance').addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    const previewContainer = document.getElementById('quittancePreviewContainer');
+    const previewFrame = document.getElementById('quittancePreview');
+
+    if (file && file.type === "application/pdf") {
+        const fileURL = URL.createObjectURL(file);
+        previewFrame.src = fileURL;
+        previewContainer.style.display = 'block';
+    } else {
+        previewFrame.src = "";
+        previewContainer.style.display = 'none';
+    }
+});
 </script>
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\GestionReclamations;
 
 use App\Http\Controllers\Controller;
 use App\Models\GestionReclamation\Formulaire;
+use App\Models\GestionReclamation\Quittance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf; 
@@ -15,77 +16,24 @@ class FormulaireController extends Controller
     /**
      * Affiche une liste des formulaires.
      */
-    public function index()
-    {
-        // Récupération des formulaires sans les relations
-        $formulaires = Formulaire::all();
-        $titlepage = "Gestion des formulaires";
-        $title = "Formulaires";
+public function index(Request $request)
+{
+    $classe = $request->get('classe'); // récupère la classe depuis l’URL
 
-        return view('admin.formulaires.index', compact('formulaires', 'titlepage', 'title'));
-    }
+    // Si une classe est sélectionnée, on filtre
+    $formulaires = Formulaire::when($classe, function ($query, $classe) {
+        return $query->where('classe', $classe);
+    })->latest()->get();
 
-    /**
-     * Affiche le formulaire de création d'un nouveau formulaire.
-     */
-    public function create()
-    {
-        $titlepage = "Créer un formulaire";
-        $title = "Formulaires";
+    // Pour le menu latéral
+    $classesMenu = Formulaire::select('classe')->distinct()->get();
 
-        // Définir les années académiques (par exemple, de 2020 à l'année actuelle)
-        $academicYears = range(date('Y') - 5, date('Y'));
-
-        return view('admin.formulaires.create', compact('titlepage', 'title', 'academicYears'));
-    }
-
-    /**
-     * Enregistre un nouveau formulaire dans la base de données.
-     */
-    public function store(Request $request)
-    {
-        // Validation des données sans les clés étrangères
-        $validated = $request->validate([
-            'nom' => ['required', 'string', 'max:255'],
-            'prenom' => ['required', 'string', 'max:255'],
-            'matricule' => ['required', 'string', 'max:255'],
-            'date_delibaration' => ['nullable', 'date'],
-            'date_demande' => ['required', 'date'],
-            'type_reclamation' => ['required', 'string', 'max:255'],
-            'matiere' => ['nullable', 'string', 'max:255'],
-            'probleme' => ['nullable', 'string'],
-            'decision_jury' => ['nullable', 'string'],
-            'semestre_concerne' => ['nullable', 'string', 'max:255'],
-            'annee' => ['nullable', 'string', 'max:255'],
-            'classe' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        // Gestion du champ autre_reclamation
-        $type_reclamation = $validated['type_reclamation'];
-        if ($request->has('autre_reclamation') && !empty($request->autre_reclamation) && $type_reclamation === 'Autre') {
-            $type_reclamation .= " (" . $request->autre_reclamation . ")";
-        }
-
-        // Création du formulaire sans les clés étrangères
-        Formulaire::create([
-            'nom' => $validated['nom'],
-            'prenom' => $validated['prenom'],
-            'matricule' => $validated['matricule'],
-            'date_delibaration' => $validated['date_delibaration'],
-            'date_demande' => $validated['date_demande'],
-            'type_reclamation' => $validated['type_reclamation'],
-            'matiere' => $validated['matiere'],
-            'probleme' => $validated['probleme'],
-            'decision_jury' => $validated['decision_jury'],
-            'semestre_concerne' => $validated['semestre_concerne'],
-            'annee' => $validated['annee'],
-            'classe' => $validated['classe'],
-            'slug' => Str::slug($validated['nom'] . '-' . $validated['prenom']),
-            //'created_by' => auth()->id(), // Si authentification disponible
-        ]);
-
-        return redirect()->route('formulaires.index')->with('success', 'Formulaire créé avec succès.');
-    }
+    return view('admin.formulaires.index', [
+        'formulaires' => $formulaires,
+        'classe' => $classe,
+        'classesMenu' => $classesMenu,
+    ]);
+}
 
     public function show($id)
     {
@@ -116,9 +64,9 @@ class FormulaireController extends Controller
 
     public function destroy($id)
     {
-        $formulaire = formulaire::findOrFail($id);
+        $formulaire = Formulaire::findOrFail($id);
         $formulaire->delete();
 
-        return redirect()->route('formulaires.index')->with('success', 'formulaire supprimée avec succès.');
+        return redirect()->route('reclamations.formulaires.index')->with('success', 'formulaire supprimée avec succès.');
     }
 }

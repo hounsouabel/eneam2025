@@ -32,8 +32,8 @@ public function boot(): void
     ]);
 
     // Add your View composer logic here
-    \View::composer('layouts.master', function ($view) {
-        $view->with('classesMenu', \App\Models\Classe::orderBy('nom')->get());
+    \View::composer('*', function ($view) {
+        $view->with('classesMenu', Classe::orderBy('nom')->get());
     });
 }
 }
