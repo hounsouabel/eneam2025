@@ -29,7 +29,7 @@ use App\Http\Controllers\Front\PartenaireController;
 use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
-use App\Http\Controllers\WEB\DeliberationController;
+use App\Http\Controllers\Front\DeliberationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -37,9 +37,11 @@ use Illuminate\Support\Facades\Route;
 // Routes Front
 
 // Page d'accès (pré-délibération)
-Route::get('/consultations/deliberations/acces', [ConsultationController::class, 'accesDeliberation'])->name('deliberation.acces');
-Route::post('/consultations/deliberations/verification', [ConsultationController::class, 'verificationDeliberation'])->name('deliberation.verification');
-Route::post('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
+Route::get('/deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
+Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
+Route::post('/deliberation/code', [DeliberationController::class, 'postCode'])->name('deliberation.code');
+Route::post('/deliberations/verification', [DeliberationController::class, 'verificationDeliberation'])->name('deliberation.verification');
+Route::post('/deliberations', [DeliberationController::class, 'deliberation'])->name('deliberation');
 
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 

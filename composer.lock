@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e3552b99a456d84688adff113a95ad9e",
+    "content-hash": "afbbcd7ca2c9200445e2fe041712d25a",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1732,13 +1732,8 @@
             },
             "dist": {
                 "type": "zip",
-<<<<<<< HEAD
                 "url": "https://api.github.com/repos/laravel/framework/zipball/293bb1c70224faebfd3d4328e201c37115da055f",
                 "reference": "293bb1c70224faebfd3d4328e201c37115da055f",
-=======
-                "url": "https://api.github.com/repos/laravel/framework/zipball/2ef7fb183f18e547af4eb9f5a55b2ac1011f0b77",
-                "reference": "2ef7fb183f18e547af4eb9f5a55b2ac1011f0b77",
->>>>>>> 6f9e2d90bc15c7fcf4452aec31a0bb6aad755c2a
                 "shasum": ""
             },
             "require": {
@@ -1940,11 +1935,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-<<<<<<< HEAD
             "time": "2025-05-27T15:49:44+00:00"
-=======
-            "time": "2025-05-20T15:10:44+00:00"
->>>>>>> 6f9e2d90bc15c7fcf4452aec31a0bb6aad755c2a
         },
         {
             "name": "laravel/prompts",
