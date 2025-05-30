@@ -58,11 +58,11 @@
                                         <td></td>
                                         <td>
                                             <div class="d-flex">
-                                                <a href="{{ route('cours_.show', ['classe' => $classe->id]) }}" type="button"
+                                                <a href="{{ route('cours_.show', ['classe' =>encryptid($classe->id)]) }}" type="button"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir le TS"
                                                     class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"><i
                                                         class="ri-eye-line"></i></a>
-                                                <a href="{{ route('cours_.edit', ['classe' => $classe->id]) }}" type="button"
+                                                <a href="{{ route('cours_.edit', ['classe' => encryptid($classe->id)]) }}" type="button"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Programmer un TS"
                                                     class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"><i
                                                         class="ri-edit-line"></i>

@@ -213,5 +213,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(Exercer::class);
     }
+
+    public function contrats()
+    {
+        return $this->hasMany(Contrat::class, 'user_id');
+    }
+
+    public function programmations()
+    {
+        return $this->hasMany(Programmation::class, 'enseignant');
+    }
 }
 

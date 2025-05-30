@@ -7,6 +7,21 @@ Les contrats d'un enseignant
 <link href="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+@component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Gestion des contrats' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Contrats' }}
+    @endslot
+    @slot('route')
+    {{ route('contrats.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+
     @php
         $etat = 0;
     @endphp
@@ -18,10 +33,10 @@ Les contrats d'un enseignant
                     <div class="py-2 row">
                         <div class="col-md-12">
                             <h6>Sélectionner un enseignant</h6>
-                            <select class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
+                            <select style="height: 40px; font-size: small; padding: 10px;" class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
                                 <option value="">Sélectionner un enseignant</option>
                                 @foreach ($enseignants as $e)
-                                    <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenoms}}</option>
+                                    <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenom}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -33,7 +48,7 @@ Les contrats d'un enseignant
                                             <i class="align-bottom ri-add-line me-1"></i> Créer un contrat
                                         </button>
                                     </a>
-                                    <a href="{{ route('enseignants.show',['enseignant' => $enseignant->slug]) }}" target="_blank" >
+                                    <a href="{{ route('enseignants.show',['enseignant' => $enseignant->id]) }}" target="_blank" >
                                         <button type="button" class="btn btn-primary rounded-0 btn-label waves-effect waves-light"><i
                                             class="align-middle ri-eye-line label-icon fs-16 me-2"></i> Voir les détails de l'enseignant </button>
                                     </a>                    
@@ -91,10 +106,11 @@ Les contrats d'un enseignant
                                             <span class="text-muted">Actions<i class="mdi mdi-dots-vertical"></i></span>
                                         </a>
                                         <div class="dropdown-menu dropdown-menu-end" style="">
-                                            <a class="dropdown-item" href="{{ route('contrats.imprimer',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-printer"></i>Imprimer</a>
-                                            <a class="dropdown-item" href="{{ route('contrats.telecharger',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-download"></i>Télécharger</a>
+                                            <a class="dropdown-item" href="{{ route('contrats.imprimer',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-printer"></i> Imprimer</a>
+                                            <a class="dropdown-item" href="{{ route('contrats.telecharger',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-download"></i> Télécharger</a>
                                             <a class="dropdown-item" href="{{ route('contrats.edit',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-pencil-outline"></i> Modifier</a>
-                                            <a class="dropdown-item delete-contrat" href="{{ route('contrats.destroy',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-trash-can-outline"></i>Supprimer</a>
+                                            <a class="dropdown-item" href="{{ route('contrats.edit',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-content-save"></i> Sauvegarder</a>
+                                            <a class="dropdown-item delete-contrat" href="{{ route('contrats.destroy',['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-trash-can-outline"></i> Supprimer</a>
                                         </div>
                                     </div>
                                 </div>
@@ -125,7 +141,7 @@ Les contrats d'un enseignant
                                                             <td>{{ rechercherClasse($cours->classe_id)->filiere->code }}</td>
                                                             <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
                                                             <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
-                                                            <td> {{ rechercherEcue($cours->ecue_id)->nom }}</td>
+                                                            <td> {{ rechercherEcue($cours->ecue)->nom }}</td>
                                                             <td>{{ $cours->heure_theorique }}</td>
                                                             <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : ''}}</td>
                                                             <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) :''}}</td>
