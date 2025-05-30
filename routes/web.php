@@ -78,11 +78,17 @@ Route::prefix('admin')->group(function () {
     Route::get('/contrats/create/{enseignant_id?}', [ContratController::class, 'create'])->name('contrats.create')->where('enseignant_id', '.*');
     Route::get('/contrats/show/{enseignant_id?}', [ContratController::class, 'show'])->name('contrats.show')->where('enseignant_id', '.*');
     Route::get('/contrats/edit/{contrat_id}', [ContratController::class, 'edit'])->name('contrats.edit')->where('contrat_id', '.*');
+    Route::get('/contrats/sauvegarder/{contrat_id}', [ContratController::class, 'sauvegarder'])->name('contrats.sauvegarder')->where('contrat_id', '.*');
+    Route::post('/contrats/sauvegarder_post/{contrat_id}', [ContratController::class, 'sauvegarder_post'])->name('contrats.sauvegarder_post')->where('contrat_id', '.*');
     Route::post('/contrats/store', [ContratController::class, 'store'])->name('contrats.store');
     Route::post('/contrats/update/{contrat_id}', [ContratController::class, 'update'])->name('contrats.update');
     Route::get('/contrats/destroy/{contrat_id}', [ContratController::class, 'destroy'])->name('contrats.destroy')->where('contrat_id', '.*');
     Route::get('/contrats/imprimer/{contrat_id}', [ContratController::class, 'imprimer'])->name('contrats.imprimer')->where('contrat_id', '.*');
     Route::get('/contrats/telecharger/{contrat_id}', [ContratController::class, 'telecharger'])->name('contrats.telecharger')->where('contrat_id', '.*');
+    
+    Route::get('/contrats/imprimer-fichier/{contrat_id}', [ContratController::class, 'imprimerFichierContrat'])->name('contrats.imprimer_fichier')->where('contrat_id', '.*');
+    Route::get('/contrats/telecharger-fichier/{contrat_id}', [ContratController::class, 'telechargerFichierContrat'])->name('contrats.telecharger_fichier')->where('contrat_id', '.*');
+
 
     Route::resources([
         "enseignants" => EnseignantController::class,
