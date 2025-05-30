@@ -13,23 +13,15 @@ return new class extends Migration
     {
         Schema::create('deliberations', function (Blueprint $table) {
             $table->id();
-            $table->string('nom');
-            $table->string('type')->nullable();
-            $table->string('document');
-            $table->date('date');
-            $table->boolean('isfinal')->default(false);
-            $table->string('departement')->nullable(); // Ajouté
-            $table->string('option')->nullable();    // Ajouté
-            $table->string('niveau')->nullable();      // Ajouté         
-
+            $table->string('nom')->nullable();
+            $table->date('debut_reclamation')->nullable();
+            $table->date('fin_reclamation')->nullable();
+            $table->boolean('isPublier')->default(false)->nullable();
+            $table->enum('semestre', ['0','1','2',''])->nullable(true)->default('');
+    
             $table->unsignedBigInteger('annee_id');
-          
-            $table->unsignedBigInteger('classe_id');
 
-
-          
             $table->foreign('annee_id')->references('id')->on('annees')->onDelete('restrict');
-            $table->foreign('classe_id')->references('id')->on('classes')->onDelete('restrict');
 
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
