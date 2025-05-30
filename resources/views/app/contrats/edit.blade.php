@@ -7,6 +7,21 @@ Modification d'un contrat
 <link href="{{ URL::asset('build/css/select2.min.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+@component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Gestion des contrats' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Contrats' }}
+    @endslot
+    @slot('route')
+    {{ route('contrats.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+    
 <form action="{{ route('contrats.update',['contrat_id' => $contrat->id]) }}" method="post">
     @csrf
     <div class="border card rounded-0">

@@ -57,8 +57,8 @@ Route::prefix('admin')->group(function () {
     Route::resource('cahiers', CahierController::class);
 
     Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index');
-    Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show');
-    Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit');
+    Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
+    Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit')->where('classe', '.*');
     Route::get('/cours_/create', [Cours_Controller::class, 'create'])->name('cours_.create');
     Route::post('/cours_/store', [Cours_Controller::class, 'store'])->name('cours_.store');
     Route::post('/cours_/copier', [Cours_Controller::class, 'copier'])->name('cours_.copier');
@@ -66,9 +66,9 @@ Route::prefix('admin')->group(function () {
     Route::get('/cours_/post_transmettre', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre');
 
     Route::get('/programmation', [ProgrammationController::class, 'index'])->name('programmation.index');
-    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show');
-    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit');
-    Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer');
+    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show')->where('classe', '.*');
+    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit')->where('classe', '.*');
+    Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer')->where('cours', '.*');
     Route::post('/programmation/update', [ProgrammationController::class, 'update'])->name('programmation.update');
     Route::get('/programmation/evaluations', [ProgrammationController::class, 'evaluations'])->name('programmation.evaluations');
     Route::post('/programmation/evaluations', [ProgrammationController::class, 'post_evaluations'])->name('programmation.post-evaluations');
@@ -78,11 +78,17 @@ Route::prefix('admin')->group(function () {
     Route::get('/contrats/create/{enseignant_id?}', [ContratController::class, 'create'])->name('contrats.create')->where('enseignant_id', '.*');
     Route::get('/contrats/show/{enseignant_id?}', [ContratController::class, 'show'])->name('contrats.show')->where('enseignant_id', '.*');
     Route::get('/contrats/edit/{contrat_id}', [ContratController::class, 'edit'])->name('contrats.edit')->where('contrat_id', '.*');
+    Route::get('/contrats/sauvegarder/{contrat_id}', [ContratController::class, 'sauvegarder'])->name('contrats.sauvegarder')->where('contrat_id', '.*');
+    Route::post('/contrats/sauvegarder_post/{contrat_id}', [ContratController::class, 'sauvegarder_post'])->name('contrats.sauvegarder_post')->where('contrat_id', '.*');
     Route::post('/contrats/store', [ContratController::class, 'store'])->name('contrats.store');
     Route::post('/contrats/update/{contrat_id}', [ContratController::class, 'update'])->name('contrats.update');
     Route::get('/contrats/destroy/{contrat_id}', [ContratController::class, 'destroy'])->name('contrats.destroy')->where('contrat_id', '.*');
     Route::get('/contrats/imprimer/{contrat_id}', [ContratController::class, 'imprimer'])->name('contrats.imprimer')->where('contrat_id', '.*');
     Route::get('/contrats/telecharger/{contrat_id}', [ContratController::class, 'telecharger'])->name('contrats.telecharger')->where('contrat_id', '.*');
+    
+    Route::get('/contrats/imprimer-fichier/{contrat_id}', [ContratController::class, 'imprimerFichierContrat'])->name('contrats.imprimer_fichier')->where('contrat_id', '.*');
+    Route::get('/contrats/telecharger-fichier/{contrat_id}', [ContratController::class, 'telechargerFichierContrat'])->name('contrats.telecharger_fichier')->where('contrat_id', '.*');
+
 
     Route::resources([
         "enseignants" => EnseignantController::class,

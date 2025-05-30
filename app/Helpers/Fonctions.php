@@ -597,3 +597,26 @@ function formaterDate($date)
 {
     return Carbon::createFromFormat('Y-m-d', $date)->locale('fr-FR')->isoFormat('DD MMMM YYYY');
 }
+
+function contratAUnFichier($contratId)
+{
+    $contrat = Contrat::find($contratId);
+
+    // Si le contrat n'existe pas ou si le champ fichier est null, on retourne false
+    if (!$contrat || is_null($contrat->fichier)) {
+        return false;
+    }
+
+    return true;
+}
+
+function getNomFichierContrat($contrat_id)
+{
+    $contrat = Contrat::find($contrat_id);
+
+    if (!$contrat) {
+        return null; // ou throw une exception si tu préfères
+    }
+
+    return $contrat->fichier; // retourne null si le champ est vide
+}

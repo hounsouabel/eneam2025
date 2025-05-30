@@ -6,6 +6,20 @@
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+@component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Table de spécification' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Programmations' }}
+    @endslot
+    @slot('route')
+    {{ route('programmation.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
 
 <div class="row">
     <div class="col-xxl-12">
@@ -59,7 +73,7 @@
                                                                             @foreach ($programmations as $cours)
                                                                                 <tr>
                                                                                     <td>{{ $cours->ecueRelation->nom ?? 'ECUE inconnue' }}</td>
-                                                                                    <td>{{ $cours->enseignantRelation?->nom }} {{ $cours->enseignantRelation?->prenoms }}</td>
+                                                                                    <td>{{ $cours->enseignantRelation?->nom }} {{ $cours->enseignantRelation?->prenom }}</td>
                                                                                     <td>{{ $cours->heure_theorique }}</td>
                                                                                     <td>{{ $cours->heure_execute ?? 0 }}</td>
                                                                                     <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : '' }}</td>
@@ -74,7 +88,7 @@
                                                                         </tbody>
                                                                     </table>
                                                                 </div>
-                                                                <a href="{{ route('programmation.programmer', ['cours' => $programmations->first()->id]) }}">
+                                                                <a href="{{ route('programmation.programmer', ['cours' => encryptid($programmations->first()->id)]) }}">
                                                                     <button type="button" class="btn btn-primary add-btn">
                                                                         <i class="ri-edit-line"></i> Programmer l'UE {{ $ue->nom ?? '' }}
                                                                     </button>

@@ -1,6 +1,6 @@
 @extends('layouts.master')
 @section('title')
-   Liste des enseignants
+    Liste des enseignants
 @endsection
 @section('css')
     <!--datatable css-->
@@ -14,58 +14,65 @@
 @endsection
 @section('content')
 
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
 
-            <div class="card-body">
-                {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur') or auth()->user()->hasRole('Manager')) --}}
+                <div class="card-body">
+                    {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur') or
+                    auth()->user()->hasRole('Manager')) --}}
                     <div class="mb-3">
                         <a href="{{ route('enseignants.search') }}">
                             <button type="button" class="btn btn-success add-btn">
                                 <i class="align-bottom ri-add-line me-1"></i> Ajouter
                             </button>
                         </a>
-                        <button class="btn btn-soft-danger" id="delete-record"><i class="ri-delete-bin-2-line"></i></button>
+
+                        <button class="btn btn-soft-danger" style="margin-left: 10px" id="delete-record"><i
+                                class="ri-delete-bin-2-line"></i></button>
                     </div>
-                {{-- @endif --}}
-                <div class="table-responsive">
-                    <table id="enseignantsTable" class="table align-middle table-bordered table-striped"
-                        style="width:100%">
-                        <thead>
-                            <tr>
-                                {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur')) --}}
-                                        <th scope="col" style="width: 10px;"></th>
-                                    {{-- @endif --}}
-                                <th>Civilité</th>
-                                <th>Nom</th>
-                                <th>Prénoms</th>
-                                <th>Email</th>
-                                <th>Téléphone</th>
-                                <th>Profession</th>
-                                {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur')) --}}
-                                    <th class="" data-sort="action" style="width: 40px;">Actions</th>
-                                {{-- @endif --}}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($enseignants as $item)
+                    {{-- @endif --}}
+                    <div class="table-responsive">
+                        <table id="enseignantsTable" class="table align-middle table-bordered table-striped"
+                            style="width:100%">
+                            <thead>
                                 <tr>
-                                    {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur')) --}}
-                                            <th scope="row">
-                                                <div class="form-check">
-                                                    <input class="form-check-input fs-15" type="checkbox" name="check"
-                                                        value="{{ $item->id }}">
-                                                </div>
-                                            </th>
+                                    {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur'))
+                                    --}}
+                                    <th scope="col" style="width: 10px;"></th>
+                                    {{-- @endif --}}
+                                    <th>Civilité</th>
+                                    <th>Nom</th>
+                                    <th>Prénoms</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Profession</th>
+                                    {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur'))
+                                    --}}
+                                    <th class="" data-sort="action" style="width: 40px;">Actions</th>
+                                    {{-- @endif --}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($enseignants as $item)
+                                    <tr>
+                                        {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur'))
+                                        --}}
+                                        <th scope="row">
+                                            <div class="form-check">
+                                                <input class="form-check-input fs-15" type="checkbox" name="check"
+                                                    value="{{ $item->id }}">
+                                            </div>
+                                        </th>
                                         {{-- @endif --}}
-                                    <td>{{ $item->civilite }}</td>
-                                    <td>{{ $item->nom }}</td>
-                                    <td>{{ $item->prenoms }}</td>
-                                    <td>{{ $item->email }}</td>
-                                    <td>{{ $item->telephone }}</td>
-                                    <td>{{ $item->profession }}</td>
-                                    {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur')) --}}
+                                        <td>{{ $item->civilite }}</td>
+                                        <td>{{ $item->nom }}</td>
+                                        <td>{{ $item->prenom }}</td>
+                                        <td>{{ $item->email }}</td>
+                                        <td>{{ $item->telephone }}</td>
+                                        <td>{{ $item->profession }}</td>
+                                        {{-- @if (Auth::user()->hasRole('Personnel') or Auth::user()->hasRole('Administrateur'))
+                                        --}}
                                         <td>
                                             <div class="d-flex">
                                                 <a href="{{ route('enseignants.show', ['enseignant' => $item->id]) }}"
@@ -73,50 +80,86 @@
                                                     title="Voir"
                                                     class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"><i
                                                         class="ri-eye-line"></i></a>
-                                                    <a href="{{ route('enseignants.edit', ['enseignant' => $item->id]) }}"
-                                                        type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                                        title="Editer"
-                                                        class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"><i
-                                                            class="ri-edit-line"></i>
-                                                    </a>
+                                                <a href="{{ route('enseignants.edit', ['enseignant' => $item->id]) }}"
+                                                    type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                                    title="Editer"
+                                                    class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"><i
+                                                        class="ri-edit-line"></i>
+                                                </a>
 
-                                                    <button type="button" data-enseignant="{{ $item->id }}"
-                                                        data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                                        title="Supprimer" id="{{ $item->id }}"
-                                                        class="mb-1 ms-1 btn-delete btn btn-sm btn-danger btn-icon waves-effect waves-light"><i
-                                                            class="ri-close-line"></i></button>
+                                                <button type="button" data-enseignant="{{ $item->id }}"  data-url="{{ route('enseignants.destroy', $item->id) }}" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                    data-bs-placement="bottom" title="Supprimer" id="{{ $item->id }}"
+                                                    class="mb-1 ms-1 btn-delete btn btn-sm btn-danger btn-icon waves-effect waves-light"><i
+                                                        class="ri-delete-bin-2-line"></i></button>
                                             </div>
                                         </td>
-                                    {{-- @endif --}}
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                                        {{-- @endif --}}
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+
+
+
                 </div>
-
-
-
-
+                <!-- end card -->
             </div>
-            <!-- end card -->
+            <!-- end col -->
         </div>
         <!-- end col -->
     </div>
-    <!-- end col -->
-</div>
-<!-- end row -->
+    <!-- Modal de confirmation -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="deleteForm" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmer la suppression</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        Voulez-vous vraiment supprimer cet enseignant ?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- end row -->
 @endsection
 
 @section('script')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>
-<script src="https://cdn.datatables.net/select/1.7.0/js/dataTables.select.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/select/1.7.0/js/dataTables.select.min.js"></script>
 
-<script src="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
-<script src="{{ URL::asset('assets/js/pages/customs/enseignant.js') }}"></script>
-<script src="{{ URL::asset('/assets/js/app.min.js') }}"></script>
+    <script src="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
+    <script src="{{ URL::asset('assets/js/pages/customs/enseignant.js') }}"></script>
+    <script src="{{ URL::asset('/assets/js/app.min.js') }}"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const deleteButtons = document.querySelectorAll('.btn-delete');
+            const deleteForm = document.getElementById('deleteForm');
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const url = this.getAttribute('data-url');
+                    deleteForm.setAttribute('action', url);
+                });
+            });
+        });
+    </script>
 @endsection
