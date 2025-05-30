@@ -52,7 +52,7 @@
                                 <div class="py-2 row">
                                     <div class="mb-3 col-md-12">
                                         <label class="form-label">Enseignant <span class="text-danger">*</span></label>
-                                        <select class="form-select select2-enseignant" name="enseignant[{{ $ecue->id }}]">
+                                        <select class="form-select select2-enseignant" required name="enseignant[{{ $ecue->id }}]">
                                             <option value="">Sélectionner un enseignant</option>
                                             @foreach(getEnseignantsByUfr(getUfr()->id) as $enseignant)
                                                 <option value="{{ $enseignant->id }}" {{ $ecue->enseignant == $enseignant->id ? 'selected' : '' }}>
@@ -64,7 +64,7 @@
 
                                     <div class="mb-3 col-md-4">
                                         <label class="form-label">Date de démarrage <span class="text-danger">*</span></label>
-                                        <input style="height: 40px; font-size: small;" type="text"
+                                        <input required style="height: 40px; font-size: small;" type="text"
                                             name="date_debut[{{ $ecue->id }}]"
                                             value="{{ \Carbon\Carbon::parse($ecue->date_debut)->format('d/m/Y') }}"
                                             class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
@@ -72,7 +72,7 @@
 
                                     <div class="mb-3 col-md-4">
                                         <label class="form-label">Date fin <span class="text-danger">*</span></label>
-                                        <input style="height: 40px; font-size: small;" type="text"
+                                        <input required style="height: 40px; font-size: small;" type="text"
                                             name="date_fin[{{ $ecue->id }}]"
                                             value="{{ \Carbon\Carbon::parse($ecue->date_fin)->format('d/m/Y') }}"
                                             class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
@@ -80,7 +80,7 @@
 
                                     <div class="mb-3 col-md-2">
                                         <label class="form-label">Heure début <span class="text-danger">*</span></label>
-                                        <input style="height: 40px; font-size: small;" type="text"
+                                        <input required style="height: 40px; font-size: small;" type="text"
                                             name="plage_debut[{{ $ecue->id }}]"
                                             value="{{ \Carbon\Carbon::parse($ecue->plage_debut)->format('H:i') }}"
                                             class="form-control" data-provider="flatpickr" data-enable-time="true"
@@ -89,7 +89,7 @@
 
                                     <div class="mb-3 col-md-2">
                                         <label class="form-label">Heure fin <span class="text-danger">*</span></label>
-                                        <input style="height: 40px; font-size: small;" type="text"
+                                        <input required style="height: 40px; font-size: small;" type="text"
                                             name="plage_fin[{{ $ecue->id }}]"
                                             value="{{ \Carbon\Carbon::parse($ecue->plage_fin)->format('H:i') }}"
                                             class="form-control" data-provider="flatpickr" data-enable-time="true"
@@ -98,7 +98,7 @@
 
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label">Date de composition</label>
-                                        <input style="height: 40px; font-size: small;" type="text"
+                                        <input required style="height: 40px; font-size: small;" type="text"
                                             name="date_composition[{{ $ecue->id }}]"
                                             value="{{ \Carbon\Carbon::parse($ecue->date_composition)->format('d/m/Y H:i') }}"
                                             class="form-control datetimepicker" data-provider="flatpickr"
@@ -107,7 +107,7 @@
 
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label">Salle(s) de composition</label>
-                                        <input style="height: 40px; font-size: small;" type="text" name="salle[{{ $ecue->id }}]"
+                                        <input required style="height: 40px; font-size: small;" type="text" name="salle[{{ $ecue->id }}]"
                                             value="{{ $ecue->salle }}" class="form-control">
                                     </div>
                                 </div>

@@ -39,8 +39,9 @@ class ContratController extends Controller
         $enseignants->each(function ($enseignant) {
             $enseignant->contrats_count = $enseignant->contrats()->count();
             $enseignant->programmations_count = $enseignant->programmations()->count();
-            $enseignant->contractes_count = $enseignant->programmations()
-                ->whereDate('date_fin', '<=', now())
+            // Total des contrats signés (ayant un fichier non nul)
+            $enseignant->contractes_count = $enseignant->contrats()
+                ->whereNotNull('fichier')
                 ->count();
         });
 

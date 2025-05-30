@@ -40,18 +40,14 @@
                             <div class="flex-grow-1">
                                 <h5 class="alert-heading">Téléversement du fichier du contrat</h5>
                                 <p class="mb-0">
-                                    Veuillez sélectionner le fichier du contrat signé et scanné. Cela permet d'enregistrer
-                                    officiellement le contrat pour une consultation ultérieure.
-                                    Sans ce fichier, le contrat ne sera pas considéré comme valide, et les cours correspondants
-                                    ne seront pas pris en compte.
+                                    Veuillez téléverser le fichier signé du contrat. Sans ce document, le contrat ne sera pas considéré comme valide.
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div class="alert-content">
                         <p class="mb-0">
-                            Assurez-vous que toutes les informations du contrat ont été validées et que les cours de
-                            l’enseignant ont bien été programmés avant de téléverser le fichier signé.
+                            Vérifiez que toutes les informations sont correctes et que les cours ont bien été programmés avant de continuer.
                         </p>
                     </div>
                 </div>
@@ -87,7 +83,7 @@
                     <div class="py-2 row">
                         <div class="col-md-6">
                             <label for="fichier_contrat" class="form-label">Téléverser le fichier du contrat signé (PDF)</label>
-                            <input type="file" class="form-control" id="fichier_contrat" name="fichier_contrat"
+                            <input type="file" class="form-control" id="fichier_contrat" name="fichier_contrat" required
                                 accept=".pdf">
 
                             @if ($contrat->fichier)
@@ -127,29 +123,30 @@
 
                                             <tbody>
                                                 @foreach (getCoursByEnseignantByCycleByUfr($contrat->user->id, $contrat->cycle_id, $contrat->ufr_id) as $cours)
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div class="form-check">
-                                                                <input class="form-check-input fs-15" type="checkbox" {{ $cours->contrat_id ? 'checked disabled' : '' }}
-                                                                    value="{{ $cours->cours_id }}_{{ $cours->ecue }}"
-                                                                    name="ecues[]">
-                                                            </div>
-                                                        </th>
-                                                        <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}
-                                                        </td>
-                                                        <td>{{ rechercherClasse($cours->classe_id)->filiere->code }}</td>
-                                                        <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
-                                                        <td>{{ rechercherClasse($cours->classe_id)->cycle->nom }}</td>
-                                                        <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
-                                                        <td> {{ rechercherEcue($cours->ecue)->nom }}</td>
-                                                        <td>{{ $cours->heure_theorique }}</td>
-                                                        <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : ''}}
-                                                        </td>
-                                                        <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) : ''}}
-                                                        </td>
-                                                    </tr>
+                                                    @if ($cours->contrat_id && $cours->contrat_id == $contrat->id)
+                                                        <tr>
+                                                            <th scope="row">
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input fs-15" type="checkbox"
+                                                                        checked disabled
+                                                                        value="{{ $cours->cours_id }}_{{ $cours->ecue }}"
+                                                                        name="ecues[]">
+                                                                </div>
+                                                            </th>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}</td>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->filiere->code }}</td>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->cycle->nom }}</td>
+                                                            <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
+                                                            <td>{{ rechercherEcue($cours->ecue)->nom }}</td>
+                                                            <td>{{ $cours->heure_theorique }}</td>
+                                                            <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : '' }}</td>
+                                                            <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) : '' }}</td>
+                                                        </tr>
+                                                    @endif
                                                 @endforeach
-                                            </tbody><!-- end tbody -->
+                                            </tbody>
+                                            <!-- end tbody -->
                                         </table><!-- end table -->
                                     </div><!-- end table responsive -->
                                 </div><!-- end card body -->
