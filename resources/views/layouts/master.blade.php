@@ -130,12 +130,11 @@
                 <a href="#"
                    class="nav-link menu-link {{ (request()->is('*commercial*') || request()->is('*livraison*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-cart-outline"></i>
-                    <span data-key="t-dashboards">Service commercial</span>
+                    <span data-key="t-dashboards">Service inscription</span>
                 </a>
                 <ul class="dropdownhorizontal">
-                    <li><a href="">Gestion des Proformas</a></li>
-                    <li><a href="">Gestion des Commandes</a></li>
-                    <li><a href="">Gestions des Livraisons</a></li>
+                    <li><a href="{{ route('etudiants.index') }}">Gestion des étudiants</a></li>
+                    <li><a href="{{ route('etudiants.import') }}">Importer les étudiants</a></li>
                 </ul>
             </li>
             <li>
