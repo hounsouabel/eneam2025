@@ -2,7 +2,7 @@
 @extends('frontend.components.top-page')
 
 @section('top-title')
-   Délibération
+   Délibération - Résultats
 @endsection
 
 @section('top-image')
@@ -253,7 +253,7 @@
         </div>
 
         <div class="flex font-Poppins my-5">
-            <a href="{{ route('welcome') }}"
+            <a href="{{ route('index') }}"
                 class="bg-bleu text-white text-center rounded-sm px-6 py-3 transition duration-500 ease select-none hover:bg-blue-600 focus:outline-none focus:shadow-outline">
                 Retour
             </a>

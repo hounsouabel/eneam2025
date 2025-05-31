@@ -49,6 +49,7 @@ class Etudiant extends Model
 
 	protected $fillable = [
 		'classe_id',
+		'matricule',
 		'nom',
 		'prenoms',
 		'email',

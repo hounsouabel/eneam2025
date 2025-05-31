@@ -132,12 +132,9 @@ class EtudiantsController extends Controller
 
     public function postImport(Request $request)
     {
+       
         set_time_limit(0);
         ini_set('memory_limit', '-1');
-
-        $request->validate([
-            'fichier' => 'required|fichier|mimes:xlsx,xls',
-        ]);
 
         $file = $request->file('fichier');
         $reader = new Xlsx();

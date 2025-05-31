@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('etudiants', function (Blueprint $table) {
             $table->bigIncrements('id');
 
+            $table->string('matricule')->nullable();
             $table->string('nom')->nullable();
             $table->string('prenoms')->nullable();
             $table->string('email')->nullable();

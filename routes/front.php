@@ -39,14 +39,13 @@ use Illuminate\Support\Facades\Route;
 // Page d'accès (pré-délibération)
 Route::get('/deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
 Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
-Route::post('/deliberation/code', [DeliberationController::class, 'postCode'])->name('deliberation.code');
-Route::post('/deliberations/verification', [DeliberationController::class, 'verificationDeliberation'])->name('deliberation.verification');
-Route::post('/deliberations', [DeliberationController::class, 'deliberation'])->name('deliberation');
+Route::post('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat.post');
+Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat');
 
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
     // ACCUEIL
-Route::get('/', [AccueilController::class,'index'])->name('welcome');
+Route::get('/', [AccueilController::class,'index'])->name('index');
 Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire');
 Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
 Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');

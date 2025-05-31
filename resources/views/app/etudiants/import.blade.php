@@ -47,7 +47,7 @@
 
                         <div class="mb-3 col-lg-12">
                             <label for="nom" class="form-label">Fichier <span class="text-danger">*</span> </label>
-                            <input type='file' name="nom" class="form-control" id="fichier" placeholder="">
+                            <input type='file' name="fichier" class="form-control" id="fichier" placeholder="" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
                         </div>
 
                         <div class="mb-3 col-lg-3">
