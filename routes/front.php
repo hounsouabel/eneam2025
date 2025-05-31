@@ -28,10 +28,20 @@ use App\Http\Controllers\Front\PartenaireController;
 use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
+use App\Http\Controllers\Front\DeliberationController;
 use App\Http\Controllers\WEB\EtudiantController;
 use Illuminate\Support\Facades\Route;
 
 // Routes Front
+
+// Page d'accès (pré-délibération)
+Route::get('/deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
+Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
+Route::post('/deliberation/code', [DeliberationController::class, 'postCode'])->name('deliberation.code');
+Route::post('/deliberations/verification', [DeliberationController::class, 'verificationDeliberation'])->name('deliberation.verification');
+Route::post('/deliberations', [DeliberationController::class, 'deliberation'])->name('deliberation');
+
+// Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
 // ACCUEIL
 Route::get('/', [AccueilController::class, 'index'])->name('welcome');
@@ -59,28 +69,28 @@ Route::get('/actes-academiques', [ActeAcademiqueController::class, 'index'])->na
 Route::get('/bourses-d\'études', [LMDController::class, 'bourse'])->name('bourse');
 
 // ENEAM
-Route::get('/historique', [HistoriqueController::class, 'index'])->name('historique');
-Route::get('/missions et vocation', [MissionController::class, 'index'])->name('mission');
-Route::get('/fonctionnement', [FonctionnementController::class, 'index'])->name('fonctionnement');
-Route::get('/service', [ServiceController::class, 'index'])->name('service');
-Route::get('/administration', [AdministrationController::class, 'index'])->name('administration');
-Route::get('/enseignants-permanents', [EnseignantController::class, 'index'])->name('enseignant');
-Route::get('/bibliothèque', [BibliothequeController::class, 'index'])->name('bibliothèque');
-Route::get('/partenaires', [PartenaireController::class, 'index'])->name('partenaire');
-Route::get('/contacts', [ContactController::class, 'index'])->name('contact');
-Route::get('/admission', [AdmissionController::class, 'index'])->name('admission');
-Route::get('/disctinctions', [DistinctionController::class, 'index'])->name('distinction');
-Route::get('/témoinages', [TemoignageController::class, 'index'])->name('temoignage');
-Route::get('/communiqués', [CommuniqueController::class, 'index'])->name('communiques');
-Route::get('/communiqués/{id}', [CommuniqueController::class, 'lire'])->name('lire-communiques');
-Route::get('/club/alumni-étudiant', [AlumniController::class, 'index'])->name('alumni');
-// FORMATIONS
-Route::get('/formations/système-LMD', [LMDController::class, 'index'])->name('lmd');
-Route::get('/formations/départements', [DepartementController::class, 'index'])->name('departement');
-// RECHERCHES
-Route::get('/recherches/cream', [RechercheController::class, 'cream'])->name('cream');
-Route::get('/recherches/publications', [RechercheController::class, 'publications'])->name('publication');
-Route::get('/recherches/doctorants', [RechercheController::class, 'doctorants'])->name('doctorant');
+Route::get('/historique', [HistoriqueController::class,'index'])->name('historique');
+Route::get('/missions et vocation', action: [MissionController::class,'index'])->name('mission');
+Route::get('/fonctionnement', [FonctionnementController::class,'index'])->name('fonctionnement');
+Route::get('/service', [ServiceController::class,'index'])->name('service');
+Route::get('/administration', [AdministrationController::class,'index'])->name('administration');
+Route::get('/enseignants-permanents', [EnseignantController::class,'index'])->name('enseignant');
+Route::get('/bibliothèque', [BibliothequeController::class,'index'])->name('bibliothèque');
+Route::get('/partenaires', [PartenaireController::class,'index'])->name('partenaire');
+Route::get('/contacts', [ContactController::class,'index'])->name('contact');
+Route::get('/admission', [AdmissionController::class,'index'])->name('admission');
+Route::get('/disctinctions', [DistinctionController::class,'index'])->name('distinction');
+Route::get('/témoinages', [TemoignageController::class,'index'])->name('temoignage');
+Route::get('/communiqués', [CommuniqueController::class,'index'])->name('communiques');
+Route::get('/communiqués/{id}', [CommuniqueController::class,'lire'])->name('lire-communiques');
+Route::get('/club/alumni-étudiant', [AlumniController::class,'index'])->name('alumni');
+    // FORMATIONS
+Route::get('/formations/système-LMD', [LMDController::class,'index'])->name('lmd');
+Route::get('/formations/départements', [DepartementController::class,'index'])->name('departement');
+    // RECHERCHES
+Route::get('/recherches/cream', [RechercheController::class,'cream'])->name('cream');
+Route::get('/recherches/publications', [RechercheController::class,'publications'])->name('publication');
+Route::get('/recherches/doctorants', [RechercheController::class,'doctorants'])->name('doctorant');
 
 // ETUDIANTS
 Route::get('/etudiants/bue', [BueController::class, 'index'])->name('bue');

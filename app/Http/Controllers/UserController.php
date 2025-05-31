@@ -126,6 +126,7 @@ class UserController extends Controller
                 \App\Models\Exercer::create([
                     'user_id' => $user->id,
                     'ufr_id' => 1,
+                    'annee_id' => getAnnee()->id,
                     'created_by' => $validated['created_by'],
                     'updated_by' => $validated['updated_by'] ?? null,
                 ]);

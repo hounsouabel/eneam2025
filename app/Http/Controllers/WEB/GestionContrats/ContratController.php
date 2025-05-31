@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use NumberToWords\NumberToWords;
 use PhpOffice\PhpWord\Style\Paper;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ContratController extends Controller
 {
@@ -32,6 +33,15 @@ class ContratController extends Controller
         /* $user = Auth::user(); */
         $user = User::first();
         $enseignants = getEnseignantsByUfr($user->ufr_id);
+
+        // On ajoute manuellement les compteurs à chaque enseignant
+        $enseignants->each(function ($enseignant) {
+            $enseignant->contrats_count = $enseignant->contrats()->count();
+            $enseignant->programmations_count = $enseignant->programmations()->count();
+            $enseignant->contractes_count = $enseignant->programmations()
+                ->whereDate('date_fin', '<=', now())
+                ->count();
+        });
 
         return view('app.contrats.index', compact('enseignants'));
     }
@@ -45,12 +55,12 @@ class ContratController extends Controller
         $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
         $ufr_id = $user->ufr_id;
         $cycles = Cycle::get();
-        
+
         $enseignants = getEnseignantsByUfr($user->ufr_id);
-        
+
         $enseignant = $enseignant_id ? User::find(decryptid($enseignant_id)) : null;
 
-        return view('contrats.create', compact('enseignants', 'cycles', 'enseignant', 'ufr_id'));
+        return view('app.contrats.create', compact('enseignants', 'cycles', 'enseignant', 'ufr_id'));
     }
 
     /**
@@ -58,35 +68,46 @@ class ContratController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $user = Auth::user();
+        /* $user = Auth::user(); */
+        $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
         $enseignant = User::find(decryptid($request->enseignant));
+
         if ($enseignant) {
             foreach ($request->niveaux as $niveau) {
+                if (!isset($niveau['ecues']) || empty($niveau['ecues'])) {
+                    /* notyf()->addError('Veuillez sélectionner au moins un ECUE pour chaque niveau.'); */
+                    return redirect()->route('contrats.create', ['enseignant_id' => encryptid($enseignant->id)])->with('error', 'Veuillez sélectionner au moins un EC pour valider le contrat');
+                }
                 $contrat = new Contrat();
                 $contrat->numero = $niveau['numero'];
-                $contrat->enseignant_id = $enseignant->id;
+                $contrat->user_id = $enseignant->id;
                 $contrat->ufr_id = $user->ufr_id;
                 $contrat->annee_id = getAnnee()->id;
                 $contrat->cycle_id = $niveau['cycle'];
                 $contrat->save();
                 foreach ($niveau['ecues'] as $ecue) {
                     $valeurs = explode("_", $ecue);
-                    $cours = Programmation::find($valeurs[0]);
-                    if ($cours->ecue1 == $valeurs[1]) {
-                        $cours->contrat1_id = $contrat->id;
+                    $programmation_id = $valeurs[0];
+                    // Optionnel si tu veux encore vérifier que le bon ECUE est ciblé :
+                    $ecue_id = $valeurs[1];
+
+                    $programmation = Programmation::find($programmation_id);
+
+                    if ($programmation) {
+                        // Tu peux vérifier que c’est bien le bon ECUE si tu veux
+                        if ($programmation->ecue == $ecue_id) {
+                            $programmation->contrat_id = $contrat->id;
+                            $programmation->save();
+                        }
                     }
-                    if ($cours->ecue2 == $valeurs[1]) {
-                        $cours->contrat2_id = $contrat->id;
-                    }
-                    $cours->save();
                 }
             }
             /* notyf()->addSuccess('Contrat créée avec success.'); */
-            return redirect()->route('contrats.show', ['enseignant_id' => encryptid($enseignant->id)])->with('success','Contrat créée avec success.');
+            return redirect()->route('contrats.show', ['enseignant_id' => encryptid($enseignant->id)])->with('success', 'Contrat créée avec success.');
         } else {
             dd('ici');
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer"); */
-            return redirect()->route('contrats.create')->with('error','Une erreur s\'est produite. Veuillez réessayer');
+            return redirect()->route('contrats.create')->with('error', 'Une erreur s\'est produite. Veuillez réessayer');
         }
     }
 
@@ -98,7 +119,7 @@ class ContratController extends Controller
         /* $user = Auth::user(); */
         $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
         $enseignants = getEnseignantsByUfr($user->ufr_id);
-        $enseignant = $enseignant_id ? User::find(decryptid($enseignant_id)) : null; 
+        $enseignant = $enseignant_id ? User::find(decryptid($enseignant_id)) : null;
         $contrats = null;
         if ($enseignant) {
             $contrats = getContratByUfrByEnseignant($user->ufr_id, $enseignant->id);
@@ -113,10 +134,10 @@ class ContratController extends Controller
     {
         $contrat = Contrat::find(decryptid($contrat_id));
         if ($contrat) {
-            return view('contrats.edit', compact('contrat'));
+            return view('app.contrats.edit', compact('contrat'));
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer"); */
-            return redirect()->route('contrats.index')->with('error','Une erreur s\'est produite. Veuillez réessayer');
+            return redirect()->route('contrats.index')->with('error', 'Une erreur s\'est produite. Veuillez réessayer');
         }
     }
 
@@ -158,36 +179,27 @@ class ContratController extends Controller
     {
         $contrat = Contrat::find(decryptid($contrat_id));
         if ($contrat) {
-            DB::select("UPDATE programmations set contrat1_id= null where contrat1_id=" . $contrat->id);
-            DB::select("UPDATE programmations set contrat2_id= null where contrat2_id=" . $contrat->id);
+            // Mettre à null tous les enregistrements liés dans "programmations"
+            DB::table('programmations')
+                ->where('contrat_id', $contrat->id)
+                ->update(['contrat_id' => null]);
             $contrat->delete();
             /* notyf()->addSuccess('Contrat supprimé avec success.'); */
             return redirect()->route('contrats.show', ['enseignant_id' => encryptid($contrat->enseignant_id)])->with('success', 'Contrat supprimé avec success.');
-        } else {
-            /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
-            return redirect()->route('contrats.index')->with('success','Une erreur s\'est produite. Veuillez réessayer.');
-        }
-    }
-
-    public function imprimer($contrat_id): RedirectResponse
-    {
-        $contrat = Contrat::find(decryptid($contrat_id));
-        if ($contrat) {
-            dd('imprimer');
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
             return redirect()->route('contrats.index')->with('success', 'Une erreur s\'est produite. Veuillez réessayer.');
         }
     }
 
-    public function telecharger($contrat_id)
+    public function imprimer($contrat_id): BinaryFileResponse
     {
         $contrat = Contrat::find(decryptid($contrat_id));
         if ($contrat) {
             //Convert
             $numberToWords = new NumberToWords();
             $numberTransformer = $numberToWords->getNumberTransformer('fr');
-            $enseignant = User::find($contrat->enseignant_id);
+            $enseignant = User::find($contrat->user_id);
             $ufr = Ufr::find($contrat->ufr_id);
             $cours = getCoursByContrat($contrat->id);
             $nombreJoursTotal = 19;
@@ -250,15 +262,15 @@ class ContratController extends Controller
             $section->addText('Entre : ', array('bold' => true));
 
             $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
-            $textRun->addText($ufr->nom_designation . ' (' . $ufr->code . ')' . ',' . $ufr->lieu . ', représenté(e) par ' . $ufr->appellation_directeur . ' ');
-            $textRun->addText($ufr->directeur, array('bold' => true, 'italic' => true,));
+            $textRun->addText($ufr->nom . ' (' . $ufr->code . ')' . ',' . $ufr->lieu . ', représenté(e) par ' . $ufr->appellation_directeur . ' ');
+            $textRun->addText($ufr->directeur, array('bold' => true, 'italic' => true, ));
             $textRun->addText(' téléphone : ' . $ufr->telephone . ', adresse : ' . $ufr->adresse . ', E-mail professionnel : ' . $ufr->email . ' ci-après dénommé « ETABLISSEMENT » d’une part, ');
 
             $section->addText('Et', array('bold' => true));
 
             $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
             $textRun->addText($enseignant->civilite . ': ');
-            $textRun->addText($enseignant->nom . ' ' . $enseignant->prenoms, array('bold' => true));
+            $textRun->addText($enseignant->nom . ' ' . $enseignant->prenom, array('bold' => true));
 
             $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
             $textRun->addText('Nationalité : ');
@@ -292,12 +304,12 @@ class ContratController extends Controller
             $section->addText("ci-après dénommé « L’ENSEIGNANT PRESTATAIRE » d’autre part");
             $section->addText("qui déclare être disponible pour fournir les prestations objet du présent contrat, ci-après dénommé « PRESTATIONS D’ENSEIGNEMENT »,", null, $justificationStyle);
 
-            $section->addText("Considérant que " .  $ufr->code_designation . " est disposée à faciliter à l’enseignant prestataire l’exécution de ses prestations, conformément aux clauses et conditions du présent contrat ;", null, $justificationStyle);
+            $section->addText("Considérant que " . $ufr->code_designation . " est disposée à faciliter à l’enseignant prestataire l’exécution de ses prestations, conformément aux clauses et conditions du présent contrat ;", null, $justificationStyle);
 
             $section->addText("Les parties au présent contrat ont convenu de ce qui suit :", null, $justificationStyle);
             $section->addText('');
             $section->addText('         1- Objet du contrat', array('bold' => true), $justificationStyle);
-            $section->addText("Le présent contrat a pour objet la fourniture de prestations d’enseignement à " .  $ufr->code_designation . " dans les conditions de délai, normes académiques et de qualité conformément aux clauses et conditions ci-après énoncées.", null, $justificationStyle);
+            $section->addText("Le présent contrat a pour objet la fourniture de prestations d’enseignement à " . $ufr->code_designation . " dans les conditions de délai, normes académiques et de qualité conformément aux clauses et conditions ci-après énoncées.", null, $justificationStyle);
 
             $section->addText("");
             $section->addText('         2-   Nature des prestations', array('bold' => true), $justificationStyle);
@@ -306,13 +318,14 @@ class ContratController extends Controller
             $textRun->addText($numberTransformer->toWords(getTotalHeureByContrat($contrat->id)) . " (" . getTotalHeureByContrat($contrat->id) . ")", array('bold' => true));
             $textRun->addText(" heures d’enseignement des cours de : ");
             $table = $section->addTable(array(
+                'borderSize' => 1,
                 'cellMargin' => 50,
                 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER,
             ));
             foreach ($cours as $key => $item) {
                 $table->addRow();
                 $table->addCell(500)->addText(($key + 1) . ".");
-                $table->addCell(2500)->addText(rechercherEcue($item->ecue_id)->nom);
+                $table->addCell(2500)->addText(rechercherEcue($item->ecue)->nom);
                 $table->addCell(1000)->addText($item->heure_theorique . "H");
                 $table->addCell()->addText(rechercherClasse($item->classe_id)->cycle->nom . " " . rechercherClasse($item->classe_id)->code);
             }
@@ -336,26 +349,26 @@ class ContratController extends Controller
             );
             $table = $section->addTable($tableStyle);
             $table->addRow();
-            $table->addCell(3000)->addText('Département', array('bold' => true));
+            $table->addCell(1500)->addText('Département', array('bold' => true));
             $table->addCell(2000)->addText('Année d\'étude', array('bold' => true));
-            $table->addCell(3000)->addText('            ECUE            ', array('bold' => true));
-            $table->addCell(2000)->addText('Nombre d\'heures', array('bold' => true));
-            $table->addCell(1500)->addText('Date de démarrage', array('bold' => true));
-            $table->addCell(1500)->addText('Date de fin', array('bold' => true));
+            $table->addCell(2500)->addText('            ECUE            ', array('bold' => true));
+            $table->addCell(1500)->addText('Nombre d\'heures', array('bold' => true));
+            $table->addCell(1750)->addText('Date de démarrage', array('bold' => true));
+            $table->addCell(1750)->addText('Date de fin', array('bold' => true));
 
             foreach ($cours as $item) {
                 $table->addRow();
-                $table->addCell(2000)->addText(rechercherClasse($item->classe_id)->filiere->departement->code);
-                $table->addCell(3000)->addText(rechercherClasse($item->classe_id)->nom . " " . rechercherClasse($item->classe_id)->niveau);
-                $table->addCell(2000)->addText(rechercherEcue($item->ecue_id)->nom);
-                $table->addCell(2000)->addText($item->heure_theorique . 'H');
-                $table->addCell(2000)->addText(formaterDate($item->date_debut));
-                $table->addCell(2000)->addText(formaterDate($item->date_fin));
+                $table->addCell(1500)->addText(rechercherClasse($item->classe_id)->filiere->departement->code);
+                $table->addCell(2000)->addText(rechercherClasse($item->classe_id)->nom . " " . rechercherClasse($item->classe_id)->niveau);
+                $table->addCell(2500)->addText(rechercherEcue($item->ecue)->nom);
+                $table->addCell(1500)->addText($item->heure_theorique . 'H');
+                $table->addCell(1750)->addText(formaterDate($item->date_debut));
+                $table->addCell(1750)->addText(formaterDate($item->date_fin));
             }
 
             $section->addText('');
             $section->addText('         4-   Temps de présence', array('bold' => true), $justificationStyle);
-            $section->addText("Dans l’exécution du présent contrat, « L’ENSEIGNANT PRESTATAIRE » " .  $enseignant->nom . " " . $enseignant->prenoms . " assurera également un volume horaire hebdomadaire de……………………de travaux dirigés et de travaux pratiques s’il y en a lieu. En outre, il surveillera les travaux de recherche des apprenants dans les conditions prévues par les textes de " . $ufr->code_designation . '.', null, $justificationStyle);
+            $section->addText("Dans l’exécution du présent contrat, « L’ENSEIGNANT PRESTATAIRE » " . $enseignant->nom . " " . $enseignant->prenom . " assurera également un volume horaire hebdomadaire de……………………de travaux dirigés et de travaux pratiques s’il y en a lieu. En outre, il surveillera les travaux de recherche des apprenants dans les conditions prévues par les textes de " . $ufr->code_designation . '.', null, $justificationStyle);
 
             $section->addText("");
             $section->addText('         5-   Termes de paiement et prélèvements', array('bold' => true), $justificationStyle);
@@ -396,14 +409,272 @@ class ContratController extends Controller
 
             $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
             $textRun->addText('L\'enseignant prestataire,', array('bold' => true));
-            $textRun->addText('                                                                                                 Le Directeur,', array('bold' => true, 'italic' => true,));
+            $textRun->addText('                                                                                                 Le Directeur,', array('bold' => true, 'italic' => true, ));
 
             $section->addText("");
             $section->addText("");
             $section->addText("");
             $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
-            $textRun->addText($enseignant->civilite . ' ' . $enseignant->nom . ' ' . $enseignant->prenoms . '                                                                              ', array('bold' => true));
-            $textRun->addText($ufr->directeur, array('bold' => true, 'underline' => 'single', 'italic' => true,));
+            $textRun->addText($enseignant->civilite . ' ' . $enseignant->nom . ' ' . $enseignant->prenom . '                                                                              ', array('bold' => true));
+            $textRun->addText($ufr->directeur, array('bold' => true, 'underline' => 'single', 'italic' => true, ));
+
+            $section->addText("");
+            $section->addText("");
+            $section->addText("");
+            $section->addText('VISA DE L\'AGENT COMPTABLE', array('bold' => true), array('alignment' => 'center'));
+
+
+            // Sauver Word dans fichier temporaire
+            $docxPath = tempnam(sys_get_temp_dir(), 'word') . '.docx';
+            $pdfPath = str_replace('.docx', '.pdf', $docxPath);
+
+            $objWriter = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
+            $objWriter->save($docxPath);
+
+            // Convertir .docx en .pdf avec LibreOffice
+            exec("libreoffice --headless --convert-to pdf --outdir " . escapeshellarg(dirname($pdfPath)) . ' ' . escapeshellarg($docxPath));
+
+            if (!file_exists($pdfPath)) {
+                return redirect()->route('contrats.index')->with('error', 'Erreur lors de la conversion en PDF.');
+            }
+
+            // Afficher le PDF dans le navigateur (nouvel onglet)
+            return response()->file($pdfPath, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="Contrat-' . $enseignant->nom . '.pdf"',
+            ])->deleteFileAfterSend(true);
+
+        } else {
+            /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
+            return redirect()->route('contrats.index')->with('success', 'Une erreur s\'est produite. Veuillez réessayer.');
+        }
+    }
+
+    public function telecharger($contrat_id)
+    {
+        $contrat = Contrat::find(decryptid($contrat_id));
+        if ($contrat) {
+            //Convert
+            $numberToWords = new NumberToWords();
+            $numberTransformer = $numberToWords->getNumberTransformer('fr');
+            $enseignant = User::find($contrat->user_id);
+            $ufr = Ufr::find($contrat->ufr_id);
+            $cours = getCoursByContrat($contrat->id);
+            $nombreJoursTotal = 19;
+
+            $paper = new Paper();
+            $paper->setSize('A4');
+
+            $phpWord = new PhpWord();
+
+            $textFontStyle = array(
+                'name' => 'Times New Roman',
+                'size' => 10,
+            );
+
+            // Titre encadré contrat
+            $phpWord->addFontStyle('TextFont', $textFontStyle);
+            $phpWord->addNumberingStyle(
+                'multilevel',
+                array(
+                    'type' => 'multilevel',
+                    'levels' => array(
+                        array('format' => 'decimal', 'text' => '%1.', 'left' => 360, 'hanging' => 360, 'tabPos' => 360),
+                        array('format' => 'upperLetter', 'text' => '%2.', 'left' => 720, 'hanging' => 360, 'tabPos' => 720),
+                    )
+                )
+            );
+
+            $justificationStyle = array(
+                'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH,
+            );
+            $section = $phpWord->addSection();
+            $table = $section->addTable(array('align' => 'center'));
+            $table->addRow();
+            $cell = $table->addCell($paper->getWidth());
+            $cell->setHeight(300000);
+
+            $textRun = $cell->addTextRun(array('alignment' => 'center'));
+            $textRun->addText('CONTRAT DE PRESTATION D’ENSEIGNEMENT', array('name' => 'Calibri', 'size' => 16, 'bold' => true));
+
+            // Appliquer les bordures à la cellule
+            $cell->getStyle()->setBorderTopSize(6); // Bordure supérieure
+            $cell->getStyle()->setBorderTopColor('000000');
+            $cell->getStyle()->setBorderBottomSize(6); // Bordure inférieure
+            $cell->getStyle()->setBorderBottomColor('000000');
+            $cell->getStyle()->setBorderLeftSize(6); // Bordure gauche
+            $cell->getStyle()->setBorderLeftColor('000000');
+            $cell->getStyle()->setBorderRightSize(6); // Bordure droite
+            $cell->getStyle()->setBorderRightColor('000000');
+
+
+            //Contenu
+            $section->addText('');
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER]);
+            $textRun->addText('N°');
+            $textRun->addText($contrat->numero ? $contrat->numero . ' ' : '………-………/', array('bold' => true));
+            $textRun->addText($ufr->universite->code . '/' . $ufr->code . '/DA/SGE/SC/SPE/SerP ', array('italic' => true));
+            $textRun->addText('du ');
+            $textRun->addText($contrat->date_contrat ? date('d/m/Y', strtotime($contrat->date_contrat)) : '………', array('bold' => true));
+
+            $section->addText('Entre : ', array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText($ufr->nom . ' (' . $ufr->code . ')' . ',' . $ufr->lieu . ', représenté(e) par ' . $ufr->appellation_directeur . ' ');
+            $textRun->addText($ufr->directeur, array('bold' => true, 'italic' => true, ));
+            $textRun->addText(' téléphone : ' . $ufr->telephone . ', adresse : ' . $ufr->adresse . ', E-mail professionnel : ' . $ufr->email . ' ci-après dénommé « ETABLISSEMENT » d’une part, ');
+
+            $section->addText('Et', array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText($enseignant->civilite . ': ');
+            $textRun->addText($enseignant->nom . ' ' . $enseignant->prenom, array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('Nationalité : ');
+            $textRun->addText($enseignant->nationalite, array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('Profession : ');
+            $textRun->addText($enseignant->profession, array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('Domicilié : ');
+            $textRun->addText($enseignant->adresse, array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('IFU : ');
+            $textRun->addText($enseignant->ifu, array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('Compte bancaire N° : ');
+            $textRun->addText($enseignant->compte, array('bold' => true));
+            $textRun->addText('         / Banque : ');
+            $textRun->addText($enseignant->banque->nom, array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('Email : ');
+            $textRun->addText($enseignant->email, array('bold' => true));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('Numéro de téléphone : ');
+            $textRun->addText($enseignant->telephone, array('bold' => true));
+            $section->addText("ci-après dénommé « L’ENSEIGNANT PRESTATAIRE » d’autre part");
+            $section->addText("qui déclare être disponible pour fournir les prestations objet du présent contrat, ci-après dénommé « PRESTATIONS D’ENSEIGNEMENT »,", null, $justificationStyle);
+
+            $section->addText("Considérant que " . $ufr->code_designation . " est disposée à faciliter à l’enseignant prestataire l’exécution de ses prestations, conformément aux clauses et conditions du présent contrat ;", null, $justificationStyle);
+
+            $section->addText("Les parties au présent contrat ont convenu de ce qui suit :", null, $justificationStyle);
+            $section->addText('');
+            $section->addText('         1- Objet du contrat', array('bold' => true), $justificationStyle);
+            $section->addText("Le présent contrat a pour objet la fourniture de prestations d’enseignement à " . $ufr->code_designation . " dans les conditions de délai, normes académiques et de qualité conformément aux clauses et conditions ci-après énoncées.", null, $justificationStyle);
+
+            $section->addText("");
+            $section->addText('         2-   Nature des prestations', array('bold' => true), $justificationStyle);
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText("L’Entité retient par la présente les prestations de l’enseignant pour l’exécution de ");
+            $textRun->addText($numberTransformer->toWords(getTotalHeureByContrat($contrat->id)) . " (" . getTotalHeureByContrat($contrat->id) . ")", array('bold' => true));
+            $textRun->addText(" heures d’enseignement des cours de : ");
+            $table = $section->addTable(array(
+                'borderSize' => 1,
+                'cellMargin' => 50,
+                'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER,
+            ));
+            foreach ($cours as $key => $item) {
+                $table->addRow();
+                $table->addCell(500)->addText(($key + 1) . ".");
+                $table->addCell(2500)->addText(rechercherEcue($item->ecue)->nom);
+                $table->addCell(1000)->addText($item->heure_theorique . "H");
+                $table->addCell()->addText(rechercherClasse($item->classe_id)->cycle->nom . " " . rechercherClasse($item->classe_id)->code);
+            }
+
+            $section->addText('Conformément aux exigences énumérées dans le cahier de charges joint au présent contrat.', array('italic' => true), $justificationStyle);
+
+            $section->addText('');
+            $section->addText('         3-   Date de démarrage et calendrier', array('bold' => true), $justificationStyle);
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('La durée de la prestation est de ');
+            $textRun->addText($nombreJoursTotal, array('bold' => true));
+            $textRun->addText(' jours ouvrables à partir de :');
+
+            $section->addText('');
+            $tableStyle = array(
+                'borderSize' => 6,
+                'borderColor' => '000000',
+                'cellMargin' => 50,
+                'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER,
+            );
+            $table = $section->addTable($tableStyle);
+            $table->addRow();
+            $table->addCell(1500)->addText('Département', array('bold' => true));
+            $table->addCell(2000)->addText('Année d\'étude', array('bold' => true));
+            $table->addCell(2500)->addText('            ECUE            ', array('bold' => true));
+            $table->addCell(1500)->addText('Nombre d\'heures', array('bold' => true));
+            $table->addCell(1750)->addText('Date de démarrage', array('bold' => true));
+            $table->addCell(1750)->addText('Date de fin', array('bold' => true));
+
+            foreach ($cours as $item) {
+                $table->addRow();
+                $table->addCell(1500)->addText(rechercherClasse($item->classe_id)->filiere->departement->code);
+                $table->addCell(2000)->addText(rechercherClasse($item->classe_id)->nom . " " . rechercherClasse($item->classe_id)->niveau);
+                $table->addCell(2500)->addText(rechercherEcue($item->ecue)->nom);
+                $table->addCell(1500)->addText($item->heure_theorique . 'H');
+                $table->addCell(1750)->addText(formaterDate($item->date_debut));
+                $table->addCell(1750)->addText(formaterDate($item->date_fin));
+            }
+
+            $section->addText('');
+            $section->addText('         4-   Temps de présence', array('bold' => true), $justificationStyle);
+            $section->addText("Dans l’exécution du présent contrat, « L’ENSEIGNANT PRESTATAIRE » " . $enseignant->nom . " " . $enseignant->prenom . " assurera également un volume horaire hebdomadaire de……………………de travaux dirigés et de travaux pratiques s’il y en a lieu. En outre, il surveillera les travaux de recherche des apprenants dans les conditions prévues par les textes de " . $ufr->code_designation . '.', null, $justificationStyle);
+
+            $section->addText("");
+            $section->addText('         5-   Termes de paiement et prélèvements', array('bold' => true), $justificationStyle);
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('Les honoraires pour les prestations d’enseignement sont de ');
+            $textRun->addText($contrat->cycle->montant, array('bold' => true));
+            $textRun->addText(" FCFA brut par heure exécutée conformément aux exigences de " . $ufr->code_designation . '.');
+
+            $section->addText("Les paiements sont effectués en Francs CFA à la fin des prestations (dépôt de sujets, corrigés types et copies corrigées) dûment constatées par une attestation de service fait, par virement bancaire après le prélèvement de l’AIB.", null, $justificationStyle);
+
+            $section->addText("");
+            $section->addText('         6-   Normes de Performance', array('bold' => true), $justificationStyle);
+            $section->addText("L’enseignant prestataire s’engage à fournir les prestations conformément aux normes professionnelles, d’éthique et déontologiques, de compétence et d’intégrité les plus exigeantes. Il est systématiquement mis fin au présent contrat en cas de défaillance du prestataire constatée et motivée par écrit de " . $ufr->code_designation . '.', null, $justificationStyle);
+
+            $section->addText("");
+            $section->addText('         7-   Droit de propriété, de devoir de réserve et de non-concurrence', array('bold' => true), $justificationStyle);
+            $section->addText("Pendant la durée d’exécution du présent contrat et les cinq années suivant son expiration, l’enseignant prestataire ne divulguera aucune information exclusive ou confidentielle concernant la prestation, le présent contrat, les affaires ou les documents de " . $ufr->code_designation . " sans avoir obtenu au préalable l’autorisation écrite de l’Unité de formation et de recherche concernée.", null, $justificationStyle);
+            $section->addText("");
+            $section->addText("Tous les rapports ou autres documents, que l’enseignant prestataire préparera pour le compte " . $ufr->code_designation . " dans le cadre du présent contrat deviendront et demeureront la propriété de " . $ufr->code_designation . '.', null, $justificationStyle);
+            $section->addText("");
+            $section->addText("Ne sont pas pris en compte les cours et autres documents préparés par l’enseignant pour l’exécution de ses prestations.", null, $justificationStyle);
+
+            $section->addText("");
+            $section->addText('         8-   Règlement des litiges', array('bold' => true), $justificationStyle);
+            $section->addText("Pour tout ce qui n’est pas prévu au présent contrat, les parties se référeront aux lois béninoises en la matière. Tout litige survenu lors de l’exécution du présent contrat sera soumis aux juridictions compétentes, s’il n’est pas réglé à l’amiable ou par tout autre mode de règlement agréé par les deux parties.", null, $justificationStyle);
+            $section->addText("");
+            $section->addText('Fait en Trois (3) copies originales à ..................,le ........................', null, array(
+                'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER,
+            ));
+
+            $section->addText("");
+            $section->addText("");
+            $section->addText('Pour ' . $ufr->code_designation, null, array(
+                'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::END,
+                'italic' => true,
+            ));
+
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText('L\'enseignant prestataire,', array('bold' => true));
+            $textRun->addText('                                                                                                 Le Directeur,', array('bold' => true, 'italic' => true, ));
+
+            $section->addText("");
+            $section->addText("");
+            $section->addText("");
+            $textRun = $section->addTextRun(['TextFont', 'alignment' => \PhpOffice\PhpWord\SimpleType\Jc::BOTH]);
+            $textRun->addText($enseignant->civilite . ' ' . $enseignant->nom . ' ' . $enseignant->prenom . '                                                                              ', array('bold' => true));
+            $textRun->addText($ufr->directeur, array('bold' => true, 'underline' => 'single', 'italic' => true, ));
 
             $section->addText("");
             $section->addText("");
@@ -417,10 +688,10 @@ class ContratController extends Controller
             $objWriter->save($tempFilePath);
 
             // Télécharger le fichier Word
-            return response()->download($tempFilePath, 'Contrat-' . $enseignant->nom . '-' . $enseignant->prenoms . '-' . getAnnee()->nom . '.docx')->deleteFileAfterSend(true);
+            return response()->download($tempFilePath, 'Contrat-' . $enseignant->nom . '-' . $enseignant->prenom . '-' . getAnnee()->nom . '.docx')->deleteFileAfterSend(true);
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
-            return redirect()->route('contrats.index')->with('success','Une erreur s\'est produite. Veuillez réessayer.');
+            return redirect()->route('contrats.index')->with('success', 'Une erreur s\'est produite. Veuillez réessayer.');
         }
     }
 

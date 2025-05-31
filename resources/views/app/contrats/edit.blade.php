@@ -7,22 +7,37 @@ Modification d'un contrat
 <link href="{{ URL::asset('build/css/select2.min.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+@component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Gestion des contrats' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Contrats' }}
+    @endslot
+    @slot('route')
+    {{ route('contrats.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+    
 <form action="{{ route('contrats.update',['contrat_id' => $contrat->id]) }}" method="post">
     @csrf
     <div class="border card rounded-0">
         <div class="card-header" style="background-color: #e8effb !important;">
-            <h2 class="card-title" style="color: #6691e7 !important;">{{ $contrat->enseignant->nom }} {{ $contrat->enseignant->prenoms }} - {{ $contrat->cycle->nom }}</h2>
+            <h2 class="card-title" style="color: #6691e7 !important;">{{ $contrat->user->nom }} {{ $contrat->user->prenom }} - {{ $contrat->cycle->nom }}</h2>
         </div>
         <div class="card-body">
             <div class="live-preview">
                 <div class="py-2 row">
                         <div class="col-md-6" >
                             <label for="" class="form-label">Numéro du contrat</label>
-                            <input type="texte" class="form-control" name="numero" value="{{ $contrat->numero }}">
+                            <input style="height: 40px; font-size: small;" type="texte" class="form-control" name="numero" value="{{ $contrat->numero }}">
                         </div>
                         <div class="col-md-6" >
                             <label for="" class="form-label">Date du contrat</label>
-                            <input type="text" value="{{ $contrat->date_contrat }}" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                            <input style="height: 40px; font-size: small;" type="text" value="{{ \Carbon\Carbon::parse($contrat->date_contrat)->format('d/m/Y') }}" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
                         </div>
                 </div>
                 <div class="py-2 row">
@@ -51,11 +66,11 @@ Modification d'un contrat
                                         </thead>
 
                                         <tbody>
-                                            @foreach ( getCoursByEnseignantByCycleByUfr($contrat->enseignant->id,$contrat->cycle_id,$contrat->ufr_id) as $cours)
+                                            @foreach ( getCoursByEnseignantByCycleByUfr($contrat->user->id,$contrat->cycle_id,$contrat->ufr_id) as $cours)
                                                 <tr>
                                                     <th scope="row">
                                                         <div class="form-check">
-                                                            <input class="form-check-input fs-15" type="checkbox"  {{ $cours->contrat_id ? 'checked disabled' : '' }} value="{{ $cours->cours_id }}_{{ $cours->ecue_id }}" name="ecues[]">
+                                                            <input class="form-check-input fs-15" type="checkbox"  {{ $cours->contrat_id ? 'checked disabled' : '' }} value="{{ $cours->cours_id }}_{{ $cours->ecue }}" name="ecues[]">
                                                         </div>
                                                     </th>
                                                     <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}</td>
@@ -63,7 +78,7 @@ Modification d'un contrat
                                                     <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
                                                     <td>{{ rechercherClasse($cours->classe_id)->cycle->nom }}</td>
                                                     <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
-                                                    <td> {{ rechercherEcue($cours->ecue_id)->nom }}</td>
+                                                    <td> {{ rechercherEcue($cours->ecue)->nom }}</td>
                                                     <td>{{ $cours->heure_theorique }}</td>
                                                     <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : ''}}</td>
                                                     <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) :''}}</td>

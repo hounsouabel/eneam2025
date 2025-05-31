@@ -91,7 +91,8 @@
     <section class="contenu">
         <h2 style="font-size: 18px; text-align: center; text-decoration: underline;">Programmation des examens de
             session normale de {{$cycle}}</h2>
-        <p style="font-size: 16px; text-align: center;">Année académique: <?php echo date('Y') - 1 . '-' . date('Y'); ?></p>
+        <p style="font-size: 16px; text-align: center;">Année académique: <?php echo date('Y') - 1 . '-' . date('Y'); ?>
+        </p>
         <table>
             <thead>
                 <tr>
@@ -104,34 +105,41 @@
             </thead>
             <tbody>
                 @php
-                    $dateCompo = null;
-                    $hasRenderedDate = false;
+                    // Grouper uniquement par le jour, sans les heures
+                    $grouped = $programmations->groupBy(function ($item) {
+                        return \Carbon\Carbon::parse($item->date_composition)->format('Y-m-d');
+                    });
                 @endphp
-                
-                @foreach ($programmations as $programmation)
-                    <tr>
-                        <td>{{ $programmation->classe->nom ?? '' }}</td>
-                        <td>{{ $programmation->_ecue->nom ?? '' }}</td>
-                        <td>
-                            {{ $programmation->enseignantRelation->nom ?? '' }}
-                            {{ $programmation->enseignantRelation->prenom ?? '' }}
-                        </td>
-        
-                        @if (!$hasRenderedDate)
-                            @php
-                                $currentDate = \Carbon\Carbon::parse($programmation->date_composition)->format('Y-m-d');
-                                $rowspan = collect($programmations)->where('date_composition', $programmation->date_composition)->count();
-                                $hasRenderedDate = true;
-                            @endphp
-                            <td rowspan="{{ $rowspan }}">
-                                {{ \Carbon\Carbon::parse($programmation->date_composition)->format('d/m/Y') }}
+
+                @foreach ($grouped as $date => $items)
+                    @php
+                        $rowspan = $items->count();
+                        $formattedDate = \Carbon\Carbon::parse($date)->format('d/m/Y');
+                        $first = true;
+                    @endphp
+
+                    @foreach ($items as $programmation)
+                        <tr>
+                            <td>{{ $programmation->classe->nom ?? '' }}</td>
+                            <td>{{ $programmation->_ecue->nom ?? '' }}</td>
+                            <td>
+                                {{ $programmation->enseignantRelation->nom ?? '' }}
+                                {{ $programmation->enseignantRelation->prenom ?? '' }}
                             </td>
-                            <td rowspan="{{ $rowspan }}">
-                                {{ \Carbon\Carbon::parse($programmation->date_composition)->format('H:i') }}
-                            </td>
-                        @endif
-                    </tr>
+
+                            @if ($first)
+                                <td rowspan="{{ $rowspan }}">{{ $formattedDate }}</td>
+                                @php $first = false; @endphp
+                            @else
+                                {{-- insère une cellule vide pour garder l’alignement des colonnes --}}
+                                {{-- on ne met rien ici car la cellule date est déjà fusionnée --}}
+                            @endif
+
+                            <td>{{ \Carbon\Carbon::parse($programmation->date_composition)->format('H:i') }}</td>
+                        </tr>
+                    @endforeach
                 @endforeach
+
             </tbody>
         </table>
         <p class="signature">Fait à Cotonou, le <?php echo date('d/m/Y'); ?></p>

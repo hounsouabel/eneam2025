@@ -130,12 +130,11 @@
                 <a href="#"
                    class="nav-link menu-link {{ (request()->is('*commercial*') || request()->is('*livraison*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-cart-outline"></i>
-                    <span data-key="t-dashboards">Service commercial</span>
+                    <span data-key="t-dashboards">Service inscription</span>
                 </a>
                 <ul class="dropdownhorizontal">
-                    <li><a href="">Gestion des Proformas</a></li>
-                    <li><a href="">Gestion des Commandes</a></li>
-                    <li><a href="">Gestions des Livraisons</a></li>
+                    <li><a href="{{ route('etudiants.index') }}">Gestion des étudiants</a></li>
+                    <li><a href="{{ route('etudiants.import') }}">Importer les étudiants</a></li>
                 </ul>
             </li>
             <li>
@@ -258,6 +257,48 @@
                         <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse" role="button"
                            aria-expanded="false" aria-controls="sidebarReclamation">
                             <i class="mdi mdi-comment-alert-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                        <a class="nav-link menu-link" href="#sidebarGestionContrats" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarGestionContrats">
+                            <i class="mdi mdi-clipboard-text-outline"></i> <span data-key="t-advance-ui">Gestion des contrats</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionContrats">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('cours_.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Table de spécification</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('cours_.transmettre') }}" class="nav-link"
+                                       data-key="t-nestable-list">Transféré les TS</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('programmation.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Programmations</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('programmation.evaluations') }}" class="nav-link"
+                                       data-key="t-nestable-list">Evaluations</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('contrats.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Contrats</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('contrats.show') }}" class="nav-link"
+                                       data-key="t-nestable-list">Imprimer des contrats</a>
+                                </li>
+                                {{-- <li class="nav-item">
+                                    <a href="{{ route('cahiers.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Cahiers</a>
+                                </li> --}}
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarGestionReclamations">
+                            <i class="mdi mdi-layers-triple-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
                         </a>
                         <div class="collapse menu-dropdown" id="sidebarReclamation">
                             <ul class="nav nav-sm flex-column">
@@ -478,6 +519,8 @@
 
 </script>
 
+<!-- Scripts spécifiques à chaque page -->
+@yield('scripts')
 
 </body>
 

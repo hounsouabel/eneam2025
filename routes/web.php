@@ -11,6 +11,7 @@ use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\QuittanceController;
+use App\Http\Controllers\WEB\GestionContrats\EnseignantController;
 use App\Http\Controllers\WEB\RoleController;
 use App\Http\Controllers\WEB\GestionContrats\ContratController;
 use App\Http\Controllers\WEB\GestionContrats\ProgrammationController;
@@ -60,8 +61,8 @@ Route::prefix('admin')->group(function () {
     Route::resource('cahiers', CahierController::class);
 
     Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index');
-    Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show');
-    Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit');
+    Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
+    Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit')->where('classe', '.*');
     Route::get('/cours_/create', [Cours_Controller::class, 'create'])->name('cours_.create');
     Route::post('/cours_/store', [Cours_Controller::class, 'store'])->name('cours_.store');
     Route::post('/cours_/copier', [Cours_Controller::class, 'copier'])->name('cours_.copier');
@@ -69,9 +70,9 @@ Route::prefix('admin')->group(function () {
     Route::get('/cours_/post_transmettre', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre');
 
     Route::get('/programmation', [ProgrammationController::class, 'index'])->name('programmation.index');
-    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show');
-    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit');
-    Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer');
+    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show')->where('classe', '.*');
+    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit')->where('classe', '.*');
+    Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer')->where('cours', '.*');
     Route::post('/programmation/update', [ProgrammationController::class, 'update'])->name('programmation.update');
     Route::get('/programmation/evaluations', [ProgrammationController::class, 'evaluations'])->name('programmation.evaluations');
     Route::post('/programmation/evaluations', [ProgrammationController::class, 'post_evaluations'])->name('programmation.post-evaluations');
@@ -86,6 +87,12 @@ Route::prefix('admin')->group(function () {
     Route::get('/contrats/destroy/{contrat_id}', [ContratController::class, 'destroy'])->name('contrats.destroy')->where('contrat_id', '.*');
     Route::get('/contrats/imprimer/{contrat_id}', [ContratController::class, 'imprimer'])->name('contrats.imprimer')->where('contrat_id', '.*');
     Route::get('/contrats/telecharger/{contrat_id}', [ContratController::class, 'telecharger'])->name('contrats.telecharger')->where('contrat_id', '.*');
+
+    Route::resources([
+        "enseignants" => EnseignantController::class,
+    ]);
+    Route::get('search-enseignant-by-npi', [EnseignantController::class, 'searchByNpi'])->name('enseignants.search');
+    Route::post('find-enseignant-by-npi', [EnseignantController::class, 'findByNpi'])->name('find-by-npi');
 
     Route::resources([
         'annees' => AnneeController::class,
@@ -119,6 +126,7 @@ Route::prefix('admin')->group(function () {
         'presences' => PresenceController::class,
 
     ]);
+    Route::resource('sessions', SessionQrCodeController::class);
     Route::resources([
         'cours' => CoursController::class,
     ]);
@@ -136,45 +144,14 @@ Route::prefix('admin')->group(function () {
     Route::get('qr-code/telecharger/{filename}', [QrCodeController::class, 'telecharger'])->name('qrCode.telecharger');
     Route::get('qr-code/export-presences', [QrCodeController::class, 'exportPresencesCSV'])->name('qrCode.exportPresencesCSV');
     // Routes pour les sessions QR Code
-    Route::get('sessions', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'index'])->name('sessions.index');
-    Route::get('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'show'])->name('sessions.show');
-    Route::get('sessions/{sessionId}/export', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'exportSession'])->name('sessions.export');
-    Route::delete('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'destroy'])->name('sessions.destroy');
 
-    // Route pour l'export CSV des présences (à partir de la vue index)
-    Route::get('presences/exportCSV', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
-    // Routes n'utilisant pas ressource
-    Route::prefix('corbeille')->name('corbeille.')->group(function () {
-        Route::get('{modelName}', [CorbeilleController::class, 'index'])->name('index');
-        Route::get('{modelName}/restore/{id}', [CorbeilleController::class, 'restore'])->name('restore');
-        Route::get('{modelName}/destroy/{id}', [CorbeilleController::class, 'destroy'])->name('destroy');
-    });
+    // Routes pour la gestion des délibérations
+    Route::resource('deliberations', DeliberationController::class);
+    Route::put('deliberations/{deliberation}/publish', [DeliberationController::class, 'publish'])->name('deliberations.publish');
+    Route::get('deliberations/{deliberation}/download', [DeliberationController::class, 'download'])->name('deliberations.download');
 
-    //Routes pour la gestion des délibérations
-    Route::prefix('deliberations')->name('deliberations.')->group(function () {
-        Route::get('/', [DeliberationController::class, 'index'])->name('index');
-        Route::get('/create', [DeliberationController::class, 'create'])->name('create');
-        Route::post('/', [DeliberationController::class, 'store'])->name('store');
-        Route::get('/{deliberation}', [DeliberationController::class, 'show'])->name('show');
-        Route::get('/{deliberation}/edit', [DeliberationController::class, 'edit'])->name('edit');
-        Route::put('/{deliberation}', [DeliberationController::class, 'update'])->name('update');
-        Route::delete('/{deliberation}', [DeliberationController::class, 'destroy'])->name('destroy');
-        Route::get('/{deliberation}/download', [DeliberationController::class, 'downloadDocument'])->name('download');
-        Route::put('/{deliberation}/publish', [DeliberationController::class, 'publish'])->name('publish');
-    });
-
-    // Routes pour la gestion des réclamations
-    Route::resources(['formulaires' => FormulaireController::class,]);
-    Route::get('formulaires/{formulaire}/download', [FormulaireController::class, 'download'])->name('formulaires.download');
-    Route::resource('quittances', QuittanceController::class);
-    Route::get('quittances/file/{file}', function ($file) {
-        $path = storage_path('app/public/' . $file);
-        if (!file_exists($path)) {
-            abort(404);
-        }
-        return response()->file($path);
-    })->name('quittances.file')->middleware('signed');
-    Route::get('quittances/view/{id}', [QuittanceController::class, 'view'])->name('quittances.view');
 });
 
-
+Route::get('/login', function () {
+    return view('welcome');
+})->name('login');
