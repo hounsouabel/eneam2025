@@ -37,7 +37,7 @@
                     <div class="row">
                         <div class="mb-3 col-lg-12">
                             <label for="nom" class="form-label">Classe <span class="text-danger">*</span> </label>
-                            <select class="form-control form-select" name="matricupe" required>
+                            <select class="form-control form-select" name="classe_id" required>
                                 <option value="">Sélectionnez une classe</option>
                                 @foreach ($classes as $classe)
                                     <option value="{{ $classe->id }}">{{ $classe->nom }}</option>
@@ -52,7 +52,7 @@
 
                         <div class="mb-3 col-lg-3">
                             <label for="code" class="form-label">Colonne du matricule <span class="text-danger">*</span> </label>
-                            <select class="form-control form-select" name="matricupe" required>
+                            <select class="form-control form-select" name="matricule" required>
                                 <option value="">Sélectionnez le numéro d'une colonne</option>
                                 @include('app.etudiants.lettre', ['default' => 'A'])
                             </select>

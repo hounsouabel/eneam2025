@@ -6,6 +6,12 @@ use App\Models\Classe;
 use App\Models\Departement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Exceptions\InvalidExcelDataException;
+use App\Models\Etudiant;
+use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use Exception;
 
 class EtudiantsController extends Controller
 {
@@ -126,6 +132,72 @@ class EtudiantsController extends Controller
 
     public function postImport(Request $request)
     {
-        return view('app.etudiants.import');
+        set_time_limit(0);
+        ini_set('memory_limit', '-1');
+
+        $request->validate([
+            'fichier' => 'required|fichier|mimes:xlsx,xls',
+        ]);
+
+        $file = $request->file('fichier');
+        $reader = new Xlsx();
+        $reader->setReadDataOnly(true);
+        $spreadsheet = $reader->load($file->getRealPath());
+        $worksheet = $spreadsheet->getSheet(0);
+        $highestRow = $worksheet->getHighestRow();
+
+        $cmatricule=$request->get('matricule');
+        $cnom=$request->get('nom');
+        $cprenom=$request->get('prenom');
+        $cemail=$request->get('email');
+        $cdate_naissance=$request->get('date_naissance');
+        $clieu_naissance=$request->get('lieu_naissance');
+        $csexe=$request->get('sexe');
+        $ctelephone=$request->get('telephone');
+        $cnationalite=$request->get('nationalite');
+        $cannee_etude=$request->get('annee_etude');
+        $cdate_validation=$request->get('date_validation');
+
+        DB::beginTransaction();
+        try {
+            for ($row = 2; $row <= $highestRow; $row++) {
+                $matricule = $worksheet->getCell($cmatricule . $row)->getCalculatedValue();
+                if ($matricule === null || $matricule === '') {
+                    continue;
+                }
+                $nom = $worksheet->getCell($cnom . $row)->getCalculatedValue();
+                $prenom = $worksheet->getCell($cprenom . $row)->getCalculatedValue();
+                $email = $worksheet->getCell($cemail . $row)->getCalculatedValue();
+                $date_naissance = $worksheet->getCell($cdate_naissance . $row)->getCalculatedValue();
+                $lieu_naissance = $worksheet->getCell($clieu_naissance . $row)->getCalculatedValue();
+                $sexe = $worksheet->getCell($csexe . $row)->getCalculatedValue();
+                $telephone = $worksheet->getCell($ctelephone . $row)->getCalculatedValue();
+                $nationalite = $worksheet->getCell($cnationalite . $row)->getCalculatedValue();
+                $annee_etude = $worksheet->getCell($cannee_etude . $row)->getCalculatedValue();
+                $date_validation = $worksheet->getCell($cdate_validation . $row)->getCalculatedValue();
+
+                Etudiant::updateOrCreate(
+        ['matricule' => $matricule],
+            [
+                        'nom' => $nom,
+                        'prenom' => $prenom,
+                        'email' => $email,
+                        'date_naissance' => $date_naissance,
+                        'lieu_naissance' => $lieu_naissance,
+                        'sexe' => $sexe,
+                        'telephone' => $telephone,
+                        'nationalite' => $nationalite,
+                        'annee_etude' => $annee_etude,
+                        'date_validation' => $date_validation,
+                        'classe_id' =>$request->classe_id
+                    ] 
+                );
+            }
+            DB::commit();
+            return redirect()->back()->with('success', 'Liste d\'étudiants importée avec succès');
+        }catch (Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Une erreur inattendue s\'est produite : '.$e->getMessage());
+        }
     }
 }
