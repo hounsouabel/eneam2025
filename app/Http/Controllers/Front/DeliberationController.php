@@ -43,7 +43,7 @@ class DeliberationController extends Controller
             'code_attendu' => $code_attendu,
             'matricule' => $request->matricule,
         ]);
-        return view('frontend.deliberations.code');
+        return view('frontend.deliberations.code', compact('etudiant'));
         }else{
             redirect()->route('deliberation.index')->with('error', 'Veuillez vérifier votre numéro matricule');
         }

@@ -47,7 +47,7 @@
             <!-- Champ code -->
             <div class="w-full">
                 <label for="code" class="block font-bold text-bleu mb-2">
-                    Code reçu par mail ({{ masquerEmail('comlan@gmail.com') }})
+                    Code reçu par mail ({{ masquerEmail($etudiant->email) }})
                 </label>
                 <input type="text" id="code" name="code" required
                     class="block w-full px-3 py-3 text-lg bg-transparent border border-blue-500 rounded-sm focus:outline-none focus:ring-0 focus:border-blue-500"
