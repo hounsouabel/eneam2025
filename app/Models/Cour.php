@@ -42,6 +42,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property User|null $enseignant
  * @property Ue $ue
  * @property Collection|Evaluation[] $evaluations
+ * @property Collection|Soumission[] $soumissions
  * @property Collection|Presence[] $presences
  *
  * @package App\Models
@@ -108,6 +109,11 @@ class Cour extends Model
 	public function evaluations()
 	{
 		return $this->hasMany(Evaluation::class);
+	}
+
+	public function soumissions()
+	{
+		return $this->hasMany(Soumission::class);
 	}
 
 	public function presences()

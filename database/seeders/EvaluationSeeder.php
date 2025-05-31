@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Choice;
 use App\Models\Defaut;
 use App\Models\Evaluation;
 use App\Models\Question;
@@ -28,6 +29,14 @@ class EvaluationSeeder extends Seeder
                 'valeur' => 'Très satisfaisant',
             ],
         ];
+        $choiceIds = [];
+
+        foreach ($choices as $index => $choice) {
+            $choice = Choice::create([
+                'valeur' => $choice['valeur'],
+            ]);
+            $choiceIds[] = $choice->id;
+        }
 
         $questions = [
             [
@@ -185,16 +194,13 @@ class EvaluationSeeder extends Seeder
             ]);
 
             if ($question['type_id'] === 2) {
-                foreach ($choices as $index => $choice) {
-                    $createdQuestion->choices()->create([
-                        'valeur' => $choice['valeur'],
-                        'position' => $index,
-                    ]);
+                foreach ($choiceIds as $choiceId) {
+                    $createdQuestion->addChoice($choiceId);
                 }
             }
 
             Defaut::create([
-                'question_id' => $createdQuestion->id ,
+                'question_id' => $createdQuestion->id,
             ]);
 
         }
@@ -210,14 +216,6 @@ class EvaluationSeeder extends Seeder
                 'type_id' => $type_id,
             ]);
 
-            if ($type_id === 2) {
-                for ($j = 1; $j < 4; $j++) {
-                    $question->choices()->create([
-                        'valeur' => "Choix {$j} de la question ".($i + 1),
-                        'position' => $j,
-                    ]);
-                }
-            }
 
             $questionIds[] = $question->id;
         }

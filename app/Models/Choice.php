@@ -14,7 +14,6 @@ use Illuminate\Database\Eloquent\Model;
  * Class Choice
  * 
  * @property int $id
- * @property int $question_id
  * @property string $valeur
  * @property int $position
  * @property Carbon|null $created_at
@@ -30,19 +29,20 @@ class Choice extends Model
 	protected $table = 'choices';
 
 	protected $casts = [
-		'question_id' => 'int',
 		'position' => 'int'
 	];
 
 	protected $fillable = [
-		'question_id',
 		'valeur',
 		'position'
 	];
 
-	public function question()
+	public function questions()
 	{
-		return $this->belongsTo(Question::class);
+		// return $this->belongsTo(Question::class);
+		return $this->belongsToMany(Question::class)
+			->withPivot('id', 'position')
+			->withTimestamps();
 	}
 
 	public function reponses()
