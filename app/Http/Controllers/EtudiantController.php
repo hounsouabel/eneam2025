@@ -51,7 +51,7 @@ class EtudiantController extends Controller
 
         DB::beginTransaction();
         try {
-           // Excel::import(new EtudiantsImport($classe_id), $file);  
+           // Excel::import(new EtudiantsImport($classe_id), $file);  (utilser le proceesus d'importation)
             DB::commit();
             Log::info("Importation des étudiants terminée avec succès pour la classe ID: {$classe_id}.");
             return redirect()->route('admin.etudiants.index')->with('success', 'Liste des étudiants importée avec succès.');
@@ -75,7 +75,8 @@ class EtudiantController extends Controller
 
     /**
      * Show the form for editing the specified resource.
-     */    public function edit(string $id)
+     */   
+     public function edit(string $id)
     {
         $etudiant = Etudiant::findOrFail($id);
         $classes = Classe::orderBy('nom')->get();
