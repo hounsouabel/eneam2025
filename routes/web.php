@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DefautController;
+use App\Http\Controllers\EtudiantsController;
 use App\Http\Controllers\WEB\GestionContrats\CahierController;
 use App\Http\Controllers\WEB\GestionContrats\Cours_Controller;
 use App\Http\Controllers\WEB\AnneeController;
@@ -100,6 +101,13 @@ Route::prefix('admin')->group(function () {
         'departements' => DepartementController::class,
     ]);
 
+    Route::get('etudiants/import', [EtudiantsController::class, 'import'])->name('etudiants.import');
+    Route::post('etudiants/import', [EtudiantsController::class, 'postImport'])->name('etudiants.import.post');
+
+    Route::resources([
+        'etudiants' => EtudiantsController::class,
+    ]);
+    
     Route::resources([
         'salles' => SalleController::class,
     ]);

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Classe;
 use App\Models\Departement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-class DepartementController extends Controller
+class EtudiantsController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -115,5 +116,16 @@ class DepartementController extends Controller
         $departement->delete(); // Soft delete
 
         return redirect()->route('etudiants.index')->with('success', 'Département supprimé avec succès.');
+    }
+
+    public function import()
+    {
+        $classes = Classe::all();
+        return view('app.etudiants.import', compact('classes'));
+    }
+
+    public function postImport(Request $request)
+    {
+        return view('app.etudiants.import');
     }
 }

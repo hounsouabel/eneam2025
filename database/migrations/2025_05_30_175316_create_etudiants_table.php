@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('date_naissance')->nullable();
             $table->string('lieu_naissance')->nullable();
             $table->string('sexe')->nullable();
-            $table->string('nationnalite')->nullable();
+            $table->string('nationalite')->nullable();
             $table->string('telephone')->nullable();
             $table->string('annee_etude')->nullable();
             $table->string('date_validation')->nullable();
