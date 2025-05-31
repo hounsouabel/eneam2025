@@ -54,6 +54,24 @@ class DeliberationController extends Controller
     {
         $session = $request->session();
         $code = $request->code;
+        if($session->get('code') || $code==$session->get('code_attendu')){
+            session([
+                'code' => true,
+            ]);
+            $matricule= $session->get('matricule');
+            
+            // La suite ici
+
+            return view('frontend.deliberations.resultats');
+        }else{
+            redirect()->route('deliberation.index')->with('error', 'Code erroné');
+        }
+    }
+
+    public function old(Request $request)
+    {
+        $session = $request->session();
+        $code = $request->code;
         if($code==$session->get('code_attendu')){
             session([
                 'code' => true,

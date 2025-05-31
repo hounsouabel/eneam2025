@@ -5,13 +5,10 @@ use App\Http\Controllers\EtudiantsController;
 use App\Http\Controllers\WEB\GestionContrats\CahierController;
 use App\Http\Controllers\WEB\GestionContrats\Cours_Controller;
 use App\Http\Controllers\WEB\AnneeController;
-use App\Http\Controllers\WEB\CorbeilleController;
 use App\Http\Controllers\WEB\CoursController;
 use App\Http\Controllers\WEB\CycleController;
 use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
-use App\Http\Controllers\GestionReclamations\FormulaireController;
-use App\Http\Controllers\GestionReclamations\QuittanceController;
 use App\Http\Controllers\WEB\GestionContrats\EnseignantController;
 use App\Http\Controllers\WEB\RoleController;
 use App\Http\Controllers\WEB\GestionContrats\ContratController;
@@ -28,6 +25,7 @@ use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
+use App\Http\Controllers\EtudiantController;
 
 require __DIR__ . '/front.php';
 
@@ -155,6 +153,11 @@ Route::prefix('admin')->group(function () {
     Route::resource('deliberations', DeliberationController::class);
     Route::put('deliberations/{deliberation}/publish', [DeliberationController::class, 'publish'])->name('deliberations.publish');
     Route::get('deliberations/{deliberation}/download', [DeliberationController::class, 'download'])->name('deliberations.download');
+
+    // Routes pour la gestion des étudiants
+    Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('etudiants.import');
+    Route::resource('etudiants', EtudiantController::class);
+
 
 });
 

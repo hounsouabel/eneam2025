@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('etudiants', function (Blueprint $table) {
+       Schema::create('etudiants', function (Blueprint $table) {
             $table->bigIncrements('id');
 
             $table->string('matricule')->nullable();
