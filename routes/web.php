@@ -27,6 +27,7 @@ use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
+use App\Http\Controllers\EtudiantController;
 
 require __DIR__ . '/front.php';
 
@@ -147,6 +148,17 @@ Route::prefix('admin')->group(function () {
     Route::resource('deliberations', DeliberationController::class);
     Route::put('deliberations/{deliberation}/publish', [DeliberationController::class, 'publish'])->name('deliberations.publish');
     Route::get('deliberations/{deliberation}/download', [DeliberationController::class, 'download'])->name('deliberations.download');
+
+    // Routes pour la gestion des étudiants
+    Route::resource('etudiants', EtudiantController::class)->names([
+        'index' => 'admin.etudiants.index',
+        'create' => 'admin.etudiants.create',
+        'store' => 'admin.etudiants.store',
+        'show' => 'admin.etudiants.show',
+        'edit' => 'admin.etudiants.edit',
+        'update' => 'admin.etudiants.update',
+        'destroy' => 'admin.etudiants.destroy',
+    ]);
 
 });
 

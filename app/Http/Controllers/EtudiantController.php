@@ -2,23 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Departement;
+use App\Models\Etudiant;
+use App\Models\Classe;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\EtudiantsImport;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
-class DepartementController extends Controller
+class EtudiantController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $etudiants = Departement::all();
-        //dd($etudiants);
-        $titlepage = "Gestion des départements";
-        $title = "Départements";
-
-        return view('app.etudiants.index', compact('etudiants', 'titlepage', 'title'));
+        $etudiants = Etudiant::with('classe')->orderBy('nom')->orderBy('prenoms')->paginate(15);
+        $titlepage = "Gestion des étudiants";
+        $title = "Étudiants";
+        return view('admin.etudiants.index', compact('etudiants', 'titlepage', 'title'));
     }
 
     /**
@@ -26,10 +30,10 @@ class DepartementController extends Controller
      */
     public function create()
     {
-        $titlepage = "Créer un département";
-        $title = "Départements";
-
-        return view('app.etudiants.create', compact('titlepage', 'title'));
+        $classes = Classe::orderBy('nom')->get();
+        $titlepage = "Importer des étudiants";
+        $title = "Étudiants";
+        return view('admin.etudiants.create', compact('classes', 'titlepage', 'title'));
     }
 
     /**
@@ -37,22 +41,25 @@ class DepartementController extends Controller
      */
     public function store(Request $request)
     {
-        // Validation des données
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:255', 'unique:etudiants,code'],
-            'nom'  => ['required', 'string', 'max:255'],
+        $request->validate([
+            'fichier_etudiants' => 'required|file|mimes:xlsx,xls',
+            'classe_id' => 'required|exists:classes,id'
         ]);
 
-        // Création du département
-        Departement::create([
-            'code' => $validated['code'],
-            'nom' => $validated['nom'],
-            'ufr_id' => 1, // UFR par défaut
-            'slug' => Str::slug($validated['nom']), // Création automatique du slug
-            //'created_by' => auth()->id(), // Si authentification disponible
-        ]);
+        $file = $request->file('fichier_etudiants');
+        $classe_id = $request->input('classe_id');
 
-        return redirect()->route('etudiants.index')->with('success', 'Département créé avec succès.');
+        DB::beginTransaction();
+        try {
+           // Excel::import(new EtudiantsImport($classe_id), $file);  
+            DB::commit();
+            Log::info("Importation des étudiants terminée avec succès pour la classe ID: {$classe_id}.");
+            return redirect()->route('admin.etudiants.index')->with('success', 'Liste des étudiants importée avec succès.');
+        } catch (Throwable $e) {
+            DB::rollBack();
+            Log::error("Erreur lors de l'importation des étudiants: " . $e->getMessage() . " Stack: " . $e->getTraceAsString());
+            return redirect()->back()->with('error', 'Une erreur est survenue lors de l\'importation : ' . $e->getMessage())->withInput();
+        }
     }
 
     /**
@@ -60,22 +67,21 @@ class DepartementController extends Controller
      */
     public function show(string $id)
     {
-        // Non utilisé pour l'instant
-        abort(404);
+        $etudiant = Etudiant::with('classe')->findOrFail($id);
+        $titlepage = "Détails de l'étudiant";
+        $title = "Étudiants";
+        return view('admin.etudiants.show', compact('etudiant', 'titlepage', 'title'));
     }
 
     /**
      * Show the form for editing the specified resource.
-     */
-    public function edit($id)
+     */    public function edit(string $id)
     {
-        $id = $id ? decryptid($id) : $id;
-        if (!$id) return redirect()->route('etudiants.index');
-        $departement = Departement::findOrFail($id);
-        $titlepage = "Modifier le département";
-        $title = "Départements";
-
-        return view('app.etudiants.edit', compact('departement', 'titlepage', 'title'));
+        $etudiant = Etudiant::findOrFail($id);
+        $classes = Classe::orderBy('nom')->get();
+        $titlepage = "Modifier l'étudiant";
+        $title = "Étudiants";
+        return view('admin.etudiants.edit', compact('etudiant', 'classes', 'titlepage', 'title'));
     }
 
     /**
@@ -83,23 +89,23 @@ class DepartementController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $departement = Departement::findOrFail($id);
-
-        // Validation des données
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:255', 'unique:etudiants,code,' . $departement->id],
-            'nom'  => ['required', 'string', 'max:255'],
+        $etudiant = Etudiant::findOrFail($id);        $validated = $request->validate([
+            'nom' => ['required', 'string', 'max:255'],
+            'prenoms' => ['required', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:etudiants,email,' . $etudiant->id],
+            'date_naissance' => ['nullable', 'date'],
+            'lieu_naissance' => ['nullable', 'string', 'max:255'],
+            'sexe' => ['nullable', 'string', 'max:10'],
+            'nationalite' => ['nullable', 'string', 'max:255'],
+            'telephone' => ['nullable', 'string', 'max:20'],
+            'annee_etude' => ['nullable', 'string', 'max:50'],
+            'date_validation' => ['nullable', 'date'],
+            'classe_id' => ['required', 'exists:classes,id'],
         ]);
 
-        // Mise à jour du département
-        $departement->update([
-            'code' => $validated['code'],
-            'nom' => $validated['nom'],
-            'slug' => Str::slug($validated['nom']),
-            //'updated_by' => auth()->id(), // Si authentification disponible
-        ]);
+        $etudiant->update($validated);
 
-        return redirect()->route('etudiants.index')->with('success', 'Département mis à jour avec succès.');
+        return redirect()->route('admin.etudiants.index')->with('success', 'Étudiant mis à jour avec succès.');
     }
 
     /**
@@ -107,13 +113,9 @@ class DepartementController extends Controller
      */
     public function destroy(string $id)
     {
-        $departement = Departement::findOrFail($id);
+        $etudiant = Etudiant::findOrFail($id);
+        $etudiant->delete(); // Utilise le Soft Delete si actif
 
-        //$departement->deleted_by = auth()->id(); // Si besoin de suivre qui a supprimé
-        $departement->save();
-
-        $departement->delete(); // Soft delete
-
-        return redirect()->route('etudiants.index')->with('success', 'Département supprimé avec succès.');
+        return redirect()->route('admin.etudiants.index')->with('success', 'Étudiant supprimé avec succès.');
     }
 }
