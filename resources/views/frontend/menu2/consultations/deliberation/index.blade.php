@@ -152,6 +152,45 @@
 @endsection
 
 @section('content')
+@php
+    // Simuler un étudiant si non défini
+    if (empty($etudiant)) {
+        $etudiant = [
+            'nom' => 'CHANHOUN Marcella',
+            'matricule' => '21A456FG',
+            'filiere' => 'Informatique de Gestion',
+            'niveau' => 'L3',
+            'semestre' => 'S6',
+            'annee_academique' => '2024-2025',
+            'decision' => 'Admis',
+            'moyenne_generale' => 14.25
+        ];
+    }
+    // Simuler des UEs si non définis
+    if (empty($ues)) {
+        $ues = [
+            [
+                'nom' => 'Programmation Avancée',
+                'credits' => 6,
+                'moyenne' => 15.5,
+                'ecues' => [
+                    ['nom' => 'POO', 'note' => 16],
+                    ['nom' => 'Structures de données', 'note' => 15]
+                ]
+            ],
+            [
+                'nom' => 'Bases de Données',
+                'credits' => 4,
+                'moyenne' => 13,
+                'ecues' => [
+                    ['nom' => 'SQL', 'note' => 13],
+                    ['nom' => 'NoSQL', 'note' => 13]
+                ]
+            ]
+        ];
+    }
+@endphp
+
 <div>
     <div class="px-5 md:px-10 lg:px-20 mb-10 md:text-lg font-normal leading-8 text-justify">
         <div class="my-5">
@@ -251,7 +290,6 @@
                 </div>
             @endforeach
         </div>
-
         <div class="flex font-Poppins my-5">
             <a href="{{ route('welcome') }}"
                 class="bg-bleu text-white text-center rounded-sm px-6 py-3 transition duration-500 ease select-none hover:bg-blue-600 focus:outline-none focus:shadow-outline">

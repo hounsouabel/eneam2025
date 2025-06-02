@@ -40,9 +40,7 @@ use Illuminate\Support\Facades\Route;
 // Page d'accès (pré-délibération)
 Route::get('/consultations/deliberations/acces', [ConsultationController::class, 'accesDeliberation'])->name('deliberation.acces');
 Route::post('/consultations/deliberations/verification', [ConsultationController::class, 'verificationDeliberation'])->name('deliberation.verification');
-Route::post('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
-
-// Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
+Route::match(['get', 'post'], '/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
     // ACCUEIL
 Route::get('/', [AccueilController::class,'index'])->name('welcome');

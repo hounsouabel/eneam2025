@@ -481,6 +481,14 @@
 </button>
 <!--end back-to-top-->
 
+<style>
+    #scrollbar {
+        max-height: 90vh;   /* Ajuste selon la hauteur souhaitée */
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+</style>
+
 <!-- JAVASCRIPT -->
 <div id="removeNotificationModal"></div>
 
