@@ -96,6 +96,9 @@ document.addEventListener('DOMContentLoaded', function () {
 //buttons exmples
 document.addEventListener('DOMContentLoaded', function () {
   let table = new DataTable('#buttons-datatables', {
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.0.7/i18n/fr-FR.json'
+        },
         dom: 'Bfrtip',
         buttons: [
             'copy', 'csv', 'excel', 'print', 'pdf'

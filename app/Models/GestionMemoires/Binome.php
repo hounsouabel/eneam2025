@@ -6,8 +6,12 @@
 
 namespace App\Models\GestionMemoires;
 
+use App\Models\GestionMemoires\Memoire;
+use App\Models\GestionMemoires\Projet;
+use App\Models\GestionMemoires\Soutenance;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -30,6 +34,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $deleted_by
  * 
  * @property User|null $user
+ * @property Collection|Memoire[] $memoires
+ * @property Collection|Projet[] $projets
+ * @property Collection|Soutenance[] $soutenances
  *
  * @package App\Models
  */
@@ -92,4 +99,29 @@ class Binome extends Model
 	{
 		return $this->belongsTo(User::class, 'choix_professeur_3_id');
 	}
+
+	public function memoire()
+	{
+		return $this->hasOne(Memoire::class);
+	}
+
+	public function projets()
+	{
+		return $this->hasMany(Projet::class);
+	}
+
+	public function soutenances()
+	{
+		return $this->hasMany(Soutenance::class);
+	}
+	
+	public function getCycleAttribute()
+    {
+        // Vérifie que l'étudiant1 existe et a une propriété 'cycle'
+        if ($this->etudiant1 && isset($this->etudiant1->classe->cycle)) {
+            return $this->etudiant1->classe->cycle;
+        }
+        
+        return null; // ou une valeur par défaut comme 'Non défini'
+    }
 }

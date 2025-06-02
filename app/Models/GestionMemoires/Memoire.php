@@ -6,9 +6,7 @@
 
 namespace App\Models\GestionMemoires;
 
-use App\Models\GestionMemoires\Binome;
 use App\Models\Fichier;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -21,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $resume
  * @property string $mots_cles
  * @property string $statut
+ * @property float|null $note_finale
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property int|null $deleted_by
@@ -41,6 +40,7 @@ class Memoire extends Model
 	protected $table = 'memoires';
 
 	protected $casts = [
+		'note_finale' => 'float',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int',
@@ -53,6 +53,7 @@ class Memoire extends Model
 		'resume',
 		'mots_cles',
 		'statut',
+		'note_finale',
 		'created_by',
 		'updated_by',
 		'deleted_by',
@@ -62,35 +63,11 @@ class Memoire extends Model
 
 	public function binome()
 	{
-		return $this->belongsTo(Binome::class, 'id');
-	}
-
-	public function etudiant1()
-	{
-		return $this->belongsTo(Binome::class, 'etudiant1_id');
-	}
-	public function etudiant2()
-	{
-		return $this->belongsTo(Binome::class, 'etudiant2_id');
+		return $this->belongsTo(Binome::class);
 	}
 
 	public function fichier()
 	{
 		return $this->belongsTo(Fichier::class);
-	}
-
-	public function creator()
-	{
-		return $this->hasMany(User::class, 'id');
-	}
-
-	public function updater()
-	{
-		return $this->hasMany(User::class, 'id');
-	}
-
-	public function deleter()
-	{
-		return $this->hasMany(User::class, 'id');
 	}
 }

@@ -16,7 +16,8 @@ return new class extends Migration
             $table->string('theme');
             $table->text('resume');
             $table->string('mots_cles');
-            $table->enum('statut',['en cours','soumis', 'soutenu','en correction','validé', 'publié']);
+            $table->enum('statut',['En cours','Soumis', 'Soutenu','En correction','Validé', 'Publié'])->default('Soumis');
+            $table->decimal('note_finale','4','2')->nullable();
             
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

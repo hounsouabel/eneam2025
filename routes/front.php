@@ -38,7 +38,9 @@ use Illuminate\Support\Facades\Route;
 
     // ACCUEIL
 Route::get('/', [AccueilController::class,'index'])->name('welcome');
-Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire')->middleware('etudiant.acces');
+Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire')
+//->middleware('etudiant.acces')
+;
 Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
 Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
 Route::get('/choix/maitres-memoires/licence', [DepotController::class,'master'])->name('form-choix');

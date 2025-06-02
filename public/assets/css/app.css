@@ -2969,7 +2969,7 @@ code {
 .favourite-btn .ri-star-fill {
   color: #878a99;
 }
-.favourite-btn.active .ri-star-fill {
+.favourite-.active .ri-star-fill {
   color: #ffbe0b;
 }
 .favourite-btn.active .ri-star-fill:before {
@@ -2986,7 +2986,7 @@ code {
 
 [data-layout-mode=dark] .btn-close {
   -webkit-filter: invert(1) grayscale(100%) brightness(200%);
-          filter: invert(1) grayscale(100%) brightness(200%);
+          btnfilter: invert(1) grayscale(100%) brightness(200%);
 }
 
 #back-to-top {

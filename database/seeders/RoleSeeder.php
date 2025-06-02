@@ -66,8 +66,23 @@ class RoleSeeder extends Seeder
                 'name' => 'Enseignant',
                 'guard_name' => 'web',
             ],
-            
-           
+            // pour les membres de jury
+            [
+                'name' => 'Président',
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => 'Vice-Président',
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => 'Examinateur',
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => 'Rapporteur',
+                'guard_name' => 'web',
+            ],
         ];
 
         foreach ($roles as $role) {
