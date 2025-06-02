@@ -48,7 +48,7 @@
             </a>
 
             {{-- Bouton 2 --}}
-            <a href="#"
+            <a href="{{ route('suivie-reclamation') }}"
                 class="bg-bleu text-white text-center rounded-sm px-6 py-3">
                 Suivre mes réclamations
             </a>

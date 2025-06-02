@@ -2,7 +2,7 @@
 @extends('frontend.components.top-page')
 
 @section('top-title')
-   Réclamations Étudiantes 
+   Réclamations Étudiantes
 @endsection
 
 @section('top-image')
@@ -13,12 +13,6 @@
         background-size: cover;
         background-position: center;
     }
-    #loadingIndicator {
-        display: none;
-    }
-    .success-message {
-        display: none;
-    }
 </style>
 @endsection
 
@@ -27,308 +21,537 @@
 @endsection
 
 @section('content')
-<div>
-    <div class="px-5 md:px-10 lg:px-20 mb-10 md:text-lg font-normal leading-8 text-justify">
-        <div class="my-5">
-            <h3 class="text-lg md:text-3xl font-bold text-bleu">Formulaire de Réclamation</h3>
-            <div class="w-20 h-2 md:h-4 my-2 bg-bleu" data-aos="fade-down" data-aos-duration="3000"></div>
-        </div>
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="mb-8">
+        <h3 class="text-2xl md:text-3xl font-bold text-bleu">Formulaire de Réclamation</h3>
+        <div class="w-20 h-2 md:h-3 my-2 bg-bleu"></div>
+    </div>
 
-        {{-- Message de succès --}}
-        <div id="successMessage" class="success-message mb-4 p-4 bg-green-100 text-green-700 rounded-lg">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                </svg>
-                <span>Votre réclamation a été soumise avec succès !!!</span>
-            </div>
-            <div class="mt-3">
-                <button onclick="window.location.href=" 
-                        class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
-                    Voir mes réclamations
+    {{-- Section matricule --}}
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h4 class="text-lg font-bold mb-4 text-bleu">Identification de l'étudiant</h4>
+        
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="matricule">
+                Numéro de Matricule
+            </label>
+            <div class="flex flex-row items-center gap-2 w-full">
+                <input class="flex-1 min-w-0 shadow appearance-none border rounded-lg py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-bleu" 
+                       id="matricule" 
+                       type="text" 
+                       placeholder="Entrez votre numéro de matricule">
+                <button class="bg-bleu hover:bg-blue-700 text-white font-bold py-3 px-4 sm:px-6 rounded-lg focus:outline-none focus:shadow-outline transition-colors flex items-center justify-center gap-2" 
+                        id="search-matricule">
+                    <i class="fas fa-search"></i>
+                    <span class="hidden sm:inline">Rechercher</span>
                 </button>
             </div>
         </div>
 
-        <p class="mb-6">
-            <span class="text-red-500">* Tous les champs sont obligatoires</span>
-        </p>
-
-        <form id="reclamationForm" enctype="multipart/form-data">
-            @csrf
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {{-- Informations de base --}}
-                <div>
-                    <label for="nom" class="block text-gray-700 mb-1">Nom *</label>
-                    <input type="text" id="nom" name="nom" required 
-                           class="w-full p-2 border border-gray-300 rounded uppercase-input" 
-                           placeholder="Votre nom"
-                           onblur="this.value = this.value.toUpperCase()">
-                </div>
-                <div>
-                    <label for="prenom" class="block text-gray-700 mb-1">Prénom *</label>
-                    <input type="text" id="prenom" name="prenom" required 
-                           class="w-full p-2 border border-gray-300 rounded uppercase-input" 
-                           placeholder="Votre prénom"
-                           onblur="this.value = this.value.toUpperCase()">
-                </div>
-
-                <div>
-                    <label for="matricule" class="block text-gray-700 mb-1">Numéro de matricule *</label>
-                    <input type="text" id="matricule" name="matricule" required 
-                           class="w-full p-2 border border-gray-300 rounded" 
-                           placeholder="Ex: 12285223">
-                </div>
-                <div>
-                    <label for="classe" class="block text-gray-700 mb-1">Filière Année Groupe *</label>
-                    <input type="text" id="classe" name="classe" required 
-                           class="w-full p-2 border border-gray-300 rounded" 
-                           placeholder="Ex: IG2-A">
-                </div>
-
-                {{-- Dates --}}
-                <div>
-                    <label for="date_delibaration" class="block text-gray-700 mb-1">Date de délibération *</label>
-                    <input type="date" id="date_delibaration" name="date_delibaration" required 
-                           class="w-full p-2 border border-gray-300 rounded">
-                </div>
-                <div>
-                    <label for="date_demande" class="block text-gray-700 mb-1">Date de la demande *</label>
-                    <input type="date" id="date_demande" name="date_demande" required 
-                           class="w-full p-2 border border-gray-300 rounded" 
-                           value="{{ date('Y-m-d') }}" readonly>
-                </div>
-
-                {{-- Semestre et Matière --}}
-                <div>
-                    <label for="semestre" class="block text-gray-700 mb-1">Semestre concerné *</label>
-                    <select id="semestre_concerne" name="semestre_concerne" required 
-                            class="w-full p-2 border border-gray-300 rounded">
-                        <option value="">Sélectionnez le semestre</option>
-                        @for($i = 1; $i <= 6; $i++)
-                            <option value="S{{ $i }}">Semestre {{ $i }}</option>
-                        @endfor
-                    </select>
-                </div>
-                <div>
-                    <label for="matiere" class="block text-gray-700 mb-1">Matière concernée *</label>
-                    <input type="text" id="matiere" name="matiere" required 
-                           class="w-full p-2 border border-gray-300 rounded" 
-                           placeholder="Ex: Mathématiques Générales">
-                </div>
+{{-- Infos étudiant --}}
+        <div id="student-info" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-lg mt-4">
+            <div>
+                <label class="block text-gray-600 text-sm font-semibold mb-1">Nom</label>
+                <p id="student-name" class="text-gray-900 font-medium">-</p>
             </div>
-
-            {{-- Types de réclamation (multi-sélection) --}}
-            <div class="mt-4">
-                <label class="block text-gray-700 mb-1">Types de réclamation *</label>
-                <div class="space-y-2">
-                    @php
-                        $reclamationTypes = [
-                            '1' => "L'effort fourni ne reflète pas la note obtenue",
-                            '2' => "Ma note de TP n'a pas été prise en compte",
-                            '3' => "Ma note de contrôle continu n'a pas été prise en compte",
-                            '4' => "Certaines évaluations n'ont pas été prises en compte",
-                            '5' => "La matière n'a pas été prise en compte",
-                            '6' => "J'avais déjà validé cette matière",
-                            '7' => "Mon nom est sur la liste mais mes résultats sont voilés",
-                            '8' => "Mon nom n'est pas sur la liste",
-                            '9' => "Autres"
-                        ];
-                    @endphp
-
-                    @foreach($reclamationTypes as $key => $type)
-                        <div class="flex items-center">
-                            <input type="checkbox" id="type_{{ $key }}" name="type_reclamation[]" 
-                                   value="{{ $key }}" class="mr-2 h-5 w-5 text-bleu focus:ring-bleu"
-                                   onchange="toggleFileInput(this)">
-                            <label for="type_{{ $key }}">{{ $key }}- {{ $type }}</label>
-                        </div>
-                    @endforeach
-                </div>
+            <div>
+                <label class="block text-gray-600 text-sm font-semibold mb-1">Prénom(s)</label>
+                <p id="student-firstname" class="text-gray-900 font-medium">-</p>
             </div>
-
-            {{-- Champ fichier pour le type 1 --}}
-            <div id="fileInputContainer" class="mt-4 hidden">
-                <label for="quittance" class="block text-gray-700 mb-1">
-                    Joindre votre quittance (Format PDF, max 2MB) *
-                </label>
-                <input type="file" id="quittance" name="quittance" 
-                       accept=".pdf" 
-                       class="w-full p-2 border border-gray-300 rounded">
-                <p class="text-sm text-gray-500 mt-1">Seulement requis pour le type de réclamation 1</p>
+            <div>
+                <label class="block text-gray-600 text-sm font-semibold mb-1">Filière</label>
+                <p id="student-major" class="text-gray-900 font-medium">-</p>
             </div>
-            <!-- Aperçu PDF quittance -->
-            <div id="quittancePreviewContainer" class="mt-2" style="display:none;">
-                <label class="block text-gray-700 mb-1">Aperçu de la quittance :</label>
-                <iframe id="quittancePreview" src="" width="100%" height="400px" class="border rounded"></iframe>
+            <div>
+                <label class="block text-gray-600 text-sm font-semibold mb-1">Niveau</label>
+                <p id="student-level" class="text-gray-900 font-medium">-</p>
             </div>
-
-            {{-- Champ supplémentaire pour "Autres" --}}
-            <div id="otherInputContainer" class="mt-4 hidden">
-                <label for="type_reclamation" class="block text-gray-700 mb-1">Précisez votre réclamation *</label>
-                <input type="text" id="type_reclamation_autre" 
-                       class="w-full p-2 border border-gray-300 rounded" 
-                       placeholder="Veuillez préciser votre réclamation...">
+            <div>
+                <label class="block text-gray-600 text-sm font-semibold mb-1">Groupe</label>
+                <p id="student-group" class="text-gray-900 font-medium">-</p>
             </div>
+        </div>
+    </div>
 
-            {{-- Détails --}}
-<div class="mt-4">
-    <label for="probleme" class="block text-gray-700 mb-1">Détails de la réclamation (optionnel) *</label>
-    <textarea id="probleme" name="probleme" rows="5" 
-              class="w-full p-2 border border-gray-300 rounded"
-              placeholder="Décrivez précisément le problème..."></textarea>
-</div>
+    {{-- Formulaire de réclamation --}}
+    <div id="reclamation-form" class="hidden bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <div class="p-6">
+            <h4 class="text-lg font-bold mb-4 text-bleu">Détails des réclamations</h4>
             
-            {{-- Boutons --}}
-            <div class="flex flex-col md:flex-row gap-4 mt-6">
-                <button type="submit" id="submitButton"
-                        class="bg-bleu text-white px-6 py-3 rounded hover:bg-blue-600 transition flex items-center justify-center">
-                    <span id="submitText">Soumettre la réclamation</span>
-                    <div id="loadingIndicator" class="ml-2 inline-flex items-center">
-                        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        Traitement...
+            <div id="reclamations-container" class="space-y-4">
+                <div class="reclamation-item border border-gray-200 rounded-lg p-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="col-span-1">
+                            <label class="block text-gray-600 text-sm font-semibold mb-1">Matière</label>
+                            <select class="matiere-select w-full border rounded-lg py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-bleu">
+                                <option value="">Sélectionnez une matière</option>
+                                <option value="Algorithmique">Algorithmique</option>
+                                <option value="Programmation Web">Programmation Web</option>
+                                <option value="Base de Données">Base de Données</option>
+                                <option value="Réseaux Informatiques">Réseaux Informatiques</option>
+                                <option value="Systèmes d'Exploitation">Systèmes d'Exploitation</option>
+                                <option value="Intelligence Artificielle">Intelligence Artificielle</option>
+                            </select>
+                        </div>
+                        <div class="col-span-1">
+                            <label class="block text-gray-600 text-sm font-semibold mb-1">Motif</label>
+                            <select class="motif-select w-full border rounded-lg py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-bleu">
+                                <option value="">Sélectionnez un motif</option>
+                                <option value="Note manquante">L'effort fourni ne reflète pas la note obtenue</option>
+                                <option value="Erreur de calcul">Ma note de TP n'a pas été prise en compte</option>
+                                <option value="Copie non corrigée">Ma note de contrôle continu n'a pas été prise en compte</option>
+                                <option value="Absence injustifiée">Certaines évaluations n'ont pas été prises en compte</option>
+                                <option value="Problème de présence">La matière n'a pas été prise en compte</option>
+                                <option value="Différence avec le corrigé">J'avais déjà validé cette matière</option>
+                                <option value="Incompréhension de la correction">Mon nom est sur la liste mais mes résultats sont voilés</option>
+                                <option value="Problème d'examen">Mon nom n'est pas sur la liste</option>
+                                <option value="Autre">Autres</option>
+                            </select>
+                            <div class="autre-motif-container hidden mt-2">
+                                <input type="text" class="w-full border rounded-lg py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-bleu" placeholder="Précisez votre motif">
+                            </div>
+                        </div>
+                        <div class="col-span-1 sm:col-span-2 lg:col-span-1">
+                            <label class="block text-gray-600 text-sm font-semibold mb-1">Commentaire</label>
+                            <textarea class="w-full border rounded-lg py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-bleu" rows="3" placeholder="Commentaire (optionnel)"></textarea>
+                        </div>
+                        <div class="col-span-1 sm:col-span-2 lg:col-span-1 flex items-end">
+                            <div class="flex gap-2">
+                                <button class="edit-reclamation bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-3 rounded-lg text-sm transition-colors">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="remove-reclamation bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-3 rounded-lg text-sm transition-colors">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </button>
-                <a href="{{ route('welcome') }}"
-                   class="bg-gray-500 text-white text-center px-6 py-3 rounded hover:bg-gray-600 transition">
-                    Retour à l'accueil
-                </a>
+                </div>
             </div>
-        </form>
+
+            {{-- Boutons d'action --}}
+            <div class="flex flex-col sm:flex-row justify-between gap-4 mt-6">
+                <button id="add-reclamation" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg focus:outline-none transition-colors flex items-center justify-center gap-2">
+                    <i class="fas fa-plus"></i> Ajouter une réclamation
+                </button>
+                <button id="save-reclamations" class="flex-1 bg-bleu hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg focus:outline-none transition-colors flex items-center justify-center gap-2">
+                    <i class="fas fa-save"></i> Enregistrer et générer PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal de confirmation --}}
+    <div id="success-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                    <i class="fas fa-check text-green-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Réclamations enregistrées avec succès!</h3>
+                <p class="text-sm text-gray-500 mb-4">Votre fichier PDF est prêt à être téléchargé.</p>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button id="download-pdf" class="bg-bleu hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg focus:outline-none transition-colors flex items-center justify-center gap-2">
+                        <i class="fas fa-download"></i> Télécharger PDF
+                    </button>
+                    <button id="print-pdf" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg focus:outline-none transition-colors flex items-center justify-center gap-2">
+                        <i class="fas fa-print"></i> Imprimer
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
 <script>
-    // Conversion automatique en majuscules
-    document.querySelectorAll('.uppercase-input').forEach(input => {
-        input.addEventListener('input', function() {
-            this.value = this.value.toUpperCase();
-        });
-    });
-
-    // Gestion des champs conditionnels
-function toggleFileInput(checkbox) {
-    const fileInputContainer = document.getElementById('fileInputContainer');
-    const quittanceInput = document.getElementById('quittance');
-    
-    if (checkbox.value === '1' && checkbox.checked) {
-        fileInputContainer.classList.remove('hidden');
-        quittanceInput.required = true;
-    } else if (checkbox.value === '1' && !checkbox.checked) {
-        fileInputContainer.classList.add('hidden');
-        quittanceInput.required = false;
-    }
-    
-    // Gérer le type "Autres"
-    const otherCheckbox = document.getElementById('type_9');
-    const otherInputContainer = document.getElementById('otherInputContainer');
-    const autreInput = document.getElementById('type_reclamation_autre');
-
-    if (otherCheckbox && otherCheckbox.checked) {
-        otherInputContainer.classList.remove('hidden');
-        if (autreInput) autreInput.required = true;
-    } else {
-        otherInputContainer.classList.add('hidden');
-        if (autreInput) autreInput.required = false;
-    }
-}
-
-// Soumission du formulaire avec AJAX
-document.getElementById('reclamationForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-
-    const form = this;
-    const submitButton = document.getElementById('submitButton');
-    const submitText = document.getElementById('submitText');
-    const loadingIndicator = document.getElementById('loadingIndicator');
-    const successMessage = document.getElementById('successMessage');
-
-    // Ajout dynamique du champ "Autres" dans type_reclamation[]
-    const type9Checkbox = document.getElementById('type_9');
-    const autrePrecision = document.getElementById('type_reclamation_autre');
-    // Supprime tout champ caché "type_reclamation[]" ajouté précédemment
-    Array.from(form.querySelectorAll('input[type="hidden"][name="type_reclamation[]"]')).forEach(el => el.remove());
-    if (type9Checkbox && type9Checkbox.checked && autrePrecision && autrePrecision.value.trim() !== "") {
-        let hiddenInput = document.createElement('input');
-        hiddenInput.type = 'hidden';
-        hiddenInput.name = 'type_reclamation[]';
-        hiddenInput.value = 'Autres: ' + autrePrecision.value.trim();
-        form.appendChild(hiddenInput);
-    }
-
-    submitButton.disabled = true;
-    submitText.style.display = 'none';
-    loadingIndicator.style.display = 'inline-flex';
-
-    let formData = new FormData(form);
-
-    fetch('/api/gestionreclamation/formulaires', {
-        method: 'POST',
-        headers: {
-            'Accept': 'application/json'
-        },
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            form.style.display = 'none';
-            successMessage.style.display = 'block';
-            submitButton.disabled = false;
-            submitText.style.display = 'inline';
-            loadingIndicator.style.display = 'none';
-        } else if (data.errors) {
-            alert('Erreur: ' + JSON.stringify(data.errors));
-            submitButton.disabled = false;
-            submitText.style.display = 'inline';
-            loadingIndicator.style.display = 'none';
-        } else {
-            alert('Erreur lors de la soumission. Veuillez réessayer.');
-            submitButton.disabled = false;
-            submitText.style.display = 'inline';
-            loadingIndicator.style.display = 'none';
-        }
-    })
-    .catch(() => {
-        alert('Erreur lors de la soumission.');
-        submitButton.disabled = false;
-        submitText.style.display = 'inline';
-        loadingIndicator.style.display = 'none';
-    });
-});
-
-// Initial check on page load
 document.addEventListener('DOMContentLoaded', function() {
-    const type1Checkbox = document.getElementById('type_1');
-    const type9Checkbox = document.getElementById('type_9');
-    const autreInput = document.getElementById('type_reclamation_autre');
-    if (type1Checkbox && type1Checkbox.checked) {
-        document.getElementById('fileInputContainer').classList.remove('hidden');
-        document.getElementById('quittance').required = true;
+    // Initialisation jsPDF
+    const { jsPDF } = window.jspdf;
+    
+    // Recherche par matricule
+    document.getElementById('search-matricule').addEventListener('click', function() {
+        const matricule = document.getElementById('matricule').value.trim();
+        
+        if(matricule) {
+            // Simulation de données étudiant (à remplacer par une requête AJAX réelle)
+            const fakeStudentData = {
+                name: "Da-CRUZ",
+                firstname: "Edma",
+                major: "Informatique",
+                level: "Licence 3",
+                group: "Groupe A"
+            };
+            
+            // Affichage des informations étudiant
+            document.getElementById('student-name').textContent = fakeStudentData.name;
+            document.getElementById('student-firstname').textContent = fakeStudentData.firstname;
+            document.getElementById('student-major').textContent = fakeStudentData.major;
+            document.getElementById('student-level').textContent = fakeStudentData.level;
+            document.getElementById('student-group').textContent = fakeStudentData.group;
+            
+            // Affichage des sections
+            document.getElementById('student-info').classList.remove('hidden');
+            document.getElementById('reclamation-form').classList.remove('hidden');
+            
+            // Faire défiler jusqu'au formulaire
+            setTimeout(() => {
+                document.getElementById('reclamation-form').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'nearest'
+                });
+            }, 100);
+        } else {
+            alert('Veuillez entrer un numéro de matricule');
+        }
+    });
+
+// Gestion des motifs "Autre"
+    document.addEventListener('change', function(e) {
+        if(e.target.classList.contains('motif-select')) {
+            const container = e.target.closest('.grid').querySelector('.autre-motif-container');
+            if(e.target.value === 'Autre') {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+    });
+
+    // Ajout d'une nouvelle réclamation
+    document.getElementById('add-reclamation').addEventListener('click', function() {
+        const container = document.getElementById('reclamations-container');
+        const newItem = document.querySelector('.reclamation-item').cloneNode(true);
+        
+        // Réinitialiser les valeurs
+        newItem.querySelector('.matiere-select').value = '';
+        newItem.querySelector('.motif-select').value = '';
+        newItem.querySelector('.autre-motif-container').classList.add('hidden');
+        newItem.querySelector('.autre-motif-container input').value = '';
+        newItem.querySelector('textarea').value = '';
+        
+        container.appendChild(newItem);
+        
+        // Faire défiler jusqu'à la nouvelle réclamation
+        setTimeout(() => {
+            newItem.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'nearest' 
+            });
+        }, 100);
+    });
+
+    // Suppression d'une réclamation
+    document.addEventListener('click', function(e) {
+        const removeBtn = e.target.closest('.remove-reclamation');
+        if(removeBtn) {
+            const items = document.querySelectorAll('.reclamation-item');
+            if(items.length > 1) {
+                removeBtn.closest('.reclamation-item').remove();
+            } else {
+                alert('Vous devez avoir au moins une réclamation.');
+            }
+        }
+    });
+
+    // Modification d'une réclamation
+    document.addEventListener('click', function(e) {
+        const editBtn = e.target.closest('.edit-reclamation');
+        if(editBtn) {
+            const item = editBtn.closest('.reclamation-item');
+            const matiere = item.querySelector('.matiere-select');
+            const motif = item.querySelector('.motif-select');
+            const autreMotif = item.querySelector('.autre-motif-container input');
+            const commentaire = item.querySelector('textarea');
+            
+            // Rendre les champs éditables
+            matiere.disabled = false;
+            motif.disabled = false;
+            autreMotif.disabled = false;
+            commentaire.disabled = false;
+            
+            // Mettre en surbrillance
+            item.classList.add('bg-yellow-50');
+            setTimeout(() => {
+                item.classList.remove('bg-yellow-50');
+            }, 2000);
+        }
+    });
+
+    // Génération du PDF
+    function generatePDF(studentInfo, reclamations) {
+        const doc = new jsPDF();
+        
+        // En-tête avec logo (simulé par texte stylé)
+        doc.setFillColor(59, 130, 246);
+        doc.rect(0, 0, 210, 20, 'F');
+        doc.setFont('Helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(255, 255, 255);
+        doc.text("Réclamation Académique", 105, 12, { align: 'center' });
+        
+        // Sous-titre
+        doc.setFontSize(10);
+        doc.setTextColor(100, 100, 100);
+        doc.text(`Généré le: ${new Date().toLocaleString('fr-FR')}`, 105, 25, { align: 'center' });
+        
+        // Ligne séparatrice
+        doc.setDrawColor(59, 130, 246);
+        doc.setLineWidth(0.5);
+        doc.line(20, 30, 190, 30);
+        
+        // Informations étudiant
+        doc.setFont('Helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.setTextColor(40, 40, 40);
+        doc.text("Informations de l'Étudiant", 20, 40);
+        
+        doc.setFont('Helvetica', 'normal');
+        doc.setFontSize(10);
+        const studentDetails = [
+            `Nom: ${studentInfo.name}`,
+            `Prénom(s): ${studentInfo.firstname}`,
+            `Filière: ${studentInfo.major}`,
+            `Niveau: ${studentInfo.level}`,
+            `Groupe: ${studentInfo.group}`,
+            `Matricule: ${document.getElementById('matricule').value}`
+        ];
+        
+        studentDetails.forEach((detail, index) => {
+            doc.text(detail, 20, 50 + (index * 8));
+        });
+        
+        // Liste des réclamations
+        doc.setFont('Helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text("Détails des Réclamations", 20, 100);
+        
+        // Préparation des données pour le tableau
+        const data = reclamations.map((reclamation, index) => [
+            index + 1,
+            reclamation.matiere,
+            reclamation.motif,
+            reclamation.commentaire || 'Aucun commentaire'
+        ]);
+        
+        // Création du tableau
+        doc.autoTable({
+            startY: 105,
+            head: [['N°', 'Matière', 'Motif', 'Commentaire']],
+            body: data,
+            theme: 'grid',
+            headStyles: {
+                fillColor: [59, 130, 246],
+                textColor: 255,
+                fontStyle: 'bold',
+                halign: 'center'
+            },
+            alternateRowStyles: {
+                fillColor: [245, 245, 245]
+            },
+            columnStyles: {
+                0: { cellWidth: 20, halign: 'center' },
+                1: { cellWidth: 50 },
+                2: { cellWidth: 50 },
+                3: { cellWidth: 70 }
+            },
+            margin: { top: 105 },
+            styles: {
+                fontSize: 9,
+                textColor: [40, 40, 40]
+            }
+        });
+        
+        // Pied de page
+        const pageCount = doc.internal.getNumberOfPages();
+        for(let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFillColor(245, 245, 245);
+            doc.rect(0, 277, 210, 20, 'F');
+            doc.setFontSize(8);
+            doc.setTextColor(100);
+            doc.text(`Page ${i} sur ${pageCount} | Réclamation Académique`, 105, 287, { align: 'center' });
+        }
+        
+        return doc;
     }
-    if (type9Checkbox && type9Checkbox.checked) {
-        document.getElementById('otherInputContainer').classList.remove('hidden');
-        if (autreInput) autreInput.required = true;
-    }
+
+    // Enregistrement des réclamations et génération PDF
+    document.getElementById('save-reclamations').addEventListener('click', function() {
+        const reclamations = [];
+        const items = document.querySelectorAll('.reclamation-item');
+        let isValid = true;
+        
+        // Validation des champs
+        items.forEach((item, index) => {
+            const matiere = item.querySelector('.matiere-select').value;
+            const motif = item.querySelector('.motif-select').value;
+            const autreMotif = motif === 'Autre' ? item.querySelector('.autre-motif-container input').value : '';
+            const commentaire = item.querySelector('textarea').value;
+            
+            if(!matiere || !motif || (motif === 'Autre' && !autreMotif)) {
+                isValid = false;
+                item.classList.add('border-red-500', 'border-2');
+                setTimeout(() => {
+                    item.classList.remove('border-red-500', 'border-2');
+                }, 2000);
+            } else {
+                reclamations.push({
+                    matiere,
+                    motif: motif === 'Autre' ? autreMotif : motif,
+                    commentaire
+                });
+            }
+        });
+        
+        if(!isValid) {
+            alert('Veuillez remplir tous les champs obligatoires pour chaque réclamation.');
+            return;
+        }
+        
+        if(reclamations.length > 0) {
+            // Récupération des infos étudiant
+            const studentInfo = {
+                name: document.getElementById('student-name').textContent,
+                firstname: document.getElementById('student-firstname').textContent,
+                major: document.getElementById('student-major').textContent,
+                level: document.getElementById('student-level').textContent,
+                group: document.getElementById('student-group').textContent
+            };
+            
+            // Génération du PDF
+            const pdfDoc = generatePDF(studentInfo, reclamations);
+            
+            // Stockage du PDF pour téléchargement/impression
+            window.generatedPDF = pdfDoc;
+            
+            // Affichage du modal de confirmation
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+    });
 });
 
-    // Aperçu PDF quittance
-document.getElementById('quittance').addEventListener('change', function(event) {
-    const file = event.target.files[0];
-    const previewContainer = document.getElementById('quittancePreviewContainer');
-    const previewFrame = document.getElementById('quittancePreview');
-
-    if (file && file.type === "application/pdf") {
-        const fileURL = URL.createObjectURL(file);
-        previewFrame.src = fileURL;
-        previewContainer.style.display = 'block';
-    } else {
-        previewFrame.src = "";
-        previewContainer.style.display = 'none';
-    }
-});
+    // Gestion du modal
+    document.getElementById('download-pdf').addEventListener('click', function() {
+        window.generatedPDF.save('reclamation_' + document.getElementById('matricule').value + '.pdf');
+        document.getElementById('success-modal').classList.add('hidden');
+    });
+    
+    document.getElementById('print-pdf').addEventListener('click', function() {
+        const pdfData = window.generatedPDF.output('datauristring');
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = pdfData;
+        document.body.appendChild(iframe);
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        document.getElementById('success-modal').classList.add('hidden');
+    });
+    
+    // Fermeture du modal en cliquant à l'extérieur
+    document.getElementById('success-modal').addEventListener('click', function(e) {
+        if(e.target === this) {
+            this.classList.add('hidden');
+        }
+    });
 </script>
+
+<!-- Inclure Font Awesome pour les icônes -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+    @media (max-width: 640px) {
+        .reclamation-item {
+            padding: 12px;
+        }
+        
+        #student-info {
+            grid-template-columns: 1fr;
+        }
+        
+        .reclamation-item .grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .reclamation-item .flex {
+            justify-content: flex-end;
+        }
+        
+        #matricule {
+            font-size: 14px;
+            padding: 8px 12px;
+        }
+        
+        #search-matricule {
+            padding: 8px 12px;
+            font-size: 14px;
+            min-width: 60px;
+        }
+    }
+    
+    @media (min-width: 640px) and (max-width: 1024px) {
+        .reclamation-item .grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .reclamation-item .flex {
+            grid-column: span 2;
+        }
+        
+        #search-matricule {
+            padding: 8px 16px;
+        }
+    }
+    
+    @media (max-width: 400px) {
+        #matricule {
+            padding: 6px 8px;
+        }
+        
+        #search-matricule {
+            padding: 6px 8px;
+            min-width: 50px;
+        }
+    }
+    
+    .reclamation-item {
+        transition: all 0.3s ease;
+        background: linear-gradient(145deg, #ffffff, #f9fafb);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .border-red-500 {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+    
+    select, textarea, input {
+        transition: all 0.2s ease;
+        border-radius: 6px;
+    }
+    
+    select:focus, textarea:focus, input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        outline: none;
+    }
+    
+    button {
+        transition: all 0.2s ease;
+        border-radius: 6px;
+    }
+    
+    #success-modal {
+        transition: opacity 0.3s ease;
+    }
+    
+    .edit-reclamation, .remove-reclamation {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
 @endsection
