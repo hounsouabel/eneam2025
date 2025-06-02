@@ -76,11 +76,11 @@
                                         <td>{{ $deliberation->id }}</td>
                                         <td>{{ $deliberation->nom }}</td>
                                         <td>{{ $deliberation->type ?? 'Non spécifié' }}</td>
-                                        <td>{{ $deliberation->date->format('d/m/Y') }}</td>
-                                        <td>{{ $deliberation->class->nom }}</td>
-                                        <td>{{ $deliberation->annee->nom }}</td>
+                                        <td>{{ $deliberation->date ? $deliberation->date->format('d/m/Y') : 'N/A' }}</td>
+                                        <td>{{ $deliberation->classes->first() ? $deliberation->classes->first()->nom : 'N/A' }}</td>
+                                        <td>{{ $deliberation->annee ? $deliberation->annee->nom : 'N/A' }}</td>
                                         <td>
-                                            @if ($deliberation->isfinal)
+                                            @if ($deliberation->isPublier)
                                                 <span class="badge bg-success">Publiée</span>
                                             @else
                                                 <span class="badge bg-warning">En attente</span>
@@ -103,7 +103,7 @@
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
                                                     <i class="ri-edit-line"></i>
                                                 </a> -->
-                                                @if (!$deliberation->isfinal)
+                                                @if (!$deliberation->isPublier)
                                                     <form action="{{ route('deliberations.publish', $deliberation) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         @method('PUT')

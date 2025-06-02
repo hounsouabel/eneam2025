@@ -10,22 +10,17 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory; // Assurez-vous que HasFactory est importé si vous l'utilisez
 
 /**
  * Class Deliberation
  * 
  * @property int $id
- * @property string $nom
- * @property string|null $type
- * @property string $document
- * @property Carbon $date
- * @property bool $isfinal
- * @property string|null $departement // Ajouté
- * @property string|null $option    // Ajouté
- * @property string|null $niveau    // Ajouté
+ * @property string|null $nom
+ * @property Carbon|null $debut_reclamation
+ * @property Carbon|null $fin_reclamation
+ * @property bool|null $isPublier
+ * @property string|null $semestre
  * @property int $annee_id
- * @property int $classe_id
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property int|null $deleted_by
@@ -34,41 +29,36 @@ use Illuminate\Database\Eloquent\Factories\HasFactory; // Assurez-vous que HasFa
  * @property string|null $deleted_at
  * 
  * @property Annee $annee
- * @property Classe $class
- * @property Collection|DeliberationUe[] $deliberationUes // Corrigé
- * @property Collection|Resultat[] $resultats
+ * @property Collection|Classe[] $classes
+ * @property Collection|DeliberationNote[] $deliberation_notes
  *
  * @package App\Models
  */
 class Deliberation extends Model
 {
-	use SoftDeletes, HasFactory; // Ajout de HasFactory si utilisé
+	use SoftDeletes;
 	protected $table = 'deliberations';
 
 	protected $casts = [
-		'date' => 'datetime',
-		'isfinal' => 'bool',
+		'debut_reclamation' => 'datetime',
+		'fin_reclamation' => 'datetime',
+		'isPublier' => 'bool',
 		'annee_id' => 'int',
-		'classe_id' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
-		'deleted_by' => 'int',
+		'deleted_by' => 'int'
 	];
 
 	protected $fillable = [
 		'nom',
-		'type',
-		'document',
-		'date',
-		'isfinal',
+		'debut_reclamation',
+		'fin_reclamation',
+		'isPublier',
+		'semestre',
 		'annee_id',
-		'classe_id',
-		'departement', // Ajouté
-		'option',      // Ajouté
-		'niveau',      // Ajouté
 		'created_by',
 		'updated_by',
-		'deleted_by',
+		'deleted_by'
 	];
 
 	public function annee()
@@ -76,37 +66,15 @@ class Deliberation extends Model
 		return $this->belongsTo(Annee::class);
 	}
 
-	public function class()
+	public function classes()
 	{
-		return $this->belongsTo(Classe::class, 'classe_id');
+		return $this->belongsToMany(Classe::class, 'classe_deliberations', 'deliberation_id', 'classe_id')
+					->withPivot('id', 'document')
+					->withTimestamps();
 	}
 
-	public function resultats()
+	public function deliberation_notes()
 	{
-		return $this->hasMany(Resultat::class);
-	}
-
-	/**
-	 * Les UEs spécifiques à cette délibération.
-	 */
-	public function deliberationUes()
-	{
-		return $this->hasMany(DeliberationUe::class);
-	}
-
-	// Si vous avez des relations pour created_by, updated_by, deleted_by vers le modèle User
-	public function createdByUser()
-	{
-		return $this->belongsTo(User::class, 'created_by');
-	}
-
-	public function updatedByUser()
-	{
-		return $this->belongsTo(User::class, 'updated_by');
-	}
-
-	public function deletedByUser()
-	{
-		return $this->belongsTo(User::class, 'deleted_by');
+		return $this->hasMany(DeliberationNote::class);
 	}
 }
