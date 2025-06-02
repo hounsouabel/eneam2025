@@ -30,7 +30,7 @@ use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
 use App\Http\Controllers\Front\ReclamationController;
-use App\Http\Controllers\WEB\DeliberationController;
+use App\Http\Controllers\Front\DeliberationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -38,12 +38,15 @@ use Illuminate\Support\Facades\Route;
 // Routes Front
 
 // Page d'accès (pré-délibération)
-Route::get('/consultations/deliberations/acces', [ConsultationController::class, 'accesDeliberation'])->name('deliberation.acces');
-Route::post('/consultations/deliberations/verification', [ConsultationController::class, 'verificationDeliberation'])->name('deliberation.verification');
-Route::match(['get', 'post'], '/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
+Route::get('/deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
+Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
+Route::post('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat.post');
+Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat');
+
+// Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
     // ACCUEIL
-Route::get('/', [AccueilController::class,'index'])->name('welcome');
+Route::get('/', [AccueilController::class,'index'])->name('index');
 Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire');
 Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
 Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
@@ -59,7 +62,7 @@ Route::get('/bourses-d\'études', [LMDController::class,'bourse'])->name('bourse
 
 // ENEAM
 Route::get('/historique', [HistoriqueController::class,'index'])->name('historique');
-Route::get('/missions et vocation', [MissionController::class,'index'])->name('mission');
+Route::get('/missions et vocation', action: [MissionController::class,'index'])->name('mission');
 Route::get('/fonctionnement', [FonctionnementController::class,'index'])->name('fonctionnement');
 Route::get('/service', [ServiceController::class,'index'])->name('service');
 Route::get('/administration', [AdministrationController::class,'index'])->name('administration');
