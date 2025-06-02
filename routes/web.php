@@ -99,12 +99,6 @@ Route::prefix('admin')->group(function () {
         'departements' => DepartementController::class,
     ]);
 
-    Route::get('etudiants/import', [EtudiantsController::class, 'import'])->name('etudiants.import');
-    Route::post('etudiants/import', [EtudiantsController::class, 'postImport'])->name('etudiants.import.post');
-
-    Route::resources([
-        'etudiants' => EtudiantsController::class,
-    ]);
     
     Route::resources([
         'salles' => SalleController::class,
@@ -155,10 +149,20 @@ Route::prefix('admin')->group(function () {
     Route::get('deliberations/{deliberation}/download', [DeliberationController::class, 'download'])->name('deliberations.download');
 
     // Routes pour la gestion des étudiants
-    Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('etudiants.import');
-    Route::resource('etudiants', EtudiantController::class);
-
-
+    // D'abord les routes spécifiques pour éviter les conflits
+    Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('admin.etudiants.import');
+    Route::post('etudiants/import', [EtudiantController::class, 'postImport'])->name('admin.etudiants.import.post');
+    
+    // Ensuite la resource principale
+    Route::resource('etudiants', EtudiantController::class)->names([
+        'index' => 'admin.etudiants.index',
+        'create' => 'admin.etudiants.create',
+        'store' => 'admin.etudiants.store',
+        'show' => 'admin.etudiants.show',
+        'edit' => 'admin.etudiants.edit',
+        'update' => 'admin.etudiants.update',
+        'destroy' => 'admin.etudiants.destroy',
+    ]);
 });
 
 Route::get('/login', function () {

@@ -70,6 +70,7 @@ class EtudiantController extends Controller
     public function show(string $id)
     {
         $etudiant = Etudiant::with('classe')->findOrFail($id);
+        //dd($etudiant);
         $titlepage = "Détails de l'étudiant";
         $title = "Étudiants";
         return view('admin.etudiants.show', compact('etudiant', 'titlepage', 'title'));
@@ -176,7 +177,7 @@ class EtudiantController extends Controller
         ['matricule' => $matricule],
             [
                         'nom' => $nom,
-                        'prenom' => $prenom,
+                        'prenoms' => $prenom,
                         'email' => $email,
                         'date_naissance' => $date_naissance,
                         'lieu_naissance' => $lieu_naissance,

@@ -148,11 +148,151 @@
         background-color: #fff3cd;
         color: #856404;
     }
+
+    .global-results {
+        margin-top: 30px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        border: 1px solid #e9ecef;
+    }
+
+    .global-results h3 {
+        margin-bottom: 15px;
+        color: #2c3e50;
+    }
+
+    .result-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .result-item:last-child {
+        border-bottom: none;
+    }
+
+    .result-label {
+        font-weight: bold;
+    }
 </style>
 @endsection
 
 @section('content')
+<div class="container py-5">
+    <!-- Version simplifiée pour vérifier l'affichage -->
+    @if(isset($etudiantInfo))
+        <!-- Informations de l'étudiant -->
+        <div class="student-info">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Nom et prénom:</strong> {{ $etudiantInfo['nom'] }}</p>
+                    <p><strong>Matricule:</strong> {{ $etudiantInfo['matricule'] }}</p>
+                    <p><strong>Filière:</strong> {{ $etudiantInfo['filiere'] }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Niveau:</strong> {{ $etudiantInfo['niveau'] }}</p>
+                    <p><strong>Année académique:</strong> {{ $etudiantInfo['annee_academique'] }}</p>
+                    <p><strong>Moyenne générale:</strong> <strong>{{ $etudiantInfo['moyenne_generale'] }}</strong></p>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <span class="decision passed">{{ $etudiantInfo['decision'] }}</span>
+            </div>
+        </div>
 
+        <!-- Résultats par semestre -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3>Résultats détaillés par semestre</h3>
+            </div>
+        </div>
+
+        @if(isset($semestres) && count($semestres) > 0)
+            @foreach($semestres as $semestre)
+                <div class="accordion mb-4">
+                    <div class="accordion-header" onclick="toggleAccordion({{ $loop->index }})">
+                        <div class="accordion-title">{{ $semestre['nom'] }}</div>
+                        <div class="accordion-toggle">&#9662;</div>
+                    </div>
+                    <div class="accordion-content" id="accordion-{{ $loop->index }}">
+                        <div class="p-3">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Unité d'Enseignement</th>
+                                        <th>Crédits</th>
+                                        <th>Matière (ECUE)</th>
+                                        <th>Note</th>
+                                        <th>Moyenne UE</th>
+                                        <th>Validation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($semestre['ues'] as $ue)
+                                        @php 
+                                            $rowCount = count($ue['ecues']);
+                                            $isValidated = $ue['moyenne'] >= 10;
+                                        @endphp
+                                        
+                                        @foreach($ue['ecues'] as $index => $ecue)
+                                            <tr>
+                                                @if($index === 0)
+                                                    <td rowspan="{{ $rowCount }}">{{ $ue['nom'] }}</td>
+                                                    <td rowspan="{{ $rowCount }}" class="text-center">{{ $ue['credits'] }}</td>
+                                                @endif
+                                                <td>{{ $ecue['nom'] }}</td>
+                                                <td class="text-center">{{ $ecue['note'] }}</td>
+                                                
+                                                @if($index === 0)
+                                                    <td rowspan="{{ $rowCount }}" class="text-center">
+                                                        <strong>{{ $ue['moyenne'] }}</strong>
+                                                    </td>
+                                                    <td rowspan="{{ $rowCount }}" class="text-center {{ $isValidated ? 'validé' : 'échoué' }}">
+                                                        {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
+                                                    </td>
+                                                @endif
+                                            </tr>
+                                        @endforeach
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+            
+            <!-- Résumé global -->
+            <div class="global-results">
+                <h3>Résultats Globaux</h3>
+                <div class="result-item">
+                    <div class="result-label">Crédits validés:</div>
+                    <div>{{ $etudiantInfo['credits_valides'] }}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Pourcentage de crédits validés:</div>
+                    <div>{{ $etudiantInfo['pourcentage_credits'] }}%</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Moyenne générale:</div>
+                    <div>{{ $etudiantInfo['moyenne_generale'] }}/20</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Décision finale:</div>
+                    <div class="validé">{{ $etudiantInfo['decision'] }}</div>
+                </div>
+            </div>
+        @else
+            <div class="alert alert-info">Aucun résultat de semestre trouvé pour cet étudiant.</div>
+        @endif
+    @else
+        <div class="alert alert-warning">
+            <h4 class="alert-heading">Données non disponibles</h4>
+            <p>Aucune information d'étudiant n'a été trouvée. Veuillez vérifier votre matricule et réessayer.</p>
+        </div>
+    @endif
+</div>
 @endsection
 
 @section('scripts')
