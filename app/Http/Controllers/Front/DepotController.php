@@ -21,4 +21,8 @@ class DepotController extends Controller
     public function plainte() {
         return view('frontend.menu2.Depots.plainte.index');
     }
+    public function maitre_memoire_licence() {
+        
+        return view('frontend.menu1.eneam.maitre-memoire.formulaireLicence');
+    }
 }

@@ -25,7 +25,7 @@
         <div class="card">
             <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                 <div class="card-title mb-0">
-                    Modifier un stage
+                    Détails de stage
                 </div>
             </div>
             <!-- Formulaire d'édition -->

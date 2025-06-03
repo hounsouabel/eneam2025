@@ -43,7 +43,7 @@ Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-m
 ;
 Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
 Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
-Route::get('/choix/maitres-memoires/licence', [DepotController::class,'master'])->name('form-choix');
+Route::get('/choix/maitres-memoires/licence', [DepotController::class,'maitre_memoire_licence'])->name('form-choix');
 Route::post('/dépots/memoires/licence', [EtudiantController::class, 'depotMemoireLicence'])->name('upload-licence');
 Route::post('/dépots/memoires/master', [EtudiantController::class, 'depotMemoireMaster'])->name('upload-master');
 

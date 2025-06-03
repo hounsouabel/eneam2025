@@ -21,7 +21,7 @@ rel="stylesheet">
             {{ $title ?? "Attribution" }}
         @endslot
         @slot('route')
-            {{ route('maitrememoires.index') }}
+            {{ route('maitres-memoire.index') }}
         @endslot
         @slot('subtitle')
             {{ $titlepage ?? "Liste" }}

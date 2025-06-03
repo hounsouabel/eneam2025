@@ -22,16 +22,20 @@ use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
+use App\Http\Controllers\WEB\SoutenanceController;
 use App\Http\Controllers\WEB\UserController;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
-use App\Http\Controllers\GestionMemoires\MemoireController;
+use App\Http\Controllers\WEB\MemoireController;
 use App\Http\Controllers\WEB\AuthController;
 use App\Http\Controllers\WEB\BinomeController;
+use App\Http\Controllers\WEB\EntrepriseController;
 use App\Http\Controllers\WEB\EtudiantController;
 use App\Http\Controllers\WEB\JuryController;
 use App\Http\Controllers\WEB\MaitreMemoireController;
+use App\Http\Controllers\WEB\ProjetController;
+use App\Http\Controllers\WEB\StageController;
 
 /// ROUTES FRONTEND
 require __DIR__ . '/front.php';
@@ -180,17 +184,20 @@ Route::prefix('admin')->group(function () {
     Route::get('quittances/view/{id}', [QuittanceController::class, 'view'])->name('quittances.view');
 
     /// Planification de soutenance
-    Route::resource('soutenances', JuryController::class);
+    Route::resource('stages', StageController::class);
+    Route::resource('entreprises', EntrepriseController::class);
+    Route::resource('binomes', BinomeController::class);
+    Route::resource('projets', ProjetController::class);
+    Route::resource('jurys', JuryController::class);
+    Route::resource('soutenances', SoutenanceController::class);
+    Route::resource('memoires', MemoireController::class);
 
-    Route::get('/maitrememoires', [MaitreMemoireController::class, 'index'])->name('maitrememoires.index');
-    Route::get('/memoires', [MemoireController::class, 'index'])->name('maitrememoires.index');
-
+    // Attribution de maitre mémoire
+    Route::get('/maitres-memoire', [MaitreMemoireController::class, 'index'])->name('maitres-memoire.index');
     Route::post('/attribution/automatique', [MaitreMemoireController::class, 'automatique'])->name('attribution.automatique');
     Route::post('/attribution/reassigner/{binome_id}', [MaitreMemoireController::class, 'reassigner'])->name('attribution.reassigner');
     Route::post('/attribution/valider', [MaitreMemoireController::class, 'valider'])->name('attribution.valider');
     
-    Route::resource('jurys', JuryController::class);
-    Route::resource('binomes', BinomeController::class);
     
 
     Route::get('test', [PlanificationSoutenanceController::class, 'test']);

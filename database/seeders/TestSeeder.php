@@ -1,9 +1,10 @@
 <?php
- 
+
 namespace Database\Seeders;
- 
+
 use App\Models\GestionMemoires\Entreprise;
 use App\Models\GestionMemoires\Stage;
+use App\Models\GestionMemoires\Memoire;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -11,7 +12,7 @@ use Faker\Factory as Faker;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Str;
 use App\Models\Annee;
- 
+
 class TestSeeder extends Seeder
 {
     /**
@@ -20,11 +21,11 @@ class TestSeeder extends Seeder
     public function run()
     {
         $faker = Faker::create('fr_FR');
- 
+
         // Ensure roles exist
         Role::firstOrCreate(['name' => 'Enseignant']);
         Role::firstOrCreate(['name' => 'Etudiant']);
- 
+
         // Fetch existing data from external tables
         $ufrIds = \App\Models\Ufr::pluck('id')->toArray();
         $departementIds = \App\Models\Departement::pluck('id')->toArray();
@@ -32,7 +33,7 @@ class TestSeeder extends Seeder
         $gradeIds = \App\Models\Grade::pluck('id')->toArray();
         $banqueIds = \App\Models\Banque::pluck('id')->toArray();
         $statusIds = \App\Models\Status::pluck('id')->toArray();
- 
+
         // Seed 20 teachers
         $teachers = [];
         for ($i = 0; $i < 20; $i++) {
@@ -81,11 +82,11 @@ class TestSeeder extends Seeder
                 'grade_id' => $faker->randomElement($gradeIds),
                 'banque_id' => $faker->randomElement($banqueIds),
             ]);
- 
+
             $teacher->assignRole('enseignant');
             $teachers[] = $teacher;
         }
- 
+
         // Seed 60 students
         $students = [];
         for ($i = 0; $i < 60; $i++) {
@@ -112,13 +113,14 @@ class TestSeeder extends Seeder
                 'lieu_naissance' => $faker->city,
                 'nationalite' => $faker->country,
             ]);
- 
+
             $student->assignRole('etudiant');
             $students[] = $student;
         }
- 
+
         // Create binomes (30 binomes from 60 students)
         $shuffledStudents = collect($students)->shuffle();
+        $binomes = [];
         for ($i = 0; $i < 30; $i += 2) {
             $binome = \App\Models\GestionMemoires\Binome::create([
                 'statut_attribution' => $faker->randomElement(['en attente', 'attribué']),
@@ -132,8 +134,9 @@ class TestSeeder extends Seeder
                 'updated_by' => null,
                 'deleted_by' => null,
             ]);
+            $binomes[] = $binome;
         }
- 
+
         // Seed 10 entreprises
         $entreprises = [];
         for ($i = 0; $i < 10; $i++) {
@@ -146,9 +149,8 @@ class TestSeeder extends Seeder
             ]);
             $entreprises[] = $entreprise;
         }
- 
 
- 
+        // Seed stages (one per student in a binome)
         foreach ($shuffledStudents->chunk(2) as $chunk) {
             if ($chunk->count() === 2) {
                 $etudiant = $chunk->first();
@@ -165,8 +167,26 @@ class TestSeeder extends Seeder
                     'deleted_by' => null,
                     'etudiant_id' => $etudiant->id,
                     'entreprise_id' => $entreprise->id,
-                    'annee_id' => 2
+                    'annee_id' => 2,
                 ]);
             }
         }
-    }}
+
+        // Seed memoires (one per binome)
+        foreach ($binomes as $binome) {
+            $statut = $faker->randomElement(['En cours', 'Soumis', 'Soutenu', 'En correction', 'Validé', 'Publié']);
+            Memoire::create([
+                'theme' => $faker->sentence(6, true), // Génère un titre de 6 mots
+                'resume' => $faker->paragraph(3), // Génère un résumé de 3 phrases
+                'mots_cles' => implode(', ', $faker->words(5)), // 5 mots-clés séparés par des virgules
+                'statut' => $statut,
+                'note_finale' => in_array($statut, ['Soutenu', 'Validé']) ? $faker->randomFloat(2, 10, 20) : null,
+                'binome_id' => $binome->id,
+                'fichier_id' => null, // Pas de fichier pour simplifier
+                'created_by' => $faker->randomElement($teachers)->id,
+                'updated_by' => $faker->randomElement($teachers)->id,
+                'deleted_by' => null,
+            ]);
+        }
+    }
+}

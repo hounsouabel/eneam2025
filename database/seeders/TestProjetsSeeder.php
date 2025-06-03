@@ -34,7 +34,7 @@ class TestProjetsSeeder extends Seeder
                 'objectifs' => $faker->randomElement([null, $faker->paragraph(3)]),
                 'methodologie_envisagee' => $faker->randomElement([null, $faker->paragraph(5)]),
                 'besoins_specifiques' => $faker->randomElement([null, $faker->paragraph(2)]),
-                'statut_validation' => $faker->randomElement(['en attente', 'valide', 'refuse']),
+                'statut_validation' => $faker->randomElement(['En attente', 'Validé', 'Refusé']),
                 'binome_id' => $faker->randomElement($binomeIds),
                 'created_by' => null, // Or reference a user ID if users are seeded
                 'updated_by' => null,

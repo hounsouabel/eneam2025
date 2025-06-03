@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\WEB;
 
 use App\Http\Controllers\Controller;
+use App\Models\GestionMemoires\Memoire;
 use Illuminate\Http\Request;
 
 class MemoireController extends Controller
@@ -12,7 +13,12 @@ class MemoireController extends Controller
      */
     public function index()
     {
-        //
+        $memoires = Memoire::paginate();
+        $titlepage = "Gestion des mémoires";
+        $title = "Mémoires";
+
+        return view('app.memoires.index', compact('memoires', 'titlepage', 'title'));
+    
     }
 
     /**

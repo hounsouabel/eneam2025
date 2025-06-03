@@ -1,4 +1,3 @@
-
 @extends('layouts.master')
 
 @section('title')
@@ -46,48 +45,47 @@
                 </div>
                 <div class="card-body">
                     <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle"
-
                         style="width:100%;">
                         <thead>
                             <tr>
                                 <th>Etudiant</th>
                                 <th>Entreprise</th>
-                                                                <th>Service</th>
+                                <th>Service</th>
 
                                 <th>Maitre Stage</th>
-                                
+
                                 <th>Date_debut</th>
                                 <th>Date_fin</th>
-                                <th >Filière</th>
-                                <th >Cycle</th>
+                                <th>Filière</th>
+                                <th>Cycle</th>
                                 {{-- <th>Contact</th> --}}
                                 <th width="20px">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($stages as $stages)
+                            @foreach($stages as $stage)
                                 <tr>
-                                    <td>{{ $stages->etudiant->nom }} {{ $stages->etudiant->prenom }}</td>
-                                    <td class="text-uppercase">{{ $stages->entreprise->nom }}</td>
-                                                                        <td>{{ $stages->service }}</td>
-                                    <td width="70px">{{ $stages->maitre_stage }}</td>
-                                    <td>{{ $stages->date_debut->format('d-m-y') }}</td>
-                                    <td>{{ $stages->date_fin->format('d-m-y') }}</td>
-                                    {{-- <td>{{ $stages->contact_maitre_stage }}</td> --}}
-                                                                        <td >{{ $stages->etudiant->classe->nom }}</td>
-                                                                        <td >{{ $stages->etudiant->classe->cycle->nom }}</td>
+                                    <td>{{ $stage->etudiant->nom }} {{ $stage->etudiant->prenom }}</td>
+                                    <td class="text-uppercase">{{ $stage->entreprise->nom }}</td>
+                                    <td>{{ $stage->service }}</td>
+                                    <td width="70px">{{ $stage->maitre_stage }}</td>
+                                    <td>{{ $stage->date_debut->format('d-m-y') }}</td>
+                                    <td>{{ $stage->date_fin->format('d-m-y') }}</td>
+                                    {{-- <td>{{ $stage->contact_maitre_stage }}</td> --}}
+                                    <td>{{ $stage->etudiant->classe->nom }}</td>
+                                    <td>{{ $stage->etudiant->classe->cycle->nom }}</td>
 
                                     <td>
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">
-                                                <a href="{{ route('stages.edit', $stages->id) }}"
+                                                <a href="{{ route('stages.edit', $stage->id) }}"
                                                     class="btn rounded-0 btn-sm btn-primary" title="Modifier">
                                                     <i class="mdi mdi-eye"></i>
                                                 </a>
                                             </div>
                                             <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
                                                 data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $stages->id }}">
+                                                data-id="{{ $stage->id }}">
                                                 <i class="ri-delete-bin-2-line"></i>
                                             </button>
                                         </div>

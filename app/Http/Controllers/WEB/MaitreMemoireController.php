@@ -32,7 +32,7 @@ class MaitreMemoireController extends Controller
         $titlepage = "Maitres mémoire";
         $title = "Attribution";
 
-        return view('app.maitrememoires.index', compact('titlepage', 'title','binomes', 'departements', 'cycles', 'professeurs', 'user'));
+        return view('app.maitres-memoire.index', compact('titlepage', 'title','binomes', 'departements', 'cycles', 'professeurs', 'user'));
     }
 
     public function automatique(Request $request)
@@ -74,9 +74,9 @@ class MaitreMemoireController extends Controller
             : $this->attributionService->attribuerMaitresSansChoix($request->departement, $request->cycle);
 
         if ($result['status'] === 'success') {
-            return redirect()->route('maitrememoires.index')->with('success', $result['message']);
+            return redirect()->route('maitres-memoire.index')->with('success', $result['message']);
         } else {
-            return redirect()->route('maitrememoires.index')->with('error', $result['message']);
+            return redirect()->route('maitres-memoire.index')->with('error', $result['message']);
         }
     }
 
@@ -92,7 +92,7 @@ class MaitreMemoireController extends Controller
         // Vérifier la capacité du professeur
         $capacite_restante = $professeur->limite_etudiants - Binome::where('maitre_memoire_attribue_id', $professeur->id)->count();
         if ($capacite_restante <= 0) {
-            return redirect()->route('maitrememoires.index')->with('error', 'Ce professeur a atteint sa capacité maximale.');
+            return redirect()->route('maitres-memoire.index')->with('error', 'Ce professeur a atteint sa capacité maximale.');
         }
 
         DB::beginTransaction();
@@ -102,10 +102,10 @@ class MaitreMemoireController extends Controller
             $binome->save();
 
             DB::commit();
-            return redirect()->route('maitrememoires.index')->with('success', 'Réassignation effectuée avec succès.');
+            return redirect()->route('maitres-memoire.index')->with('success', 'Réassignation effectuée avec succès.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->route('maitrememoires.index')->with('error', 'Erreur : ' . $e->getMessage());
+            return redirect()->route('maitres-memoire.index')->with('error', 'Erreur : ' . $e->getMessage());
         }
     }
 
@@ -117,10 +117,10 @@ class MaitreMemoireController extends Controller
                 ->update(['statut_attribution' => 'attribué']);
 
             DB::commit();
-            return redirect()->route('maitrememoires.index')->with('success', 'Planning validé avec succès.');
+            return redirect()->route('maitres-memoire.index')->with('success', 'Planning validé avec succès.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->route('maitrememoires.index')->with('error', 'Erreur : ' . $e->getMessage());
+            return redirect()->route('maitres-memoire.index')->with('error', 'Erreur : ' . $e->getMessage());
         }
     }
 }
