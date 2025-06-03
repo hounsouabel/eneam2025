@@ -103,11 +103,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="flex-grow-1">
-                                            <p class="mb-0">
-                                                <span class="fw-medium">Date:</span> {{ $deliberation->date->format('d/m/Y') }}
-                                            </p>
-                                        </div>
+                                        
                                     </div>
                                 </li>
                                 <li class="py-1">

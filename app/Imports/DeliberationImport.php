@@ -2,11 +2,11 @@
 
 namespace App\Imports; 
 
-use App\Models\DeliberationEcue;
-use App\Models\DeliberationStudentNote;
-use App\Models\DeliberationStudentUeMoyenne;
-use App\Models\DeliberationUe;
-use App\Models\Resultat;
+
+use App\Models\DeliberationNote; // Added for JSON notes
+use App\Models\User; // Added for student details
+use App\Models\Etudiant; // Ajout du modèle Etudiant
+use App\Models\Annee; // Added for annee_id fallback
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -18,8 +18,10 @@ class DeliberationImport implements ToCollection
 {
     private int $deliberationId;
     private string $filePath;
-    private array $ueAndEcueData = [];
-    private ?Worksheet $sheet = null;     private const MOYENNE_UE_IDENTIFIER = 'Moy';
+    private array $ueAndEcueData = []; // collecte des données UE–ECUE pour structuration
+    private ?Worksheet $sheet = null;
+    
+    private const MOYENNE_UE_IDENTIFIER = 'Moy';
     private const GLOBAL_RESULT_COLUMNS = [
         'Nbre UE Validé', 'Nbre Crédits validés', 'Nbre UE Cumulé', 'Nbre Crédits cumulés',
         'Nbre d\'UE à reprendre', '% Crédit Validé', 'Moyenne annuelle', 'Grade ECTS', 'Décision'
@@ -40,27 +42,33 @@ class DeliberationImport implements ToCollection
     {
         $this->deliberationId = $deliberationId;
         $this->filePath = $filePath;
-        Log::info("DeliberationImport initialized for deliberation ID: {$this->deliberationId}");
+        Log::info("DeliberationImport CONSTRUCTED with deliberation ID: {$this->deliberationId} and filePath: {$this->filePath}");
     }
 
     public function collection(Collection $rows) 
     {
+        if (!isset($this->deliberationId) || !isset($this->filePath)) {
+            Log::error("DeliberationImport collection method called BUT deliberationId or filePath NOT SET.");
+            throw new \Exception("DeliberationImport properties not initialized before calling collection().");
+        }
         Log::info("Début du processus d'importation pour la délibération ID: {$this->deliberationId}");
         try {
             $spreadsheet = IOFactory::load($this->filePath);
             $this->sheet = $spreadsheet->getActiveSheet();
 
+            // Décommenter pour permettre l'extraction des UE/ECUE
             $this->extractUeAndEcueNames($this->sheet);
-            $this->saveUesAndEcues();
+            Log::info("Après extraction UE/ECUE - Données collectées : " . count($this->ueAndEcueData) . " UEs");
+            Log::debug("Contenu des données UE/ECUE : " . json_encode($this->ueAndEcueData));
+            
+            // $this->saveUesAndEcues(); // Reste commenté car pas nécessaire pour la nouvelle structure
             $this->parseStudentResults($this->sheet);
 
             Log::info("Fin du processus d'importation pour la délibération ID: {$this->deliberationId}");
 
         } catch (\Exception $e) {
             Log::error("Erreur lors de l'importation de la délibération ID {$this->deliberationId}: " . $e->getMessage() . " Stack trace: " . $e->getTraceAsString());
-            // Il pourrait être utile de relancer l'exception ou de retourner un statut d'erreur ici
-            // pour que le contrôleur puisse informer l'utilisateur.
-            throw $e; // Relancer pour que le job/contrôleur puisse le gérer
+            throw $e; 
         }
     }    /**
      * Nettoie et convertit une valeur en fonction de son type.
@@ -148,8 +156,9 @@ class DeliberationImport implements ToCollection
 
     private function extractUeAndEcueNames(Worksheet $sheet)
     {
+        // Décommenter le contenu de cette méthode pour permettre l'extraction des UE/ECUE
         Log::info("extractUeAndEcueNames starting for deliberation ID: {$this->deliberationId}");
-        $this->ueAndEcueData = [];
+        // $this->ueAndEcueData = []; // Déjà initialisé au niveau de la classe
         
         $semesterRowIndex = 9;
         $ueRowIndex = 10;
@@ -185,14 +194,17 @@ class DeliberationImport implements ToCollection
             }
             
             if ($isMerged) {
+                // ... existing merged cell handling code ...
                 list($startMergeCell,) = explode(':', $mergedRange);
                 $semesterName = trim((string)$sheet->getCell($startMergeCell)->getValue());
                 
-                // Ajout de journalisation et de vérifications pour déboguer
-                Log::debug("mergedRange: {$mergedRange}");                $splitResult = Coordinate::splitRange($mergedRange);
+                // Process merged range to get column span
+                Log::debug("mergedRange: {$mergedRange}");
+                $splitResult = Coordinate::splitRange($mergedRange);
                 Log::debug("splitRange result: " . json_encode($splitResult));
                 
-                // Vérification plus robuste de la structure attendue
+                // Extract column range and map semester name to all columns in the range
+                // ... existing code for mapping semester to columns ...
                 if (is_array($splitResult) && count($splitResult) >= 2 && 
                     is_array($splitResult[0]) && is_array($splitResult[1]) && 
                     isset($splitResult[0][0]) && isset($splitResult[1][0])) {
@@ -213,11 +225,11 @@ class DeliberationImport implements ToCollection
                         }
                     }
                 } else {
-                    // Alternative si la structure n'est pas celle attendue
+                    // Alternative handling if structure is unexpected
                     Log::warning("Format inattendu pour la plage fusionnée: {$mergedRange}. Tentative de traitement direct.");
                     
                     // Extraction directe des colonnes à partir de la chaîne de plage
-                    preg_match('/^([A-Z]+)\\d+:([A-Z]+)\\d+$/', $mergedRange, $matches);
+                    preg_match('/^([A-Z]+)\d+:([A-Z]+)\d+$/', $mergedRange, $matches);
                     if (count($matches) === 3) {
                         $startColLetter = $matches[1];
                         $endColLetter = $matches[2];
@@ -259,7 +271,7 @@ class DeliberationImport implements ToCollection
                     }
                     if($isUeMerged){
                         $ueSplitRangeResult = Coordinate::splitRange($ueMergeRange);
-                        Log::debug("Résultat de splitRange pour la fusion d\\\'UE \'{$ueMergeRange}\': " . json_encode($ueSplitRangeResult));
+                        Log::debug("Résultat de splitRange pour la fusion d\\'UE \'{$ueMergeRange}\': " . json_encode($ueSplitRangeResult));
 
                         if (count($ueSplitRangeResult) == 2) {
                             $startCellOfUeMerge = $ueSplitRangeResult[0];
@@ -272,14 +284,14 @@ class DeliberationImport implements ToCollection
                             for($sc = $ueActualStartCol; $sc <= $ueRangeEndCol; $sc++){
                                 if(isset($semesterColumnMap[$sc])){
                                     $ueSemester = $semesterColumnMap[$sc];
-                                    Log::info("Semestre trouvé pour l\\\'UE fusionnée \'{$ueName}\' (colonne de début de fusion: {$ueActualStartCol}) via la colonne de semestre {$sc}: {$ueSemester}");
+                                    Log::info("Semestre trouvé pour l\\'UE fusionnée \'{$ueName}\' (colonne de début de fusion: {$ueActualStartCol}) via la colonne de semestre {$sc}: {$ueSemester}");
                                     break;
                                 }
                             }
                         } else {
-                            Log::error("Résultat inattendu de splitRange pour la fusion d\\\'UE \'{$ueMergeRange}\': " . json_encode($ueSplitRangeResult) . ". La plage sera peut-être ignorée ou mal interprétée.");
+                            Log::error("Résultat inattendu de splitRange pour la fusion d\\'UE \'{$ueMergeRange}\': " . json_encode($ueSplitRangeResult) . ". La plage sera peut-être ignorée ou mal interprétée.");
                             // Optionnellement, vous pourriez lever une exception ici si cela doit être considéré comme une erreur fatale
-                            // throw new \\Exception("Erreur lors de l'analyse de la plage de fusion d'UE: {$ueMergeRange}");
+                            // throw new \Exception("Erreur lors de l'analyse de la plage de fusion d'UE: {$ueMergeRange}");
                         }
                     }
                 }
@@ -339,7 +351,7 @@ class DeliberationImport implements ToCollection
                     Log::debug("Plage fusionnée UE: {$mergeRange}");
                     
                     // Extraction directe des colonnes avec une expression régulière
-                    preg_match('/^([A-Z]+)\\d+:([A-Z]+)\\d+$/', $mergeRange, $matches);
+                    preg_match('/^([A-Z]+)\d+:([A-Z]+)\d+$/', $mergeRange, $matches);
                     if (count($matches) === 3) {
                         $endColLetter = $matches[2];
                         $mergedUeEndCol = Coordinate::columnIndexFromString($endColLetter);
@@ -408,48 +420,25 @@ class DeliberationImport implements ToCollection
     
     private function saveUesAndEcues()
     {
+        // Contenu de la méthode commenté car elle interagit avec les tables de l'ancien système.
+        /*
         Log::info("saveUesAndEcues starting for deliberation ID: {$this->deliberationId}");
-        if (empty($this->ueAndEcueData)) {
+        if (empty($this->ueAndEcueData)) { // $this->ueAndEcueData est commenté, donc cette condition serait vraie
             Log::warning("ueAndEcueData is empty in saveUesAndEcues. Skipping.");
             return;
         }
 
-        foreach ($this->ueAndEcueData as $ueName => &$ueData) { 
-            try {                $deliberationUe = DeliberationUe::updateOrCreate(
-                    [
-                        'deliberation_id' => $this->deliberationId,
-                        'nom' => $ueData['name'],
-                        'semestre' => $ueData['semester'],
-                    ],
-                    []
-                );
-                $ueData['deliberation_ue_id'] = $deliberationUe->id;
-                Log::info("Saved/Updated UE: {$ueData['name']} (ID: {$deliberationUe->id}), Semestre: {$ueData['semester']}");
-
-                if (isset($ueData['ecues']) && is_array($ueData['ecues'])) {
-                    foreach ($ueData['ecues'] as $ecueName => &$ecueDetails) { 
-                        if (empty($ecueDetails['name'])) {
-                            Log::warning("Empty ECUE name found for UE {$ueData['name']}, column {$ecueDetails['column']}. Skipping.");
-                            continue;
-                        }                        $deliberationEcue = DeliberationEcue::updateOrCreate(
-                            [
-                                'deliberation_ue_id' => $deliberationUe->id,
-                                'nom' => $ecueDetails['name'],
-                            ],
-                            []
-                        );
-                        $ecueDetails['deliberation_ecue_id'] = $deliberationEcue->id;
-                        Log::info("Saved/Updated ECUE: {$ecueDetails['name']} (ID: {$deliberationEcue->id}) for UE ID: {$deliberationUe->id}");
-                    }
-                    unset($ecueDetails); 
-                }
-            } catch (\Exception $e) {
-                Log::error("Error saving UE/ECUE '{$ueName}': " . $e->getMessage() . " Trace: " . $e->getTraceAsString());
-                throw $e; 
-            }
-        }
-        unset($ueData); 
+        // foreach ($this->ueAndEcueData as $ueName => &$ueData) { 
+        //     try {
+        //         // ... logique DeliberationUe::updateOrCreate ...
+        //         // ... logique DeliberationEcue::updateOrCreate ...
+        //     } catch (\Exception $e) {
+        //         // ... gestion erreur ...
+        //     }
+        // }
+        // unset($ueData); 
         Log::info("Finished saveUesAndEcues for deliberation ID: {$this->deliberationId}");
+        */
     }
 
     private function parseStudentResults(Worksheet $sheet)
@@ -460,138 +449,235 @@ class DeliberationImport implements ToCollection
         $lastDataColumnLetter = $sheet->getHighestDataColumn();
         $lastDataColumnIndex = Coordinate::columnIndexFromString($lastDataColumnLetter);
         
-        // Prioritize rows 9, 10, 11 for global result headers, as they might be merged vertically.
-        $candidateHeaderRowsForGlobalResults = [9, 10, 11]; 
-        $globalResultsStartColumnIndex = null;
-        $headerRowForGlobalResults = null;
-
-        foreach($candidateHeaderRowsForGlobalResults as $candidateRow){
-            Log::info("Attempting to find global results headers on row {$candidateRow} for parsing student data.");
-            $tempStartCol = $this->findGlobalResultsStartColumn($sheet, $candidateRow, $lastDataColumnIndex);
-            if($tempStartCol){
-                $globalResultsStartColumnIndex = $tempStartCol;
-                $headerRowForGlobalResults = $candidateRow;
-                Log::info("Global results headers for student data found on row {$headerRowForGlobalResults}, starting at column " . Coordinate::stringFromColumnIndex($globalResultsStartColumnIndex) . " ({$globalResultsStartColumnIndex}).");
-                break;
-            }
-        }
-
-        if (!$globalResultsStartColumnIndex) {
-            Log::warning("Impossible de déterminer la colonne de début des résultats globaux sur les lignes candidates. Les résultats globaux pourraient ne pas être importés.");
-        }
-
+        // Identification des lignes d'en-tête
+        $semesterRowIndex = 9;
+        $ueRowIndex = 10;
+        $ecueRowIndex = 11;
+        
+        // Define the header row for JSON data keys (ligne 11 contient les noms des ECUEs et en-têtes de résultats)
+        $jsonHeaderRowIndex = $ecueRowIndex; 
+        
+        // Extraire les structures UE/ECUE et semestres de la feuille Excel
+        $this->extractUeAndEcueNames($sheet);
+        
+        // ...existing code for student extraction, global results headers identification...
+        
         for ($rowIndex = $startDataRow; $rowIndex <= $highestRow; $rowIndex++) {
             $matriculeEtudiant = trim((string)$sheet->getCellByColumnAndRow(2, $rowIndex)->getValue()); // B
             $nomEtudiant = trim((string)$sheet->getCellByColumnAndRow(3, $rowIndex)->getValue());     // C
 
             if (empty($matriculeEtudiant) && empty($nomEtudiant)) {
-                Log::info("Empty matricule and name at row {$rowIndex}, assuming end of student data.");
-                break; 
+                Log::info("Ligne {$rowIndex} vide (matricule et nom), sautée.");
+                continue;
             }
             if (empty($matriculeEtudiant)) {
-                Log::warning("Matricule vide pour l'étudiant '{$nomEtudiant}' à la ligne {$rowIndex}. Skipping this student.");
+                Log::warning("Matricule manquant à la ligne {$rowIndex} pour l'étudiant {$nomEtudiant}. Ligne sautée.");
                 continue;
             }
 
-            $resultat = Resultat::updateOrCreate(
-                [
-                    'deliberation_id' => $this->deliberationId,
-                    'matricule_etudiant' => $matriculeEtudiant,
-                ],
-                [
-                    'nom_etudiant' => $nomEtudiant,
-                ]
-            );
-            Log::info("Processed Resultat for student {$matriculeEtudiant} (ID: {$resultat->id}) at row {$rowIndex}");
-
-            if (empty($this->ueAndEcueData)) {
-                Log::warning("ueAndEcueData is empty in parseStudentResults. Cannot save notes/averages for student {$matriculeEtudiant}.");
-            } else {
-                foreach ($this->ueAndEcueData as $ueName => $ueData) {
-                    if (!isset($ueData['deliberation_ue_id'])) {
-                        Log::error("UE '{$ueName}' n'a pas de deliberation_ue_id. Skipping notes/average for this UE for student {$matriculeEtudiant}.");
-                        continue;
-                    }
-
-                    if (isset($ueData['moy_ue_col']) && $ueData['moy_ue_col'] !== null) {
-                        $ueAverageValue = $sheet->getCellByColumnAndRow($ueData['moy_ue_col'], $rowIndex)->getValue();
-                        $cleanedUeAverage = $this->cleanNoteValue($ueAverageValue, 'ue_average');
-                        if ($cleanedUeAverage !== null) {
-                            DeliberationStudentUeMoyenne::updateOrCreate(
-                                [
-                                    'resultat_id' => $resultat->id,
-                                    'deliberation_ue_id' => $ueData['deliberation_ue_id'],
-                                ],
-                                ['moyenne' => $cleanedUeAverage]
-                            );
-                        } else {
-                             Log::warning("Null/invalid UE average for student {$matriculeEtudiant}, UE '{$ueName}' (col {$ueData['moy_ue_col']}), value '{$ueAverageValue}' at row {$rowIndex}.");
-                        }
-                    }
-
-                    if (isset($ueData['ecues']) && is_array($ueData['ecues'])) {
-                        foreach ($ueData['ecues'] as $ecueName => $ecueDetails) {
-                             if (!isset($ecueDetails['deliberation_ecue_id'])) {
-                                Log::error("ECUE '{$ecueName}' (UE '{$ueName}') n'a pas de deliberation_ecue_id. Skipping note for this ECUE for student {$matriculeEtudiant}.");
-                                continue;
-                            }
-                            $ecueNoteValue = $sheet->getCellByColumnAndRow($ecueDetails['column'], $rowIndex)->getValue();
-                            $cleanedEcueNote = $this->cleanNoteValue($ecueNoteValue, 'ecue_note');
-                            if ($cleanedEcueNote !== null) {
-                                DeliberationStudentNote::updateOrCreate(
-                                    [
-                                        'resultat_id' => $resultat->id,
-                                        'deliberation_ecue_id' => $ecueDetails['deliberation_ecue_id'],
-                                    ],
-                                    ['note' => (string)$cleanedEcueNote] 
-                                );
-                            } else {
-                                Log::warning("Null/invalid ECUE note for student {$matriculeEtudiant}, ECUE '{$ecueName}' (col {$ecueDetails['column']}), value '{$ecueNoteValue}' at row {$rowIndex}.");
-                            }
-                        }
-                    }
-                }
+            // Récupérer l'étudiant par matricule depuis la table etudiants
+            $student = Etudiant::where('matricule', $matriculeEtudiant)->first(); // MODIFIÉ: User -> Etudiant
+            
+            if (!$student) {
+                Log::warning("Étudiant avec matricule '{$matriculeEtudiant}' non trouvé dans la table 'etudiants'. Ligne {$rowIndex}.");
+                // Le message d'erreur plus bas pour DeliberationNote est suffisant, celui-ci est pour le débogage initial.
             }
 
-            if ($globalResultsStartColumnIndex && $headerRowForGlobalResults) {                $globalResultsDataToUpdate = [];
-                for ($col = $globalResultsStartColumnIndex; $col <= $lastDataColumnIndex; $col++) {
-                    $headerValue = trim((string)$sheet->getCellByColumnAndRow($col, $headerRowForGlobalResults)->getValue());
-                    
-                    if (in_array($headerValue, self::GLOBAL_RESULT_COLUMNS, true)) {
-                        $modelAttribute = self::GLOBAL_RESULT_COLUMN_TO_MODEL_ATTRIBUTE_MAP[$headerValue] ?? null;
-                        if ($modelAttribute) {                            $cellValue = $sheet->getCellByColumnAndRow($col, $rowIndex)->getValue();
-                            Log::debug("Processing global result for student {$matriculeEtudiant} at row {$rowIndex}, column {$col}: '{$headerValue}' => '{$modelAttribute}', value: " . var_export($cellValue, true));
-                            
-                            // Utiliser cleanNoteValue pour tous les types de valeurs
-                            // Cette méthode a été améliorée pour préserver la casse des valeurs textuelles
-                            $cleanedValue = $this->cleanNoteValue($cellValue, $modelAttribute);
-                            $globalResultsDataToUpdate[$modelAttribute] = $cleanedValue;
-                            Log::debug("Cleaned value for '{$modelAttribute}': " . var_export($cleanedValue, true));
-                        } else {
-                            Log::warning("No model attribute mapping found for header '{$headerValue}' at column {$col}");
-                        }
+            $jsonData = [];
+            $annee_id = null; // Sera déterminé ou un fallback sera utilisé
+
+            // Collecter toutes les données de la ligne dans jsonData
+            // Utiliser la ligne 11 comme source pour les clés du JSON
+            for ($col = 1; $col <= $lastDataColumnIndex; $col++) {
+                $headerCell = $sheet->getCellByColumnAndRow($col, $jsonHeaderRowIndex);
+                $headerValue = trim((string)$headerCell->getValue());
+                
+                // Gérer les cellules fusionnées pour l'en-tête
+                $isMerged = false;
+                foreach ($sheet->getMergeCells() as $mergeRange) {
+                    if ($headerCell->isInRange($mergeRange)) {
+                        list($startMergeCell,) = explode(':', $mergeRange);
+                        $headerValue = trim((string)$sheet->getCell($startMergeCell)->getValue());
+                        $isMerged = true; // Peut être utile si on veut sauter les autres colonnes de la fusion
+                        break;
                     }
                 }
 
-                if (!empty($globalResultsDataToUpdate)) {
-                    Log::info("Data to be updated for student {$matriculeEtudiant}: " . json_encode($globalResultsDataToUpdate));
-                    try {
-                        $resultat->update($globalResultsDataToUpdate);
-                        Log::info("Successfully updated global results for student {$matriculeEtudiant}");
-                        // Vérifier les données après la mise à jour
-                        $updatedResultat = Resultat::find($resultat->id);
-                        Log::info("Data in DB after update for student {$matriculeEtudiant}: " . json_encode($updatedResultat->toArray()));
-                    } catch (\Exception $e) {
-                        Log::error("Error updating global results for student {$matriculeEtudiant}: " . $e->getMessage());
+                if (!empty($headerValue)) {
+                    $cellValue = $sheet->getCellByColumnAndRow($col, $rowIndex)->getValue();
+                    $cleanedValue = $this->cleanNoteValue($cellValue, $headerValue); // Utiliser headerValue comme type pour cleanNoteValue
+                    
+                    // Normaliser les noms d'en-tête pour les clés JSON (optionnel, mais peut être une bonne pratique)
+                    // Par exemple, remplacer les espaces par des underscores et mettre en minuscules
+                    $jsonKey = str_replace([' ', '\\', '-'], ['_', '', '_'], strtolower($headerValue));
+                    $jsonKey = preg_replace('/[^a-z0-9_]/', '', $jsonKey); // Garder alphanumériques et underscores
+
+                    // Gérer les clés dupliquées (par exemple, si plusieurs colonnes ont le même nom après normalisation)
+                    // Ceci est un exemple simple, une logique plus robuste pourrait être nécessaire
+                    if (isset($jsonData[$jsonKey])) {
+                        $originalKey = $jsonKey;
+                        $counter = 1;
+                        while(isset($jsonData[$jsonKey])) {
+                            $jsonKey = $originalKey . '_' . $counter++;
+                        }
+                    }
+                    $jsonData[$jsonKey] = $cleanedValue;
+                }
+            }
+            
+            // Ajouter des informations de base si elles ne sont pas déjà dans les colonnes Excel
+            if (!isset($jsonData['matricule'])) {
+                $jsonData['matricule'] = $matriculeEtudiant;
+            }
+            if (!isset($jsonData['nom_prenom'])) { // ou quel que soit le nom de la colonne pour le nom
+                $jsonData['nom_prenom'] = $nomEtudiant; 
+            }
+            $jsonData['row_index_excel'] = $rowIndex;
+
+
+            // Déterminer annee_id
+            if ($student && $student->annee_id) {
+                $annee_id = $student->annee_id;
+                Log::info("Utilisation de annee_id ({$annee_id}) de l'étudiant {$matriculeEtudiant} (ID: {$student->id}).");
+            } else {
+                $fallbackAnnee = Annee::orderBy('id', 'desc')->first(); // Utiliser first() pour éviter une exception si la table est vide
+                if ($fallbackAnnee) {
+                    $annee_id = $fallbackAnnee->id;
+                    if ($student) {
+                        Log::warning("L'étudiant {$matriculeEtudiant} (ID: {$student->id}) n'a pas d'annee_id. Utilisation du fallback annee_id: {$annee_id} (Année: {$fallbackAnnee->nom}).");
+                    } else {
+                        Log::info("Utilisation du fallback annee_id: {$annee_id} (Année: {$fallbackAnnee->nom}) pour la ligne {$rowIndex} (étudiant {$matriculeEtudiant} non trouvé ou sans annee_id).");
                     }
                 } else {
-                    Log::warning("globalResultsDataToUpdate is empty for student {$matriculeEtudiant}. No update performed.");
+                    $annee_id = null; // Explicitement null si aucune année n'est trouvée
+                    Log::error("Aucune année disponible pour fallback pour la ligne {$rowIndex} (étudiant {$matriculeEtudiant}). annee_id ne sera pas défini.");
                 }
-            } else {
-                 Log::warning("Global results start column or header row not definitively found. Skipping global results update for student {$matriculeEtudiant} at row {$rowIndex}.");
+            }
+            
+            if (!$student) {
+                Log::warning("Impossible de sauvegarder DeliberationNote pour la ligne {$rowIndex} car l'étudiant avec matricule {$matriculeEtudiant} n'a pas été trouvé. Le JSON pour cette ligne est : " . json_encode($jsonData));
+                continue; 
+            }
+
+            if (!$annee_id) {
+                Log::error("Impossible de déterminer annee_id pour l'étudiant {$matriculeEtudiant} (ID: {$student->id}) à la ligne {$rowIndex}. DeliberationNote ne sera pas sauvegardée. JSON: " . json_encode($jsonData));
+                continue; 
+            }
+
+            // Sauvegarder les données JSON dans deliberation_notes
+            try {
+                // juste avant DeliberationNote::updateOrCreate(...)
+$structured = ['semestres' => [], 'global' => []];
+
+// 1) récupérer les global results
+foreach (self::GLOBAL_RESULT_COLUMN_TO_MODEL_ATTRIBUTE_MAP as $header => $attr) {
+    // la clé JSON a été normalisée en minuscules et underscores
+    $key = preg_replace('/[^a-z0-9_]/', '', strtolower(str_replace([' ', '\'','%'], ['_','',''], $header)));
+    $structured['global'][$attr] = $jsonData[$key] ?? null;
+}
+Log::debug("Structure globale créée: " . json_encode($structured['global']));
+
+// 2) regrouper par semestre et UE
+Log::info("Début regroupement par semestre - nombre d'UEs: " . count($this->ueAndEcueData));
+if (empty($this->ueAndEcueData)) {
+    Log::warning("ueAndEcueData est vide lors du regroupement pour l'étudiant {$matriculeEtudiant}");
+}
+
+foreach ($this->ueAndEcueData as $ueName => $ueInfo) {
+    Log::debug("Traitement de l'UE: {$ueName} pour le semestre {$ueInfo['semester']}");
+    // Normaliser les clés de semestre pour éviter les problèmes d'accès côté front
+    $semKey = 'semestre_' . preg_replace('/[^0-9]/', '', $ueInfo['semester']);
+    
+    // S'assurer que semestres[semKey] existe
+    if (!isset($structured['semestres'][$semKey])) {
+        $structured['semestres'][$semKey] = [
+            'nom' => $ueInfo['semester'], // Conserver le nom complet du semestre
+            'ues' => []
+        ];
+        Log::debug("Création structure pour semestre {$semKey}");
+    }
+
+    // ECUEs pour cette UE
+    $ecuesData = [];
+    foreach ($ueInfo['ecues'] as $ecueKey => $ecue) {
+        $normalizedKey = preg_replace('/[^a-z0-9_]/', '', strtolower(str_replace([' ', '\''], ['_', ''], $ecue['name'])));
+        $ecuesData[$ecueKey] = $jsonData[$normalizedKey] ?? null;
+        Log::debug("Ajout ECUE {$ecueKey} avec clé normalisée {$normalizedKey}: " . ($jsonData[$normalizedKey] ?? 'null'));
+    }
+
+    // Récupérer la moyenne UE correctement
+    $moyUeValue = null;
+    if ($ueInfo['moy_ue_col']) {
+        $headerCell = $sheet->getCellByColumnAndRow($ueInfo['moy_ue_col'], $ecueRowIndex);
+        $headerValue = trim((string)$headerCell->getValue());
+        
+        // Si la cellule d'en-tête est fusionnée, obtenir la valeur de la cellule principale
+        $isMerged = false;
+        foreach ($sheet->getMergeCells() as $mergeRange) {
+            if ($headerCell->isInRange($mergeRange)) {
+                list($startMergeCell,) = explode(':', $mergeRange);
+                $headerValue = trim((string)$sheet->getCell($startMergeCell)->getValue());
+                break;
             }
         }
-        Log::info("Finished parseStudentResults for deliberation ID: {$this->deliberationId}");
+        
+        if (stripos($headerValue, self::MOYENNE_UE_IDENTIFIER) !== false) {
+            $cellValue = $sheet->getCellByColumnAndRow($ueInfo['moy_ue_col'], $rowIndex)->getValue();
+            $moyUeValue = $this->cleanNoteValue($cellValue, $headerValue);
+            Log::debug("Moyenne UE '{$ueName}' trouvée dans colonne {$ueInfo['moy_ue_col']} avec valeur: " . 
+                      (is_null($moyUeValue) ? 'null' : $moyUeValue));
+        }
+    }
+
+    // Ajouter l'UE avec sa moyenne correcte et ses ECUEs
+    $structured['semestres'][$semKey]['ues'][$ueName] = [
+        'ecues' => $ecuesData,
+        'moy' => $moyUeValue
+    ];
+    Log::debug("UE {$ueName} ajoutée au semestre {$semKey} avec moyenne: " . ($moyUeValue ?? 'null'));
+}
+
+Log::info("Structure finale avant sauvegarde: " . json_encode($structured));
+
+                // remplacer l'ancien encodage et utiliser un JSON valide sans caractères d'échappement inutiles
+                DeliberationNote::updateOrCreate(
+                    [
+                        'deliberation_id' => $this->deliberationId,
+                        'matricule_id'    => $student->id, 
+                        'annee_id'        => $annee_id,
+                    ],
+                    [
+                        'notes' => json_encode(
+                            $structured, 
+                            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT
+                        )
+                    ]
+                );
+                Log::info("DeliberationNote sauvegardée pour l'étudiant {$matriculeEtudiant} (ID: {$student->id})");
+            } catch (\Exception $e) {
+                Log::error("Erreur lors de la sauvegarde de DeliberationNote pour l'étudiant {$matriculeEtudiant}: " . $e->getMessage());
+            }
+
+            // Commenté - Ancien système de gestion des notes par UE/ECUE
+            /*
+            foreach ($this->ueAndEcueData as $ueName => $ueDetails) {
+                // ... ancienne logique ...
+            }
+            */
+        }
+        Log::info("parseStudentResults finished for deliberation ID: {$this->deliberationId}");
+    }
+
+    /**
+     * Normalise une clé pour le JSON en supprimant les accents et caractères spéciaux
+     */
+    private function normalizeKey($string) {
+        $string = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $string);
+        $string = strtolower($string);
+        $string = preg_replace('/[^a-z0-9_]/', '_', $string);
+        $string = preg_replace('/_+/', '_', $string);
+        $string = trim($string, '_');
+        return $string;
     }
 
 }

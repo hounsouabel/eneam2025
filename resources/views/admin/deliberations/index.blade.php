@@ -62,10 +62,9 @@
                                 <tr>
                                     <th>ID</th>
                                     <th>Nom</th>
-                                    <th>Type</th>
-                                    <th>Date</th>
                                     <th>Classe</th>
-                                    <th>Année</th>
+                                    <th>Période de reclammation</th>
+                                    <th>Année académique</th>
                                     <th>Statut</th>
                                     <th class="text-center" data-sort="action" style="width: 120px;">Actions</th>
                                 </tr>
@@ -75,12 +74,17 @@
                                     <tr>
                                         <td>{{ $deliberation->id }}</td>
                                         <td>{{ $deliberation->nom }}</td>
-                                        <td>{{ $deliberation->type ?? 'Non spécifié' }}</td>
-                                        <td>{{ $deliberation->date->format('d/m/Y') }}</td>
-                                        <td>{{ $deliberation->class->nom }}</td>
-                                        <td>{{ $deliberation->annee->nom }}</td>
+                                        <td>{{ $deliberation->classes->first() ? $deliberation->classes->first()->nom : 'N/A' }}</td>
                                         <td>
-                                            @if ($deliberation->isfinal)
+                                            @if($deliberation->debut_reclamation && $deliberation->fin_reclamation)
+                                                {{ $deliberation->debut_reclamation->format('d/m/Y') }} au {{ $deliberation->fin_reclamation->format('d/m/Y') }}
+                                            @else
+                                                N/A
+                                            @endif
+                                        </td>
+                                        <td>{{ $deliberation->annee ? $deliberation->annee->nom : 'N/A' }}</td>
+                                        <td>
+                                            @if ($deliberation->isPublier)
                                                 <span class="badge bg-success">Publiée</span>
                                             @else
                                                 <span class="badge bg-warning">En attente</span>
@@ -103,7 +107,7 @@
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
                                                     <i class="ri-edit-line"></i>
                                                 </a> -->
-                                                @if (!$deliberation->isfinal)
+                                                @if (!$deliberation->isPublier)
                                                     <form action="{{ route('deliberations.publish', $deliberation) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         @method('PUT')
@@ -128,7 +132,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" class="text-center">Aucune délibération disponible</td>
+                                        <td colspan="7" class="text-center">Aucune délibération disponible</td>
                                     </tr>
                                 @endforelse
                             </tbody>

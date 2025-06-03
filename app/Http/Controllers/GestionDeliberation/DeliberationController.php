@@ -4,9 +4,10 @@ namespace App\Http\Controllers\GestionDeliberation;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Deliberation;
+use App\Models\ClasseDeliberation;
 use App\Models\Annee;
 use App\Models\Classe;
-use App\Imports\DeliberationImport; 
+use App\Imports\DeliberationImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ class DeliberationController extends Controller
      * @return \Illuminate\View\View
      */    public function index()
     {
-        $deliberations = Deliberation::with(['class', 'annee'])
+        $deliberations = Deliberation::with(['classes', 'annee'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
         
@@ -49,96 +50,83 @@ class DeliberationController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'type' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
-            'semestres' => 'required|string',
+        $validatedData = $request->validate([
             'classe_id' => 'required|exists:classes,id',
-            'date' => 'required|date',
-            'fichier_deliberation' => 'required|file|mimes:xlsx,xls', // Modifié de 'document' à 'fichier_deliberation'
-            'isfinal' => 'nullable|boolean', // isfinal est géré par $request->has('isfinal')
-        ]);        // Générer automatiquement le titre de la délibération
-        $type = $request->input('type');
-        $semestres = $request->input('semestres');
-        $classe = Classe::findOrFail($request->input('classe_id'));
-        
-        // Récupérer l'année académique actuelle ou la dernière par date de fin
-        $anneeActuelle = Annee::getAnneeActuelle();
-        if ($anneeActuelle->id) {
-            $annee = $anneeActuelle;
-            Log::info("Utilisation de l'année académique actuelle: {$annee->nom}");
-        } else {
-            $annee = Annee::orderBy('fin', 'desc')->firstOrFail();
-            Log::info("Année académique actuelle non trouvée, utilisation de la dernière année: {$annee->nom}");
-        }
+            'deliberations' => 'required|array',
+            'deliberations.*.nom_complet' => 'required|string|max:255',
+            'deliberations.*.semestre' => 'required|string|in:0,1,2',
+            'deliberations.*.debut_reclamation' => 'nullable|date',
+            'deliberations.*.fin_reclamation' => 'nullable|date|after_or_equal:deliberations.*.debut_reclamation',
+            'deliberations.*.fichier_deliberation' => 'required|file|mimes:xlsx,xls',
+            'deliberations.*.isPublier' => 'nullable|boolean',
+        ]);
 
-        // Générer le titre en fonction du type de délibération
-        if ($type === 'Délibération Finale') {
-            $titre = "Délibération Finale de l'année académique {$annee->nom} - {$classe->nom}";
-        } else {
-            $titre = "{$type} {$semestres} - {$classe->nom} ({$annee->nom})";
-        }
+        // Récupérer la dernière année académique par ID décroissant
+        $annee = Annee::orderBy('id', 'desc')->firstOrFail();
+        Log::info("Utilisation de la dernière année académique enregistrée: {$annee->nom} (ID: {$annee->id})");
 
-        $filePath = null; // Initialisation pour le bloc catch
+        $classeId = $validatedData['classe_id'];
+        $deliberationsArray = $validatedData['deliberations'];
 
         DB::beginTransaction();
+        $storedFilePaths = []; 
 
         try {
-            $file = $request->file('fichier_deliberation');
-            // Utiliser le nom original pour plus de clarté, préfixé par le timestamp pour l'unicité
-            $originalName = $file->getClientOriginalName();
-            $filename = time() . '_' . $originalName;
-            // Stocker dans 'public/deliberations'
-            $filePath = $file->storeAs('deliberations', $filename, 'public'); 
-            $absoluteFilePath = Storage::disk('public')->path($filePath);
+            foreach ($deliberationsArray as $index => $deliberationData) {
+                $file = $request->file("deliberations.{$index}.fichier_deliberation");
 
-            Log::info("Fichier de délibération stocké publiquement : {$filePath} (Absolu: {$absoluteFilePath})");
+                if (!$file || !$file->isValid()) {
+                    throw new \Exception("Fichier invalide ou non fourni pour la délibération #".($index+1));
+                }
 
-            if (!file_exists($absoluteFilePath)) {
-                DB::rollBack();
-                Log::error("Fichier non trouvé après stockage : " . $absoluteFilePath);
-                return redirect()->back()->with('error', "Erreur interne du serveur : le fichier uploadé n'a pas pu être trouvé.")->withInput();
+                $originalName = $file->getClientOriginalName();
+                $filename = time() . '_' . uniqid() . '_' . $originalName; 
+                $filePath = $file->storeAs('deliberations', $filename, 'public');
+                $storedFilePaths[] = $filePath; 
+                $absoluteFilePath = Storage::disk('public')->path($filePath);
+
+                Log::info("Fichier de délibération stocké publiquement : {$filePath} (Absolu: {$absoluteFilePath}) pour l'item {$index}");
+
+                if (!file_exists($absoluteFilePath)) {
+                    throw new \Exception("Fichier non trouvé après stockage pour la délibération #".($index+1)." : " . $absoluteFilePath);
+                }
+
+                $deliberation = Deliberation::create([
+                    'nom' => $deliberationData['nom_complet'],
+                    'semestre' => $deliberationData['semestre'],
+                    'debut_reclamation' => $deliberationData['debut_reclamation'] ?? null,
+                    'fin_reclamation' => $deliberationData['fin_reclamation'] ?? null,
+                    'isPublier' => isset($deliberationData['isPublier']) && $deliberationData['isPublier'] == '1', 
+                    'annee_id' => $annee->id,
+                    'created_by' => Auth::id(),
+                ]);
+                Log::info("Enregistrement Deliberation créé avec ID: {$deliberation->id} pour l'item {$index}");
+
+                ClasseDeliberation::create([
+                    'document' => $filePath,
+                    'deliberation_id' => $deliberation->id,
+                    'classe_id' => $classeId,
+                ]);
+                Log::info("Enregistrement ClasseDeliberation créé pour Deliberation ID: {$deliberation->id} et Classe ID: {$classeId}");
+
+                $import = new DeliberationImport($deliberation->id, $absoluteFilePath);
+                Excel::import($import, $absoluteFilePath);
+                Log::info("Importation des données Excel terminée pour Deliberation ID: {$deliberation->id}");
             }
 
-            $spreadsheet = IOFactory::load($absoluteFilePath);
-            $sheet = $spreadsheet->getActiveSheet();
-
-            $departement = $sheet->getCell('A1')->getValue(); 
-            $option = $sheet->getCell('A2')->getValue();      
-            $niveau = $sheet->getCell('A3')->getValue();      
-
-            $deliberation = Deliberation::create([
-                'nom' => $titre, // Utiliser le titre généré automatiquement
-                'type' => $request->input('type'),
-                'document' => $filePath, // Stocker le chemin relatif public
-                'date' => $request->input('date'),
-                'isfinal' => $request->has('isfinal'), // Gérer la checkbox
-                'classe_id' => $classe->id,
-                'annee_id' => $annee->id,
-                'departement' => $departement, 
-                'option' => $option,          
-                'niveau' => $niveau,
-                'created_by' => Auth::id(), // Assurez-vous que created_by est fillable
-            ]);
-            Log::info("Enregistrement Deliberation créé avec ID: {$deliberation->id}");
-
-            // DeliberationImport prend l'ID de la délibération et le chemin absolu du fichier.
-            // Il n'a plus besoin de semesterColumnMappings.
-            $import = new DeliberationImport($deliberation->id, $absoluteFilePath);
-            
-            // Maatwebsite Excel::import peut prendre directement le chemin absolu.
-            // Le troisième argument (disk) n'est pas nécessaire si le chemin est absolu.
-            Excel::import($import, $absoluteFilePath); 
-            // Supprimer l'appel à $import->processImport(); si la logique est dans collection()
-
             DB::commit();
-            Log::info("Importation de la délibération terminée avec succès pour ID: {$deliberation->id}");
-            return redirect()->route('deliberations.index')->with('success', 'Délibération importée et créée avec succès.');
+            Log::info("Toutes les délibérations ont été importées et créées avec succès.");
+            return redirect()->route('deliberations.index')->with('success', 'Délibérations importées et créées avec succès.');
 
         } catch (Throwable $e) {
             DB::rollBack();
-            Log::error("Erreur lors de l'importation de la délibération: " . $e->getMessage() . " Stack: " . $e->getTraceAsString());
-            if ($filePath && Storage::disk('public')->exists($filePath)) {
-                Storage::disk('public')->delete($filePath); // Utiliser le bon disque
+            Log::error("Erreur lors de la création/importation des délibérations: " . $e->getMessage() . " Stack: " . $e->getTraceAsString());
+            
+            foreach ($storedFilePaths as $path) {
+                if (Storage::disk('public')->exists($path)) {
+                    Storage::disk('public')->delete($path);
+                    Log::info("Fichier {$path} supprimé suite à une erreur de transaction.");
+                }
             }
             return redirect()->back()->with('error', 'Une erreur est survenue lors de l\'importation : ' . $e->getMessage())->withInput();
         }
@@ -150,7 +138,7 @@ class DeliberationController extends Controller
      */
     public function publish(Deliberation $deliberation)
     {
-        $deliberation->update(['isfinal' => true]);
+        $deliberation->update(['isPublier' => true]);
         return redirect()->route('deliberations.index')->with('success', 'La délibération a été publiée avec succès.');
     }
 
@@ -162,16 +150,16 @@ class DeliberationController extends Controller
      */
     public function download(Deliberation $deliberation)
     {
-        // Assurer la cohérence avec la méthode store: utiliser le disque 'public'
-        if (empty($deliberation->document) || !Storage::disk('public')->exists($deliberation->document)) {
+        // Récupérer la classe délibération associée
+        $classeDeliberation = $deliberation->classes()->first()->pivot;
+        
+        if (empty($classeDeliberation->document) || !Storage::disk('public')->exists($classeDeliberation->document)) {
             return redirect()->route('deliberations.index')->with('error', 'Le fichier de la délibération est introuvable.');
         }
 
-        // Le nom original peut être reconstruit ou stocké séparément si nécessaire.
-        // Pour l'instant, basename() sur le chemin stocké suffira.
-        $originalFileName = basename($deliberation->document); 
+        $originalFileName = basename($classeDeliberation->document);
 
-        return Storage::disk('public')->download($deliberation->document, $originalFileName);
+        return Storage::disk('public')->download($classeDeliberation->document, $originalFileName);
     }
 
     /**
@@ -182,7 +170,7 @@ class DeliberationController extends Controller
      */
     public function show(Deliberation $deliberation)
     {
-        $deliberation->load(['class', 'annee', 'deliberationUes.deliberationEcues', 'resultats.user']);
+        $deliberation->load(['classes', 'annee', 'deliberation_notes.user']);
         return view('admin.deliberations.show', compact('deliberation'));
     }
 
@@ -204,38 +192,35 @@ class DeliberationController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Deliberation  $deliberation
      * @return \Illuminate\Http\RedirectResponse
-     */    public function update(Request $request, Deliberation $deliberation)
+     */
+    public function update(Request $request, Deliberation $deliberation)
     {
         $request->validate([
-            'type' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
-            'semestres' => 'required|string',
+            'nom' => 'required|string',
+            'semestre' => 'required|string|in:0,1,2',
             'classe_id' => 'required|exists:classes,id',
-            'date' => 'required|date',
-            'isfinal' => 'nullable|boolean',
+            'debut_reclamation' => 'nullable|date',
+            'fin_reclamation' => 'nullable|date',
+            'isPublier' => 'nullable|boolean',
             // Ne pas permettre la modification du document ici, ou gérer séparément
         ]);
 
-        $classe = Classe::findOrFail($request->input('classe_id'));
-        $annee = $deliberation->annee; // Conserver l'année originale
-        
-        // Générer le titre en fonction du type de délibération
-        $type = $request->input('type');
-        $semestres = $request->input('semestres');
-        
-        if ($type === 'Délibération Finale') {
-            $titre = "Délibération Finale de l'année académique {$annee->nom} - {$classe->nom}";
-        } else {
-            $titre = "{$type} {$semestres} - {$classe->nom} ({$annee->nom})";
-        }
-
         $deliberation->update([
-            'nom' => $titre,
-            'type' => $type,
-            'date' => $request->input('date'),
-            'isfinal' => $request->has('isfinal'),
-            'classe_id' => $classe->id,
-            // Mettre à jour departement, option, niveau si nécessaire et si modifiables
+            'nom' => $request->input('nom'),
+            'semestre' => $request->input('semestre'),
+            'debut_reclamation' => $request->input('debut_reclamation'),
+            'fin_reclamation' => $request->input('fin_reclamation'),
+            'isPublier' => $request->has('isPublier'),
+            'updated_by' => Auth::id(),
         ]);
+
+        // Mettre à jour la relation avec la classe si elle a changé
+        $classeDeliberation = $deliberation->classes()->first();
+        if ($classeDeliberation && $classeDeliberation->id != $request->input('classe_id')) {
+            // Remplacer l'association
+            $deliberation->classes()->detach();
+            $deliberation->classes()->attach($request->input('classe_id'), ['document' => $classeDeliberation->pivot->document]);
+        }
 
         return redirect()->route('deliberations.index')->with('success', 'Délibération mise à jour avec succès.');
     }
@@ -250,18 +235,19 @@ class DeliberationController extends Controller
     {
         DB::beginTransaction();
         try {
-            // Supprimer les résultats associés
-            $deliberation->resultats()->delete();
-            // Supprimer les ECUEs associées (via les UEs)
-            foreach ($deliberation->deliberationUes as $ue) {
-                $ue->deliberationEcues()->delete();
-            }
-            // Supprimer les UEs associées
-            $deliberation->deliberationUes()->delete();
+            // Récupérer le document avant de supprimer la relation
+            $classeDeliberation = $deliberation->classes()->first();
+            $documentPath = $classeDeliberation ? $classeDeliberation->pivot->document : null;
+            
+            // Supprimer les notes associées
+            $deliberation->deliberation_notes()->delete();
+            
+            // Détacher les relations avec les classes
+            $deliberation->classes()->detach();
             
             // Supprimer le fichier stocké
-            if (!empty($deliberation->document) && Storage::disk('public')->exists($deliberation->document)) {
-                Storage::disk('public')->delete($deliberation->document);
+            if ($documentPath && Storage::disk('public')->exists($documentPath)) {
+                Storage::disk('public')->delete($documentPath);
             }
             
             // Supprimer la délibération elle-même
