@@ -22,6 +22,12 @@ return new class extends Migration
             $table->enum('statut_validation', ['en attente', 'valide', 'refuse'])->default('en attente'); 
             $table->timestamps();
 
+            $table->foreignId('fichier_id')
+                ->nullable()
+                ->constrained('fichiers')
+                ->onUpdate('restrict')
+                ->onDelete('restrict');
+                
             $table->softDeletes();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
