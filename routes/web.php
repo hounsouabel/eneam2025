@@ -20,6 +20,7 @@ use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
+use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\WEB\UserController;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;

@@ -367,7 +367,7 @@
 
     <script src="{{ URL::asset('assets/js/pages/select2.init.js') }}"></script>
 
-    <script src="{{ URL::asset('/assets/js/app.js') }}"></script>
+    <script src="{{ URL::asset('/assets/js/app.min.js') }}"></script>
 
     <script>
         // Initialize Flatpickr with DateTime functionality

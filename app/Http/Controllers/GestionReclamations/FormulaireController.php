@@ -4,69 +4,78 @@ namespace App\Http\Controllers\GestionReclamations;
 
 use App\Http\Controllers\Controller;
 use App\Models\GestionReclamation\Formulaire;
-use App\Models\GestionReclamation\Quittance;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Barryvdh\DomPDF\Facade\Pdf; 
-
-
 
 class FormulaireController extends Controller
 {
     /**
-     * Affiche une liste des formulaires.
+     * Affiche la liste des formulaires, filtrée par classe si besoin.
      */
-public function index(Request $request)
-{
-    $classe = $request->get('classe'); // récupère la classe depuis l’URL
+    public function index(Request $request)
+    {
+        // Récupère la classe sélectionnée depuis l’URL (?classe=...)
+        $classe = $request->get('classe');
 
-    // Si une classe est sélectionnée, on filtre
-    $formulaires = Formulaire::when($classe, function ($query, $classe) {
-        return $query->where('classe', $classe);
-    })->latest()->get();
+        // Filtre les formulaires par classe si une classe est sélectionnée
+        $formulaires = Formulaire::when($classe, function ($query, $classe) {
+                return $query->where('classe', $classe);
+            })
+            ->latest()
+            ->get();
 
-    // Pour le menu latéral
-    $classesMenu = Formulaire::select('classe')->distinct()->get();
+        // Pour le menu latéral : liste des classes distinctes
+        $classesMenu = Formulaire::select('classe')->distinct()->get();
 
-    return view('admin.formulaires.index', [
-        'formulaires' => $formulaires,
-        'classe' => $classe,
-        'classesMenu' => $classesMenu,
-    ]);
-}
+        // On ne transmet que les champs nécessaires à la vue
+        $formulaires = $formulaires->map(function ($formulaire) {
+    return [
+        'id' => $formulaire->id,
+        'nom' => $formulaire->nom,
+        'prenom' => $formulaire->prenom,
+        'matricule' => $formulaire->matricule,
+        'date_demande' => $formulaire->date_demande,
+        'matieres' => explode(',', $formulaire->matiere),
+        'types' => explode(',', $formulaire->type_reclamation),
+        'problemes' => explode(',', $formulaire->probleme),
+    ];
+});
 
+        return view('admin.formulaires.index', [
+            'formulaires' => $formulaires,
+            'classe' => $classe,
+            'classesMenu' => $classesMenu,
+        ]);
+    }
+
+    /**
+     * Affiche le détail d'une réclamation.
+     */
     public function show($id)
     {
-        // Récupérer le formulaire par son ID
         $formulaire = Formulaire::findOrFail($id);
-    
-        // Définir les titres pour la vue
         $titlepage = "Détails du formulaire";
         $title = "Formulaires";
-    
-        // Retourner la vue avec les données du formulaire
         return view('admin.formulaires.show', compact('formulaire', 'titlepage', 'title'));
     }
 
+    /**
+     * Télécharge le PDF d'une réclamation.
+     */
     public function download($id)
     {
         $formulaire = Formulaire::findOrFail($id);
-    
-        // Générer le PDF
-        $pdf = Pdf::loadView('admin.formulaires.pdf', compact('formulaire'));
-    
-        // Définir le nom du fichier avec le format souhaité
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.formulaires.pdf', compact('formulaire'));
         $fileName = 'Formulaire de réclamation de ' . $formulaire->nom . ' ' . $formulaire->prenom . '.pdf';
-    
-        // Télécharger le fichier PDF
         return $pdf->download($fileName);
     }
 
+    /**
+     * Supprime une réclamation.
+     */
     public function destroy($id)
     {
         $formulaire = Formulaire::findOrFail($id);
         $formulaire->delete();
-
-        return redirect()->route('reclamations.formulaires.index')->with('success', 'formulaire supprimée avec succès.');
+        return redirect()->route('reclamations.formulaires.index')->with('success', 'Formulaire supprimé avec succès.');
     }
 }

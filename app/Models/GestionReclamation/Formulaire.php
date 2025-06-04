@@ -30,8 +30,8 @@ class Formulaire extends Model
         'annee',
         'classe',
         'user_id',
+        'etudiant_id',
         'deliberation_id',
-        'quittance_id',
         'slug',
         'created_by',
         'updated_by',
@@ -54,11 +54,12 @@ class Formulaire extends Model
         return $this->belongsTo(\App\Models\Deliberation::class);
     }
 
+    
     /**
-     * Relation avec le modèle Quittance.
+     * Relation avec le modèle Etudiant.
      */
-    public function quittance()
+    public function etudiant()
     {
-        return $this->belongsTo(\App\Models\GestionReclamation\Quittance::class);
+        return $this->belongsTo(\App\Models\Etudiant::class);
     }
 }

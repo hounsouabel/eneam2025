@@ -254,9 +254,6 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarReclamation">
-                            <i class="mdi mdi-comment-alert-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
                         <a class="nav-link menu-link" href="#sidebarGestionContrats" data-bs-toggle="collapse" role="button"
                            aria-expanded="false" aria-controls="sidebarGestionContrats">
                             <i class="mdi mdi-clipboard-text-outline"></i> <span data-key="t-advance-ui">Gestion des contrats</span>
@@ -297,18 +294,18 @@
 
                     <li class="nav-item">
                         <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarGestionReclamations">
+                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
                             <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
                         </a>
-                        <div class="collapse menu-dropdown" id="sidebarReclamation">
+                        <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
-                                    <a class="nav-link menu-link" href="#sidebarFormulaires" data-bs-toggle="collapse" role="button"
-                                        aria-expanded="false" aria-controls="sidebarFormulaires">
+                                    <a class="nav-link menu-link" href="#sidebarFormulairesGestion" data-bs-toggle="collapse" role="button"
+                                        aria-expanded="false" aria-controls="sidebarFormulairesGestion">
                                         <i class="mdi mdi-form-select"></i>
                                         <span data-key="t-nestable-list">Formulaires</span>
                                     </a>
-                                    <div class="collapse menu-dropdown" id="sidebarFormulaires">
+                                    <div class="collapse menu-dropdown" id="sidebarFormulairesGestion">
                                         <ul class="nav nav-sm flex-column">
                                             @if(isset($classesMenu) && $classesMenu->count())
                                                 @foreach($classesMenu as $classe)
@@ -325,10 +322,7 @@
                                             @endif
                                         </ul>
                                     </div>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ route('quittances.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Quittances</a>
+    
                                 </li>
                             </ul>
                         </div>

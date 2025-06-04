@@ -4,56 +4,61 @@ namespace App\Http\Controllers\GestionReclamations;
 
 use App\Http\Controllers\Controller;
 use App\Models\GestionReclamation\Formulaire;
-use App\Models\GestionReclamation\Quittance;
+use Carbon\Carbon;
+
 use Illuminate\Http\Request;
 
 class FormulaireApiController extends Controller
 {
-    public function store(Request $request)
+    public function getEtudiantByMatricule($matricule)
     {
-        $validated = $request->validate([
-            'nom' => 'required|string|max:255',
-            'prenom' => 'required|string|max:255',
-            'matricule' => 'required|string|max:255',
-            'classe' => 'required|string|max:255',
-            'date_delibaration' => 'required|date',
-            'date_demande' => 'required|date',
-            'semestre_concerne' => 'required|string|max:10',
-            'matiere' => 'required|string|max:255',
-            'type_reclamation' => 'required|array',
-            'probleme' => 'nullable|string',
-            'quittance' => 'nullable|file|mimes:pdf|max:2048',
-        ]);
+        $etudiant = \App\Models\Etudiant::where('matricule', $matricule)->first();
 
-        // Gestion quittance
-        $quittance_id = null;
-        if ($request->hasFile('quittance')) {
-            $file = $request->file('quittance')->store('quittances', 'public');
-            $quittance = Quittance::create([
-                'file_path' => $file,
-                'is_valid' => false,
-            ]);
-            $quittance_id = $quittance->id;
+        if (!$etudiant) {
+            return response()->json(['found' => false]);
         }
 
-        // On concatène les types de réclamation (le JS gère déjà "Autres")
-        $type_reclamation = implode(', ', $request->type_reclamation);
+        $classe = \App\Models\Classe::find($etudiant->classe_id);
 
-        // Enregistrement
-        $formulaire = Formulaire::create([
-            'nom' => $validated['nom'],
-            'prenom' => $validated['prenom'],
-            'matricule' => $validated['matricule'],
-            'classe' => $validated['classe'],
-            'date_delibaration' => $validated['date_delibaration'],
-            'date_demande' => $validated['date_demande'],
-            'semestre_concerne' => $validated['semestre_concerne'],
-            'matiere' => $validated['matiere'],
-            'type_reclamation' => $type_reclamation,
-            'probleme' => $validated['probleme'],
-            'quittance_id' => $quittance_id,
+        return response()->json([
+            'found' => true,
+            'nom' => $etudiant->nom,
+            'prenoms' => $etudiant->prenoms,
+            'classe' => $classe ? $classe->nom : null,
+            'classe_id' => $etudiant->classe_id,
+            'etudiant_id' => $etudiant->id,
         ]);
-
-        return response()->json(['success' => true, 'message' => 'Réclamation enregistrée', 'data' => $formulaire]);
     }
+    
+    public function enregistrerReclamations(Request $request)
+{
+    $validated = $request->validate([
+        'nom' => 'required|string|max:255',
+        'prenom' => 'required|string|max:255',
+        'matricule' => 'required|string|max:255',
+        'classe' => 'required|string|max:255',
+        'etudiant_id' => 'required|exists:etudiants,id',
+        'matieres' => 'required|string',
+        'motifs' => 'required|string',
+        'commentaires' => 'nullable|string',
+    ]);
+
+    $dateDemande = now();
+    $dateDelibaration = $dateDemande->copy()->subDays(3);
+
+    $formulaire = \App\Models\GestionReclamation\Formulaire::create([
+        'nom' => $validated['nom'],
+        'prenom' => $validated['prenom'],
+        'matricule' => $validated['matricule'],
+        'classe' => $validated['classe'],
+        'date_demande' => $dateDemande->toDateString(),
+        'date_delibaration' => $dateDelibaration->toDateString(),
+        'matiere' => $validated['matieres'],
+        'type_reclamation' => $validated['motifs'],
+        'probleme' => $validated['commentaires'],
+        'etudiant_id' => $validated['etudiant_id'],
+    ]);
+
+    return response()->json(['success' => true, 'data' => $formulaire]);
+}
 }

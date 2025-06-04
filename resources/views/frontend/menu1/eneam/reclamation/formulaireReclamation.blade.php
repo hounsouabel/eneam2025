@@ -28,50 +28,45 @@
     </div>
 
     {{-- Section matricule --}}
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h4 class="text-lg font-bold mb-4 text-bleu">Identification de l'étudiant</h4>
-        
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-bold mb-2" for="matricule">
-                Numéro de Matricule
-            </label>
-            <div class="flex flex-row items-center gap-2 w-full">
-                <input class="flex-1 min-w-0 shadow appearance-none border rounded-lg py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-bleu" 
-                       id="matricule" 
-                       type="text" 
-                       placeholder="Entrez votre numéro de matricule">
-                <button class="bg-bleu hover:bg-blue-700 text-white font-bold py-3 px-4 sm:px-6 rounded-lg focus:outline-none focus:shadow-outline transition-colors flex items-center justify-center gap-2" 
-                        id="search-matricule">
-                    <i class="fas fa-search"></i>
-                    <span class="hidden sm:inline">Rechercher</span>
-                </button>
-            </div>
+<div class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h4 class="text-lg font-bold mb-4 text-bleu">Identification de l'étudiant</h4>
+    
+    <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="matricule">
+            Numéro de Matricule
+        </label>
+        <div class="flex flex-row items-center gap-2 w-full">
+            <input class="flex-1 min-w-0 shadow appearance-none border rounded-lg py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-bleu" 
+                   id="matricule" 
+                   type="text" 
+                   placeholder="Entrez votre numéro de matricule">
+            <button class="bg-bleu hover:bg-blue-700 text-white font-bold py-3 px-4 sm:px-6 rounded-lg focus:outline-none focus:shadow-outline transition-colors flex items-center justify-center gap-2" 
+                    id="search-matricule">
+                <i class="fas fa-search"></i>
+                <span class="hidden sm:inline">Rechercher</span>
+            </button>
         </div>
+        {{-- Champs cachés pour l'envoi du formulaire --}}
+        <input type="hidden" name="etudiant_id" id="etudiant_id">
+        <input type="hidden" name="classe" id="classe">
+    </div>
 
 {{-- Infos étudiant --}}
-        <div id="student-info" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-lg mt-4">
-            <div>
-                <label class="block text-gray-600 text-sm font-semibold mb-1">Nom</label>
-                <p id="student-name" class="text-gray-900 font-medium">-</p>
-            </div>
-            <div>
-                <label class="block text-gray-600 text-sm font-semibold mb-1">Prénom(s)</label>
-                <p id="student-firstname" class="text-gray-900 font-medium">-</p>
-            </div>
-            <div>
-                <label class="block text-gray-600 text-sm font-semibold mb-1">Filière</label>
-                <p id="student-major" class="text-gray-900 font-medium">-</p>
-            </div>
-            <div>
-                <label class="block text-gray-600 text-sm font-semibold mb-1">Niveau</label>
-                <p id="student-level" class="text-gray-900 font-medium">-</p>
-            </div>
-            <div>
-                <label class="block text-gray-600 text-sm font-semibold mb-1">Groupe</label>
-                <p id="student-group" class="text-gray-900 font-medium">-</p>
-            </div>
+    <div id="student-info" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-lg mt-4">
+        <div>
+            <label class="block text-gray-600 text-sm font-semibold mb-1">Nom</label>
+            <p id="student-name" class="text-gray-900 font-medium">-</p>
+        </div>
+        <div>
+            <label class="block text-gray-600 text-sm font-semibold mb-1">Prénom(s)</label>
+            <p id="student-firstname" class="text-gray-900 font-medium">-</p>
+        </div>
+        <div>
+            <label class="block text-gray-600 text-sm font-semibold mb-1">Filière/Niveau/Groupe(Actuelle)</label>
+            <p id="student-major" class="text-gray-900 font-medium">-</p>
         </div>
     </div>
+</div>
 
     {{-- Formulaire de réclamation --}}
     <div id="reclamation-form" class="hidden bg-white rounded-lg shadow-md overflow-hidden mb-6">
@@ -169,43 +164,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Initialisation jsPDF
     const { jsPDF } = window.jspdf;
-    
-    // Recherche par matricule
-    document.getElementById('search-matricule').addEventListener('click', function() {
-        const matricule = document.getElementById('matricule').value.trim();
-        
-        if(matricule) {
-            // Simulation de données étudiant (à remplacer par une requête AJAX réelle)
-            const fakeStudentData = {
-                name: "Da-CRUZ",
-                firstname: "Edma",
-                major: "Informatique",
-                level: "Licence 3",
-                group: "Groupe A"
-            };
-            
-            // Affichage des informations étudiant
-            document.getElementById('student-name').textContent = fakeStudentData.name;
-            document.getElementById('student-firstname').textContent = fakeStudentData.firstname;
-            document.getElementById('student-major').textContent = fakeStudentData.major;
-            document.getElementById('student-level').textContent = fakeStudentData.level;
-            document.getElementById('student-group').textContent = fakeStudentData.group;
-            
-            // Affichage des sections
-            document.getElementById('student-info').classList.remove('hidden');
-            document.getElementById('reclamation-form').classList.remove('hidden');
-            
-            // Faire défiler jusqu'au formulaire
-            setTimeout(() => {
-                document.getElementById('reclamation-form').scrollIntoView({ 
-                    behavior: 'smooth',
-                    block: 'nearest'
-                });
-            }, 100);
-        } else {
-            alert('Veuillez entrer un numéro de matricule');
-        }
-    });
 
 // Gestion des motifs "Autre"
     document.addEventListener('change', function(e) {
@@ -313,8 +271,8 @@ document.addEventListener('DOMContentLoaded', function() {
             `Nom: ${studentInfo.name}`,
             `Prénom(s): ${studentInfo.firstname}`,
             `Filière: ${studentInfo.major}`,
-            `Niveau: ${studentInfo.level}`,
-            `Groupe: ${studentInfo.group}`,
+            `Date de délibération: ${studentInfo.date_delibaration}`,
+            `Date de demande: ${studentInfo.date_demande}`,
             `Matricule: ${document.getElementById('matricule').value}`
         ];
         
@@ -416,8 +374,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 name: document.getElementById('student-name').textContent,
                 firstname: document.getElementById('student-firstname').textContent,
                 major: document.getElementById('student-major').textContent,
-                level: document.getElementById('student-level').textContent,
-                group: document.getElementById('student-group').textContent
+                date_delibaration: document.getElementById('date-delibaration').textContent,
+                date_demande: document.getElementById('date-demande').textContent    
             };
             
             // Génération du PDF
@@ -454,6 +412,115 @@ document.addEventListener('DOMContentLoaded', function() {
         if(e.target === this) {
             this.classList.add('hidden');
         }
+    });
+
+    document.getElementById('search-matricule').addEventListener('click', function(e) {
+    e.preventDefault();
+    const matricule = document.getElementById('matricule').value.trim();
+    if (!matricule) return alert('Veuillez entrer un numéro de matricule');
+
+    fetch(`/api/gestionreclamation/etudiant-by-matricule/${encodeURIComponent(matricule)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.found) {
+                document.getElementById('student-name').textContent = data.nom;
+                document.getElementById('student-firstname').textContent = data.prenoms;
+                document.getElementById('student-major').textContent = data.classe;
+                document.getElementById('etudiant_id').value = data.etudiant_id;
+                document.getElementById('classe').value = data.classe;
+                document.getElementById('student-info').classList.remove('hidden');
+                // Afficher le formulaire de réclamation
+                document.getElementById('reclamation-form').classList.remove('hidden');
+            } else {
+                document.getElementById('student-name').textContent = '-';
+                document.getElementById('student-firstname').textContent = '-';
+                document.getElementById('student-major').textContent = '-';
+                document.getElementById('etudiant_id').value = '';
+                document.getElementById('classe').value = '';
+                document.getElementById('student-info').classList.add('hidden');
+                // Cacher le formulaire de réclamation
+                document.getElementById('reclamation-form').classList.add('hidden');
+                alert("Matricule non trouvé !");
+            }
+        })
+        .catch(() => {
+            alert("Erreur lors de la recherche. Vérifiez la connexion ou contactez l'administrateur.");
+        });
+
+        document.getElementById('save-reclamations').addEventListener('click', function() {
+    const reclamations = [];
+    const items = document.querySelectorAll('.reclamation-item');
+    let isValid = true;
+
+    // Validation et collecte des données
+    items.forEach((item) => {
+        const matiere = item.querySelector('.matiere-select').value;
+        const motif = item.querySelector('.motif-select').value;
+        const autreMotif = motif === 'Autre' ? item.querySelector('.autre-motif-container input').value : '';
+        const commentaire = item.querySelector('textarea').value;
+
+        if(!matiere || !motif || (motif === 'Autre' && !autreMotif)) {
+            isValid = false;
+            item.classList.add('border-red-500', 'border-2');
+            setTimeout(() => {
+                item.classList.remove('border-red-500', 'border-2');
+            }, 2000);
+        } else {
+            reclamations.push({
+                matiere,
+                motif: motif === 'Autre' ? autreMotif : motif,
+                commentaire
+            });
+        }
+    });
+
+    if(!isValid) {
+        alert('Veuillez remplir tous les champs obligatoires pour chaque réclamation.');
+        return;
+    }
+
+    // Concaténation des champs
+    const matieres = reclamations.map(r => r.matiere).join(', ');
+    const motifs = reclamations.map(r => r.motif).join(', ');
+    const commentaires = reclamations.map(r => r.commentaire || '').join(', ');
+
+    // Préparation des données à envoyer
+    const data = {
+        nom: document.getElementById('student-name').textContent,
+        prenom: document.getElementById('student-firstname').textContent,
+        matricule: document.getElementById('matricule').value,
+        classe: document.getElementById('classe').value,
+        date_delibaration: '', // à calculer côté backend
+        semestre_concerne: '', // à adapter selon ton formulaire
+        etudiant_id: document.getElementById('etudiant_id').value,
+        matieres: matieres,
+        motifs: motifs,
+        commentaires: commentaires
+    };
+
+    // Envoi AJAX
+    fetch('/api/gestionreclamation/enregistrer-reclamations', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(response => {
+        if(response.success) {
+            // Afficher le modal de succès ou générer le PDF
+            document.getElementById('success-modal').classList.remove('hidden');
+        } else {
+            alert('Erreur lors de l\'enregistrement.');
+        }
+    })
+    .catch(() => {
+        alert('Erreur lors de l\'enregistrement.');
+    });
+});
     });
 </script>
 
