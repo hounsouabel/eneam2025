@@ -29,8 +29,20 @@
 @section('styles')
 @endsection
 
-
 {{-- contenu de la page --}}
+@php
+    if (!function_exists('masquerEmail')) {
+        function masquerEmail($email) {
+            $atPos = strpos($email, '@');
+            if ($atPos === false) return $email;
+            $first = substr($email, 0, 2);
+            $last = substr($email, $atPos - 1, 1);
+            $domain = substr($email, $atPos);
+            return $first . str_repeat('*', max(0, $atPos - 3)) . $last . $domain;
+        }
+    }
+@endphp
+
 @section('content')
 
 <div>
