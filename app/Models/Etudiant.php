@@ -1,0 +1,71 @@
+<?php
+
+/**
+ * Created by Reliese Model.
+ */
+
+namespace App\Models;
+
+use App\Models\GestionMemoires\Stage;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use stdClass;
+
+/**
+ * Class Etudiant
+ * 
+ * @property int $id
+ * @property string $nom
+ * @property Carbon|null $debut
+ * @property Carbon|null $fin
+ * @property string $slug
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property int|null $deleted_by
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string|null $deleted_at
+ * 
+ * @property Collection|Contrat[] $contrats
+ * @property Collection|Deliberation[] $deliberations
+ * @property Collection|Programmation[] $programmations
+ *
+ * @package App\Models
+ */
+class Etudiant extends Model
+{
+	use SoftDeletes;
+	protected $table = 'etudiants';
+
+	protected $casts = [
+		'date_naissance' => 'date',
+		'date_verification' => 'date',
+		'created_by' => 'int',
+		'updated_by' => 'int',
+		'deleted_by' => 'int'
+	];
+
+	protected $fillable = [
+		'classe_id',
+		'matricule',
+		'nom',
+		'prenoms',
+		'email',
+		'date_naissance',
+		'sexe',
+		'nationalite',
+		'telephone',
+		'annee_etude',
+		'date_validation',
+		'created_by',
+		'updated_by',
+		'deleted_by'
+	];
+
+	public function classe()
+	{
+		return $this->belongsTo(Classe::class);
+	}
+}

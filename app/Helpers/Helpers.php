@@ -35,3 +35,22 @@ function decryptid($id)
         return null;
     }
 }
+
+function masquerEmail(string $email): string {
+    [$identifiant, $domaine] = explode('@', $email);
+
+    $longueur = strlen($identifiant);
+
+    if ($longueur <= 4) {
+        // Si le nom est très court, garde la première lettre seulement
+        $masque = substr($identifiant, 0, 1) . str_repeat('*', $longueur - 1);
+    } else {
+        $debut = substr($identifiant, 0, 3); // Les 3 premières lettres visibles
+        $fin = substr($identifiant, -1);     // La dernière lettre visible
+        $masque = $debut
+                . str_repeat('*', $longueur - 4)
+                . $fin;
+    }
+
+    return $masque . '@' . $domaine;
+}

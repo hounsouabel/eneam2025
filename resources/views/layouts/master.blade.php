@@ -101,8 +101,11 @@
                                     <span class="text-start ms-xl-2">
                                         <span
                                             class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ?  Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
-                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">{{ Auth::user()?->getRoleByName(Auth::user()->getRoleNames()[0])->display_name }}</span>
-                                    </span>
+                                            @auth
+                                            <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
+                                                {{ Auth::user()->getRoleNames()->first() ? Auth::user()->roles()->first()->display_name : 'Aucun rôle' }}
+                                            </span>
+                                        @endauth                                    </span>
                                 </span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-end">
@@ -123,21 +126,17 @@
         </div>
 
         <ul class="menuhorizontal d-flex" style="margin-bottom: 5px !important;">
-            {{-- <li>
+            <li>
                 <a href="#"
                    class="nav-link menu-link {{ (request()->is('*commercial*') || request()->is('*livraison*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-cart-outline"></i>
-                    <span data-key="t-dashboards">Gestion des contrats</span>
+                    <span data-key="t-dashboards">Service inscription</span>
                 </a>
                 <ul class="dropdownhorizontal">
-                    <li><a href={{ route('cours_.index') }}>Table de spécification</a></li>
-                    <li><a href={{route('cours_.transmettre')}}>Transféré les TS</a></li>
-                    <li><a href={{route('programmation.index')}}>Programmations</a></li>
-                    <li><a href={{route('programmation.evaluations')}}>Evaluations</a></li>
-                    <li><a href={{route('contrats.index')}}>Contrats</a></li>
-                    <li><a href={{route('cahiers.index')}}>Cahiers</a></li>
+                    <li><a href="{{ route('etudiants.index') }}">Gestion des étudiants</a></li>
+                    <li><a href="{{ route('etudiants.import') }}">Importer les étudiants</a></li>
                 </ul>
-            </li> --}}
+            </li>
             <li>
                 <a href="#"
                    class="nav-link menu-link {{ (request()->is('*achat*')||request()->is('*besoins*')) ? 'activeshow' : '' }}">
@@ -226,10 +225,6 @@
                         <div class="collapse menu-dropdown" id="sidebarPersonnel">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
-                                    <a href="{{ route('annees.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Années</a>
-                                </li>
-                                <li class="nav-item">
                                     <a href="{{ route('departements.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Départements</a>
                                 </li>
@@ -257,8 +252,11 @@
                             </ul>
                         </div>
                     </li>
-                    
+
                     <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarReclamation">
+                            <i class="mdi mdi-comment-alert-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
                         <a class="nav-link menu-link" href="#sidebarGestionContrats" data-bs-toggle="collapse" role="button"
                            aria-expanded="false" aria-controls="sidebarGestionContrats">
                             <i class="mdi mdi-clipboard-text-outline"></i> <span data-key="t-advance-ui">Gestion des contrats</span>
@@ -307,7 +305,7 @@
                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
                             <i class="mdi mdi-layers-triple-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
                         </a>
-                        <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
+                        <div class="collapse menu-dropdown" id="sidebarReclamation">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
                                     <a href="{{ route('formulaires.index') }}" class="nav-link"
@@ -358,10 +356,6 @@
                                     <a href="{{ route('evaluations.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Evaluations</a>
                                 </li>
-                                <li class="nav-item">
-                                    <a href="{{ route('defauts.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Questions d'évaluation</a>
-                                </li>
                             </ul>
                         </div>
                     </li>
@@ -396,7 +390,8 @@
                                     <a href="{{ route('roles.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Roles</a>
                                 </li>
-
+                                
+                                
                             </ul>
                         </div>
                     </li>
@@ -529,6 +524,8 @@
 
 </script>
 
+<!-- Scripts spécifiques à chaque page -->
+@yield('scripts')
 
 </body>
 
