@@ -22,7 +22,7 @@
     @endslot
     @endcomponent
 
-    @if ($errors->any())
+    {{-- @if ($errors->any())
         <div class="alert alert-danger">
             <strong>Error!</strong>
             <ul>
@@ -31,7 +31,7 @@
                 @endforeach
             </ul>
         </div>
-    @endif
+    @endif --}}
 
     <form action="{{ route('programmation.update') }}" method="post">
         @csrf
@@ -67,7 +67,10 @@
                                         <input required style="height: 40px; font-size: small;" type="text"
                                             name="date_debut[{{ $ecue->id }}]"
                                             value="{{ \Carbon\Carbon::parse($ecue->date_debut)->format('d/m/Y') }}"
-                                            class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                                            class="@error('date_fin.' . $ecue->id) is-invalid @enderror form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                                            @error('date_debut.' . $ecue->id)
+                                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            @enderror
                                     </div>
 
                                     <div class="mb-3 col-md-4">
@@ -75,7 +78,10 @@
                                         <input required style="height: 40px; font-size: small;" type="text"
                                             name="date_fin[{{ $ecue->id }}]"
                                             value="{{ \Carbon\Carbon::parse($ecue->date_fin)->format('d/m/Y') }}"
-                                            class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                                            class="@error('date_fin.' . $ecue->id) is-invalid @enderror form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                                            @error('date_fin.' . $ecue->id)
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <div class="mb-3 col-md-2">

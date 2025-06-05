@@ -85,11 +85,11 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::delete('/programmation/{id}', [ProgrammationController::class, 'destroy'])->name('programmation.delete');
 
     // Routes pour Cahier
-    Route::get('/cahier/show', [CahierController::class, 'getAllCahiers'])->name('cahier.index');
+    /* Route::get('/cahier/show', [CahierController::class, 'getAllCahiers'])->name('cahier.index');
     Route::get('/cahier/{id}', [CahierController::class, 'getOneCahier'])->name('cahier.show');
     Route::post('/cahier/create', [CahierController::class, 'create'])->name('cahier.create');
     Route::put('/cahier/{id}', [CahierController::class, 'update'])->name('cahier.update');
-    Route::delete('/cahier/{id}', [CahierController::class, 'destroy'])->name('cahier.delete');
+    Route::delete('/cahier/{id}', [CahierController::class, 'destroy'])->name('cahier.delete'); */
 
     // Routes pour Cycles
     Route::get('/cycle/show', [CycleController::class, 'index'])->name('cycle.index');

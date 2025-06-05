@@ -54,8 +54,14 @@ Route::prefix('admin')->group(function () {
         return view('app.index');
     });
 
-    Route::resource('cahiers', CahierController::class);
-
+    Route::get('/cahier/create/{ecue}/{programmation_id}', [CahierController::class, 'cahierCreate'])->name('cahier.create')->where('programmation_id', '.*');
+    Route::get('/cahier/edit/{cahier_id}', [CahierController::class, 'cahierEdit'])->name('cahier.edit')->where('cahier_id', '.*');
+    Route::get('/cahier/destroy/{cahier_id}', [CahierController::class, 'cahierDestroy'])->name('cahier.destroy')->where('cahier_id', '.*');
+    Route::post('/cahier/update/{cahier_id}', [CahierController::class, 'cahierUpdate'])->name('cahier.update')->where('cahier_id', '.*');
+    Route::get('/cahier-show/{class_id}', [CahierController::class, 'show'])->name('cahier.show')->where('class_id', '.*');;
+    Route::get('/cahier/{ecue?}/{classe?}/{programmation_id?}', [CahierController::class, 'cahier'])->name('cahier')->where('programmation_id', '.*');
+    Route::post('/cahier/store', [CahierController::class, 'cahierStore'])->name('cahier.store');
+    
     Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index');
     Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
     Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit')->where('classe', '.*');
@@ -85,16 +91,23 @@ Route::prefix('admin')->group(function () {
     Route::get('/contrats/destroy/{contrat_id}', [ContratController::class, 'destroy'])->name('contrats.destroy')->where('contrat_id', '.*');
     Route::get('/contrats/imprimer/{contrat_id}', [ContratController::class, 'imprimer'])->name('contrats.imprimer')->where('contrat_id', '.*');
     Route::get('/contrats/telecharger/{contrat_id}', [ContratController::class, 'telecharger'])->name('contrats.telecharger')->where('contrat_id', '.*');
-    
+
     Route::get('/contrats/imprimer-fichier/{contrat_id}', [ContratController::class, 'imprimerFichierContrat'])->name('contrats.imprimer_fichier')->where('contrat_id', '.*');
     Route::get('/contrats/telecharger-fichier/{contrat_id}', [ContratController::class, 'telechargerFichierContrat'])->name('contrats.telecharger_fichier')->where('contrat_id', '.*');
 
 
-    Route::resources([
-        "enseignants" => EnseignantController::class,
-    ]);
+    // Index - liste des enseignants
+    Route::get('/enseignants', [EnseignantController::class, 'index'])->name('enseignants.index');
+    Route::get('/enseignants/create', [EnseignantController::class, 'create'])->name('enseignants.create');
+    Route::post('/enseignants', [EnseignantController::class, 'store'])->name('enseignants.store');
+    Route::get('/enseignants/{enseignant}/edit', [EnseignantController::class, 'edit'])->name('enseignants.edit')->where('enseignant', '.*');
+    Route::get('/enseignants/{enseignant}', [EnseignantController::class, 'show'])->name('enseignants.show')->where('enseignant', '.*');
+    Route::put('/enseignants/{enseignant}', [EnseignantController::class, 'update'])->name('enseignants.update')->where('enseignant', '.*');
+    Route::delete('/enseignants/{enseignant}', [EnseignantController::class, 'destroy'])->name('enseignants.destroy')->where('enseignant', '.*');
+    
     Route::get('search-enseignant-by-npi', [EnseignantController::class, 'searchByNpi'])->name('enseignants.search');
     Route::post('find-enseignant-by-npi', [EnseignantController::class, 'findByNpi'])->name('find-by-npi');
+    Route::post('/enseignants/delete-multiple', [EnseignantController::class, 'deleteMultiple'])->name('enseignants.delete-multiple');
 
     Route::resources([
         'annees' => AnneeController::class,
