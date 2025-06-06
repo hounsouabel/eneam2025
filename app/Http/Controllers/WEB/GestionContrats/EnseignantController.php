@@ -78,9 +78,14 @@ class EnseignantController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, User $enseignant): View
+    public function show(Request $request, string $enseignant): View
     {
         // dd($enseignant->grade);
+        $enseignant = decryptid($enseignant);
+        if (!$enseignant) {
+            return view('app.index');
+        }
+        $enseignant = User::findOrFail($enseignant);
         $grades = Grade::get();
         return view('app.enseignants.show', compact('enseignant', 'grades'));
     }
@@ -88,8 +93,13 @@ class EnseignantController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Request $request, User $enseignant): View
+    public function edit(Request $request, string $enseignant): View
     {
+        $enseignant = decryptid($enseignant);    
+        if (!$enseignant) {
+            return view('app.index');
+        }
+        $enseignant = User::findOrFail($enseignant);
         $banques = Banque::get();
         $status = Status::get();
         $grades = Grade::get();
@@ -115,7 +125,7 @@ class EnseignantController extends Controller
             'npi' => ['required', 'max:191', 'string'],
             'banque_id' => ['required', 'max:10', 'integer', 'exists:banques,id'],
             'compte' => ['required', 'max:191', 'string'],
-            'ifu' => ['required', 'numeric'],
+            'ifu' => ['required', 'string'],
             'nationalite' => ['required', 'max:191', 'string'],
             'sexe' => ['required', 'max:191', 'string'],
             'email' => ['required', 'max:191', 'string', 'email'],
@@ -173,6 +183,33 @@ class EnseignantController extends Controller
         /* notyf()->addSuccess('Enseignant supprimé avec success.'); */
         return redirect()
             ->route('enseignants.index')->with('success', 'Enseignant supprimé avec succès.');
+    }
+
+    public function deleteMultiple(Request $request)
+    {
+        try {
+            // Récupérer les IDs depuis le JSON
+            $idsJson = $request->input('ids');
+            $ids = json_decode($idsJson, true);
+            
+            if (empty($ids)) {
+                return redirect()
+                    ->route('enseignants.index')
+                    ->with('error', 'Aucun enseignant sélectionné.');
+            }
+            
+            // Supprimer les enseignants sélectionnés
+            $deletedCount = User::whereIn('id', $ids)->delete();
+            
+            return redirect()
+                ->route('enseignants.index')
+                ->with('success', $deletedCount . ' enseignant(s) supprimé(s) avec succès.');
+            
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('enseignants.index')
+                ->with('error', 'Erreur lors de la suppression: ' . $e->getMessage());
+        }
     }
 
     public function searchByNpi()

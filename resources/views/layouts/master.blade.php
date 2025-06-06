@@ -290,9 +290,14 @@
                                        data-key="t-nestable-list">Imprimer des contrats</a>
                                 </li>
                                 {{-- <li class="nav-item">
-                                    <a href="{{ route('cahiers.index') }}" class="nav-link"
+                                    <a href="{{ route('cahier') }}" class="nav-link"
                                        data-key="t-nestable-list">Cahiers</a>
                                 </li> --}}
+                                <li class="nav-item">
+                                    {{-- <a href="{{ route('cahier.show', ['class' => Auth::user()->classe->id]) }}" class="nav-link" --}}
+                                        {{-- <a href="{{ route('cahier.show', ['class_id' => encryptid(App\Models\User::first()->classe->id)]) }}" class="nav-link"
+                                       data-key="t-nestable-list">Nos cours</a> --}}
+                                </li>
                             </ul>
                         </div>
                     </li>

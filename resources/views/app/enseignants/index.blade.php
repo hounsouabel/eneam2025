@@ -75,19 +75,21 @@
                                         --}}
                                         <td>
                                             <div class="d-flex">
-                                                <a href="{{ route('enseignants.show', ['enseignant' => $item->id]) }}"
+                                                <a href="{{ route('enseignants.show', ['enseignant' => encryptid($item->id)]) }}"
                                                     type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                                     title="Voir"
                                                     class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"><i
                                                         class="ri-eye-line"></i></a>
-                                                <a href="{{ route('enseignants.edit', ['enseignant' => $item->id]) }}"
+                                                <a href="{{ route('enseignants.edit', ['enseignant' => encryptid($item->id)]) }}"
                                                     type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                                     title="Editer"
                                                     class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"><i
                                                         class="ri-edit-line"></i>
                                                 </a>
 
-                                                <button type="button" data-enseignant="{{ $item->id }}"  data-url="{{ route('enseignants.destroy', $item->id) }}" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                <button type="button" data-enseignant="{{ $item->id }}"
+                                                    data-url="{{ route('enseignants.destroy', $item->id) }}"
+                                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
                                                     data-bs-placement="bottom" title="Supprimer" id="{{ $item->id }}"
                                                     class="mb-1 ms-1 btn-delete btn btn-sm btn-danger btn-icon waves-effect waves-light"><i
                                                         class="ri-delete-bin-2-line"></i></button>
@@ -99,10 +101,6 @@
                             </tbody>
                         </table>
                     </div>
-
-
-
-
                 </div>
                 <!-- end card -->
             </div>
@@ -133,6 +131,53 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal de confirmation pour suppression multiple -->
+    <div class="modal fade" id="confirmDeleteMultipleModal" tabindex="-1" aria-labelledby="confirmDeleteMultipleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="deleteMultipleForm" method="POST" action="{{ route('enseignants.delete-multiple') }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmDeleteMultipleModalLabel">Confirmer la suppression multiple</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="deleteMultipleMessage">Voulez-vous vraiment supprimer les enseignants sélectionnés ?</p>
+                        <input type="hidden" id="selectedIds" name="ids">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal d'aucun enseignant sélectionné -->
+    <div class="modal fade" id="aucunenseignantselected" tabindex="-1" aria-labelledby="aucunenseignantselectedLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="deleteMultipleForm" >
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="aucunenseignantselectedLabel">Aucun enseignant sélectionné</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="deleteMultipleMessage">Veuillez sélectionner au moins un enseignant à supprimer.</p>
+                        <input type="hidden" id="selectedIds" name="ids">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
     <!-- end row -->
 @endsection
 
@@ -148,6 +193,41 @@
     <script src="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
     <script src="{{ URL::asset('assets/js/pages/customs/enseignant.js') }}"></script>
     <script src="{{ URL::asset('/assets/js/app.min.js') }}"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Gestion du bouton de suppression multiple
+            const deleteRecordButton = document.getElementById('delete-record');
+            const deleteMultipleModal = new bootstrap.Modal(document.getElementById('confirmDeleteMultipleModal'));
+            const aucunSelectedEnseignantModal = new bootstrap.Modal(document.getElementById('aucunenseignantselected'));
+            const deleteMultipleMessage = document.getElementById('deleteMultipleMessage');
+            const selectedIdsInput = document.getElementById('selectedIds');
+
+            deleteRecordButton.addEventListener('click', function () {
+                // Récupérer toutes les checkboxes cochées
+                const checkedBoxes = document.querySelectorAll('input[name="check"]:checked');
+
+                if (checkedBoxes.length === 0) {
+                    // Vous pouvez utiliser une alerte simple ou un autre modal d'erreur
+                    aucunSelectedEnseignantModal.show();
+                    return;
+                }
+
+                // Collecter les IDs des enseignants sélectionnés
+                const selectedIds = Array.from(checkedBoxes).map(checkbox => checkbox.value);
+
+                // Mettre à jour le message du modal
+                deleteMultipleMessage.textContent = `Voulez-vous vraiment supprimer ${selectedIds.length} enseignant(s) sélectionné(s) ?`;
+
+                // Stocker les IDs dans le champ hidden
+                selectedIdsInput.value = JSON.stringify(selectedIds);
+
+                // Afficher le modal
+                deleteMultipleModal.show();
+            });
+
+        });
+    </script>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {

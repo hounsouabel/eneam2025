@@ -30,7 +30,7 @@ class StoreEnseignantRequest extends FormRequest
             'npi' => ['required', 'max:191', 'string', 'unique:enseignants,npi'],
             'banque_id' => ['required', 'max:10', 'integer', 'exists:banques,id'],
             'compte' => ['required', 'max:191', 'string'],
-            'ifu' => ['required', 'numeric'],
+            'ifu' => ['required', 'string'],
             'nationalite' => ['required', 'max:191', 'string'],
             'sexe' => ['required', 'max:191', 'string'],
             'email' => ['required', 'max:191', 'string', 'email'],

@@ -49,7 +49,7 @@
                                             <i class="align-bottom ri-add-line me-1"></i> Créer un contrat
                                         </button>
                                     </a>
-                                    <a href="{{ route('enseignants.show', ['enseignant' => $enseignant->id]) }}"
+                                    <a href="{{ route('enseignants.show', ['enseignant' => encryptid($enseignant->id)]) }}"
                                         target="_blank">
                                         <button type="button"
                                             class="btn btn-primary rounded-0 btn-label waves-effect waves-light"><i

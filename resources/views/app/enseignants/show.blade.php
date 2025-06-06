@@ -253,10 +253,15 @@
                     class="btn btn-info rounded-0 btn-label waves-effect waves-light"><i
                         class="align-middle ri-arrow-drop-left-line label-icon fs-16 me-2"></i> Annuler </a>
 
-                <a href="{{ route('enseignants.edit', ['enseignant' => $enseignant->id]) }}">
+                {{-- <a href="{{ route('enseignants.editt', ['enseignant' => encryptid($enseignant->id)]) }}">
                     <button class="btn btn-success rounded-0 btn-label waves-effect waves-light"><i
                             class="align-middle ri-check-line label-icon fs-16 me-2"></i> Editer</button>
-                </a>
+                </a> --}}
+                
+                <a href="/admin/enseignants/{{ encryptid($enseignant->id) }}/edit"
+                    class="btn btn-success rounded-0 btn-label waves-effect waves-light">
+                    <i class="align-middle ri-check-line label-icon fs-16 me-2"></i> Editer
+                 </a>
 
             </div>
 
