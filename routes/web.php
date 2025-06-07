@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DefautController;
 use App\Http\Controllers\EtudiantsController;
+use App\Http\Controllers\WEB\GestionContrats\BanqueController;
 use App\Http\Controllers\WEB\GestionContrats\CahierController;
 use App\Http\Controllers\WEB\GestionContrats\Cours_Controller;
 use App\Http\Controllers\WEB\AnneeController;
@@ -43,13 +44,13 @@ Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 
 Route::prefix('auth')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1'); // 5 attempts per minute
+    Route::post('/login', [AuthController::class, 'login'])->name('auth.login')->middleware('throttle:5,1'); // 5 attempts per minute
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    
+
 });
 
 
-Route::prefix('admin')->group(function () {
+Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function () {
 
     Route::get('/', function () {
         return view('app.index');
@@ -59,11 +60,11 @@ Route::prefix('admin')->group(function () {
     Route::get('/cahier/edit/{cahier_id}', [CahierController::class, 'cahierEdit'])->name('cahier.edit')->where('cahier_id', '.*');
     Route::get('/cahier/destroy/{cahier_id}', [CahierController::class, 'cahierDestroy'])->name('cahier.destroy')->where('cahier_id', '.*');
     Route::post('/cahier/update/{cahier_id}', [CahierController::class, 'cahierUpdate'])->name('cahier.update')->where('cahier_id', '.*');
-    Route::get('/cahier-show/{class_id}', [CahierController::class, 'show'])->name('cahier.show')->where('class_id', '.*');;
+    Route::get('/cahier-show/{class_id}', [CahierController::class, 'show'])->name('cahier.show')->where('class_id', '.*');
     Route::get('/cahier/{ecue?}/{classe?}/{programmation_id?}', [CahierController::class, 'cahier'])->name('cahier')->where('programmation_id', '.*');
     Route::post('/cahier/store', [CahierController::class, 'cahierStore'])->name('cahier.store');
-    
-    Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index');
+
+    Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index')->middleware('auth');
     Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
     Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit')->where('classe', '.*');
     Route::get('/cours_/create', [Cours_Controller::class, 'create'])->name('cours_.create');
@@ -99,16 +100,21 @@ Route::prefix('admin')->group(function () {
 
     // Index - liste des enseignants
     Route::get('/enseignants', [EnseignantController::class, 'index'])->name('enseignants.index');
-    Route::get('/enseignants/create', [EnseignantController::class, 'create'])->name('enseignants.create');
+    Route::get('/enseignants/create/{npi}', [EnseignantController::class, 'create'])->name('enseignants.create');
     Route::post('/enseignants', [EnseignantController::class, 'store'])->name('enseignants.store');
     Route::get('/enseignants/{enseignant}/edit', [EnseignantController::class, 'edit'])->name('enseignants.edit')->where('enseignant', '.*');
     Route::get('/enseignants/{enseignant}', [EnseignantController::class, 'show'])->name('enseignants.show')->where('enseignant', '.*');
     Route::put('/enseignants/{enseignant}', [EnseignantController::class, 'update'])->name('enseignants.update')->where('enseignant', '.*');
     Route::delete('/enseignants/{enseignant}', [EnseignantController::class, 'destroy'])->name('enseignants.destroy')->where('enseignant', '.*');
-    
+
     Route::get('search-enseignant-by-npi', [EnseignantController::class, 'searchByNpi'])->name('enseignants.search');
     Route::post('find-enseignant-by-npi', [EnseignantController::class, 'findByNpi'])->name('find-by-npi');
     Route::post('/enseignants/delete-multiple', [EnseignantController::class, 'deleteMultiple'])->name('enseignants.delete-multiple');
+
+    Route::resources([
+        'banques' => BanqueController::class,
+    ]);
+
 
     Route::resources([
         'annees' => AnneeController::class,
@@ -124,7 +130,7 @@ Route::prefix('admin')->group(function () {
     Route::resources([
         'etudiants' => EtudiantsController::class,
     ]);
-    
+
     Route::resources([
         'salles' => SalleController::class,
     ]);
@@ -180,7 +186,7 @@ Route::prefix('admin')->group(function () {
 
 });
 
-Route::get('/login', function () {
+/* Route::get('/login', function () {
     return view('welcome');
 })->name('login');
-
+ */

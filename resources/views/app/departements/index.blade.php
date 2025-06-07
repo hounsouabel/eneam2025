@@ -1,4 +1,3 @@
-
 @extends('layouts.master')
 
 @section('title')
@@ -14,22 +13,22 @@
 
 @section('content')
 
-@component('components.breadcrumb')
-        @slot('title')
-            {{$titlepage ?? "Gestion des départements"}}
-        @endslot
-        @slot('li_1')
-            {{ $title ?? "Départements" }}
-        @endslot
-        @slot('route')
-            {{ route('departements.index') }}
-        @endslot
-        @slot('subtitle')
-            {{$titlepage ?? "Liste"}}
-        @endslot
+    @component('components.breadcrumb')
+    @slot('title')
+    {{$titlepage ?? "Gestion des départements"}}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? "Départements" }}
+    @endslot
+    @slot('route')
+    {{ route('departements.index') }}
+    @endslot
+    @slot('subtitle')
+    {{$titlepage ?? "Liste"}}
+    @endslot
     @endcomponent
 
-    @component('components.breadcrumb')
+    {{-- @component('components.breadcrumb')
     @slot('title')
     {{ $titlepage ?? "Gestion des départements" }}
     @endslot
@@ -42,7 +41,7 @@
     @slot('subtitle')
     {{ $titlepage ?? "Liste" }}
     @endslot
-    @endcomponent
+    @endcomponent --}}
 
     <div class="row">
         <div class="col-lg-12">
@@ -61,7 +60,6 @@
                 </div>
                 <div class="card-body">
                     <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle"
-
                         style="width:100%;">
                         <thead>
                             <tr>

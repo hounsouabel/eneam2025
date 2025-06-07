@@ -28,7 +28,6 @@
                 <h4 class="card-title mb-0 flex-grow-1">{{ $classe->nom }}</h4>
             </div><!-- end card header -->
             <div class="card-body">
-
                 <div class="live-preview">
                     <div class="">
                         @foreach ( getSemestre($classe->niveau) as $semestre)

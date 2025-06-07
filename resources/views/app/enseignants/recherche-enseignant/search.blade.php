@@ -19,7 +19,7 @@
                 <div class="py-2 row d-flex justify-content-center">
                     <div class="mb-3 col-md-12">
                         <label for="basiInput" class="form-label">NPI</label>
-                        <input type="text" class="form-control @error('npi') is-invalid @enderror" name="npi"
+                        <input type="text" style="font-size: medium" class="form-control @error('npi') is-invalid @enderror" name="npi"
                             value="{{ old('npi') }}" id="basiInput">
                         @error('npi')
                             <span class="text-danger"> {{ $errors->first('npi') }}</span>

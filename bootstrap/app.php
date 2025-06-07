@@ -16,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'abilities' => CheckAbilities::class,
-            'ability' => CheckForAnyAbility::class,  
+            'ability' => CheckForAnyAbility::class, 
+            'session.check' => \App\Http\Middleware\CheckSessionExpiration::class, 
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

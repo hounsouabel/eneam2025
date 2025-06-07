@@ -3,16 +3,32 @@
     Détail d'un enseignant
 @endsection
 @section('css')
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"
+        type="text/css" />
 @endsection
 @section('content')
+    @component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Détail dun enseignant ' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Enseignants' }}
+    @endslot
+    @slot('route')
+    {{ route('enseignants.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+
     <div class="card rounded-0 ">
         <div class="card-header">
             <h2 class="card-title">
                 {{ $enseignant->civilite }} {{ $enseignant->nom . ' ' . $enseignant->prenom }}
             </h2>
         </div>
-        
+
         <div class="card-body">
             <div class="py-2 row d-flex justify-content-center">
                 <div class="mb-3 col-md-4 col-sm-6">
@@ -31,7 +47,8 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="civilite" class="form-label">Civilité</label>
-                    <input style="height: 40px; font-size: small;" type="text" class="form-control" value="{{ $enseignant->civilite }}">
+                    <input style="height: 40px; font-size: small;" type="text" class="form-control"
+                        value="{{ $enseignant->civilite }}">
 
                 </div>
 
@@ -52,7 +69,8 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="basiInput" class="form-label">Sexe </label>
-                    <input style="height: 40px; font-size: small;" type="text" class="form-control" value="{{ $enseignant->sexe }}" readonly id="basiInput">
+                    <input style="height: 40px; font-size: small;" type="text" class="form-control"
+                        value="{{ $enseignant->sexe }}" readonly id="basiInput">
 
                 </div>
 
@@ -79,15 +97,15 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="basiInput" class="form-label">Date de naissance </label>
-                    <input style="height: 40px; font-size: small;" type="date" class="form-control "
-                        name="date_naissance" value="{{ $enseignant->date_naissance }}" readonly id="basiInput">
+                    <input style="height: 40px; font-size: small;" type="date" class="form-control " name="date_naissance"
+                        value="{{ $enseignant->date_naissance }}" readonly id="basiInput">
 
                 </div>
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="lieu_naissance" class="form-label">Lieu de naissance </label>
-                    <input style="height: 40px; font-size: small;" type="text" class="form-control "
-                        name="lieu_naissance" value="{{ $enseignant->lieu_naissance }}" id="lieu_naissance" readonly>
+                    <input style="height: 40px; font-size: small;" type="text" class="form-control " name="lieu_naissance"
+                        value="{{ $enseignant->lieu_naissance }}" id="lieu_naissance" readonly>
 
                 </div>
 
@@ -107,7 +125,8 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="basiInput" class="form-label">Banque </label>
-                    <input style="height: 40px; font-size: small;" type="text" class="form-control" readonly value="{{ $enseignant->banque->nom }}">
+                    <input style="height: 40px; font-size: small;" type="text" class="form-control" readonly
+                        value="{{ $enseignant->banque->nom }}">
                 </div>
 
                 <div class="mb-3 col-md-4 col-sm-6">
@@ -119,12 +138,13 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="status_id" class="form-label">Statut actuel </label>
-                    <input style="height: 40px; font-size: small;" type="text" class="form-control" readonly value="{{ $enseignant->status->nom }}">
+                    <input style="height: 40px; font-size: small;" type="text" class="form-control" readonly
+                        value="{{ $enseignant->status->nom }}">
                 </div>
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="structure_origine" class="form-label">Structure d'origine
-                        </label>
+                    </label>
                     <input style="height: 40px; font-size: small;" type="text" class="form-control "
                         name="structure_origine" readonly value="{{ $enseignant->structure_origine }}"
                         id="structure_origine">
@@ -133,8 +153,8 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="corps_cames" class="form-label">Corps actuel du CAMES </label>
-                    <input style="height: 40px; font-size: small;" type="text" class="form-control "
-                        name="corps_cames" readonly value="{{ $enseignant->corps_cames }}" id="corps_cames">
+                    <input style="height: 40px; font-size: small;" type="text" class="form-control " name="corps_cames"
+                        readonly value="{{ $enseignant->corps_cames }}" id="corps_cames">
 
                 </div>
 
@@ -152,8 +172,7 @@
                     <label for="premiere_annee_collaboration" class="form-label">Année de collaboration
                         avec l'ENEAM
                     </label>
-                    <input type="number" style="height: 40px; font-size: small;"
-                        class="form-control "
+                    <input type="number" style="height: 40px; font-size: small;" class="form-control "
                         name="premiere_annee_collaboration" value="{{ $enseignant->premiere_annee_collaboration }}"
                         id="premiere_annee_collaboration" min="1900" max="2100" readonly>
 
@@ -170,12 +189,12 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="grade_id" class="form-label">Grade </label>
-                    <select style="height: 40px; font-size: small;" name="grade_id" class="form-control" value="{{ $enseignant->grade_id }}"
-                        id="grade_id" disabled @error('grade_id') is-invalid @enderror>
+                    <select style="height: 40px; font-size: small;" name="grade_id" class="form-control"
+                        value="{{ $enseignant->grade_id }}" id="grade_id" disabled @error('grade_id') is-invalid @enderror>
                         @foreach ($grades as $grade)
-                            <option {{$enseignant->grade_id == $grade->id ? 'selected' : '' }}
-                                value="{{ $grade->id }}">
-                                {{ $grade->nom }}</option>
+                            <option {{$enseignant->grade_id == $grade->id ? 'selected' : '' }} value="{{ $grade->id }}">
+                                {{ $grade->nom }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
@@ -189,16 +208,16 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="nb_enfants" class="form-label">Nombre d'enfants </label>
-                    <input style="height: 40px; font-size: small;" type="number" class="form-control "
-                        name="nb_enfants" readonly value="{{ $enseignant->nb_enfants }}" id="nb_enfants">
+                    <input style="height: 40px; font-size: small;" type="number" class="form-control " name="nb_enfants"
+                        readonly value="{{ $enseignant->nb_enfants }}" id="nb_enfants">
 
                 </div>
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="poste_administratif" class="form-label">Poste administratif occupé </label>
                     <input style="height: 40px; font-size: small;" type="text" class="form-control "
-                        name="poste_administratif" value="{{ $enseignant->poste_administratif }}"
-                        id="poste_administratif" readonly>
+                        name="poste_administratif" value="{{ $enseignant->poste_administratif }}" id="poste_administratif"
+                        readonly>
 
                 </div>
 
@@ -214,8 +233,8 @@
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="diplome_recrutement" class="form-label">Diplôme de recrutement dans la fonct... </label>
                     <input style="height: 40px; font-size: small;" type="text" class="form-control "
-                        name="diplome_recrutement" value="{{ $enseignant->diplome_recrutement }}"
-                        id="diplome_recrutement" readonly>
+                        name="diplome_recrutement" value="{{ $enseignant->diplome_recrutement }}" id="diplome_recrutement"
+                        readonly>
 
                 </div>
 
@@ -223,8 +242,7 @@
                     <label for="specialite_diplome_recrutement" class="form-label">Spécialité du diplôme
                         de
                         recrutement </label>
-                    <input type="text" style="height: 40px; font-size: small;"
-                        class="form-control "
+                    <input type="text" style="height: 40px; font-size: small;" class="form-control "
                         name="specialite_diplome_recrutement" value="{{ $enseignant->specialite_diplome_recrutement }}"
                         id="specialite_diplome_recrutement" readonly>
                     <span class="text-danger">
@@ -232,8 +250,8 @@
 
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="diplome_actuel" class="form-label">Diplôme actuel </label>
-                    <input style="height: 40px; font-size: small;" type="text" class="form-control "
-                        name="diplome_actuel" value="{{ $enseignant->diplome_actuel }}" id="diplome_actuel" readonly>
+                    <input style="height: 40px; font-size: small;" type="text" class="form-control " name="diplome_actuel"
+                        value="{{ $enseignant->diplome_actuel }}" id="diplome_actuel" readonly>
 
                 </div>
 
@@ -257,11 +275,11 @@
                     <button class="btn btn-success rounded-0 btn-label waves-effect waves-light"><i
                             class="align-middle ri-check-line label-icon fs-16 me-2"></i> Editer</button>
                 </a> --}}
-                
+
                 <a href="/admin/enseignants/{{ encryptid($enseignant->id) }}/edit"
                     class="btn btn-success rounded-0 btn-label waves-effect waves-light">
                     <i class="align-middle ri-check-line label-icon fs-16 me-2"></i> Editer
-                 </a>
+                </a>
 
             </div>
 
