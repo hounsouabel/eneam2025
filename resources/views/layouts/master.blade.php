@@ -349,7 +349,11 @@
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
                                     <a href="{{ route('defauts.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Modifier questions d'évaluation</a>
+                                       data-key="t-nestable-list">Formulaire d'évaluation des enseignements</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('evaluations.afficher') }}" class="nav-link"
+                                       data-key="t-nestable-list">Voir</a>
                                 </li>
                             </ul>
                         </div>

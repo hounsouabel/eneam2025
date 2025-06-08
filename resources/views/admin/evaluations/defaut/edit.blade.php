@@ -8,14 +8,14 @@
         'title' => $titlepage ?? 'Gestion des évaluations',
         'li_1' => $title ?? 'Évaluations',
         'route' => route('evaluations.index'),
-        'subtitle' => $titlepage ?? "Modifier questions d'évaluation",
+        'subtitle' => $titlepage ?? "Modifier formualaire d'évaluation",
     ])
 
     <div class="row">
         <div class="col-lg-12">
             <div class="card">
-                <div class="card-header py-3 d-sm-flex align-items-center justify-content-between bg-light border-bottom">
-                    <h5 class="card-title mb-0">Modifier les questions d'évaluation</h5>
+                <div class="card-header py-3 d-sm-flex align-items-center justify-content-between border-bottom">
+                    <h5 class="card-title mb-0">Modifier le formulaire d'évaluation des enseignements</h5>
                 </div>
 
                 <div class="card-body">

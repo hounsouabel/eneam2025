@@ -107,7 +107,8 @@ Route::prefix('admin')->group(function () {
     ]);
 
     Route::resource('classes', ClasseController::class);
-    Route::resource('evaluations', EvaluationController::class);
+    Route::get('evaluations/afficher', [EvaluationController::class, 'afficher'])->name('evaluations.afficher');
+    Route::resource('evaluations', EvaluationController::class)->except(['update', 'edit', 'show']);
 
     Route::get('defauts', [DefautController::class, 'index'])->name('defauts.index');
     Route::patch('defauts', [DefautController::class, 'update'])->name('defauts.update');

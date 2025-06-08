@@ -27,7 +27,7 @@ class DefautController extends Controller
         // on pourra ainsi, sélectionner la classe et voir le dropdown des cours
         // se mettre a jour. Il faudra voir comment implémenter avec du javascript surement
 
-        $titlepage = "Modifier questions d'évaluation";
+        $titlepage = "Modifier formulaire d'évaluation des enseignements";
         $title = "Evaluation d'enseignements";
 
         return view('admin.evaluations.defaut.edit', compact('cours', 'defauts', 'title', 'titlepage', 'types'));
