@@ -55,6 +55,12 @@ class EtudiantController extends Controller
         ]);
     }
 
+    public function logout() {
+        session()->forget(['etudiant_id', 'expires_at', 'temp_matricule']);
+
+        return redirect()->route('welcome');
+    }
+
     /**
      * Vérifie la réponse à la question secrète et crée une session.
      *

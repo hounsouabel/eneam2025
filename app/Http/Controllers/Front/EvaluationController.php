@@ -31,7 +31,7 @@ class EvaluationController extends Controller
             ->with(['ue', 'enseignant'])
             ->get();
 
-        return view('frontend.menu1.eneam.evaluation.index', compact('cours'));
+        return view('frontend.menu1.eneam.evaluation.index', compact('cours', 'etudiant'));
     }
 
     public function showSubmittedFormulaire()
@@ -105,6 +105,7 @@ class EvaluationController extends Controller
                     $validator->errors()->add("reponses.$index", "'valeur' et 'choice_id' ne peuvent pas être non nuls en même temps.");
                 }
 
+                // BUG: Pour les questions optionnelles, si on laisse 'valeur' et 'choice_id' vides, la validation echoue
                 if (! $hasValeur && ! $hasChoice) {
                     $validator->errors()->add("reponses.$index", "'valeur' et 'choice_id' sont tous les deux vides.");
                 }

@@ -22,49 +22,134 @@
         <div class="wrapper max-w-2xl mx-auto">
 
             <!-- Header Section -->
-            <div class="haut bg-white rounded-xl shadow-lg border-t-4 border-blue-600 py-8 mb-8">
-                <div class="text-center mb-6">
-                    <h1 class="text-3xl font-bold text-blue-900 mb-2">Évaluation d'Enseignement</h1>
-                    <div class="w-24 h-1 bg-blue-600 mx-auto rounded-full"></div>
+            <div
+                class="haut bg-white rounded-2xl  border-t-4 border-gradient-to-r from-blue-600 to-indigo-600 py-10 mb-8 overflow-hidden relative">
+                <!-- Decorative background elements -->
+                <div
+                    class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -translate-y-16 translate-x-16 opacity-50">
+                </div>
+                <div
+                    class="absolute bottom-0 left-0 w-24 h-24 bg-indigo-50 rounded-full translate-y-12 -translate-x-12 opacity-30">
                 </div>
 
-                <!-- Course Information -->
-                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg px-6 py-2 mb-2 ">
-                    <div class="flex items-center mb-6">
-                        <div class="bg-blue-600 p-2 rounded-lg mr-4">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <!-- Header Section -->
+                <div class="text-center mb-8 relative z-10">
+                    <div
+                        class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mb-4 ">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h1
+                        class="text-4xl font-bold bg-gradient-to-r from-blue-900 to-indigo-800 bg-clip-text text-transparent mb-3">
+                        Évaluation d'Enseignement
+                    </h1>
+                    <div
+                        class="w-32 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 mx-auto rounded-full shadow-md">
+                    </div>
+                </div>
+
+                <!-- Student Information Card -->
+                <div
+                    class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-6 mb-6 border border-emerald-100 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-5 space-x-4">
+                            <div
+                                class="w-12 h-12 bg-gradient-to-r from-emerald-500 to-teal-500 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800">{{ $etudiant->nom ?? 'Étudiant' }} {{ $etudiant->prenom ?? '' }}</h3>
+                                <p class="text-sm text-gray-600">{{ $etudiant->classe->code ?? 'Classe non renseignée' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="hidden sm:flex items-center space-x-2">
+                            <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-medium">
+                                Évaluation en cours
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Information Card -->
+                <div
+                    class="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-6 shadow-sm border border-blue-100">
+                    <div class="flex items-start mb-6">
+                        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-3 rounded-xl mr-5">
+                            <svg class="w-7 h-7 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
                                 </path>
                             </svg>
                         </div>
-                        <h2 class="text-xl font-bold text-blue-800">{{ $cours->ue->nom }}</h2>
+                        <div class="flex-1">
+                            <h2 class="text-2xl font-bold text-blue-900 mb-2">{{ $cours->ue->nom }}</h2>
+                            <p class="text-blue-700 opacity-80 text-sm">Unité d'Enseignement</p>
+                        </div>
                     </div>
 
-                    <div class="bg-white rounded-lg p-5 shadow-sm border border-blue-100">
-                        <!-- Course Title -->
-                        <div class="mb-4">
-                            <div class="flex items-center text-sm text-blue-600">
-                                <span class="bg-blue-100 px-2 py-1 rounded-md font-medium mr-3">
-                                    {{ $cours->ue->code ?? 'N/A' }}
-                                </span>
-                                <span class="bg-green-100 text-green-700 px-2 py-1 rounded-md font-medium">
-                                    {{ $cours->credit ?? 'N/A' }} crédit{{ ($cours->credit ?? 0) > 1 ? 's' : '' }}
-                                </span>
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-blue-50">
+                        <!-- Course Details -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a.997.997 0 01-1.414 0l-7-7A1.997 1.997 0 013 12V7a4 4 0 014-4z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wide font-medium">Code UE</p>
+                                    <p class="text-sm font-semibold text-gray-800">{{ $cours->ue->code ?? 'N/A' }}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M13 10V3L4 14h7v7l9-11h-7z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wide font-medium">Crédits</p>
+                                    <p class="text-sm font-semibold text-gray-800">
+                                        {{ $cours->credit ?? 'N/A' }} crédit{{ ($cours->credit ?? 0) > 1 ? 's' : '' }}
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Teacher Information -->
-                        <div class="flex items-center pt-3 border-t border-gray-100">
-                            <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                            <span class="text-gray-600 text-sm font-medium">Enseignant:</span>
-                            <span class="text-gray-800 font-semibold ml-2">
-                                {{ $cours->enseignant?->nom ?? 'Non renseigné' }}
-                            </span>
+                        <div class="border-t border-gray-100 pt-6">
+                            <div class="flex items-center space-x-4">
+                                <div
+                                    class="w-12 h-12 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full flex items-center justify-center shadow-sm">
+                                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wide font-medium mb-1">Enseignant</p>
+                                    <p class="text-lg font-semibold text-gray-800">
+                                        {{ $cours->enseignant?->nom ?? 'Non renseigné' }}
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
