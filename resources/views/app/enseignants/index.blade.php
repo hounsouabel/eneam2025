@@ -43,9 +43,9 @@
                                 <i class="ri-add-line me-1"></i> Ajouter un enseignant
                             </a>
                             @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur')))
-                                <button class="btn btn-danger" id="delete-record">
+                                {{-- <button class="btn btn-danger" id="delete-record">
                                     <i class="ri-delete-bin-2-line me-1"></i> Supprimer sélection
-                                </button>
+                                </button> --}}
                             @endif
 
                         @endif
@@ -57,11 +57,11 @@
                         <thead>
                             <tr>
                                 @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur')))
-                                    <th scope="col" style="width: 10px;">
+                                    {{-- <th scope="col" style="width: 10px;">
                                         <div class="form-check">
                                             <input class="form-check-input fs-15" type="checkbox" id="checkAll">
                                         </div>
-                                    </th>
+                                    </th> --}}
                                 @endif
 
                                 <th>Civilité</th>
@@ -83,12 +83,12 @@
                             @foreach ($enseignants as $item)
                                 <tr>
                                     @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur')))
-                                        <th scope="row">
+                                        {{-- <th scope="row">
                                             <div class="form-check">
                                                 <input class="form-check-input fs-15" type="checkbox" name="check"
                                                     value="{{ $item->id }}">
                                             </div>
-                                        </th>
+                                        </th> --}}
                                     @endif
 
                                     <td>{{ $item->civilite }}</td>

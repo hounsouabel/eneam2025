@@ -126,7 +126,7 @@
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="basiInput" class="form-label">Banque </label>
                     <input style="height: 40px; font-size: small;" type="text" class="form-control" readonly
-                        value="{{ $enseignant->banque->nom }}">
+                        value="{{ $enseignant->banque->nom ?? '' }}">
                 </div>
 
                 <div class="mb-3 col-md-4 col-sm-6">
@@ -139,7 +139,7 @@
                 <div class="mb-3 col-md-4 col-sm-6">
                     <label for="status_id" class="form-label">Statut actuel </label>
                     <input style="height: 40px; font-size: small;" type="text" class="form-control" readonly
-                        value="{{ $enseignant->status->nom }}">
+                        value="{{ $enseignant->status->nom ?? '' }}">
                 </div>
 
                 <div class="mb-3 col-md-4 col-sm-6">
