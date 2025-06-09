@@ -45,16 +45,20 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle"
+                    <table id="example" class="table table-bordered dt-responsive table-striped align-middle"
                         style="width:100%;">
                         <thead>
                             <tr>
                                 <th>Code</th>
-                                <th>Nom de la classe</th>
-                                <th>Effectif</th>
-                                <th>Niveau</th>
+                                <th>Département</th>
                                 <th>Filière</th>
                                 <th>Cycle</th>
+                                <th>Niveau</th>
+                                <th>Nom de la classe</th>
+                                <th>Effectif de la classe</th>
+                                
+                                
+                                
                                 @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
                                     <th width="20px">Actions</th>
                                 @endif
@@ -64,11 +68,15 @@
                             @foreach ($classes as $classe)
                                 <tr>
                                     <td>{{ $classe->code }}</td>
-                                    <td>{{ $classe->nom }}</td>
-                                    <td>{{ $classe->effectif ?? 'Non renseigné' }}</td>
-                                    <td>{{ $classe->niveau }}</td>
+                                    <td>{{ $classe->filiere->departement->nom }}</td>
                                     <td>{{ $classe->filiere->nom }}</td>
                                     <td>{{ $classe->cycle->nom }}</td>
+                                    <td>{{ $classe->niveau }}</td>
+                                    <td>{{ $classe->nom }}</td>
+                                    <td>{{ $classe->effectif ?? 'Non renseignée' }}</td>
+                                    
+                                   
+                                    
                                     @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">

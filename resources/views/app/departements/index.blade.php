@@ -63,7 +63,7 @@
                         style="width:100%;">
                         <thead>
                             <tr>
-                                <th>Code du département</th>
+                                <th>Code</th>
                                 <th>Nom du département</th>
                                 <th>Nombre de filières</th>
                                 <th>Nombre de classes</th>

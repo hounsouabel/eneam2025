@@ -334,11 +334,18 @@
                                 </a>
                             </li>
                             @if (Auth::check() && !Auth::user()->hasRole('Chef de Département') && !Auth::user()->hasRole('Personnel'))
-                                <li class="nav-item">
+                                {{-- <li class="nav-item">
                                     <a class="nav-link menu-link" href="{{route('users_.index')}}" data-bs-toggle=""
                                         role="button" aria-expanded="false" aria-controls="sidebarReclamation">
                                         <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
                                             data-key="t-advance-ui">Gestion des utilisateurs</span>
+                                    </a>
+                                </li> --}}
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link" href="{{route('users.index')}}" data-bs-toggle=""
+                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                                        <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
+                                            data-key="t-advance-ui">Utilisateurs</span>
                                     </a>
                                 </li>
                             @endif
@@ -346,7 +353,7 @@
                         @endif
 
                         <li class="nav-item">
-                            @if (Auth::check() && !Auth::user()->hasRole('Administrateur') && !Auth::user()->hasRole('Manager'))
+                            {{-- @if (Auth::check() && !Auth::user()->hasRole('Administrateur') && !Auth::user()->hasRole('Manager')) --}}
                                 <a class="nav-link menu-link" href="#sidebarGestionContrats" data-bs-toggle="collapse"
                                     role="button" aria-expanded="false" aria-controls="sidebarGestionContrats">
                                     <i class="mdi mdi-clipboard-text-outline"></i> <span data-key="t-advance-ui">Gestion
@@ -354,7 +361,7 @@
                                 </a>
                                 <div class="collapse menu-dropdown" id="sidebarGestionContrats">
                                     <ul class="nav nav-sm flex-column">
-                                        @if (Auth::check() && Auth::user()->hasRole('Chef de Département'))
+                                        {{-- @if (Auth::check() && Auth::user()->hasRole('Chef de Département')) --}}
                                             <li class="nav-item">
                                                 <a href="{{ route('cours_.index') }}" class="nav-link"
                                                     data-key="t-nestable-list">Table de spécification</a>
@@ -363,8 +370,8 @@
                                                 <a href="{{ route('cours_.transmettre') }}" class="nav-link"
                                                     data-key="t-nestable-list">Transféré les TS</a>
                                             </li>
-                                        @endif
-                                        @if (Auth::check() && Auth::user()->hasRole('Programmation') || Auth::check() && Auth::user()->hasRole('Assistant Programmation'))
+                                        {{-- @endif --}}
+                                        {{-- @if (Auth::check() && Auth::user()->hasRole('Programmation') || Auth::check() && Auth::user()->hasRole('Assistant Programmation')) --}}
                                             <li class="nav-item">
                                                 <a href="{{ route('programmation.index') }}" class="nav-link"
                                                     data-key="t-nestable-list">Programmations</a>
@@ -373,8 +380,8 @@
                                                 <a href="{{ route('programmation.evaluations') }}" class="nav-link"
                                                     data-key="t-nestable-list">Evaluations</a>
                                             </li>
-                                        @endif
-                                        @if (Auth::check() && Auth::user()->hasRole('Personnel') || Auth::check() && Auth::user()->hasRole('Assistant Personnel'))
+                                        {{-- @endif --}}
+                                        {{-- @if (Auth::check() && Auth::user()->hasRole('Personnel') || Auth::check() && Auth::user()->hasRole('Assistant Personnel')) --}}
                                             <li class="nav-item">
                                                 <a href="{{ route('contrats.index') }}" class="nav-link"
                                                     data-key="t-nestable-list">Contrats</a>
@@ -383,22 +390,27 @@
                                                 <a href="{{ route('contrats.show') }}" class="nav-link"
                                                     data-key="t-nestable-list">Imprimer des contrats</a>
                                             </li>
-                                        @endif
+                                        {{-- @endif --}}
+                                        {{-- @if (Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Programmation')) --}}
 
-                                        {{-- <li class="nav-item">
-                                            <a href="{{ route('cahier') }}" class="nav-link"
-                                                data-key="t-nestable-list">Cahiers</a>
-                                        </li> --}}
-                                        <li class="nav-item">
-                                            {{-- <a href="{{ route('cahier.show', ['class' => Auth::user()->classe->id]) }}"
-                                                class="nav-link" --}} {{-- <a
-                                                href="{{ route('cahier.show', ['class_id' => encryptid(App\Models\User::first()->classe->id)]) }}"
-                                                class="nav-link" data-key="t-nestable-list">Nos cours</a> --}}
-                                        </li>
+                                            <li class="nav-item">
+                                                <a href="{{ route('cahier') }}" class="nav-link"
+                                                    data-key="t-nestable-list">Cahiers</a>
+                                            </li>
+
+                                            <li class="nav-item">
+                                                {{-- <a href="{{ route('cahier.show', ['class' => Auth::user()->classe->id]) }}"
+                                                    class="nav-link" --}} <a
+                                                    href="{{ route('cahier.show', ['class_id' => encryptid(App\Models\User::first()->classe->id)]) }}"
+                                                    class="nav-link" data-key="t-nestable-list">Nos cours</a>
+                                            </li>
+                                        {{-- @endif --}}
+
+                                        
                                     </ul>
                                 </div>
 
-                            @endif
+                            {{-- @endif --}}
 
                         </li>
 
