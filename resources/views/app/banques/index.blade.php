@@ -58,21 +58,21 @@
                                     <td>{{ $banque->code }}</td>
                                     <td>{{ $banque->nom }}</td>
                                     <td>
-                                        <div class="btn-group rounded-0" role="group">
+                                        <div class="btn-group " role="group">
                                             <div style="margin-right: 5px;">
                                                 <a href="{{ route('banques.show', $banque->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-info" title="Voir">
+                                                    class="btn  btn-sm btn-info" title="Voir">
                                                     <i class="ri-eye-line"></i>
                                                 </a>
                                             </div>
                                             @if (Auth::check() && (Auth::user()->hasRole('Concepteur') || Auth::user()->hasRole('Administrateur')))
                                                 <div style="margin-right: 5px;">
                                                     <a href="{{ route('banques.edit', $banque->id) }}"
-                                                        class="btn rounded-0 btn-sm btn-warning" title="Modifier">
+                                                        class="btn  btn-sm btn-warning" title="Modifier">
                                                         <i class="ri-edit-line"></i>
                                                     </a>
                                                 </div>
-                                                <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
+                                                <button type="button" class="btn  btn-sm btn-danger" title="Supprimer"
                                                     data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
                                                     data-id="{{ $banque->id }}">
                                                     <i class="ri-delete-bin-line"></i>

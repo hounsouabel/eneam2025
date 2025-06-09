@@ -77,11 +77,11 @@
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">
                                                 <a href="{{ route('departements.edit', $departement->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-warning" title="Modifier">
+                                                    class="btn rounded-1 btn-sm btn-warning btn-icon" title="Modifier">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
                                             </div>
-                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
+                                            <button type="button" class="btn ms-1 rounded-1 btn-sm btn-danger btn-icon" title="Supprimer"
                                                 data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
                                                 data-id="{{ $departement->id }}">
                                                 <i class="ri-delete-bin-2-line"></i>

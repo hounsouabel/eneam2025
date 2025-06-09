@@ -60,12 +60,12 @@
                             <td>
                                 <div class="btn-group rounded-0" role="group">
                                     <div style="margin-right: 5px;">
-                                        <a href="{{ route('salles.edit', $salle->id) }}" class="btn rounded-0 btn-sm btn-warning">
+                                        <a href="{{ route('salles.edit', $salle->id) }}" class="btn rounded-1 btn-sm btn-icon btn-warning">
                                             <i class="mdi mdi-pencil"></i>
                                         </a>
                                     </div>
                                     <button type="button"
-                                                class="btn rounded-0 btn-sm btn-danger"
+                                                class="btn rounded-1 btn-sm ms-1 btn-icon btn-danger"
                                                 title="Supprimer"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#confirmDeleteModal"

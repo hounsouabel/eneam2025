@@ -42,9 +42,12 @@
                             <a href="{{ route('enseignants.search') }}" class="btn btn-secondary">
                                 <i class="ri-add-line me-1"></i> Ajouter un enseignant
                             </a>
-                            <button class="btn btn-danger" id="delete-record">
-                                <i class="ri-delete-bin-2-line me-1"></i> Supprimer sélection
-                            </button>
+                            @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur')))
+                                <button class="btn btn-danger" id="delete-record">
+                                    <i class="ri-delete-bin-2-line me-1"></i> Supprimer sélection
+                                </button>
+                            @endif
+
                         @endif
                     </div>
                 </div>
@@ -53,26 +56,33 @@
                         style="width:100%;">
                         <thead>
                             <tr>
-                                @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur') || Auth::user()->hasRole('Manager')))
+                                @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur')))
                                     <th scope="col" style="width: 10px;">
                                         <div class="form-check">
                                             <input class="form-check-input fs-15" type="checkbox" id="checkAll">
                                         </div>
                                     </th>
                                 @endif
+
                                 <th>Civilité</th>
                                 <th>Nom</th>
                                 <th>Prénoms</th>
                                 <th>Email</th>
-                                {{-- <th>Téléphone</th> --}}
+                                @if (Auth::check() && (Auth::user()->hasRole('Manager')))
+                                    <th>Téléphone</th>
+                                @endif
+                                
                                 <th>Profession</th>
-                                <th width="20px">Actions</th>
+                                @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur')))
+                                    <th width="20px">Actions</th>
+                                @endif
+
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($enseignants as $item)
                                 <tr>
-                                    @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur') || Auth::user()->hasRole('Manager')))
+                                    @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur')))
                                         <th scope="row">
                                             <div class="form-check">
                                                 <input class="form-check-input fs-15" type="checkbox" name="check"
@@ -80,35 +90,42 @@
                                             </div>
                                         </th>
                                     @endif
+
                                     <td>{{ $item->civilite }}</td>
                                     <td>{{ $item->nom }}</td>
                                     <td>{{ $item->prenom }}</td>
                                     <td>{{ $item->email }}</td>
-                                    {{-- <td>{{ $item->telephone }}</td> --}}
+                                    @if (Auth::check() && (Auth::user()->hasRole('Manager')))
+                                        <td>{{ $item->telephone }}</td>
+                                    @endif
+                                    
                                     <td>{{ $item->profession }}</td>
-                                    <td>
-                                        <div class="btn-group rounded-0" role="group">
-                                            <div style="margin-right: 5px;">
-                                                <a href="{{ route('enseignants.show', ['enseignant' => encryptid($item->id)]) }}"
-                                                    class="btn rounded-0 btn-sm btn-info" title="Voir">
-                                                    <i class="ri-eye-line"></i>
-                                                </a>
-                                            </div>
-                                            @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur') || Auth::user()->hasRole('Manager')))
+                                    @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur')))
+                                        <td>
+                                            <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">
-                                                    <a href="{{ route('enseignants.edit', ['enseignant' => encryptid($item->id)]) }}"
-                                                        class="btn rounded-0 btn-sm btn-warning" title="Modifier">
-                                                        <i class="mdi mdi-pencil"></i>
+                                                    <a href="{{ route('enseignants.show', ['enseignant' => encryptid($item->id)]) }}"
+                                                        class="btn rounded-1 btn-icon btn-sm btn-info" title="Voir">
+                                                        <i class="ri-eye-line"></i>
                                                     </a>
                                                 </div>
-                                                <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                    data-id="{{ $item->id }}">
-                                                    <i class="ri-delete-bin-2-line"></i>
-                                                </button>
-                                            @endif
-                                        </div>
-                                    </td>
+                                                @if (Auth::check() && (Auth::user()->hasRole('Personnel') || Auth::user()->hasRole('Administrateur') || Auth::user()->hasRole('Manager')))
+                                                    <div style="margin-right: 5px;">
+                                                        <a href="{{ route('enseignants.edit', ['enseignant' => encryptid($item->id)]) }}"
+                                                            class="btn rounded-1 btn-icon btn-sm btn-warning" title="Modifier">
+                                                            <i class="mdi mdi-pencil"></i>
+                                                        </a>
+                                                    </div>
+                                                    <button type="button" class="btn rounded-1 btn-sm btn-icon btn-danger"
+                                                        title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $item->id }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    @endif
+
                                 </tr>
                             @endforeach
                         </tbody>
@@ -220,7 +237,7 @@
             });
 
             // Gestion du checkbox "Tout sélectionner"
-            $('#checkAll').on('change', function() {
+            $('#checkAll').on('change', function () {
                 $('input[name="check"]').prop('checked', this.checked);
             });
 

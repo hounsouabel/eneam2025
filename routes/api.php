@@ -42,7 +42,7 @@ Route::get('/user', function (Request $request) {
 Route::prefix('/admin')->group(function () {
 
     // Routes pour Users
-    Route::get('/users/show', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/show', [UserController::class, 'index'])->name('user.index');
     Route::get('/users/{id}', [UserController::class, 'show'])->name('users.show');
     Route::post('/users/create', [UserController::class, 'store'])->name('users.create');
     Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');

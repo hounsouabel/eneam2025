@@ -164,6 +164,11 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     ]);
 
     Route::resources([
+        'users_' => \App\Http\Controllers\WEB\GestionContrats\UserController::class,
+    ]);
+    Route::post('/admin/users_/delete-multiple', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'deleteMultiple'])->name('users_.delete-multiple');
+
+    Route::resources([
         'roles' => RoleController::class,
     ]);
 

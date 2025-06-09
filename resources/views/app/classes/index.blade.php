@@ -13,18 +13,18 @@
 
 @section('content')
     @component('components.breadcrumb')
-        @slot('title')
-            {{ $titlepage ?? 'Gestion des classes' }}
-        @endslot
-        @slot('li_1')
-            {{ $title ?? 'Classes' }}
-        @endslot
-        @slot('route')
-            {{ route('classes.index') }}
-        @endslot
-        @slot('subtitle')
-            {{ $titlepage ?? 'Liste' }}
-        @endslot
+    @slot('title')
+    {{ $titlepage ?? 'Gestion des classes' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Classes' }}
+    @endslot
+    @slot('route')
+    {{ route('classes.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
     @endcomponent
 
     <div class="row">
@@ -36,9 +36,12 @@
                         Liste des classes
                     </div>
                     <div class="">
-                        <a href="{{ route('classes.create') }}" class="btn btn-secondary">
-                            Créer une classe
-                        </a>
+                        @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                            <a href="{{ route('classes.create') }}" class="btn btn-secondary">
+                                Créer une classe
+                            </a>
+                        @endif
+
                     </div>
                 </div>
                 <div class="card-body">
@@ -52,8 +55,9 @@
                                 <th>Niveau</th>
                                 <th>Filière</th>
                                 <th>Cycle</th>
-
-                                <th width="20px">Actions</th>
+                                @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                    <th width="20px">Actions</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -65,22 +69,24 @@
                                     <td>{{ $classe->niveau }}</td>
                                     <td>{{ $classe->filiere->nom }}</td>
                                     <td>{{ $classe->cycle->nom }}</td>
-
-                                    <td>
-                                        <div class="btn-group rounded-0" role="group">
-                                            <div style="margin-right: 5px;">
-                                                <a href="{{ route('classes.edit', $classe->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-warning" title="Modifier">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
+                                    @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                        <td>
+                                            <div class="btn-group rounded-0" role="group">
+                                                <div style="margin-right: 5px;">
+                                                    <a href="{{ route('classes.edit', $classe->id) }}"
+                                                        class="btn rounded-1 btn-sm btn-icon btn-warning" title="Modifier">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                </div>
+                                                <button type="button" class="btn rounded-1 ms-1 btn-sm btn-icon btn-danger"
+                                                    title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                    data-id="{{ $classe->id }}">
+                                                    <i class="ri-delete-bin-2-line"></i>
+                                                </button>
                                             </div>
-                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $classe->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                                        </td>
+                                    @endif
+
                                 </tr>
                             @endforeach
                         </tbody>
@@ -134,8 +140,8 @@
 
     <!-- Script pour gérer la suppression avec modal -->
     <script>
-        $(document).ready(function() {
-            $('#confirmDeleteModal').on('show.bs.modal', function(event) {
+        $(document).ready(function () {
+            $('#confirmDeleteModal').on('show.bs.modal', function (event) {
                 var button = $(event.relatedTarget); // Button qui a déclenché le modal
                 var id = button.data('id'); // Récupérer l'id depuis data-id
 
