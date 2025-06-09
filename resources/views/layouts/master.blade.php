@@ -334,13 +334,7 @@
                                 </a>
                             </li>
                             @if (Auth::check() && !Auth::user()->hasRole('Chef de Département') && !Auth::user()->hasRole('Personnel'))
-                                {{-- <li class="nav-item">
-                                    <a class="nav-link menu-link" href="{{route('users_.index')}}" data-bs-toggle=""
-                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                        <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
-                                            data-key="t-advance-ui">Gestion des utilisateurs</span>
-                                    </a>
-                                </li> --}}
+                                
                                 <li class="nav-item">
                                     <a class="nav-link menu-link" href="{{route('users.index')}}" data-bs-toggle=""
                                         role="button" aria-expanded="false" aria-controls="sidebarReclamation">
