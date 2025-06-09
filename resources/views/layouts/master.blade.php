@@ -265,53 +265,85 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="#sidebarPersonnel" data-bs-toggle="collapse"
-                                role="button" aria-expanded="false" aria-controls="sidebarPersonnel">
-                                <i class="mdi mdi-school"></i> <span data-key="t-advance-ui">Unités
-                                    Pédagogiques</span>
-                            </a>
-                            <div class="collapse menu-dropdown" id="sidebarPersonnel">
-                                <ul class="nav nav-sm flex-column">
-                                    @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
-                                        <li class="nav-item">
-                                            <a href="{{ route('departements.index') }}" class="nav-link"
-                                                data-key="t-nestable-list">Départements</a>
-                                        </li>
-                                    @endif
-                                    @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département'))
-                                        <li class="nav-item">
-                                            <a href="{{ route('filieres.index') }}" class="nav-link"
-                                                data-key="t-sweet-alerts">Filières</a>
-                                        </li>
-                                    @endif
-                                    @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
-                                        <li class="nav-item">
-                                            <a href="{{route('cycles.index')}}" class="nav-link"
-                                                data-key="t-sweet-alerts">Cycles</a>
-                                        </li>
-                                    @endif
-                                    @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département'))
-                                        <li class="nav-item">
-                                            <a href="{{ route('classes.index') }}" class="nav-link"
-                                                data-key="t-sweet-alerts">Classes</a>
-                                        </li>
-                                    @endif
-                                    @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
-                                        <li class="nav-item">
-                                            <a href="{{route('salles.index')}}" class="nav-link"
-                                                data-key="t-sweet-alerts">Salles</a>
-                                        </li>
-                                    @endif
-                                    @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
-                                        <li class="nav-item">
-                                            <a href="{{route('banques.index')}}" class="nav-link"
-                                                data-key="t-sweet-alerts">Banques</a>
-                                        </li>
-                                    @endif
-                                </ul>
-                            </div>
-                        </li>
+                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                            <li class="nav-item">
+                                <a class="nav-link menu-link" href="#sidebarPersonnel" data-bs-toggle="collapse"
+                                    role="button" aria-expanded="false" aria-controls="sidebarPersonnel">
+                                    <i class="mdi mdi-school"></i> <span data-key="t-advance-ui">Unités
+                                        Pédagogiques</span>
+                                </a>
+                                <div class="collapse menu-dropdown" id="sidebarPersonnel">
+                                    <ul class="nav nav-sm flex-column">
+                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                                            <li class="nav-item">
+                                                <a href="{{ route('departements.index') }}" class="nav-link"
+                                                    data-key="t-nestable-list">Départements</a>
+                                            </li>
+                                        @endif
+                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                                            <li class="nav-item">
+                                                <a href="{{ route('filieres.index') }}" class="nav-link"
+                                                    data-key="t-sweet-alerts">Filières</a>
+                                            </li>
+                                        @endif
+                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
+                                            <li class="nav-item">
+                                                <a href="{{route('cycles.index')}}" class="nav-link"
+                                                    data-key="t-sweet-alerts">Cycles</a>
+                                            </li>
+                                        @endif
+                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                                            <li class="nav-item">
+                                                <a href="{{ route('classes.index') }}" class="nav-link"
+                                                    data-key="t-sweet-alerts">Classes</a>
+                                            </li>
+                                        @endif
+                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
+                                            <li class="nav-item">
+                                                <a href="{{route('salles.index')}}" class="nav-link"
+                                                    data-key="t-sweet-alerts">Salles</a>
+                                            </li>
+                                        @endif
+                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
+                                            <li class="nav-item">
+                                                <a href="{{route('banques.index')}}" class="nav-link"
+                                                    data-key="t-sweet-alerts">Banques</a>
+                                            </li>
+                                        @endif
+                                    </ul>
+                                </div>
+                            </li>
+                        @endif
+
+
+                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                            @if (Auth::check() && Auth::user()->hasRole('Administrateur'))
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link" href="{{route('annees.index')}}" data-bs-toggle=""
+                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                                        <i class="mdi mdi-calendar-month"></i><span data-key="t-advance-ui">Année
+                                            Académique</span>
+                                    </a>
+                                </li>
+                            @endif
+                            <li class="nav-item">
+                                <a class="nav-link menu-link" href="{{route('enseignants.index')}}" data-bs-toggle=""
+                                    role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                                    <i class="mdi mdi-account-tie"></i> <!-- Personne avec cravate --> <span
+                                        data-key="t-advance-ui">Enseignants</span>
+                                </a>
+                            </li>
+                            @if (Auth::check() && !Auth::user()->hasRole('Chef de Département') && !Auth::user()->hasRole('Personnel'))
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link" href="{{route('users_.index')}}" data-bs-toggle=""
+                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                                        <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
+                                            data-key="t-advance-ui">Gestion des utilisateurs</span>
+                                    </a>
+                                </li>
+                            @endif
+
+                        @endif
 
                         <li class="nav-item">
                             @if (Auth::check() && !Auth::user()->hasRole('Administrateur') && !Auth::user()->hasRole('Manager'))
@@ -369,34 +401,7 @@
                             @endif
 
                         </li>
-                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département'))
-                            @if (Auth::check() && Auth::user()->hasRole('Administrateur'))
-                                <li class="nav-item">
-                                    <a class="nav-link menu-link" href="{{route('annees.index')}}" data-bs-toggle=""
-                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                        <i class="mdi mdi-calendar-month"></i><span data-key="t-advance-ui">Année
-                                            Académique</span>
-                                    </a>
-                                </li>
-                            @endif
-                            <li class="nav-item">
-                                <a class="nav-link menu-link" href="{{route('enseignants.index')}}" data-bs-toggle=""
-                                    role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                    <i class="mdi mdi-account-tie"></i> <!-- Personne avec cravate --> <span
-                                        data-key="t-advance-ui">Enseignants</span>
-                                </a>
-                            </li>
-                            @if (Auth::check() && !Auth::user()->hasRole('Chef de Département'))
-                                <li class="nav-item">
-                                    <a class="nav-link menu-link" href="{{route('users_.index')}}" data-bs-toggle=""
-                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                        <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
-                                            data-key="t-advance-ui">Gestion des utilisateurs</span>
-                                    </a>
-                                </li>
-                            @endif
 
-                        @endif
 
 
                         <li class="nav-item">
