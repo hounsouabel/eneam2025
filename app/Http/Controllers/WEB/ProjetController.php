@@ -5,6 +5,7 @@ namespace App\Http\Controllers\WEB;
 use App\Http\Controllers\Controller;
 use App\Models\GestionMemoires\Projet;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProjetController extends Controller
 {
@@ -83,13 +84,12 @@ class ProjetController extends Controller
 
         // Validation des données
         $validated = $request->validate([
-            
-        ]);
+            'statut_validation' => ['required', Rule::in(['En attente', 'Validé', 'Refusé'])]        ]);
 
         // Mise à jour du département
         $projet->update([
-            'code' => $validated['code'],
-            'nom' => $validated['nom'],
+            'statut_validation' => $validated['statut_validation'],
+
             //'updated_by' => auth()->id(), // Si authentification disponible
         ]);
 

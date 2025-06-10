@@ -115,7 +115,12 @@ class JuryController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $titlepage = "Modifier le jury";
+        $title = "Jurys";
+        $jury = Jury::findOrFail($id);
+        $enseignants = User::role('Enseignant')->get();
+
+        return view('app.jurys.edit', compact('jury','enseignants','titlepage', 'title'));
     }
 
     /**

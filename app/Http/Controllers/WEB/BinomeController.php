@@ -18,13 +18,13 @@ class BinomeController extends Controller
     {
         $binomes = $binomes = Binome::with([
             'etudiant1',
-            'etudiant2:id,nom,prenom',
+            'etudiant2:id,nom,prenom,matricule',
             'maitre_memoire_attribue:id,nom,prenom',
             'choix_professeur_1:id,nom,prenom',
             'choix_professeur_2:id,nom,prenom',
             'choix_professeur_3:id,nom,prenom',
             'memoire:id,theme',
-
+            'projet',
         ])
         ->orderBy('created_at', 'desc')
         ->select('id', 'statut_attribution','etudiant1_id', 'etudiant2_id', 'choix_professeur_1_id', 'choix_professeur_2_id', 'choix_professeur_3_id','maitre_memoire_attribue_id',)

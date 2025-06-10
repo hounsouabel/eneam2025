@@ -49,15 +49,14 @@
                         <thead>
                             <tr>
                                 <th>Etudiant</th>
+                                <th>Cycle</th>
                                 <th>Entreprise</th>
                                 <th>Service</th>
 
                                 <th>Maitre Stage</th>
 
-                                <th>Date_debut</th>
-                                <th>Date_fin</th>
-                                <th>Filière</th>
-                                <th>Cycle</th>
+                                <th>Période</th>
+                                
                                 {{-- <th>Contact</th> --}}
                                 <th width="20px">Actions</th>
                             </tr>
@@ -66,14 +65,14 @@
                             @foreach($stages as $stage)
                                 <tr>
                                     <td>{{ $stage->etudiant->nom }} {{ $stage->etudiant->prenom }}</td>
+                                    <td>{{ $stage->etudiant->classe->cycle->nom }}</td>
                                     <td class="text-uppercase">{{ $stage->entreprise->nom }}</td>
                                     <td>{{ $stage->service }}</td>
                                     <td width="70px">{{ $stage->maitre_stage }}</td>
-                                    <td>{{ $stage->date_debut->format('d-m-y') }}</td>
-                                    <td>{{ $stage->date_fin->format('d-m-y') }}</td>
+                                    <td>Du:  <span class="text-muted fs-14">{{ $stage->date_debut->format('d-m-Y') }}</span> <br>
+                                    Au:  <span class="text-muted fs-14">{{ $stage->date_fin->format('d-m-Y') }}</span></td>
                                     {{-- <td>{{ $stage->contact_maitre_stage }}</td> --}}
-                                    <td>{{ $stage->etudiant->classe->nom }}</td>
-                                    <td>{{ $stage->etudiant->classe->cycle->nom }}</td>
+                                    {{-- <td>{{ $stage->etudiant->classe->nom }}</td> --}}
 
                                     <td>
                                         <div class="btn-group rounded-0" role="group">

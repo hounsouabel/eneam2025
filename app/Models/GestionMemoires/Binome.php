@@ -105,9 +105,9 @@ class Binome extends Model
 		return $this->hasOne(Memoire::class);
 	}
 
-	public function projets()
+	public function projet()
 	{
-		return $this->hasMany(Projet::class);
+		return $this->hasOne(Projet::class);
 	}
 
 	public function soutenances()

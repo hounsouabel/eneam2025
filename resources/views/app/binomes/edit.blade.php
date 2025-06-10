@@ -60,3 +60,29 @@
     </div>
 </div>
 @endsection
+
+@section('script')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        // Initialisation de Select2
+        $('.select2').select2({
+            placeholder: "Sélectionnez un maître de mémoire",
+            allowClear: true,
+            width: '100%',
+            language: {
+                noResults: function() {
+                    return "Aucun résultat trouvé";
+                }
+            }
+        });
+        
+        // Pour conserver les anciennes valeurs en cas d'erreur de validation
+        @if(old('maitre_memoire_attribue_id'))
+            $('#maitre_memoire_attribue_id').val({{ old('maitre_memoire_attribue_id') }}).trigger('change');
+        @endif
+    });
+</script>
+@endsection

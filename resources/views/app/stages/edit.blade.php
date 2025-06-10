@@ -44,7 +44,7 @@
                         <div class="">
                             <div class="d-flex justify-content-between">
                                 <a href="{{ route('stages.index') }}" type="button" class="btn btn-info d-flex align-items-center justify-content-center gap-2" style="height: 40px;">
-                                    <i class="ri-arrow-left-line label-icon fs-2"></i> Annuler
+                                    <i class="ri-arrow-left-line label-icon fs-2"></i> Retour
                                 </a>                                
 
                                 {{-- <button type="submit" class="btn btn-warning d-flex justify-content-center align-items-center gap-2" style="height: 40px;">

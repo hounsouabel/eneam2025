@@ -29,19 +29,7 @@ rel="stylesheet">
     @endcomponent
 
     <div class="col">
-        <div class="">
-            {{-- Affichage des messages de succès ou d'erreur --}}
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-            @if (session('error'))
-                <div class="alert alert-danger">
-                    {{ session('error') }}
-                </div>
-            @endif
-
+        <div class="">  
             {{-- Paramètres --}}
             <div class="card">
                 <form method="POST" action="{{ route('attribution.automatique') }}">
@@ -51,7 +39,7 @@ rel="stylesheet">
                             Attribution Automatisée
                         </div>
                         <div class="">
-                            <button type="submit" class="btn btn-primary" style="width: 130px">
+                            <button type="submit" class="btn btn-primary" style="">
                                 Lancer
                             </button>
                         </div>
@@ -93,8 +81,8 @@ rel="stylesheet">
                     <div class="">
                         <form method="POST" action="{{ route('attribution.valider') }}">
                             @csrf
-                            <button type="submit" class="btn btn-primary" style="width: 130px">
-                                Valider Planning
+                            <button type="submit" class="btn btn-primary" style="">
+                                Valider
                             </button>
                         </form>
                     </div>
@@ -138,7 +126,7 @@ rel="stylesheet">
                     <div class="">
                         <form method="POST" action="{{ route('attribution.valider') }}">
                             @csrf
-                            <button type="submit" class="btn btn-primary" style="width: 130px">
+                            <button type="submit" class="btn btn-primary" style="">
                                 Valider Planning
                             </button>
                         </form>

@@ -13,7 +13,7 @@ class MemoireController extends Controller
      */
     public function index()
     {
-        $memoires = Memoire::paginate();
+        $memoires = Memoire::with('binome')->paginate();
         $titlepage = "Gestion des mémoires";
         $title = "Mémoires";
 

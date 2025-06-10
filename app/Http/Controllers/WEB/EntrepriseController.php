@@ -39,12 +39,17 @@ class EntrepriseController extends Controller
     {
        // Validation des données
         $validated = $request->validate([
+            'estPublie' => ['required', 'boolean'],
             'nom' => ['required', 'string', 'max:255', 'unique:entreprises,nom'],
             'adresse'  => ['required', 'string', 'max:255'],
+        ], [
+            'estPublie.required' => 'Veuillez sélectionner un statut de publication.',
+            'estPublie.boolean' => 'Le statut de publication doit être publié ou non publié.',
         ]);
 
         // Création du département
         Entreprise::create([
+            'estPublié' => $validated['estPublie'],
             'nom' => $validated['nom'],
             'adresse' => $validated['adresse'],
             //'created_by' => auth()->id(), // Si authentification disponible
@@ -83,12 +88,17 @@ class EntrepriseController extends Controller
 
         // Validation des données
         $validated = $request->validate([
+            'estPublie' => ['required', 'boolean'],
             'nom' => ['required', 'string', 'max:255', 'unique:entreprises,nom,' . $entreprises->id],
             'adresse'  => ['required', 'string', 'max:255'],
+        ], [
+            'estPublie.required' => 'Veuillez sélectionner un statut de publication.',
+            'estPublie.boolean' => 'Le statut de publication doit être publié ou non publié.',
         ]);
 
         // Mise à jour du département
         $entreprises->update([
+            'estPublié' => $validated['estPublie'],
             'nom' => $validated['nom'],
             'adresse' => $validated['adresse'],
             //'updated_by' => auth()->id(), // Si authentification disponible

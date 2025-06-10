@@ -8,7 +8,9 @@ use App\Models\Defense;
 use App\Models\Document;
 use App\Models\Fichier;
 use App\Models\GestionMemoires\Binome;
+use App\Models\GestionMemoires\Entreprise;
 use App\Models\GestionMemoires\Memoire;
+use App\Models\GestionMemoires\Stage;
 use App\Models\ThesisAssignment;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -149,6 +151,13 @@ class EtudiantController extends Controller
 
     //     return back()->with('success', 'Document soumis');
     // }
+
+
+    /**
+     * Summary of depotMemoireLicence
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function depotMemoireLicence(Request $request)
     {
         // Validation des champs
@@ -165,6 +174,13 @@ class EtudiantController extends Controller
                 'max:255',
                 Rule::exists('users', 'matricule'),
             ],
+            'maitre_stage' => 'required|string|max:255',
+            'contact_maitre_stage' => 'required|string|max:255',
+            'service' => 'required|string|max:255',
+            'date_debut' => 'required|date',
+            'date_fin' => 'required|date|after_or_equal:date_debut',
+            'entreprise_nom' => 'required|string|max:255',
+            'entreprise_adresse' => 'required|string|max:255',
             'theme' => 'required|string|max:255',
             'resume' => 'required|string|max:5000', // Approx. 500 mots
             'mots_cles' => 'required|string|max:255',
@@ -172,20 +188,21 @@ class EtudiantController extends Controller
         ], [
             'matricule_etudiant1.exists' => 'Le matricule de l\'étudiant 1 est invalide.',
             'matricule_etudiant2.exists' => 'Le matricule de l\'étudiant 2 est invalide.',
+            'date_fin.after_or_equal' => 'La date de fin doit être postérieure ou égale à la date de début.',
         ]);
 
-        // Récupérer les utilisateurs correpondants
+        // Récupérer les utilisateurs correspondants
         $etudiant1 = User::where('matricule', $request->matricule_etudiant1)->first();
-        $etudiant2 = $request->matricule_etudiant2 ? User::where('matricule', $request->matricule_etudiant2)->first() : null;
+        $etudiant2 = $request->matricule_etudiant2 ? User::where('matricule', $request-> matricule_etudiant2)->first() : null;
 
         // Vérifier le rôle des utilisateurs
-        if (! $etudiant1 || ! $etudiant1->hasRole('Etudiant')) {
+        if (!$etudiant1 || !$etudiant1->hasRole('Etudiant')) {
             return back()->withErrors([
                 'matricule_etudiant1' => 'Le matricule de l\'étudiant 1 est invalide ou n\'appartient pas à un étudiant.',
             ])->withInput();
         }
 
-        if ($request->matricule_etudiant2 && (! $etudiant2 || ! $etudiant2->hasRole('student'))) {
+        if ($request->matricule_etudiant2 && (!$etudiant2 || !$etudiant2->hasRole('Etudiant'))) {
             return back()->withErrors([
                 'matricule_etudiant2' => 'Le matricule de l\'étudiant 2 est invalide ou n\'appartient pas à un étudiant.',
             ])->withInput();
@@ -202,7 +219,7 @@ class EtudiantController extends Controller
             })
             ->first();
 
-        if (! $binome) {
+        if (!$binome) {
             return back()->withErrors([
                 'matricule_etudiant1' => 'Les étudiants ne font pas partie du même binôme.',
                 'matricule_etudiant2' => 'Les étudiants ne font pas partie du même binôme.',
@@ -222,20 +239,44 @@ class EtudiantController extends Controller
         }
 
         try {
+            $memoire = DB::transaction(function () use ($request, $binome, $etudiant1) {
+                // Check for existing enterprise or create new
+                $entreprise = Entreprise::where('nom', $request->entreprise_nom)
+                    ->where('adresse', $request->entreprise_adresse)
+                    ->first();
 
-            $memoire = DB::transaction(function () use ($request, $binome) {
+                if (!$entreprise) {
+                    $entreprise = Entreprise::create([
+                        'nom' => $request->entreprise_nom,
+                        'adresse' => $request->entreprise_adresse,
+                        'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
+                    ]);
+                }
 
-                // Stocker le fichier dans storage
+                // Create stage
+                $stage = Stage::create([
+                    'maitre_stage' => $request->maitre_stage,
+                    'contact_maitre_stage' => $request->contact_maitre_stage,
+                    'service' => $request->service,
+                    'date_debut' => $request->date_debut,
+                    'date_fin' => $request->date_fin,
+                    'etudiant_id' => $etudiant1->id,
+                    'entreprise_id' => $entreprise->id,
+                    'annee_id' => null, // Set to null or a default value
+                    'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
+                ]);
+
+                // Store the file
                 $path = $request->file('fichier')->store('memoires', 'public');
 
-                // Enregistrer le path dans fichier
+                // Create fichier record
                 $fichier = Fichier::create([
                     'chemin' => $path,
                     'type_document' => 'memoire',
                     'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
                 ]);
 
-                // Enregistrer le mémoire dans la table mémoire
+                // Create mémoire record
                 $memoire = Memoire::create([
                     'theme' => $request->theme,
                     'resume' => $request->resume,
@@ -243,22 +284,23 @@ class EtudiantController extends Controller
                     'statut' => 'soumis',
                     'fichier_id' => $fichier->id,
                     'binome_id' => $binome->id,
+                    'stage_id' => $stage->id, // Link to stage
                     'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
                 ]);
 
                 return $memoire;
             });
 
-            // Message de succès de l'opération
+            // Message de succès
             return redirect()->route('depot-memoire')->with('success', 'Mémoire soumis avec succès !');
         } catch (\Exception $e) {
-            // Enregistrement des erreurs dans les logs
-            Log::error('Erreur lors de la soumission du mémoire: '.$e->getMessage(), [
+            // Log the error
+            Log::error('Erreur lors de la soumission du mémoire: ' . $e->getMessage(), [
                 'request' => $request->all(),
                 'user_id' => Auth::id() ?? session()->get('etudiant_id'),
             ]);
 
-            // Return error response to user
+            // Return error response
             return back()->withErrors([
                 'general' => 'Une erreur est survenue lors de la soumission. Veuillez réessayer ou contacter l\'administrateur.',
             ])->withInput();

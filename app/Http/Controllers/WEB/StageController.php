@@ -79,8 +79,8 @@ class StageController extends Controller
     public function edit(string $id)
     {
         $stage = Stage::findOrFail($id);
-        $titlepage = "Modification de stage";
-        $title = "Modifier un stage";
+        $titlepage = "Détails";
+        $title = "Stages";
 
          return view('app.stages.edit', compact('stage', 'titlepage', 'title'));
     }

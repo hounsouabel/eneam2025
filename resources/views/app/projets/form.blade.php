@@ -11,14 +11,14 @@
     </div>
 
     <!-- Description sommaire (disabled) -->
-    <div class="mb-3 col-lg-12">
+    {{-- <div class="mb-3 col-lg-12">
         <label for="description_sommaire" class="form-label">Description sommaire</label>
         <textarea name="description_sommaire" class="form-control @error('description_sommaire') is-invalid @enderror" 
                   id="description_sommaire" placeholder="Description sommaire du projet" disabled>{{ $projet->description_sommaire ?? old('description_sommaire') }}</textarea>
         @error('description_sommaire')
             <span class="invalid-feedback">{{ $message }}</span>
         @enderror
-    </div>
+    </div> --}}
 
     <!-- Problematique (disabled) -->
     <div class="mb-3 col-lg-12">
@@ -41,24 +41,24 @@
     </div>
 
     <!-- Méthodologie envisagée (disabled) -->
-    <div class="mb-3 col-lg-12">
+    {{-- <div class="mb-3 col-lg-12">
         <label for="methodologie_envisagee" class="form-label">Méthodologie envisagée</label>
         <textarea name="methodologie_envisagee" class="form-control @error('methodologie_envisagee') is-invalid @enderror" 
                   id="methodologie_envisagee" placeholder="Méthodologie envisagée" disabled>{{ $projet->methodologie_envisagee ?? old('methodologie_envisagee') }}</textarea>
         @error('methodologie_envisagee')
             <span class="invalid-feedback">{{ $message }}</span>
         @enderror
-    </div>
+    </div> --}}
 
     <!-- Besoins spécifiques (disabled) -->
-    <div class="mb-3 col-lg-12">
+    {{-- <div class="mb-3 col-lg-12">
         <label for="besoins_specifiques" class="form-label">Besoins spécifiques</label>
         <textarea name="besoins_specifiques" class="form-control @error('besoins_specifiques') is-invalid @enderror" 
                   id="besoins_specifiques" placeholder="Besoins spécifiques" disabled>{{ $projet->besoins_specifiques ?? old('besoins_specifiques') }}</textarea>
         @error('besoins_specifiques')
             <span class="invalid-feedback">{{ $message }}</span>
         @enderror
-    </div>
+    </div> --}}
 
     <!-- Statut de validation (seul champ modifiable) -->
     <div class="mb-3 col-lg-12">

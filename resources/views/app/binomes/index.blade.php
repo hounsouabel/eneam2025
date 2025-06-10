@@ -52,12 +52,11 @@
                             <tr>
                                 <th>Étudiant - 1</th>
                                 <th>Étudiant - 2</th>
-                               
+                                <th width="60px">Cycle</th>
                                 <th>Maître mémoire</th>
                                 <th>Thème</th>
                                 {{-- <th>Choix professeurs</th>
                                 <th width="50px">Statut</th> --}}
-                                <th width="60px">Classe</th>
                                 <th width="20px">Actions</th>
                             </tr>
                         </thead>
@@ -68,7 +67,7 @@
                                         <div class="text-muted">{{$binome->etudiant1->matricule}}</div> <span class="text-muted">|</span> {{$binome->etudiant1->nom}} {{$binome->etudiant1->prenom}}
                                     </td>
                                     <td>
-                                        <div class="text-muted">{{$binome->etudiant1->matricule}}</div> <span class="text-muted">|</span> {{$binome->etudiant2->nom}} {{$binome->etudiant2->prenom}}
+                                        <div class="text-muted">{{$binome->etudiant2->matricule}}</div> <span class="text-muted">|</span> {{$binome->etudiant2->nom}} {{$binome->etudiant2->prenom}}
                                     </td>
                                     {{-- <td>
                                         <div><strong>{{ $binome->etudiant1->nom }} {{ $binome->etudiant1->prenom }}</strong>
@@ -78,7 +77,11 @@
                                             </div>
                                         @endif
                                     </td> --}}
-                                    
+                                    <td @if (!$binome->cycle)
+                                        style="width:42px"
+                                    @endif>
+                                        {{$binome->cycle->nom}}
+                                    </td>
                                     <td>
                                         @if($binome->maitre_memoire_attribue)
                                             {{ $binome->maitre_memoire_attribue->nom }}
@@ -87,11 +90,8 @@
                                             <span class="text-danger">Non attribué</span>
                                         @endif
                                     </td>
-                                    <td  @if (!$binome->memoires)
-                                        class="text-center"
-                                        style="width:45px"
-                                    @endif>
-                                        <div>{{ $binome->memoires->theme ?? '-' }}</div>
+                                    <td>
+                                        <div>{{ $binome->memoire->theme ?? $binome->projet->titre ?? '-' }}</div>
                                     </td>
                                     {{-- <td>
                                         <div @if ($binome->choix_professeur_1_id == $binome->maitre_memoire_attribue_id) 
@@ -128,11 +128,7 @@
                                             {{ ucfirst($binome->statut_attribution) }}
                                         </span>
                                     </td> --}}
-                                    <td @if (!$binome->etudiant1->classe)
-                                        style="width:42px"
-                                    @endif>
-                                        {{$binome->etudiant1->classe->nom}}
-                                    </td>
+                                    
                                     <td>
                                         <div class="btn-group rounded-0" role="group">
                                             {{-- <div style="margin-right: 5px;">

@@ -30,6 +30,7 @@ use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\MemoireController;
 use App\Http\Controllers\WEB\AuthController;
 use App\Http\Controllers\WEB\BinomeController;
+use App\Http\Controllers\WEB\EncadrementController;
 use App\Http\Controllers\WEB\EntrepriseController;
 use App\Http\Controllers\WEB\EtudiantController;
 use App\Http\Controllers\WEB\JuryController;
@@ -183,7 +184,7 @@ Route::prefix('admin')->group(function () {
     })->name('quittances.file')->middleware('signed');
     Route::get('quittances/view/{id}', [QuittanceController::class, 'view'])->name('quittances.view');
 
-    /// Planification de soutenance
+    /// Routes générales pour les soutenances
     Route::resource('stages', StageController::class);
     Route::resource('entreprises', EntrepriseController::class);
     Route::resource('binomes', BinomeController::class);
@@ -198,11 +199,17 @@ Route::prefix('admin')->group(function () {
     Route::post('/attribution/reassigner/{binome_id}', [MaitreMemoireController::class, 'reassigner'])->name('attribution.reassigner');
     Route::post('/attribution/valider', [MaitreMemoireController::class, 'valider'])->name('attribution.valider');
     
-    
+    Route::get('planifier-soutenance', action: [PlanificationSoutenanceController::class, 'showPage'])->name('planifier-soutenance');
 
     Route::get('test', [PlanificationSoutenanceController::class, 'test']);
 
-    Route::get('planifier-soutenance', [PlanificationSoutenanceController::class, 'showPage'])->name('planifier-soutenance');
+    
 });
 
+Route::prefix('encadrement')->group(function () {
+    
+    Route::get('mes-étudiants', action: [EncadrementController::class, 'mesEtudiants'])->name('encadrement-mesEtudiants');
+    Route::get('projets-soumis', action: [EncadrementController::class, 'projets'])->name('encadrement-projets');
 
+
+});

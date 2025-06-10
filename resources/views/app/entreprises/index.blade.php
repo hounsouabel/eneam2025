@@ -40,7 +40,7 @@
                     </div>
                     <div class="">
                         <a href="{{ route('entreprises.create') }}" class="btn btn-secondary">
-                            Créer une entreprise
+                            Ajouter une entreprise
                         </a>
                     </div>
                 </div>
@@ -50,8 +50,9 @@
                         style="width:100%;">
                         <thead>
                             <tr>
-                                <th>Nom de entreprise</th>
-                                <th>Adresse d'une entreprise</th>
+                                <th>Entreprise</th>
+                                <th>Adresse</th>
+                                <th>Est Publié</th>
                                 <th width="20px">Actions</th>
                             </tr>
                         </thead>
@@ -60,6 +61,13 @@
                                 <tr>
                                     <td>{{ $entreprises->nom }}</td>
                                     <td>{{ $entreprises->adresse }}</td>
+                                    <td>
+                                        @if ($entreprises->estPublié)
+                                            Oui
+                                        @else
+                                        Non
+                                        @endif
+                                    </td>
                                     <td>
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">

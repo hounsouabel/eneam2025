@@ -1,19 +1,19 @@
 @extends('layouts.master')
 
 @section('title')
-    Gestion des départements
+    Gestion des jurys
 @endsection
 
 @section('content')
 @component('components.breadcrumb')
     @slot('title')
-        {{ $titlepage ?? "Gestion des départements" }}
+        {{ $titlepage ?? "Gestion des jurys" }}
     @endslot
     @slot('li_1')
-        {{ $title ?? "Départements" }}
+        {{ $title ?? "Jurys" }}
     @endslot
     @slot('route')
-        {{ route('departements.index') }}
+        {{ route('jurys.index') }}
     @endslot
     @slot('subtitle')
         {{ $titlepage ?? "Édition" }}
@@ -25,25 +25,24 @@
         <div class="card">
             <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                 <div class="card-title mb-0">
-                    Modifier un département
+                    Modifier un jury
                 </div>
             </div>
             <!-- Formulaire d'édition -->
-            <form action="{{ route('departements.update', $departement->id) }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('jurys.update', $jury->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT') <!-- Méthode PUT pour l'édition -->
 
                 <div class="card-body">
 
                     <!-- Formulaire pré-rempli avec le composant -->
-                    @include('app.departements.form', ['departement' => $departement])
-                </div>
+                    @include('app.jurys.form', ['enseignants' => $enseignants, 'jury' => $jury])                </div>
 
                 <div class="card-footer">
                     <div class="row">
                         <div class="">
                             <div class="d-flex justify-content-between">
-                                <a href="{{ route('departements.index') }}" type="button" class="btn btn-info d-flex align-items-center justify-content-center gap-2" style="height: 40px;">
+                                <a href="{{ route('jurys.index') }}" type="button" class="btn btn-info d-flex align-items-center justify-content-center gap-2" style="height: 40px;">
                                     <i class="ri-arrow-left-line label-icon fs-2"></i> Annuler
                                 </a>                                
 

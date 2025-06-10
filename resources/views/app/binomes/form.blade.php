@@ -5,23 +5,27 @@
     <div class="mb-4 text-muted fs-17">
         Thème : {{$binome->memoire->theme?? '-'}}
     </div>
-    <!-- Maître de mémoire attribué -->
-    <div class="mb-3 col-md-4">
-        <label for="maitre_memoire_attribue_id" class="form-label">Maître de mémoire attribué</label>
-        <select name="maitre_memoire_attribue_id" class="form-select @error('maitre_memoire_attribue_id') is-invalid @enderror" id="maitre_memoire_attribue_id">
-            <option value="">Non attribué</option>
-            @foreach($professeurs as $professeur)
-                <option value="{{ $professeur->id }}"
-                    @if(($binome ?? null) && $binome->maitre_memoire_attribue_id == $professeur->id) selected @endif
-                    @if(old('maitre_memoire_attribue_id') == $professeur->id) selected @endif>
-                    {{ $professeur->nom }} {{ $professeur->prenom }}
-                </option>
-            @endforeach
-        </select>
-        @error('maitre_memoire_attribue_id')
-            <span class="invalid-feedback">{{ $message }}</span>
-        @enderror
+   <!-- Maître de mémoire attribué avec Select2 -->
+<div class="mb-3 col-md-4">
+    <label for="maitre_memoire_attribue_id" class="form-label">Maître de mémoire attribué</label>
+    <div style="height: 30px">
+        <select name="maitre_memoire_attribue_id" 
+            class="form-select select2 @error('maitre_memoire_attribue_id') is-invalid @enderror" 
+            id="maitre_memoire_attribue_id">
+        <option value="">Non attribué</option>
+        @foreach($professeurs as $professeur)
+            <option value="{{ $professeur->id }}"
+                @if(($binome ?? null) && $binome->maitre_memoire_attribue_id == $professeur->id) selected @endif
+                @if(old('maitre_memoire_attribue_id') == $professeur->id) selected @endif>
+                {{ $professeur->nom }} {{ $professeur->prenom }}
+            </option>
+        @endforeach
+    </select>
     </div>
+    @error('maitre_memoire_attribue_id')
+        <span class="invalid-feedback">{{ $message }}</span>
+    @enderror
+</div>
 
     <!-- Étudiant 1 -->
     <div class="mb-5 col-md-4">
