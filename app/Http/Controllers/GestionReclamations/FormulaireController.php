@@ -3,122 +3,206 @@
 namespace App\Http\Controllers\GestionReclamations;
 
 use App\Http\Controllers\Controller;
-use App\Models\gestion_reclamation\Formulaire;
+use App\Models\GestionReclamation\Formulaire;
+use App\Models\DeliberationNote;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Barryvdh\DomPDF\Facade\Pdf; 
-
-
 
 class FormulaireController extends Controller
 {
     /**
-     * Affiche une liste des formulaires.
+     * Affiche la liste des formulaires, filtrée par classe si besoin.
      */
-    public function index()
-    {
-        // Récupération des formulaires sans les relations
-        $formulaires = Formulaire::all();
-        $titlepage = "Gestion des formulaires";
-        $title = "Formulaires";
+public function index(Request $request)
+{
+    $classe = $request->get('classe');
+    $formulaires = Formulaire::when($classe, function ($query, $classe) {
+            return $query->where('classe', $classe);
+        })
+        ->latest()
+        ->get();
 
-        return view('admin.formulaires.index', compact('formulaires', 'titlepage', 'title'));
+    $classesMenu = Formulaire::select('classe')->distinct()->get();
+
+    // On enrichit chaque ECUE avec la note correspondante
+$formulaires = $formulaires->map(function ($formulaire) {
+    $matieres = array_map('trim', explode(',', $formulaire->matiere));
+    $types = explode(',', $formulaire->type_reclamation);
+    $problemes = explode(',', $formulaire->probleme);
+
+    // Récupérer la note liée à la délibération et à l'étudiant
+    $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $formulaire->deliberation_id)
+        ->where('matricule_id', $formulaire->etudiant_id)
+        ->first();
+
+    $notes = [];
+    $notesData = $delibNote ? json_decode($delibNote->notes, true) : null;
+
+    foreach ($matieres as $matiere) {
+        $note = null;
+        if ($notesData && isset($notesData['semestres'])) {
+            foreach ($notesData['semestres'] as $semestre) {
+                if (isset($semestre['ues'])) {
+                    foreach ($semestre['ues'] as $ue) {
+                        if (isset($ue['ecues'])) {
+                            foreach ($ue['ecues'] as $ecueNom => $noteEcue) {
+                                // Comparaison robuste (insensible à la casse et aux espaces)
+                                if (mb_strtolower(trim($ecueNom)) == mb_strtolower(trim($matiere))) {
+                                    $note = $noteEcue;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        $notes[] = $note;
     }
 
+    return [
+        'id' => $formulaire->id,
+        'nom' => $formulaire->nom,
+        'prenom' => $formulaire->prenom,
+        'matricule' => $formulaire->matricule,
+        'matieres' => $matieres,
+        'types' => $types,
+        'problemes' => $problemes,
+        'notes' => $notes,
+    ];
+});
+
+    return view('admin.formulaires.index', [
+        'formulaires' => $formulaires,
+        'classe' => $classe,
+        'classesMenu' => $classesMenu,
+    ]);
+}
+
     /**
-     * Affiche le formulaire de création d'un nouveau formulaire.
+     * Affiche le détail d'une réclamation.
      */
-    public function create()
-    {
-        $titlepage = "Créer un formulaire";
-        $title = "Formulaires";
+    public function show($id)
+{
+    $formulaire = Formulaire::findOrFail($id);
 
-        // Définir les années académiques (par exemple, de 2020 à l'année actuelle)
-        $academicYears = range(date('Y') - 5, date('Y'));
+    // Récupération des notes comme dans index()
+    $matieres = array_map('trim', explode(',', $formulaire->matiere));
+    $notes = [];
+    $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $formulaire->deliberation_id)
+        ->where('matricule_id', $formulaire->etudiant_id)
+        ->first();
+    $notesData = $delibNote ? json_decode($delibNote->notes, true) : null;
 
-        return view('admin.formulaires.create', compact('titlepage', 'title', 'academicYears'));
+    foreach ($matieres as $matiere) {
+        $note = null;
+        if ($notesData && isset($notesData['semestres'])) {
+            foreach ($notesData['semestres'] as $semestre) {
+                if (isset($semestre['ues'])) {
+                    foreach ($semestre['ues'] as $ue) {
+                        if (isset($ue['ecues'])) {
+                            foreach ($ue['ecues'] as $ecueNom => $noteEcue) {
+                                if (mb_strtolower(trim($ecueNom)) == mb_strtolower(trim($matiere))) {
+                                    $note = $noteEcue;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        $notes[] = $note;
     }
 
-    /**
-     * Enregistre un nouveau formulaire dans la base de données.
-     */
-    public function store(Request $request)
-    {
-        // Validation des données sans les clés étrangères
-        $validated = $request->validate([
-            'nom' => ['required', 'string', 'max:255'],
-            'prenom' => ['required', 'string', 'max:255'],
-            'matricule' => ['required', 'string', 'max:255'],
-            'date_delibaration' => ['nullable', 'date'],
-            'date_demande' => ['required', 'date'],
-            'type_reclamation' => ['required', 'string', 'max:255'],
-            'matiere' => ['nullable', 'string', 'max:255'],
-            'probleme' => ['nullable', 'string'],
-            'decision_jury' => ['nullable', 'string'],
-            'semestre_concerne' => ['nullable', 'string', 'max:255'],
-            'annee' => ['nullable', 'string', 'max:255'],
-            'classe' => ['nullable', 'string', 'max:255'],
-        ]);
+    $titlepage = "Détails du formulaire";
+    $title = "Formulaires";
+    return view('admin.formulaires.show', compact('formulaire', 'titlepage', 'title', 'notes'));
+}
 
-        // Gestion du champ autre_reclamation
-        $type_reclamation = $validated['type_reclamation'];
-        if ($request->has('autre_reclamation') && !empty($request->autre_reclamation) && $type_reclamation === 'Autre') {
-            $type_reclamation .= " (" . $request->autre_reclamation . ")";
+public function traiter(Request $request, $id)
+{
+    $formulaire = Formulaire::findOrFail($id);
+
+    $request->validate([
+        'note_apres' => 'nullable|string|max:10',
+        'decision_jury' => 'required|string|max:255',
+    ]);
+
+    $formulaire->note_apres = $request->note_apres;
+    $formulaire->decision_jury = $request->decision_jury;
+    $formulaire->save();
+
+    return redirect()->route('reclamations.formulaires.show', $formulaire->id)
+        ->with('success', 'Traitement enregistré avec succès.');
+}
+
+    /**
+     * Télécharge le PDF d'une réclamation.
+     */
+public function downloadClasse($classe)
+{
+    $formulaires = \App\Models\GestionReclamation\Formulaire::where('classe', $classe)->latest()->get();
+
+    // On enrichit chaque formulaire avec les notes comme dans index()
+    $formulaires = $formulaires->map(function ($formulaire) {
+        $matieres = array_map('trim', explode(',', $formulaire->matiere));
+        $types = explode(',', $formulaire->type_reclamation);
+        $problemes = explode(',', $formulaire->probleme);
+
+        $notes = [];
+        $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $formulaire->deliberation_id)
+            ->where('matricule_id', $formulaire->etudiant_id)
+            ->first();
+        $notesData = $delibNote ? $delibNote->notes : null;
+
+        foreach ($matieres as $matiere) {
+            $note = null;
+            if ($notesData && isset($notesData['semestres'])) {
+                foreach ($notesData['semestres'] as $semestre) {
+                    if (isset($semestre['ues'])) {
+                        foreach ($semestre['ues'] as $ue) {
+                            if (isset($ue['ecues'])) {
+                                foreach ($ue['ecues'] as $ecueNom => $noteEcue) {
+                                    if (mb_strtolower(trim($ecueNom)) == mb_strtolower(trim($matiere))) {
+                                        $note = $noteEcue;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            $notes[] = $note;
         }
 
-        // Création du formulaire sans les clés étrangères
-        Formulaire::create([
-            'nom' => $validated['nom'],
-            'prenom' => $validated['prenom'],
-            'matricule' => $validated['matricule'],
-            'date_delibaration' => $validated['date_delibaration'],
-            'date_demande' => $validated['date_demande'],
-            'type_reclamation' => $validated['type_reclamation'],
-            'matiere' => $validated['matiere'],
-            'probleme' => $validated['probleme'],
-            'decision_jury' => $validated['decision_jury'],
-            'semestre_concerne' => $validated['semestre_concerne'],
-            'annee' => $validated['annee'],
-            'classe' => $validated['classe'],
-            'slug' => Str::slug($validated['nom'] . '-' . $validated['prenom']),
-            //'created_by' => auth()->id(), // Si authentification disponible
-        ]);
+        return [
+            'nom' => $formulaire->nom,
+            'prenom' => $formulaire->prenom,
+            'matricule' => $formulaire->matricule,
+            'date_demande' => $formulaire->date_demande,
+            'matieres' => $matieres,
+            'types' => $types,
+            'problemes' => $problemes,
+            'notes' => $notes,
+            'classe' => $formulaire->classe,
+            'date_delibaration' => $formulaire->date_delibaration,
+        ];
+    });
 
-        return redirect()->route('formulaires.index')->with('success', 'Formulaire créé avec succès.');
-    }
+    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.formulaires.pdf', [
+        'formulaires' => $formulaires,
+        'classe' => $classe,
+    ])->setPaper('a4', 'portrait');
 
-    public function show($id)
-    {
-        // Récupérer le formulaire par son ID
-        $formulaire = Formulaire::findOrFail($id);
-    
-        // Définir les titres pour la vue
-        $titlepage = "Détails du formulaire";
-        $title = "Formulaires";
-    
-        // Retourner la vue avec les données du formulaire
-        return view('admin.formulaires.show', compact('formulaire', 'titlepage', 'title'));
-    }
+    $fileName = 'Rapport_reclamations_' . $classe . '.pdf';
+    return $pdf->download($fileName);
+}
 
-    public function download($id)
-    {
-        $formulaire = Formulaire::findOrFail($id);
-    
-        // Générer le PDF
-        $pdf = Pdf::loadView('admin.formulaires.pdf', compact('formulaire'));
-    
-        // Définir le nom du fichier avec le format souhaité
-        $fileName = 'Formulaire de réclamation de ' . $formulaire->nom . ' ' . $formulaire->prenom . '.pdf';
-    
-        // Télécharger le fichier PDF
-        return $pdf->download($fileName);
-    }
-
+    /**
+     * Supprime une réclamation.
+     */
     public function destroy($id)
     {
-        $formulaire = formulaire::findOrFail($id);
+        $formulaire = Formulaire::findOrFail($id);
         $formulaire->delete();
-
-        return redirect()->route('formulaires.index')->with('success', 'formulaire supprimée avec succès.');
+        return redirect()->route('reclamations.formulaires.index')->with('success', 'Formulaire supprimé avec succès.');
     }
 }

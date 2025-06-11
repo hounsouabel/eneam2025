@@ -1,11 +1,13 @@
 <?php
 namespace App\Http\Controllers\GestionDeliberation;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Deliberation;
+use App\Models\ClasseDeliberation;
 use App\Models\Annee;
 use App\Models\Classe;
-use App\Imports\NotesImport;
+use App\Imports\DeliberationImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
@@ -13,505 +15,281 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use Throwable;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class DeliberationController extends Controller
-{
-    public function index()
+{    /**
+     * Affiche la liste de toutes les délibérations.
+     *
+     * @return \Illuminate\View\View
+     */    public function index()
     {
-        // Affiche la liste des délibérations
-        $deliberations = Deliberation::with(['class', 'annee'])
-            ->orderBy('date', 'desc')
+        $deliberations = Deliberation::with(['classes', 'annee'])
+            ->orderBy('created_at', 'desc')
             ->paginate(10);
-            
+        
         return view('admin.deliberations.index', compact('deliberations'));
     }
     
     /**
-     * Affiche le formulaire de création d'une délibération
+     * Affiche le formulaire de création d'une nouvelle délibération.
+     *
+     * @return \Illuminate\View\View
      */
     public function create()
     {
-        $annees = Annee::orderBy('nom', 'desc')->get();
         $classes = Classe::orderBy('nom')->get();
-        
-        return view('admin.deliberations.create', compact('annees', 'classes'));
+        return view('admin.deliberations.create', compact('classes'));
     }
-    
+
     /**
-     * Traite l'importation du fichier Excel et enregistre les délibérations
+     * Stocke une nouvelle délibération et importe les données du fichier Excel.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(Request $request)
     {
-        // Validation des données
-        $validated = $request->validate([
-            'nom' => 'required|string|max:255',
-            'type' => 'nullable|string|max:255',
-            'date' => 'required|date',
-            'semestre' => 'required|integer|min:1|max:6',
-            'annee_id' => 'required|exists:annees,id',
+        $validatedData = $request->validate([
             'classe_id' => 'required|exists:classes,id',
-            'isfinal' => 'boolean',
-            'document' => 'required|file|max:10240',
+            'deliberations' => 'required|array',
+            'deliberations.*.nom_complet' => 'required|string|max:255',
+            'deliberations.*.semestre' => 'required|string|in:0,1,2',
+            'deliberations.*.debut_reclamation' => 'nullable|date',
+            'deliberations.*.fin_reclamation' => 'nullable|date|after_or_equal:deliberations.*.debut_reclamation',
+            'deliberations.*.fichier_deliberation' => 'required|file|mimes:xlsx,xls',
+            'deliberations.*.isPublier' => 'nullable|boolean',
         ]);
-        
+
+        // Récupérer la dernière année académique par ID décroissant
+        $annee = Annee::orderBy('id', 'desc')->firstOrFail();
+        Log::info("Utilisation de la dernière année académique enregistrée: {$annee->nom} (ID: {$annee->id})");
+
+        $classeId = $validatedData['classe_id'];
+        $deliberationsArray = $validatedData['deliberations'];
+
+        DB::beginTransaction();
+        $storedFilePaths = []; 
+
         try {
-            // Démarrage d'une transaction principale
-            DB::beginTransaction();
-            
-            Log::info('Démarrage du processus de création de délibération', [
-                'nom' => $validated['nom'],
-                'classe_id' => $validated['classe_id'],
-                'annee_id' => $validated['annee_id'],
-                'user_id' => Auth::id()
-            ]);
-            
-            // Vérification supplémentaire que le fichier est présent et valide
-            if (!$request->hasFile('document') || !$request->file('document')->isValid()) {
-                throw new \Exception('Le fichier de délibération est invalide ou corrompu.');
-            }
-            
-            $file = $request->file('document');
-            
-            // Vérification de la taille du fichier (max 10MB)
-            if ($file->getSize() > 10 * 1024 * 1024) {
-                throw new \Exception('Le fichier est trop volumineux. Taille maximum: 10MB');
-            }
-            
-            // Génération d'un nom de fichier unique avec extension explicite
-            $originalName = $file->getClientOriginalName();
-            $originalExtension = strtolower($file->getClientOriginalExtension());
-            
-            // Force l'extension à être .xlsx, .xls ou .csv même si le type MIME est incorrect
-            if (!in_array($originalExtension, ['xlsx', 'xls', 'csv'])) {
-                $fileName = time() . '_' . pathinfo($originalName, PATHINFO_FILENAME) . '.xlsx';
-                $readerType = 'Xlsx'; // Type par défaut
-            } else {
-                $fileName = time() . '_' . $originalName;
-                // Détermine le type de lecteur en fonction de l'extension
-                $readerType = $originalExtension === 'csv' ? 'Csv' : ($originalExtension === 'xls' ? 'Xls' : 'Xlsx');
-            }
-            
-            // Stockage temporaire du fichier
-            $tempPath = $file->getRealPath();
-            
-            // Validation préalable du contenu du fichier Excel avec type explicite
-            try {
-                $tempImport = new NotesImport(null);
-                
-                // Utilisation du type de lecteur explicite
-                $data = Excel::toCollection($tempImport, $tempPath, null, $readerType);
-                
-                if (empty($data) || $data->isEmpty() || $data[0]->isEmpty()) {
-                    throw new \Exception('Le fichier est vide ou ne contient pas de données valides.');
+            foreach ($deliberationsArray as $index => $deliberationData) {
+                $file = $request->file("deliberations.{$index}.fichier_deliberation");
+
+                if (!$file || !$file->isValid()) {
+                    throw new \Exception("Fichier invalide ou non fourni pour la délibération #".($index+1));
                 }
-                
-                // Vérification basique du format des données
-                $firstRow = $data[0]->first();
-                if (!isset($firstRow['Matricule'])) {
-                    // Si la première ligne ne contient pas de matricule, vérifier si c'est un problème d'en-tête
-                    // Parfois les en-têtes ne sont pas correctement détectés
-                    $hasMatriculeColumn = false;
-                    foreach ($firstRow as $key => $value) {
-                        if (strtolower($key) === 'matricule' || 
-                            (is_string($value) && strtolower($value) === 'matricule')) {
-                            $hasMatriculeColumn = true;
-                            break;
-                        }
-                    }
-                    
-                    if (!$hasMatriculeColumn) {
-                        throw new \Exception('Le fichier ne contient pas la colonne "matricule" requise. Vérifiez le format de votre fichier et assurez-vous que la première ligne contient les en-têtes.');
-                    }
-                }
-            } catch (Throwable $e) {
-                throw new \Exception('Erreur lors de la validation du fichier: ' . $e->getMessage());
-            }
-            
-            // À ce stade, le fichier est valide, on peut le stocker définitivement
-            $filePath = $file->storeAs('deliberations', $fileName, 'public');
-            
-            if (!$filePath) {
-                throw new \Exception('Erreur lors de l\'enregistrement du fichier.');
-            }
-            
-            // Création de la délibération
-            $deliberation = Deliberation::create([
-                'nom' => $validated['nom'],
-                'type' => $validated['type'],
-                'date' => $validated['date'],
-                'semestre' => $validated['semestre'],
-                'annee_id' => $validated['annee_id'],
-                'classe_id' => $validated['classe_id'],
-                'isfinal' => $request->has('isfinal'),
-                'document' => $filePath,
-                'created_by' => Auth::id(),
-            ]);
-            
-            Log::info('Délibération créée', ['id' => $deliberation->id, 'readerType' => $readerType]);
-            
-            // Importation des données Excel avec la délibération créée
-            $import = new NotesImport($deliberation);
-            
-            // L'importation ici utilise le type de lecteur explicite
-            $success = $import->collection(Excel::toCollection($import, $file, null, $readerType)[0]);
-            
-            // Vérification des erreurs d'importation
-            $errors = $import->getErrors();
-            $warnings = $import->getWarnings();
-            $processedCount = $import->getProcessedCount();
-            
-            // Journalisation des résultats
-            Log::info('Résultat de l\'importation', [
-                'deliberation_id' => $deliberation->id,
-                'success' => $success,
-                'processed_count' => $processedCount,
-                'errors_count' => count($errors),
-                'warnings_count' => count($warnings)
-            ]);
-            
-            // Si l'importation a échoué ou qu'il y a des erreurs critiques
-            if (!$success || !empty($errors)) {
-                DB::rollBack();
-                
-                // Suppression du fichier
-                Storage::disk('public')->delete($filePath);
-                
-                $errorMessage = !empty($errors) 
-                    ? implode("<br>", $errors) 
-                    : "Une erreur est survenue lors de l'importation des données.";
-                
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['import_errors' => $errorMessage]);
-            }
-            
-            // Si aucun étudiant n'a été traité
-            if ($processedCount === 0) {
-                DB::rollBack();
-                
-                // Suppression du fichier
-                Storage::disk('public')->delete($filePath);
-                
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['import_errors' => 'Aucun étudiant valide n\'a été trouvé dans le fichier.']);
-            }
-            
-            // Si tout s'est bien passé, mais avec des avertissements
-            if (!empty($warnings)) {
-                // On valide la transaction mais on informe l'utilisateur des avertissements
-                DB::commit();
-                
-                $warningMessages = implode("<br>", $warnings);
-                
-                return redirect()->route('deliberations.index')
-                    ->with('warning', 'Délibération créée avec succès, mais avec des avertissements:<br>' . $warningMessages)
-                    ->with('success', "Délibération créée avec succès. {$processedCount} étudiants ont été traités.");
-            }
-            
-            // Tout s'est parfaitement déroulé
-            DB::commit();
-            
-            Log::info('Processus de création de délibération terminé avec succès', [
-                'deliberation_id' => $deliberation->id,
-                'processed_students' => $processedCount
-            ]);
-            
-            return redirect()->route('deliberations.index')
-                ->with('success', "Délibération créée avec succès. {$processedCount} étudiants ont été traités.");
-                
-        } catch (Throwable $e) {
-            // Annulation de toute la transaction en cas d'erreur
-            DB::rollBack();
-            
-            Log::error('Erreur lors de la création de la délibération', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-                'user_id' => Auth::id()
-            ]);
-            
-            // Si un fichier a été stocké mais que la transaction a échoué, on le supprime
-            if (isset($filePath) && Storage::disk('public')->exists($filePath)) {
-                Storage::disk('public')->delete($filePath);
-            }
-            
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['error' => 'Une erreur grave est survenue: ' . $e->getMessage()]);
-        }
-    }
-    
-    /**
-     * Affiche les détails d'une délibération
-     */
-    public function show(Deliberation $deliberation)
-    {
-        $deliberation->load(['resultats.user', 'class', 'annee']);
-        
-        return view('admin.deliberations.show', compact('deliberation'));
-    }
-    
-    /**
-     * Télécharge le document de délibération
-     */
-    public function downloadDocument(Deliberation $deliberation)
-    {
-        if (!Storage::disk('public')->exists($deliberation->document)) {
-            return back()->with('error', 'Le document n\'est pas disponible.');
-        }
-        
-        return Storage::disk('public')->download($deliberation->document);
-    }
-    
-    /**
-     * Affiche le formulaire de modification
-     */
-    public function edit(Deliberation $deliberation)
-    {
-        $annees = Annee::orderBy('nom', 'desc')->get();
-        $classes = Classe::orderBy('nom')->get();
-        
-        return view('admin.deliberations.edit', compact('deliberation', 'annees', 'classes'));
-    }
-    
-    /**
-     * Modifie les informations de la délibération
-     */
-    public function update(Request $request, Deliberation $deliberation)
-    {
-        $validated = $request->validate([
-            'nom' => 'required|string|max:255',
-            'type' => 'nullable|string|max:255',
-            'date' => 'required|date',
-            'semestre' => 'required|integer|min:1|max:6',
-            'annee_id' => 'required|exists:annees,id',
-            'classe_id' => 'required|exists:classes,id',
-            'isfinal' => 'boolean',
-            'document' => 'nullable|file|max:10240',
-        ]);
-        
-        try {
-            DB::beginTransaction();
-            
-            Log::info('Démarrage du processus de mise à jour de délibération', [
-                'deliberation_id' => $deliberation->id,
-                'user_id' => Auth::id()
-            ]);
-            
-            $updateData = [
-                'nom' => $validated['nom'],
-                'type' => $validated['type'],
-                'date' => $validated['date'],
-                'semestre' => $validated['semestre'],
-                'annee_id' => $validated['annee_id'],
-                'classe_id' => $validated['classe_id'],
-                'isfinal' => $request->has('isfinal'),
-                'updated_by' => Auth::id(),
-            ];
-            
-            $processedCount = 0;
-            $oldFilePath = $deliberation->document;
-            
-            // Traitement du nouveau fichier si fourni
-            if ($request->hasFile('document') && $request->file('document')->isValid()) {
-                $file = $request->file('document');
-                
-                // Vérification de la taille du fichier (max 10MB)
-                if ($file->getSize() > 10 * 1024 * 1024) {
-                    throw new \Exception('Le fichier est trop volumineux. Taille maximum: 10MB');
-                }
-                
-                // Génération d'un nom de fichier unique avec extension explicite
+
                 $originalName = $file->getClientOriginalName();
-                $originalExtension = strtolower($file->getClientOriginalExtension());
-                
-                // Force l'extension à être .xlsx, .xls ou .csv même si le type MIME est incorrect
-                if (!in_array($originalExtension, ['xlsx', 'xls', 'csv'])) {
-                    $fileName = time() . '_' . pathinfo($originalName, PATHINFO_FILENAME) . '.xlsx';
-                    $readerType = 'Xlsx'; // Type par défaut
-                } else {
-                    $fileName = time() . '_' . $originalName;
-                    // Détermine le type de lecteur en fonction de l'extension
-                    $readerType = $originalExtension === 'csv' ? 'Csv' : ($originalExtension === 'xls' ? 'Xls' : 'Xlsx');
+                $filename = time() . '_' . uniqid() . '_' . $originalName; 
+                $filePath = $file->storeAs('deliberations', $filename, 'public');
+                $storedFilePaths[] = $filePath; 
+                $absoluteFilePath = Storage::disk('public')->path($filePath);
+
+                Log::info("Fichier de délibération stocké publiquement : {$filePath} (Absolu: {$absoluteFilePath}) pour l'item {$index}");
+
+                if (!file_exists($absoluteFilePath)) {
+                    throw new \Exception("Fichier non trouvé après stockage pour la délibération #".($index+1)." : " . $absoluteFilePath);
                 }
-                
-                // Validation préalable du contenu du fichier Excel avec type explicite
-                try {
-                    $tempImport = new NotesImport(null);
-                    
-                    // Utilisation du type de lecteur explicite
-                    $data = Excel::toCollection($tempImport, $file, null, $readerType);
-                    
-                    if (empty($data) || $data->isEmpty() || $data[0]->isEmpty()) {
-                        throw new \Exception('Le fichier est vide ou ne contient pas de données valides.');
-                    }
-                    
-                    // Vérification basique du format des données
-                    $firstRow = $data[0]->first();
-                    if (!isset($firstRow['matricule'])) {
-                        // Si la première ligne ne contient pas de matricule, vérifier si c'est un problème d'en-tête
-                        $hasMatriculeColumn = false;
-                        foreach ($firstRow as $key => $value) {
-                            if (strtolower($key) === 'matricule' || 
-                                (is_string($value) && strtolower($value) === 'matricule')) {
-                                $hasMatriculeColumn = true;
-                                break;
-                            }
-                        }
-                        
-                        if (!$hasMatriculeColumn) {
-                            throw new \Exception('Le fichier ne contient pas la colonne "matricule" requise. Vérifiez le format de votre fichier.');
-                        }
-                    }
-                } catch (Throwable $e) {
-                    throw new \Exception('Erreur lors de la validation du fichier: ' . $e->getMessage());
-                }
-                
-                // À ce stade, le fichier est valide, on peut le stocker définitivement
-                $filePath = $file->storeAs('deliberations', $fileName, 'public');
-                
-                if (!$filePath) {
-                    throw new \Exception('Erreur lors de l\'enregistrement du fichier.');
-                }
-                
-                $updateData['document'] = $filePath;
-                
-                // Suppression des anciens résultats
-                $deliberation->resultats()->delete();
-                
-                // Mise à jour de la délibération d'abord pour avoir l'ID correct
-                $deliberation->update($updateData);
-                
-                // Importation des nouvelles données avec type explicite
-                $import = new NotesImport($deliberation);
-                $success = $import->collection(Excel::toCollection($import, $file, null, $readerType)[0]);
-                
-                // Vérification des erreurs d'importation
-                $errors = $import->getErrors();
-                $warnings = $import->getWarnings();
-                $processedCount = $import->getProcessedCount();
-                
-                // Journalisation des résultats
-                Log::info('Résultat de la mise à jour d\'importation', [
-                    'deliberation_id' => $deliberation->id,
-                    'success' => $success,
-                    'processed_count' => $processedCount,
-                    'errors_count' => count($errors),
-                    'warnings_count' => count($warnings)
+
+                $deliberation = Deliberation::create([
+                    'nom' => $deliberationData['nom_complet'],
+                    'semestre' => $deliberationData['semestre'],
+                    'debut_reclamation' => $deliberationData['debut_reclamation'] ?? null,
+                    'fin_reclamation' => $deliberationData['fin_reclamation'] ?? null,
+                    'isPublier' => isset($deliberationData['isPublier']) && $deliberationData['isPublier'] == '1', 
+                    'annee_id' => $annee->id,
+                    'created_by' => Auth::id(),
                 ]);
-                
-                // Si l'importation a échoué ou qu'il y a des erreurs critiques
-                if (!$success || !empty($errors)) {
-                    DB::rollBack();
-                    
-                    // Suppression du nouveau fichier
-                    Storage::disk('public')->delete($filePath);
-                    
-                    $errorMessage = !empty($errors) 
-                        ? implode("<br>", $errors) 
-                        : "Une erreur est survenue lors de l'importation des données.";
-                    
-                    return redirect()->back()
-                        ->withInput()
-                        ->withErrors(['import_errors' => $errorMessage]);
-                }
-                
-                // Si aucun étudiant n'a été traité
-                if ($processedCount === 0) {
-                    DB::rollBack();
-                    
-                    // Suppression du nouveau fichier
-                    Storage::disk('public')->delete($filePath);
-                    
-                    return redirect()->back()
-                        ->withInput()
-                        ->withErrors(['import_errors' => 'Aucun étudiant valide n\'a été trouvé dans le fichier.']);
-                }
-                
-                // Si tout s'est bien passé, on supprime l'ancien fichier
-                if (Storage::disk('public')->exists($oldFilePath)) {
-                    Storage::disk('public')->delete($oldFilePath);
-                }
-            } else {
-                // Mise à jour sans nouveau fichier
-                $deliberation->update($updateData);
+                Log::info("Enregistrement Deliberation créé avec ID: {$deliberation->id} pour l'item {$index}");
+
+                ClasseDeliberation::create([
+                    'document' => $filePath,
+                    'deliberation_id' => $deliberation->id,
+                    'classe_id' => $classeId,
+                ]);
+                Log::info("Enregistrement ClasseDeliberation créé pour Deliberation ID: {$deliberation->id} et Classe ID: {$classeId}");
+
+                $import = new DeliberationImport($deliberation->id, $absoluteFilePath);
+                Excel::import($import, $absoluteFilePath);
+                Log::info("Importation des données Excel terminée pour Deliberation ID: {$deliberation->id}");
             }
-            
+
             DB::commit();
-            
-            $successMessage = "Délibération mise à jour avec succès.";
-            if ($processedCount > 0) {
-                $successMessage .= " {$processedCount} étudiants ont été traités.";
-            }
-            
-            Log::info('Processus de mise à jour de délibération terminé avec succès', [
-                'deliberation_id' => $deliberation->id
-            ]);
-            
-            return redirect()->route('deliberations.index')
-                ->with('success', $successMessage);
-                
+            Log::info("Toutes les délibérations ont été importées et créées avec succès.");
+            return redirect()->route('deliberations.index')->with('success', 'Délibérations importées et créées avec succès.');
+
         } catch (Throwable $e) {
             DB::rollBack();
+            Log::error("Erreur lors de la création/importation des délibérations: " . $e->getMessage() . " Stack: " . $e->getTraceAsString());
             
-            Log::error('Erreur lors de la mise à jour de la délibération', [
-                'deliberation_id' => $deliberation->id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-                'user_id' => Auth::id()
-            ]);
-            
-            // Si un nouveau fichier a été stocké mais que la transaction a échoué, on le supprime
-            if (isset($filePath) && isset($oldFilePath) && $filePath !== $oldFilePath && Storage::disk('public')->exists($filePath)) {
-                Storage::disk('public')->delete($filePath);
+            foreach ($storedFilePaths as $path) {
+                if (Storage::disk('public')->exists($path)) {
+                    Storage::disk('public')->delete($path);
+                    Log::info("Fichier {$path} supprimé suite à une erreur de transaction.");
+                }
             }
-            
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['error' => 'Une erreur est survenue: ' . $e->getMessage()]);
+            return redirect()->back()->with('error', 'Une erreur est survenue lors de l\'importation : ' . $e->getMessage())->withInput();
         }
-    }
-    
-    /**
-     * Publie la délibération (marque comme finale)
+    }    /**
+     * Publie une délibération.
+     *
+     * @param  \App\Models\Deliberation  $deliberation
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function publish(Deliberation $deliberation)
     {
+        $deliberation->update(['isPublier' => true]);
+        return redirect()->route('deliberations.index')->with('success', 'La délibération a été publiée avec succès.');
+    }
+
+    /**
+     * Télécharge le fichier Excel original d'une délibération.
+     *
+     * @param  \App\Models\Deliberation  $deliberation
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function download(Deliberation $deliberation)
+    {
+        // Récupérer la classe délibération associée
+        $classeDeliberation = $deliberation->classes()->first()->pivot;
+        
+        if (empty($classeDeliberation->document) || !Storage::disk('public')->exists($classeDeliberation->document)) {
+            return redirect()->route('deliberations.index')->with('error', 'Le fichier de la délibération est introuvable.');
+        }
+
+        $originalFileName = basename($classeDeliberation->document);
+
+        return Storage::disk('public')->download($classeDeliberation->document, $originalFileName);
+    }
+
+    /**
+     * Affiche les détails d'une délibération spécifique.
+     *
+     * @param  \App\Models\Deliberation  $deliberation
+     * @return \Illuminate\View\View
+     */
+    public function show(Deliberation $deliberation)
+    {
+        $deliberation->load(['classes', 'annee', 'deliberation_notes.user']);
+        return view('admin.deliberations.show', compact('deliberation'));
+    }
+
+    /**
+     * Affiche le formulaire d'édition d'une délibération.
+     *
+     * @param  \App\Models\Deliberation  $deliberation
+     * @return \Illuminate\View\View
+     */
+    public function edit(Deliberation $deliberation)
+    {
+        $classes = Classe::orderBy('nom')->get();
+        return view('admin.deliberations.edit', compact('deliberation', 'classes'));
+    }
+
+    /**
+     * Met à jour une délibération existante.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Deliberation  $deliberation
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function update(Request $request, Deliberation $deliberation)
+    {
+        $request->validate([
+            'nom' => 'required|string',
+            'semestre' => 'required|string|in:0,1,2',
+            'classe_id' => 'required|exists:classes,id',
+            'debut_reclamation' => 'nullable|date',
+            'fin_reclamation' => 'nullable|date',
+            'isPublier' => 'nullable|boolean',
+            // Ne pas permettre la modification du document ici, ou gérer séparément
+        ]);
+
         $deliberation->update([
-            'isfinal' => true,
+            'nom' => $request->input('nom'),
+            'semestre' => $request->input('semestre'),
+            'debut_reclamation' => $request->input('debut_reclamation'),
+            'fin_reclamation' => $request->input('fin_reclamation'),
+            'isPublier' => $request->has('isPublier'),
             'updated_by' => Auth::id(),
         ]);
-        
-        return redirect()->route('deliberations.index')
-            ->with('success', 'Délibération publiée avec succès.');
+
+        // Mettre à jour la relation avec la classe si elle a changé
+        $classeDeliberation = $deliberation->classes()->first();
+        if ($classeDeliberation && $classeDeliberation->id != $request->input('classe_id')) {
+            // Remplacer l'association
+            $deliberation->classes()->detach();
+            $deliberation->classes()->attach($request->input('classe_id'), ['document' => $classeDeliberation->pivot->document]);
+        }
+
+        return redirect()->route('deliberations.index')->with('success', 'Délibération mise à jour avec succès.');
     }
-    
+
     /**
-     * Supprime une délibération et ses résultats associés
+     * Supprime une délibération.
+     *
+     * @param  \App\Models\Deliberation  $deliberation
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(Deliberation $deliberation)
     {
+        DB::beginTransaction();
         try {
-            DB::beginTransaction();
+            // Récupérer le document avant de supprimer la relation
+            $classeDeliberation = $deliberation->classes()->first();
+            $documentPath = $classeDeliberation ? $classeDeliberation->pivot->document : null;
             
-            // Suppression du fichier
-            if (Storage::disk('public')->exists($deliberation->document)) {
-                Storage::disk('public')->delete($deliberation->document);
+            // Supprimer les notes associées
+            $deliberation->deliberation_notes()->delete();
+            
+            // Détacher les relations avec les classes
+            $deliberation->classes()->detach();
+            
+            // Supprimer le fichier stocké
+            if ($documentPath && Storage::disk('public')->exists($documentPath)) {
+                Storage::disk('public')->delete($documentPath);
             }
             
-            // Marquage de la suppression avec soft delete
-            $deliberation->update(['deleted_by' => Auth::id()]);
+            // Supprimer la délibération elle-même
             $deliberation->delete();
-            
+
             DB::commit();
-            
-            return redirect()->route('deliberations.index')
-                ->with('success', 'Délibération supprimée avec succès.');
-                
-        } catch (\Exception $e) {
+            return redirect()->route('deliberations.index')->with('success', 'Délibération et données associées supprimées avec succès.');
+        } catch (Throwable $e) {
             DB::rollBack();
-            
-            return back()->with('error', 'Une erreur est survenue: ' . $e->getMessage());
+            Log::error("Erreur lors de la suppression de la délibération: " . $e->getMessage());
+            return redirect()->route('deliberations.index')->with('error', 'Une erreur est survenue lors de la suppression: ' . $e->getMessage());
         }
     }
+
+    public function ecuesParDeliberation($deliberation_id)
+{
+    $deliberation = \App\Models\Deliberation::find($deliberation_id);
+    if (!$deliberation) {
+        return response()->json(['success' => false, 'ecues' => []]);
+    }
+
+    // Récupérer toutes les notes de la délibération
+    $notes = \App\Models\DeliberationNote::where('deliberation_id', $deliberation_id)->get();
+    $ecues = [];
+
+    foreach ($notes as $note) {
+        $data = json_decode($note->notes, true);
+        if (isset($data['semestres'])) {
+            foreach ($data['semestres'] as $semestre) {
+                if (isset($semestre['ues'])) {
+                    foreach ($semestre['ues'] as $ue) {
+                        if (isset($ue['ecues'])) {
+                            foreach ($ue['ecues'] as $ecueNom => $noteEcue) {
+                                $ecues[$ecueNom] = $ecueNom;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return response()->json(['success' => true, 'ecues' => array_values($ecues)]);
+}
 }

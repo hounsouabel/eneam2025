@@ -73,6 +73,11 @@ class Contrat extends Model
 		return $this->belongsTo(Annee::class);
 	}
 
+	public function ufr()
+	{
+		return $this->belongsTo(related: Ufr::class);
+	}
+
 	public function cycle()
 	{
 		return $this->belongsTo(Cycle::class);
@@ -83,13 +88,14 @@ class Contrat extends Model
 		return $this->belongsTo(User::class);
 	}
 
-	public function cours()
+	/* public function cours()
 	{
 		return $this->hasMany(Cour::class);
-	}
+	} */
 
 	public function programmations()
 	{
 		return $this->hasMany(Programmation::class, 'contrat2_id');
 	}
+
 }

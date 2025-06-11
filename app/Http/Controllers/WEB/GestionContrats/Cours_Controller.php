@@ -1,0 +1,241 @@
+<?php
+
+namespace App\Http\Controllers\WEB\GestionContrats;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cour;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use App\Models\Classe;
+use App\Models\Ufr;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\CoursStoreRequest;
+use App\Http\Requests\CoursUpdateRequest;
+use App\Models\Cours;
+use App\Models\Ecue;
+use App\Models\Programmation;
+use App\Models\Ue;
+
+class Cours_Controller extends Controller
+{
+    public function index(Request $request): View
+    {
+        /* $user = Auth::user();
+        $departement = $user->departement;*/
+
+        // Pour les tests, utilisez un ID de département fixe
+        $departement = DB::table('departements')->first(); // Prend le premier département
+
+        $classes = Classe::with('filiere')->whereHas('filiere', function ($query) use ($departement) {
+            $query->where('departement_id', $departement->id);
+        })->get();
+
+        $titlepage = "Table de spécification";
+        $title = "Cours";
+
+        return view('app.cours_.index', compact('classes', 'departement', 'titlepage', 'title'));
+    }
+    public function show(string $classe): View
+    {
+        $classe_id = decryptid($classe);
+        if (!$classe_id) {
+            return view('app.index');
+        }
+        $classe = Classe::findOrFail($classe_id);
+        return view('app.cours_.show', compact('classe'));
+    }
+
+    public function copier(Request $request): RedirectResponse
+    {
+        $classe = Classe::find($request->classe);
+        $source = $request->source_classe;
+
+        if ($classe && $source) {
+            // Supprimer les anciens cours de la classe cible
+            Cour::where('classe_id', $classe->id)->delete();
+
+            // Copier les cours de la classe source
+            $coursSources = Cour::where('classe_id', $source)->get();
+
+            foreach ($coursSources as $cours) {
+                Cour::create([
+                    'classe_id' => $classe->id,
+                    'semestre' => $cours->semestre,
+                    'code_ue' => $cours->code_ue ?? null,
+                    'ue_id' => $cours->ue_id ?? null,
+                    'credit' => $cours->credit ?? null,
+                    'code_ecue' => $cours->code_ecue ?? null,
+                    'ecue' => $cours->ecue ?? null,
+                    'enseignant' => $cours->enseignant ?? null,
+                    'heure_theorique' => $cours->heure_theorique ?? null,
+                ]);
+            }
+
+            /* notyf()->addSuccess('Table de spécification copiée avec succès.'); */
+            return redirect()->route('cours_.edit', ['classe' => $classe->id])->with('success', 'Table de spécification copiée avec succès.');
+        } else {
+            /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
+            return redirect()->route('cours_.edit', ['classe' => $classe->id]);
+        }
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        /* dd($request->all()); */
+        $classe = Classe::find($request->classe);
+
+        if ($classe) {
+            Cour::whereClasseId($classe->id)->delete(); // Nettoyer les anciens cours
+            $semestres = getSemestre($classe->niveau);
+
+            foreach ($semestres as $semestre) {
+                $programmations = $request->get('programmation' . $semestre);
+
+                if (!$programmations)
+                    continue;
+
+                foreach ($programmations as $programmation) {
+                    if (!isset($programmation['ue']) || !$programmation['ue'])
+                        continue;
+
+                    $ue = rechercherUe($programmation['ue']);
+
+                    $codeUe = $programmation['code_ue'] ?? null;
+                    $credit = $programmation['credit'] ?? null;
+
+                    $ecues = $programmation['ecues'] ?? [];
+
+                    foreach ($ecues as $ecueData) {
+                        if (!isset($ecueData['ecue']) || !$ecueData['ecue'])
+                            continue;
+
+                        $ecue = rechercherEcue($ecueData['ecue']);
+
+                        $cours = new Cour();
+                        $cours->classe_id = $classe->id;
+                        $cours->semestre = $semestre;
+                        $cours->code_ue = $codeUe;
+                        $cours->ue_id = $ue->id;
+                        $cours->credit = $credit;
+
+                        $cours->code_ecue = $ecueData['code_ecue'] ?? null;
+                        $cours->ecue = $ecue->id;
+                        $cours->enseignant = $ecueData['enseignant'] ?? null;
+                        $cours->heure_theorique = $ecueData['masse'] ?? null;
+
+                        $cours->save();
+                    }
+                }
+            }
+        }
+
+        return redirect()->route('cours_.index')->with('success', 'Table de spécification créée avec succès.');
+    }
+
+    public function edit(string $classe): View
+    {
+        $classe_id = decryptid($classe);
+        if (!$classe_id) {
+            return view('app.index');
+        }
+        $classe = Classe::findOrFail($classe_id);
+        /* $user = Auth::user();
+        $departement = $user->departement; */
+        $departement = DB::table('departements')->first(); // Prend le premier département
+
+        $classes = Classe::with('filiere')->whereHas('filiere', function ($query) use ($departement) {
+            $query->where('departement_id', $departement->id);
+        })->get();
+
+        $ues = Ue::get();
+        $ecues = Ecue::get();
+
+        $semestres = getSemestre($classe->niveau); // par ex. [1, 2]
+        $semestresData = collect($semestres)->map(function ($sem) use ($classe) {
+            return [
+                'numero' => $sem,
+                'ues' => getCoursByClasseBySemestre($classe->id, $sem)
+            ];
+        });
+        $semestresDataArray = $semestresData->map(function ($semestre) {
+            return [
+                'numero' => $semestre['numero'],
+                'ues' => collect($semestre['ues'])->map(function ($ue) {
+                    return [
+                        'code_ue' => $ue['code_ue'],
+                        'ue' => $ue['ue'],
+                        'credit' => $ue['credit'],
+                        'ecues' => collect($ue['ecues'])->map(function ($ecue) {
+                            return [
+                                'code_ecue' => $ecue['code_ecue'],
+                                'ecue' => $ecue['ecue'],
+                                'enseignant' => $ecue['enseignant'],
+                                'masse' => $ecue['masse'],
+                            ];
+                        })->toArray()
+                    ];
+                })->toArray()
+            ];
+        })->toArray();
+
+        /* dd(getCoursByClasseBySemestre(1, 5)); */
+
+        return view('app.cours_.edit', compact('semestresDataArray', 'classe', 'ues', 'ecues', 'classes'));
+    }
+
+    public function transmettre(): View
+    {
+        /* $user = Auth::user();
+        $departement = $user->departement; */
+        $departement = DB::table('departements')->first(); // Prend le premier département
+
+        $classes = Classe::with('filiere')->whereHas('filiere', function ($query) use ($departement) {
+            $query->where('departement_id', $departement->id);
+        })->get();
+
+        return view('app.cours_.transmettre', compact('classes', 'departement'));
+    }
+
+    public function post_transmettre(): RedirectResponse
+    {
+        /* $user = Auth::user();
+        $departement = $user->departement; */
+        $user = \App\Models\User::first();
+        $departement = DB::table('departements')->first();
+
+        // 1. Supprimer les anciennes programmations du département
+        DB::table('programmations')
+            ->join('classes', 'programmations.classe_id', '=', 'classes.id')
+            ->join('filieres', 'classes.filiere_id', '=', 'filieres.id')
+            ->where('programmations.annee_id', getAnnee()->id)
+            ->where('filieres.departement_id', $departement->id)
+            ->delete();
+
+        // 2. Récupérer les cours du département
+        $cours = Cour::with('classe.filiere')->whereHas('classe.filiere', function ($query) use ($departement) {
+            $query->where('departement_id', $departement->id);
+        })->get();
+
+        // 3. Insérer chaque ECUE dans la table de programmation
+        foreach ($cours as $c) {
+            $programmation = new Programmation();
+            $programmation->annee_id = getAnnee()->id;
+            $programmation->classe_id = $c->classe_id;
+            $programmation->ue_id = $c->ue_id;
+            $programmation->semestre = $c->semestre;
+            $programmation->credit = $c->credit;
+            $programmation->code_ue = $c->code_ue;
+            $programmation->code_ecue = $c->code_ecue;
+            $programmation->ecue = $c->ecue;
+            $programmation->enseignant = $c->enseignant;
+            $programmation->heure_theorique = $c->heure_theorique;
+            $programmation->ufr_id = $user->ufr_id;
+            $programmation->save();
+        }
+
+        /* notyf()->addSuccess('Tables de spécification transmis avec succès.'); */
+        return redirect()->route('cours_.transmettre')->with('success', 'Tables de spécification transmises avec succès.');
+    }
+}

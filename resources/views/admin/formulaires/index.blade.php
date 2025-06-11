@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('title')
-    Gestion des formulaires
+    Gestion des réclamations étudiantes
 @endsection
 
 @section('css')
@@ -13,13 +13,13 @@
 
 @component('components.breadcrumb')
     @slot('title')
-        {{ $titlepage ?? "Gestion des formulaires" }}
+        {{ $titlepage ?? "Gestion des réclamations" }}
     @endslot
     @slot('li_1')
-        {{ $title ?? "formulaires" }}
+        {{ $title ?? "Réclamations" }}
     @endslot
     @slot('route')
-        {{ route('formulaires.index') }}
+        {{ route('reclamations.formulaires.index') }}
     @endslot
     @slot('subtitle')
         {{ $titlepage ?? "Liste" }}
@@ -32,80 +32,89 @@
         <div class="card">
             <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                 <div class="card-title mb-0">
-                    Liste des formulaires
-                </div>
-                <div class="">
-                    <a href="{{ route('formulaires.create') }}" class="btn btn-secondary">
-                        Créer un formulaire
-                    </a>
+                    <form id="selectClasseForm" method="GET" action="{{ route('reclamations.formulaires.index') }}">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <label for="classeSelect" class="form-label mb-0">Choisissez une classe :</label>
+                            </div>
+                            <div class="col-auto">
+                                <select name="classe" id="classeSelect" class="form-select form-select-sm" required>
+                                    <option value="">Sélectionnez une classe</option>
+                                    @foreach($classesMenu as $classeItem)
+                                        <option value="{{ $classeItem->classe ?? $classeItem->nom }}"
+                                            @if(isset($classe) && $classe == ($classeItem->classe ?? $classeItem->nom)) selected @endif>
+                                            {{ $classeItem->classe ?? $classeItem->nom }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
             <div class="card-body">
-                <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle"
-                       style="width:100%;">
-                    <thead>
-                        <tr>
-                            <th>Nom</th>
-                            <th>Prénom</th>
-                            <th>Matricule</th>
-                            <th>Classe</th>
-                            <th>Année académique</th>
-                            <th>Date de délibération</th>
-                            <th>Date de la demande</th>
-                            <th>Type de réclamation</th>
-                            <th>Matière</th>
-                            <th>Problème</th>
-                            <th>Décision du jury</th>
-                            <th>Semestre concerné</th>
-                            <th width="20px">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($formulaires as $formulaire)
+                @if(isset($classe) && $classe && count($formulaires))
+                <div class="table-responsive">
+                    <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle" style="width:100%;">
+                        <thead>
                             <tr>
-                                <td>{{ $formulaire->nom }}</td>
-                                <td>{{ $formulaire->prenom }}</td>
-                                <td>{{ $formulaire->matricule }}</td>
-                                <td>{{ $formulaire->classe }}</td>
-                                <td>{{ $formulaire->annee }}</td>
-                                <td>{{ $formulaire->date_delibaration }}</td>
-                                <td>{{ $formulaire->date_demande }}</td>
-                                <td>{{ $formulaire->type_reclamation }}</td>
-                                <td>{{ $formulaire->matiere }}</td>
-                                <td>{{ $formulaire->probleme }}</td>
-                                <td>{{ $formulaire->decision_jury }}</td>
-                                <td>{{ $formulaire->semestre_concerne }}</td>
-                                <td>
-    <div class="btn-group rounded-0" role="group">
-        <div style="margin-right: 5px;">
-            <a href="{{ route('formulaires.show', $formulaire->id) }}"
-               class="btn rounded-0 btn-sm btn-info" title="Voir les détails">
-                <i class="mdi mdi-eye"></i>
-            </a>
-        </div>
-        <div style="margin-right: 5px;">
-            <a href="{{ route('formulaires.download', $formulaire->id) }}"
-               class="btn rounded-0 btn-sm btn-success" title="Télécharger en PDF">
-                <i class="mdi mdi-download"></i>
-            </a>
-        </div>
-        <button type="button"
-                class="btn rounded-0 btn-sm btn-danger"
-                title="Supprimer"
-                data-bs-toggle="modal"
-                data-bs-target="#confirmDeleteModal"
-                data-id="{{ $formulaire->id }}">
-            <i class="ri-delete-bin-2-line"></i>
-        </button>
-    </div>
-</td>
+                                <th>Matricules</th>
+                                <th>Noms</th>
+                                <th>Prénoms</th>
+                                <th>Matières</th>
+                                <th>Notes</th>
+                                <th>Notes finales</th>
+                                <th>Types de réclamations</th>
+                                <th>Commentaires</th>
+                                <th width="20px">Actions</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach($formulaires as $formulaire)
+                                @php
+                                    $count = max(count($formulaire['matieres']), count($formulaire['types']), count($formulaire['problemes']));
+                                @endphp
+                                @for($i = 0; $i < $count; $i++)
+                                    <tr>
+                                        @if($i === 0)
+                                            <td rowspan="{{ $count }}">{{ $formulaire['matricule'] }}</td>
+                                            <td rowspan="{{ $count }}">{{ $formulaire['nom'] }}</td>
+                                            <td rowspan="{{ $count }}">{{ $formulaire['prenom'] }}</td>
+                                        @endif
+                                        <td>{{ $formulaire['matieres'][$i] ?? '' }}</td>
+                                        <td>{{ $formulaire['notes'][$i] ?? '-' }}</td>
+                                        <td>{{ $formulaire->note_apres ?? '-' }}</td>
+                                        <td>{{ $formulaire['types'][$i] ?? '' }}</td>
+                                        <td>{{ $formulaire['problemes'][$i] ?? '' }}</td>
+                                        @if($i === 0)
+                                            <td rowspan="{{ $count }}">
+                                                <div class="btn-group rounded-0" role="group">
+                                                    <a href="{{ route('reclamations.formulaires.show', $formulaire['id']) }}"
+                                                        class="btn rounded-0 btn-sm btn-info me-2" title="Voir les détails">
+                                                        <i class="mdi mdi-eye"></i>
+                                                    </a>
+                                                    <button type="button"
+                                                        class="btn rounded-0 btn-sm btn-danger"
+                                                        title="Supprimer"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $formulaire['id'] }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        @endif
+                                    </tr>
+                                @endfor
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @elseif(isset($classe) && $classe)
+                    <div class="alert alert-info mb-0">Aucune réclamation trouvée pour cette classe.</div>
+                @endif
             </div>
         </div>
-
     </div>
 </div>
 
@@ -121,7 +130,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
         </div>
         <div class="modal-body">
-          Voulez-vous vraiment supprimer ce formulaire ?
+          Voulez-vous vraiment supprimer cette réclamation ?
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
@@ -135,32 +144,26 @@
 @endsection
 
 @section('script')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"
-        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.print.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.html5.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-
-<script src="{{ URL::asset('assets/js/pages/datatables.init.js') }}"></script>
-
-<!-- Script pour gérer la suppression avec modal -->
 <script>
 $(document).ready(function() {
-    $('#confirmDeleteModal').on('show.bs.modal', function (event) {
-        var button = $(event.relatedTarget); // Button qui a déclenché le modal
-        var id = button.data('id'); // Récupérer l'id depuis data-id
-
-        // Modifier l'action du formulaire pour pointer sur la bonne route
-        var form = $('#deleteForm');
-        form.attr('action', '/admin/formulaires/' + id); // adapte l'URL ici si besoin
+    // Soumission automatique du formulaire au changement de classe
+    $('#classeSelect').on('change', function() {
+        $('#selectClasseForm').submit();
     });
+
+    $('#confirmDeleteModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget);
+        var id = button.data('id');
+        var form = $('#deleteForm');
+        form.attr('action', '/admin/reclamations/formulaires/' + id);
+    });
+
+    @if(isset($classe) && $classe && count($formulaires))
+        $('#example').DataTable();
+    @endif
 });
 </script>
 @endsection

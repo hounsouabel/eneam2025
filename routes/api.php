@@ -19,7 +19,6 @@ use App\Http\Controllers\GestionMemoires\EntrepriseController;
 use App\Http\Controllers\GestionMemoires\MemoireController;
 use App\Http\Controllers\GestionMemoires\ProjetController;
 use App\Http\Controllers\GestionMemoires\StageController;
-use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\ReclamationController;
 use App\Http\Controllers\GestionReclamations\CommentaireController;
 use App\Http\Controllers\GestionReclamations\HistoriqueController;
@@ -30,6 +29,8 @@ use App\Http\Controllers\UniversiteController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SuiviPresences\ResponsableController;
 use App\Http\Controllers\SuiviPresences\AdminController;
+use App\Http\Controllers\GestionReclamations\FormulaireApiController;
+use App\Http\Controllers\GestionDeliberation\DeliberationController;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -69,14 +70,7 @@ Route::prefix('/admin')->group(function () {
 });
 
 Route::prefix('/gestioncontrat')->group(function () {
-
-    // Routes pour Contrats
-    Route::get('/contrats/show', [ContratController::class, 'getAllContrat'])->name('contrats.index');
-    Route::get('/contrats/{id}', [ContratController::class, 'getOneContrat'])->name('contrats.show');
-    Route::post('/contrats/create', [ContratController::class, 'create'])->name('contrats.create');
-    Route::put('/contrats/{id}', [ContratController::class, 'update'])->name('contrats.update');
-    Route::delete('/contrats/{id}', [ContratController::class, 'destroy'])->name('contrats.delete');
-
+    
     // Routes pour Cours
     Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
@@ -118,9 +112,7 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::post('/exercer/create', [ExercerController::class, 'create'])->name('exercer.create');
     Route::put('/exercer/{id}', [ExercerController::class, 'update'])->name('exercer.update');
     Route::delete('/exercer/{id}', [ExercerController::class, 'destroy'])->name('exercer.delete');
-
-
-
+    
 });
 
 Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
@@ -145,6 +137,18 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
     //Route::post('/admin/liste-presence', [AdminController::class, 'imprimerListePresence'])->name('admin.liste_presence');
     //Route::get('/admin/qrcode-data/{cour_id}', [AdminController::class, 'getQrCodeData'])->name('admin.qrcode_data');
+    // QR Code
+    Route::get('/qrcode-data/{cour_id}', [PresenceController::class, 'getQrCodeData'])->name('qrcode.data');
+    
+    // Impression liste des présences 
+    Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
+    // Routes pour Cours
+    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
+    Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
+    Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
+    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
+    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
+
 });
 
 
@@ -186,11 +190,9 @@ Route::prefix('/gestionreclamation')->group(function () {
     Route::delete('/commentaires/{id}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
 
     // Routes pour les Formulaires
-    Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
-    Route::get('/formulaires/{id}', [FormulaireController::class, 'show'])->name('formulaires.show');
-    Route::post('/formulaires', [FormulaireController::class, 'store'])->name('formulaires.store');
-    Route::put('/formulaires/{id}', [FormulaireController::class, 'update'])->name('formulaires.update');
-    Route::delete('/formulaires/{id}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
+    Route::get('/etudiant-by-matricule/{matricule}', [FormulaireApiController::class, 'getEtudiantByMatricule']);
+    Route::post('/enregistrer-reclamations', [FormulaireApiController::class, 'enregistrerReclamations'])->name('formulaires.enregistrerReclamations');
+    Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionDeliberation\DeliberationController::class, 'ecuesParDeliberation']);
 
     // Routes pour les Historiques
     Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');
@@ -259,5 +261,7 @@ Route::prefix('/gestion-memoires')->group(function () {
     // Route::post('memoires/{id}/restore', [MemoireController::class, 'restore']);    
     // Route pour les binomes
     //Route::post('binomes/{id}/restore', [BinomeController::class, 'restore']);
+
+    
 
 });

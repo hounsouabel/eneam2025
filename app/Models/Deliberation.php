@@ -15,14 +15,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Class Deliberation
  * 
  * @property int $id
- * @property string $nom
- * @property string|null $type
- * @property string $document
- * @property Carbon $date
- * @property bool $isfinal
- * @property int $semestre
+ * @property string|null $nom
+ * @property Carbon|null $debut_reclamation
+ * @property Carbon|null $fin_reclamation
+ * @property bool|null $isPublier
+ * @property string|null $semestre
  * @property int $annee_id
- * @property int $classe_id
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property int|null $deleted_by
@@ -31,9 +29,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $deleted_at
  * 
  * @property Annee $annee
- * @property Classe $class
- * @property Collection|Formulaire[] $formulaires
- * @property Collection|Resultat[] $resultats
+ * @property Collection|Classe[] $classes
+ * @property Collection|DeliberationNote[] $deliberation_notes
  *
  * @package App\Models
  */
@@ -43,11 +40,10 @@ class Deliberation extends Model
 	protected $table = 'deliberations';
 
 	protected $casts = [
-		'date' => 'datetime',
-		'isfinal' => 'bool',
-		'semestre' => 'int',
+		'debut_reclamation' => 'datetime',
+		'fin_reclamation' => 'datetime',
+		'isPublier' => 'bool',
 		'annee_id' => 'int',
-		'classe_id' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -55,13 +51,11 @@ class Deliberation extends Model
 
 	protected $fillable = [
 		'nom',
-		'type',
-		'document',
-		'date',
-		'isfinal',
+		'debut_reclamation',
+		'fin_reclamation',
+		'isPublier',
 		'semestre',
 		'annee_id',
-		'classe_id',
 		'created_by',
 		'updated_by',
 		'deleted_by'
@@ -72,18 +66,15 @@ class Deliberation extends Model
 		return $this->belongsTo(Annee::class);
 	}
 
-	public function class()
+	public function classes()
 	{
-		return $this->belongsTo(Classe::class, 'classe_id');
+		return $this->belongsToMany(Classe::class, 'classe_deliberations', 'deliberation_id', 'classe_id')
+					->withPivot('id', 'document')
+					->withTimestamps();
 	}
 
-	public function formulaires()
+	public function deliberation_notes()
 	{
-		return $this->hasMany(Formulaire::class);
-	}
-
-	public function resultats()
-	{
-		return $this->hasMany(Resultat::class);
+		return $this->hasMany(DeliberationNote::class);
 	}
 }

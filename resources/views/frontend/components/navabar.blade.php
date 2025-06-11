@@ -202,6 +202,10 @@
                                         <a href="{{ route('reclamation') }}" class="hover:text-bleu">Réclamations</a>
                                         <hr class="my-2">
                                     </li>
+                                    <li class="mb-4">
+                                        <a href="{{ route('deliberation.index') }}" class="hover:text-bleu">Délibérations</a>
+                                        <hr class="my-2">
+                                    </li>
                                     {{-- <li class="mb-4">
                                         <a href=" " class="">Bue & Bcs</a>
                                         <hr class="my-2">

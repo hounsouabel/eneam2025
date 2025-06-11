@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\GestionReclamations;
 
 use App\Http\Controllers\Controller;
-use App\Models\gestion_reclamation\Quittance;
+use App\Models\GestionReclamation\Quittance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 

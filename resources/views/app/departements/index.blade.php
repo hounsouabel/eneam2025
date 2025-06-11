@@ -1,3 +1,4 @@
+
 @extends('layouts.master')
 
 @section('title')
@@ -12,6 +13,21 @@
 @endsection
 
 @section('content')
+
+@component('components.breadcrumb')
+        @slot('title')
+            {{$titlepage ?? "Gestion des départements"}}
+        @endslot
+        @slot('li_1')
+            {{ $title ?? "Départements" }}
+        @endslot
+        @slot('route')
+            {{ route('departements.index') }}
+        @endslot
+        @slot('subtitle')
+            {{$titlepage ?? "Liste"}}
+        @endslot
+    @endcomponent
 
     @component('components.breadcrumb')
     @slot('title')
@@ -34,6 +50,7 @@
             <div class="card">
                 <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                     <div class="card-title mb-0">
+
                         Liste des départements
                     </div>
                     <div class="">
@@ -44,6 +61,7 @@
                 </div>
                 <div class="card-body">
                     <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle"
+
                         style="width:100%;">
                         <thead>
                             <tr>
@@ -109,6 +127,7 @@
 @endsection
 
 @section('script')
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"
         integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 

@@ -7,7 +7,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Traits\HasPermissions;
 use Spatie\Permission\Traits\HasRoles;
@@ -67,7 +67,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Grade|null $grade_relation
  * @property Status|null $status
  */
-class User extends Model
+class User extends Authenticatable
 {
     use HasPermissions, HasRoles;
     use SoftDeletes;
@@ -102,6 +102,7 @@ class User extends Model
         'sexe',
         'email',
         'ufr_id',
+        'annee_id',
         'departement_id',
         'classe_id',
         'email_verified_at',
@@ -146,6 +147,11 @@ class User extends Model
     public function ufr()
     {
         return $this->belongsTo(Ufr::class);
+    }
+
+    public function annee()
+    {
+        return $this->belongsTo(Annee::class);
     }
 
     public function departement()
@@ -201,6 +207,21 @@ class User extends Model
     public function soumissions()
     {
         return $this->hasMany(Soumission::class);
+    }
+
+    public function exercer()
+    {
+        return $this->hasMany(Exercer::class);
+    }
+
+    public function contrats()
+    {
+        return $this->hasMany(Contrat::class, 'user_id');
+    }
+
+    public function programmations()
+    {
+        return $this->hasMany(Programmation::class, 'enseignant');
     }
 }
 

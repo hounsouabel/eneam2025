@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="light" data-sidebar-size="lg">
 
 <head>
@@ -101,8 +101,11 @@
                                     <span class="text-start ms-xl-2">
                                         <span
                                             class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ?  Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
-                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">{{ Auth::user()?->getRoleByName(Auth::user()->getRoleNames()[0])->display_name }}</span>
-                                    </span>
+                                            @auth
+                                            <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
+                                                {{ Auth::user()->getRoleNames()->first() ? Auth::user()->roles()->first()->display_name : 'Aucun rôle' }}
+                                            </span>
+                                        @endauth                                    </span>
                                 </span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-end">
@@ -127,12 +130,11 @@
                 <a href="#"
                    class="nav-link menu-link {{ (request()->is('*commercial*') || request()->is('*livraison*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-cart-outline"></i>
-                    <span data-key="t-dashboards">Service commercial</span>
+                    <span data-key="t-dashboards">Service inscription</span>
                 </a>
                 <ul class="dropdownhorizontal">
-                    <li><a href="">Gestion des Proformas</a></li>
-                    <li><a href="">Gestion des Commandes</a></li>
-                    <li><a href="">Gestions des Livraisons</a></li>
+                    <li><a href="{{ route('admin.etudiants.index') }}">Gestion des étudiants</a></li>
+                    <li><a href="{{ route('admin.etudiants.import') }}">Importer les étudiants</a></li>
                 </ul>
             </li>
             <li>
@@ -158,13 +160,6 @@
                 </ul>
             </li>
             <li>
-                <a href=""
-                   class="nav-link menu-link {{ (request()->is('*presence*')) ? 'activeshow' : '' }}">
-                    <i class="mdi mdi-clock-outline"></i>
-                    <span data-key="t-dashboards">Gestion des présences</span>
-                </a>
-            </li>
-            <li>
                 <a href="#" class="nav-link menu-link {{ (request()->is('*rapports*')) ? 'activeshow' : '' }}">
                     <i class="mdi mdi-printer-outline"></i>
                     <span data-key="t-dashboards">Rapports</span>
@@ -188,19 +183,19 @@
             <!-- Dark Logo-->
             <a href="" class="logo logo-dark">
                     <span class="logo-sm">
-                        <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 <span class="logo-lg">
-                        <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
             </a>
             <!-- Light Logo-->
             <a href="{" class="logo logo-light">
                     <span class="logo-sm">
-                        <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 <span class="logo-lg">
-                        <img src="{{ URL::asset('images/logo2.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
             </a>
             <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover"
@@ -259,19 +254,56 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarReclamation">
-                            <i class="mdi mdi-comment-alert-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                        <a class="nav-link menu-link" href="#sidebarGestionContrats" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarGestionContrats">
+                            <i class="mdi mdi-clipboard-text-outline"></i> <span data-key="t-advance-ui">Gestion des contrats</span>
                         </a>
-                        <div class="collapse menu-dropdown" id="sidebarReclamation">
+                        <div class="collapse menu-dropdown" id="sidebarGestionContrats">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
-                                    <a href="{{ route('formulaires.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Formulaires</a>
+                                    <a href="{{ route('cours_.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Table de spécification</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="{{ route('quittances.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Quittances</a>
+                                    <a href="{{ route('cours_.transmettre') }}" class="nav-link"
+                                       data-key="t-nestable-list">Transféré les TS</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('programmation.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Programmations</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('programmation.evaluations') }}" class="nav-link"
+                                       data-key="t-nestable-list">Evaluations</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('contrats.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Contrats</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('contrats.show') }}" class="nav-link"
+                                       data-key="t-nestable-list">Imprimer des contrats</a>
+                                </li>
+                                {{-- <li class="nav-item">
+                                    <a href="{{ route('cahiers.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Cahiers</a>
+                                </li> --}}
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
+                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
+                            <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
+                                        <i class="mdi mdi-form-select"></i>
+                                        <span data-key="t-nestable-list">Formulaires</span>
+                                    </a>
                                 </li>
                             </ul>
                         </div>
@@ -329,13 +361,27 @@
                                     <a href="{{ route('deliberations.index') }}" class="nav-link"
                                        data-key="t-nestable-list">Délibérations</a>
                                 </li>
-                                    <a href="" class="nav-link"
-                                       data-key="t-sweet-alerts">Filières</a>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarUtiliateur" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarUtiliateur">
+                            <i class="mdi mdi-account-outline"></i> <span data-key="t-advance-ui">Utilisateurs </span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarUtiliateur">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('users.index') }}" class="nav-link"
+                                       data-key="t-sweet-alerts">Liste utilisateurs</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="" class="nav-link"
-                                       data-key="t-sweet-alerts">Classes</a>
+                                    <a href="{{ route('roles.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Roles</a>
                                 </li>
+                                
+                                
                             </ul>
                         </div>
                     </li>
@@ -409,6 +455,14 @@
 </button>
 <!--end back-to-top-->
 
+<style>
+    #scrollbar {
+        max-height: 90vh;   /* Ajuste selon la hauteur souhaitée */
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+</style>
+
 <!-- JAVASCRIPT -->
 <div id="removeNotificationModal"></div>
 
@@ -468,6 +522,8 @@
 
 </script>
 
+<!-- Scripts spécifiques à chaque page -->
+@yield('scripts')
 
 </body>
 

@@ -4,8 +4,10 @@
  * Created by Reliese Model.
  */
 
-namespace App\Models;
+namespace App\Models\GestionReclamation;
 
+use App\Models\User;
+use App\Models\GestionReclamation\Formulaire;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property User $user
  * @property Collection|Commentaire[] $commentaires
  *
- * @package App\Models
+ * @package App\\Models\\GestionReclamation
  */
 class Reclamation extends Model
 {

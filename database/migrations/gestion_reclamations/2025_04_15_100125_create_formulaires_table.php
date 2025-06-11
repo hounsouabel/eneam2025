@@ -20,14 +20,19 @@ return new class extends Migration
             $table->date('date_demande')->nullable();
             $table->string('type_reclamation')->nullable();
             $table->string('matiere')->nullable();
+            $table->string('note_avant')->nullable();
+            $table->string('note_apres')->nullable();
             $table->string('probleme')->nullable();
             $table->string('decision_jury')->nullable();
             $table->string('semestre_concerne')->nullable();
             $table->string('annee')->nullable();
             $table->string('classe')->nullable();
+            $table->enum('statut', ['En cours de révision', 'Traitée'])
+                ->default('En cours de révision')->nullable();
+            $table->boolean('is_publie')->default(false)->nullable();
+            $table->unsignedBigInteger('etudiant_id')->nullable(); // Clé étrangère vers la table users
             $table->unsignedBigInteger('user_id')->nullable(); // Clé étrangère vers la table users
             $table->unsignedBigInteger('deliberation_id')->nullable(); // Clé étrangère vers deliberations
-            $table->unsignedBigInteger('quittance_id')->nullable(); // Clé étrangère vers quittances
             $table->string('slug')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -49,10 +54,10 @@ return new class extends Migration
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            //Clé étrangère vers la table quittances
-            $table->foreign('quittance_id')
+            // Clé étrangère vers la table users pour l'étudiant
+            $table->foreign('etudiant_id')
                 ->references('id')
-                ->on('quittances')
+                ->on('etudiants')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
         });
