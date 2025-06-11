@@ -30,6 +30,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SuiviPresences\ResponsableController;
 use App\Http\Controllers\SuiviPresences\AdminController;
 use App\Http\Controllers\GestionReclamations\FormulaireApiController;
+use App\Http\Controllers\GestionDeliberation\DeliberationController;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -191,6 +192,7 @@ Route::prefix('/gestionreclamation')->group(function () {
     // Routes pour les Formulaires
     Route::get('/etudiant-by-matricule/{matricule}', [FormulaireApiController::class, 'getEtudiantByMatricule']);
     Route::post('/enregistrer-reclamations', [FormulaireApiController::class, 'enregistrerReclamations'])->name('formulaires.enregistrerReclamations');
+    Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionDeliberation\DeliberationController::class, 'ecuesParDeliberation']);
 
     // Routes pour les Historiques
     Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');

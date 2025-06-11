@@ -45,6 +45,12 @@ Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats
 
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
+// Page d'accès (pré-reclamation)
+Route::get('/reclamation/matricule', [ReclamationController::class, 'showMatriculeForm'])->name('reclamation.matricule');
+Route::post('/reclamation/matricule', [ReclamationController::class, 'postMatricule'])->name('reclamation.postMatricule');
+Route::get('/reclamation/code', [ReclamationController::class, 'showCodeForm'])->name('reclamation.code');
+Route::post('/reclamation/code', [ReclamationController::class, 'verifyCode'])->name('reclamation.verifyCode');
+
     // ACCUEIL
 Route::get('/', [AccueilController::class,'index'])->name('index');
 Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire');
@@ -52,7 +58,7 @@ Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->nam
 Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
 Route::get('/dépots/plaintes', [DepotController::class,'plainte'])->name('depot-plainte');
 Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
-Route::get('/consultations/reclamations/formulaire', [ReclamationController::class,'reclamation'])->name('form-reclamation');
+Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation');
 Route::get('/consultations/reclamations/suivie', [ReclamationController::class,'suivie'])->name('suivie-reclamation');
 Route::get('/consultations/resultats', [ConsultationController::class,'index'])->name('consultation');
 Route::get('/actualités', [ActualiteController::class,'index'])->name('actualite');

@@ -29,14 +29,15 @@ class FormulaireApiController extends Controller
             'etudiant_id' => $etudiant->id,
         ]);
     }
-    
-    public function enregistrerReclamations(Request $request)
+
+public function enregistrerReclamations(Request $request)
 {
     $validated = $request->validate([
         'nom' => 'required|string|max:255',
         'prenom' => 'required|string|max:255',
         'matricule' => 'required|string|max:255',
         'classe' => 'required|string|max:255',
+        'classe_id' => 'required|integer',
         'etudiant_id' => 'required|exists:etudiants,id',
         'matieres' => 'required|string',
         'motifs' => 'required|string',
@@ -44,21 +45,30 @@ class FormulaireApiController extends Controller
     ]);
 
     $dateDemande = now();
-    $dateDelibaration = $dateDemande->copy()->subDays(3);
 
-    $formulaire = \App\Models\GestionReclamation\Formulaire::create([
-        'nom' => $validated['nom'],
-        'prenom' => $validated['prenom'],
-        'matricule' => $validated['matricule'],
-        'classe' => $validated['classe'],
-        'date_demande' => $dateDemande->toDateString(),
-        'date_delibaration' => $dateDelibaration->toDateString(),
-        'matiere' => $validated['matieres'],
-        'type_reclamation' => $validated['motifs'],
-        'probleme' => $validated['commentaires'],
-        'etudiant_id' => $validated['etudiant_id'],
-    ]);
+    // Recherche de la dernière délibération publiée pour la classe de l'étudiant
+    $deliberation = \App\Models\Deliberation::where('isPublier', true)
+    ->whereHas('classes', function($query) use ($validated) {
+        $query->where('classes.id', $validated['classe_id']);
+    })
+    ->latest('debut_reclamation') // <-- nom correct de la colonne dans deliberations
+    ->first();
+
+    $formulaire = new \App\Models\GestionReclamation\Formulaire();
+    $formulaire->nom = $validated['nom'];
+    $formulaire->prenom = $validated['prenom'];
+    $formulaire->matricule = $validated['matricule'];
+    $formulaire->classe = $validated['classe'];
+    $formulaire->date_demande = $dateDemande->toDateString();
+    $formulaire->date_delibaration = $deliberation ? $deliberation->date_reclamation : null;
+    $formulaire->matiere = $validated['matieres'];
+    $formulaire->type_reclamation = $validated['motifs'];
+    $formulaire->probleme = $validated['commentaires'];
+    $formulaire->etudiant_id = $validated['etudiant_id'];
+    $formulaire->deliberation_id = $deliberation ? $deliberation->id : null;
+    $formulaire->save();
 
     return response()->json(['success' => true, 'data' => $formulaire]);
 }
+
 }

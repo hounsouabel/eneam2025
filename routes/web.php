@@ -171,11 +171,18 @@ Route::prefix('admin')->group(function () {
     });
 
     // Routes pour la gestion des réclamations
-    Route::prefix('reclamations')->name('reclamations.')->group(function () {
-        Route::get('/admin/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
-        Route::get('/admin/formulaires/{formulaire}', [FormulaireController::class, 'show'])->name('formulaires.show');
-        Route::get('/admin/formulaires/{formulaire}/download', [FormulaireController::class, 'download'])->name('formulaires.download');
-    });
+Route::prefix('reclamations')->name('reclamations.')->group(function () {
+    Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
+    Route::get('/formulaires/{formulaire}', [FormulaireController::class, 'show'])->name('formulaires.show');
+    Route::delete('/formulaires/{formulaire}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
+    Route::get('/formulaires/rapport/{classe}', [FormulaireController::class, 'downloadClasse'])->name('formulaires.downloadClasse');
+
+    // Route pour afficher le formulaire de traitement (optionnel, si tu veux une page dédiée)
+    // Route::get('/formulaires/{formulaire}/traiter', [FormulaireController::class, 'editTraitement'])->name('formulaires.editTraitement');
+
+    // Route pour enregistrer le traitement (note après + décision jury)
+    Route::post('/formulaires/{formulaire}/traiter', [FormulaireController::class, 'traiter'])->name('formulaires.traiter');
+});
 
     // Routes pour la gestion des délibérations
     Route::resource('deliberations', DeliberationController::class);

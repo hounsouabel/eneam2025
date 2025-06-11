@@ -300,29 +300,10 @@
                         <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
-                                    <a class="nav-link menu-link" href="#sidebarFormulairesGestion" data-bs-toggle="collapse" role="button"
-                                        aria-expanded="false" aria-controls="sidebarFormulairesGestion">
+                                    <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
                                         <i class="mdi mdi-form-select"></i>
                                         <span data-key="t-nestable-list">Formulaires</span>
                                     </a>
-                                    <div class="collapse menu-dropdown" id="sidebarFormulairesGestion">
-                                        <ul class="nav nav-sm flex-column">
-                                            @if(isset($classesMenu) && $classesMenu->count())
-                                                @foreach($classesMenu as $classe)
-                                                    <li class="nav-item">
-                                                        <a href="{{ route('reclamations.formulaires.index', ['classe' => $classe->nom]) }}" class="nav-link">
-                                                            {{ $classe->nom }}
-                                                        </a>
-                                                    </li>
-                                                @endforeach
-                                            @else
-                                                <li class="nav-item">
-                                                    <span class="nav-link text-muted">Aucune classe</span>
-                                                </li>
-                                            @endif
-                                        </ul>
-                                    </div>
-    
                                 </li>
                             </ul>
                         </div>

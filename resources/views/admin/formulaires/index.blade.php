@@ -32,74 +32,89 @@
         <div class="card">
             <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                 <div class="card-title mb-0">
-                    Liste des réclamations
-                    @if(isset($classe) && $classe)
-                        <span class="badge bg-primary ms-2">{{ $classe }}</span>
-                    @endif
+                    <form id="selectClasseForm" method="GET" action="{{ route('reclamations.formulaires.index') }}">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <label for="classeSelect" class="form-label mb-0">Choisissez une classe :</label>
+                            </div>
+                            <div class="col-auto">
+                                <select name="classe" id="classeSelect" class="form-select form-select-sm" required>
+                                    <option value="">Sélectionnez une classe</option>
+                                    @foreach($classesMenu as $classeItem)
+                                        <option value="{{ $classeItem->classe ?? $classeItem->nom }}"
+                                            @if(isset($classe) && $classe == ($classeItem->classe ?? $classeItem->nom)) selected @endif>
+                                            {{ $classeItem->classe ?? $classeItem->nom }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
             <div class="card-body">
-    <div class="table-responsive">
-        <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle" style="width:100%;">
-            <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Prénom</th>
-                    <th>Matricule</th>
-                    <th>Date de la demande</th>
-                    <th>Matière</th>
-                    <th>Type de réclamation</th>
-                    <th>Problème</th>
-                    <th width="20px">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-@foreach($formulaires as $formulaire)
-    @php
-        $count = max(count($formulaire['matieres']), count($formulaire['types']), count($formulaire['problemes']));
-    @endphp
-    @for($i = 0; $i < $count; $i++)
-        <tr>
-            @if($i === 0)
-                <td rowspan="{{ $count }}">{{ $formulaire['nom'] }}</td>
-                <td rowspan="{{ $count }}">{{ $formulaire['prenom'] }}</td>
-                <td rowspan="{{ $count }}">{{ $formulaire['matricule'] }}</td>
-                <td rowspan="{{ $count }}">{{ $formulaire['date_demande'] }}</td>
-            @endif
-            <td>{{ $formulaire['matieres'][$i] ?? '' }}</td>
-            <td>{{ $formulaire['types'][$i] ?? '' }}</td>
-            <td>{{ $formulaire['problemes'][$i] ?? '' }}</td>
-            @if($i === 0)
-                <td rowspan="{{ $count }}">
-                    <div class="btn-group rounded-0" role="group">
-                        <a href="{{ route('reclamations.formulaires.show', $formulaire['id']) }}"
-                           class="btn rounded-0 btn-sm btn-info me-2" title="Voir les détails">
-                            <i class="mdi mdi-eye"></i>
-                        </a>
-                        <a href="{{ route('reclamations.formulaires.download', $formulaire['id']) }}"
-                           class="btn rounded-0 btn-sm btn-success me-2" title="Télécharger en PDF">
-                            <i class="mdi mdi-download"></i>
-                        </a>
-                        <button type="button"
-                                class="btn rounded-0 btn-sm btn-danger"
-                                title="Supprimer"
-                                data-bs-toggle="modal"
-                                data-bs-target="#confirmDeleteModal"
-                                data-id="{{ $formulaire['id'] }}">
-                            <i class="ri-delete-bin-2-line"></i>
-                        </button>
-                    </div>
-                </td>
-            @endif
-        </tr>
-    @endfor
-@endforeach
-</tbody>
-        </table>
-    </div>
-</div>
+                @if(isset($classe) && $classe && count($formulaires))
+                <div class="table-responsive">
+                    <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle" style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th>Matricules</th>
+                                <th>Noms</th>
+                                <th>Prénoms</th>
+                                <th>Matières</th>
+                                <th>Notes</th>
+                                <th>Notes finales</th>
+                                <th>Types de réclamations</th>
+                                <th>Commentaires</th>
+                                <th width="20px">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($formulaires as $formulaire)
+                                @php
+                                    $count = max(count($formulaire['matieres']), count($formulaire['types']), count($formulaire['problemes']));
+                                @endphp
+                                @for($i = 0; $i < $count; $i++)
+                                    <tr>
+                                        @if($i === 0)
+                                            <td rowspan="{{ $count }}">{{ $formulaire['matricule'] }}</td>
+                                            <td rowspan="{{ $count }}">{{ $formulaire['nom'] }}</td>
+                                            <td rowspan="{{ $count }}">{{ $formulaire['prenom'] }}</td>
+                                        @endif
+                                        <td>{{ $formulaire['matieres'][$i] ?? '' }}</td>
+                                        <td>{{ $formulaire['notes'][$i] ?? '-' }}</td>
+                                        <td>{{ $formulaire->note_apres ?? '-' }}</td>
+                                        <td>{{ $formulaire['types'][$i] ?? '' }}</td>
+                                        <td>{{ $formulaire['problemes'][$i] ?? '' }}</td>
+                                        @if($i === 0)
+                                            <td rowspan="{{ $count }}">
+                                                <div class="btn-group rounded-0" role="group">
+                                                    <a href="{{ route('reclamations.formulaires.show', $formulaire['id']) }}"
+                                                        class="btn rounded-0 btn-sm btn-info me-2" title="Voir les détails">
+                                                        <i class="mdi mdi-eye"></i>
+                                                    </a>
+                                                    <button type="button"
+                                                        class="btn rounded-0 btn-sm btn-danger"
+                                                        title="Supprimer"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $formulaire['id'] }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        @endif
+                                    </tr>
+                                @endfor
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @elseif(isset($classe) && $classe)
+                    <div class="alert alert-info mb-0">Aucune réclamation trouvée pour cette classe.</div>
+                @endif
+            </div>
         </div>
-
     </div>
 </div>
 
@@ -134,13 +149,21 @@
 <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
 <script>
 $(document).ready(function() {
+    // Soumission automatique du formulaire au changement de classe
+    $('#classeSelect').on('change', function() {
+        $('#selectClasseForm').submit();
+    });
+
     $('#confirmDeleteModal').on('show.bs.modal', function (event) {
         var button = $(event.relatedTarget);
         var id = button.data('id');
         var form = $('#deleteForm');
-        form.attr('action', '/admin/formulaires/' + id);
+        form.attr('action', '/admin/reclamations/formulaires/' + id);
     });
-    $('#example').DataTable();
+
+    @if(isset($classe) && $classe && count($formulaires))
+        $('#example').DataTable();
+    @endif
 });
 </script>
 @endsection

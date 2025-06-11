@@ -30,7 +30,7 @@ class DeliberationController extends Controller
 
         $etudiant=Etudiant::where('matricule',$request->matricule)->first();
         if($etudiant && $etudiant->email){
-            $code_attendu = rand(100000, 999999);
+            $code_attendu = rand(100000, 999999); 
             Mail::to($etudiant->email)
                 ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
 

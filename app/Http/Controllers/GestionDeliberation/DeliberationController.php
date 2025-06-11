@@ -261,4 +261,35 @@ class DeliberationController extends Controller
             return redirect()->route('deliberations.index')->with('error', 'Une erreur est survenue lors de la suppression: ' . $e->getMessage());
         }
     }
+
+    public function ecuesParDeliberation($deliberation_id)
+{
+    $deliberation = \App\Models\Deliberation::find($deliberation_id);
+    if (!$deliberation) {
+        return response()->json(['success' => false, 'ecues' => []]);
+    }
+
+    // Récupérer toutes les notes de la délibération
+    $notes = \App\Models\DeliberationNote::where('deliberation_id', $deliberation_id)->get();
+    $ecues = [];
+
+    foreach ($notes as $note) {
+        $data = json_decode($note->notes, true);
+        if (isset($data['semestres'])) {
+            foreach ($data['semestres'] as $semestre) {
+                if (isset($semestre['ues'])) {
+                    foreach ($semestre['ues'] as $ue) {
+                        if (isset($ue['ecues'])) {
+                            foreach ($ue['ecues'] as $ecueNom => $noteEcue) {
+                                $ecues[$ecueNom] = $ecueNom;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return response()->json(['success' => true, 'ecues' => array_values($ecues)]);
+}
 }
