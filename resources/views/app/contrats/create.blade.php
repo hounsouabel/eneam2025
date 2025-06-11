@@ -113,11 +113,11 @@ Etablissement d'un nouveau contrat
                                             @if(nombreCoursSansContratByCycleByUfr($enseignant->id,$cycle->id,$ufr_id ))
                                                 <div class="col-md-6" >
                                                     <label for="" class="form-label">Numéro du contrat</label>
-                                                    <input required placeholder="Numéro du contrat" type="texte" class="form-control" name="numero" value="">
+                                                    <input placeholder="Numéro du contrat" type="texte" class="form-control" name="numero" value="">
                                                 </div>
                                                 <div class="col-md-6" >
                                                     <label for="" class="form-label">Date du contrat</label>
-                                                    <input required style="height: 40px; font-size: small;" placeholder="Sélectionner une date" type="text" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
+                                                    <input style="height: 40px; font-size: small;" placeholder="Sélectionner une date" type="text" name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y">
                                                 </div>
                                             @endif
                                         </div>

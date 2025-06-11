@@ -96,10 +96,24 @@ class CahierController extends Controller
             $programmation->heure_execute = $totalHeures;
             $programmation->save();
         }
-        
+
         $programmation = Programmation::find($cahier->programmation_id);
         $classe = $programmation->classe;
         return redirect()->route('cahier', ['ecue' => $ecue, 'classe' => $classe, 'programmation_id' => $programmation_id])->with('success', 'Création effectuée avec succès !');
+    }
+
+    public function terminerCours(Request $request)
+    {
+        $programmation_id = $request->programmation_id;
+        $ecue_id = $request->ecue_id;
+
+        $success = terminerCours($programmation_id, $ecue_id);
+
+        if ($success) {
+            return redirect()->back()->with('success', 'Cours terminé avec succès.');
+        } else {
+            return redirect()->back()->with('error', 'Erreur lors de la finalisation du cours.');
+        }
     }
 
     public function cahierEdit($cahier_id): View
@@ -119,7 +133,7 @@ class CahierController extends Controller
         $cahier->libelles = $request->libelles;
         $cahier->save();
         checkEtatCours($cahier->programmation_id, $cahier->ecue_id);
-        
+
         // ✅ Mise à jour de l'heure exécutée dans la table de programmation
         $totalHeures = Cahier::where([
             'programmation_id' => $cahier->programmation_id,
@@ -130,7 +144,7 @@ class CahierController extends Controller
             $programmation->heure_execute = $totalHeures;
             $programmation->save();
         }
-        
+
         $programmation = Programmation::find($cahier->programmation_id);
         $classe = $programmation->classe;
         return redirect()->route('cahier', ['ecue' => $cahier->ecue, 'classe' => $classe, 'programmation_id' => encryptid($cahier->programmation_id)])->with('success', 'Modification effectuée avec succès !');

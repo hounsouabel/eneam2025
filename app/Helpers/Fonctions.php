@@ -572,6 +572,30 @@ function checkEtatCours($programmation_id, $ecue_id)
     $cours->save();
 }
 
+function terminerCours($programmation_id, $ecue_id)
+{
+    $cours = Programmation::find($programmation_id);
+    
+    if (!$cours) {
+        return false; // Programmation non trouvée
+    }
+    
+    // Mettre l'état à 2 (Terminé)
+    $cours->etat = 2;
+    
+    // Optionnel : Mettre à jour les dates de début et fin basées sur le cahier
+    $params = ['programmation_id' => $programmation_id, 'ecue_id' => $ecue_id];
+    $dateDebut = Cahier::where($params)->min('date');
+    $dateFin = Cahier::where($params)->max('date');
+    
+    if ($dateDebut && $dateFin) {
+        $cours->date_debut = $dateDebut;
+        $cours->date_fin = $dateFin;
+    }
+    
+    return $cours->save();
+}
+
 function getCD($departement_id)
 {
     return User::where('departement_id', $departement_id)->first();

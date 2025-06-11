@@ -74,7 +74,7 @@ class Cours_Controller extends Controller
             }
 
             /* notyf()->addSuccess('Table de spécification copiée avec succès.'); */
-            return redirect()->route('cours_.edit', ['classe' => $classe->id])->with('success', 'Table de spécification copiée avec succès.');
+            return redirect()->route('cours_.edit', ['classe' => encryptid($classe->id)])->with('success', 'Table de spécification copiée avec succès.');
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
             return redirect()->route('cours_.edit', ['classe' => $classe->id]);

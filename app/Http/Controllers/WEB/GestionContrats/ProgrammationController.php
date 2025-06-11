@@ -124,7 +124,7 @@ class ProgrammationController extends Controller
                     ? Carbon::createFromFormat('d/m/Y H:i', $request->date_composition[$ecueId])->format('Y-m-d H:i')
                     : null;
                 $coursProgrammation->salle = $request->salle[$ecueId] ?? null;
-                /* $coursProgrammation->etat = 1; */
+                $coursProgrammation->etat = 1;
 
                 $coursProgrammation->save();
             }

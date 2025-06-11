@@ -63,6 +63,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::get('/cahier-show/{class_id}', [CahierController::class, 'show'])->name('cahier.show')->where('class_id', '.*');
     Route::get('/cahier/{ecue?}/{classe?}/{programmation_id?}', [CahierController::class, 'cahier'])->name('cahier')->where('programmation_id', '.*');
     Route::post('/cahier/store', [CahierController::class, 'cahierStore'])->name('cahier.store');
+    Route::post('/cahier/terminer_cours', [CahierController::class, 'terminerCours'])->name('cahier.terminer_cours');
 
     Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index')->middleware('auth');
     Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
