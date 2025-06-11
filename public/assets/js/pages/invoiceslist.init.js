@@ -12,7 +12,7 @@ function getTime(params) {
     params = new Date(params);
     if (params.getHours() != null) {
         var hour = params.getHours();
-        var minute = (params.getMinutes()) ? params.getMinutes() : 00;
+        var minute = (params.getMinutes()) ? params.getMinutes() : 0;
         return hour + ":" + minute;
     }
 }
@@ -567,6 +567,7 @@ var Invoices = [{
 }, {
     invoice_no: '25000359',
     customer: 'frontend Cardenas',
+    customer: 'Christian Cardenas',
     img: 'avatar-1.jpg',
     email: "id.erat@aol.org",
     date: new Date(2022, 1, d - 20, 21, 58),
@@ -574,6 +575,7 @@ var Invoices = [{
     status: 'Paid',
     billing_address: {
         full_name: 'frontend Cardenas',
+        full_name: 'Christian Cardenas',
         address: '414-240 Odio. Rd Vietnam. Louisville 41715',
         phone: '1-681-342-7158',
         tax: '123456789'

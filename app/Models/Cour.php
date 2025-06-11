@@ -95,7 +95,7 @@ class Cour extends Model
 		return $this->belongsTo(Ecue::class, 'ecue');
 	}
 
-	public function enseignant()
+	public function professeur()
 	{
 		return $this->belongsTo(User::class, 'enseignant');
 	}

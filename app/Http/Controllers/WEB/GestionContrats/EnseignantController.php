@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Hash;
 
 class EnseignantController extends Controller
 {
@@ -42,15 +43,15 @@ class EnseignantController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request): View
+    public function create(Request $request, $npi): View
     {
         $banques = Banque::get();
         $grades = Grade::get();
         $status = Status::get();
 
         return view(
-            'enseignants.create',
-            compact('banques', 'grades', 'status')
+            'app.enseignants.create',
+            compact('banques', 'grades', 'status', 'npi')
         );
     }
 
@@ -59,20 +60,27 @@ class EnseignantController extends Controller
      */
     public function store(StoreEnseignantRequest $request): RedirectResponse
     {
+        
         // $this->authorize('create', Enseignant::class);
         $validated = $request->validated();
+        $validated['date_prise_service'] = \Carbon\Carbon::createFromFormat('d/m/Y', $validated['date_prise_service'])->format('Y-m-d');
+        $validated['date_naissance'] = \Carbon\Carbon::createFromFormat('d/m/Y', $validated['date_naissance'])->format('Y-m-d');
+        $validated['password'] = Hash::make($validated['password']); // Hash du mot de passe
+        $validated['ufr_id'] = 1;
         $enseignant = User::create($validated);
         $user = Auth::user();
-        if ($user->hasRole('Manager')) {
+        if ($user->hasRole('Manager') || $user->hasRole('Administrateur')) {
             Exercer::create([
                 'user_id' => $enseignant->id,
                 'ufr_id' => $user->ufr_id,
                 'annee_id' => getAnnee()->id,
+                'created_by' => Auth::id(),
+                'updated_by' => $validated['updated_by'] ?? null,
             ]);
         }
-        $user->assignRole('Enseignant');
+        $enseignant->assignRole('Enseignant');
         /* notyf()->addSuccess('Enseignant crée avec success.'); */
-        return redirect()->route('enseignants.index');
+        return redirect()->route('enseignants.index')->with('success', 'Enseignant créé avec succès.');
     }
 
     /**
@@ -95,7 +103,7 @@ class EnseignantController extends Controller
      */
     public function edit(Request $request, string $enseignant): View
     {
-        $enseignant = decryptid($enseignant);    
+        $enseignant = decryptid($enseignant);   
         if (!$enseignant) {
             return view('app.index');
         }
@@ -115,6 +123,7 @@ class EnseignantController extends Controller
      */
     public function update(Request $request, $id)
     {
+        
         // $this->authorize('update', $enseignant);
         $validator = Validator::make($request->all(), [
             'nom' => ['required', 'max:191', 'string'],
@@ -123,7 +132,7 @@ class EnseignantController extends Controller
             'telephone' => ['required', 'max:191', 'string'],
             'civilite' => ['required', 'max:191', 'string'],
             'npi' => ['required', 'max:191', 'string'],
-            'banque_id' => ['required', 'max:10', 'integer', 'exists:banques,id'],
+            'banque_id' => ['required', 'integer', 'exists:banques,id'],
             'compte' => ['required', 'max:191', 'string'],
             'ifu' => ['required', 'string'],
             'nationalite' => ['required', 'max:191', 'string'],
@@ -138,8 +147,8 @@ class EnseignantController extends Controller
             'annee_inscription_cames' => ['required', 'digits:4', 'integer', 'lt:' . now()->year],
             'premiere_annee_collaboration' => ['required', 'digits:4', 'integer', 'lte:' . date('Y')],
             'corps_fonction_publique' => ['required', 'max:191', 'string'],
-            'grade_id' => ['required', 'max:10'],
-            'status_id' => ['required', 'max:10'],
+            'grade_id' => ['required'],
+            'status_id' => ['required'],
             'indice' => ['required', 'max:191', 'string'],
             'nb_enfants' => ['required', 'integer'],
             'poste_administratif' => ['max:191', 'string'],
@@ -149,13 +158,12 @@ class EnseignantController extends Controller
             'diplome_actuel' => ['required', 'max:191', 'string'],
             'specialite_diplome_actuel' => ['required', 'max:191', 'string'],
         ]);
-
+        
         if ($validator->fails()) {
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
         }
-
         $enseignant = User::findOrFail($id);
         $data = $validator->validated();
         $data['date_prise_service'] = \Carbon\Carbon::createFromFormat('d/m/Y', $data['date_prise_service'])->format('Y-m-d');
@@ -214,16 +222,16 @@ class EnseignantController extends Controller
 
     public function searchByNpi()
     {
-        return view('enseignants.recherche-enseignant.search');
+        return view('app.enseignants.recherche-enseignant.search');
     }
 
     public function findByNpi(Request $request)
     {
         $enseignant = User::whereNpi($request->npi)->get()->first();
         if ($enseignant) {
-            return redirect()->route('enseignants.edit', $enseignant);
+            return redirect()->route('enseignants.edit', encryptid($enseignant->id));
         } else {
-            return redirect()->route('enseignants.create');
+            return redirect()->route('enseignants.create', $request->npi);
         }
     }
 }
