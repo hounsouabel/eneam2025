@@ -365,7 +365,8 @@ document.addEventListener('DOMContentLoaded', function() {
             `Filière: ${studentInfo.major}`,
             `Date de délibération: ${studentInfo.date_delibaration}`,
             `Date de demande: ${studentInfo.date_demande}`,
-            `Matricule: ${document.getElementById('matricule').value}`
+            `Matricule: ${document.getElementById('matricule').value}`,
+            `Note avant réclamation: ${studentInfo.note_avant ?? ''}` // Ajoute cette ligne
         ];
 
         studentDetails.forEach((detail, index) => {
@@ -510,8 +511,9 @@ if (saveReclamationsBtn) {
                     name: data.nom,
                     firstname: data.prenom,
                     major: data.classe,
-                    date_delibaration: data.date_delibaration,
-                    date_demande: '', // à compléter si besoin
+                    date_delibaration: data.date_delibaration, 
+                    date_demande: '', 
+                    note_avant: response.data.note_avant ?? '', 
                 };
                 const pdfDoc = generatePDF(studentInfo, reclamations);
                 window.generatedPDF = pdfDoc;

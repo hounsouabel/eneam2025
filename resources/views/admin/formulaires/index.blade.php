@@ -89,7 +89,7 @@
                                         @if($i === 0)
                                             <td rowspan="{{ $count }}">
                                                 <div class="btn-group rounded-0" role="group">
-                                                    <a href="{{ route('reclamations.formulaires.show', $formulaire['id']) }}"
+                                                    <a href="{{ route('reclamations.formulaires.show', $formulaire->id) }}"
                                                         class="btn rounded-0 btn-sm btn-info me-2" title="Voir les détails">
                                                         <i class="mdi mdi-eye"></i>
                                                     </a>
