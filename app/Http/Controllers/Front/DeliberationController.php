@@ -435,7 +435,8 @@ class DeliberationController extends Controller
      */
     public function adminShow(Deliberation $deliberation)
     {
-        $deliberation->load(['classes', 'annee', 'deliberation_notes.user']);
+        $deliberation->load(['classes', 'annee', 'deliberation_notes']); // charger toutes les notes
+
         return view('admin.deliberations.show', compact('deliberation'));
     }
 

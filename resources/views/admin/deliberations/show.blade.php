@@ -193,87 +193,82 @@
                     <h5 class="card-title mb-0">Résultats des Étudiants</h5>
                 </div>
                 <div class="card-body">
-                    @if($deliberation->resultats && $deliberation->resultats->count() > 0)
+                    @php
+                        $notes = $deliberation->deliberation_notes;
+                    @endphp
+
+                    @if($notes->isEmpty())
+                        <div class="alert alert-info">
+                            <i class="ri-information-line me-2"></i>
+                            Aucun résultat disponible pour cette délibération.
+                        </div>
+                    @else
+                        @php
+                            // Décode une note pour bâtir les en-têtes
+                            $firstData = json_decode($notes->first()->notes, true);
+                            $semestres = $firstData['semestres'] ?? [];
+                            $global = $firstData['global'] ?? [];
+                        @endphp
                         <div class="table-responsive">
-                            <table class="table table-bordered table-striped align-middle table-nowrap mb-0">
+                            <table class="table table-bordered table-sm mb-0">
                                 <thead class="table-light sticky-header">
                                     <tr>
-                                        <th scope="col" class="text-center">#</th>
-                                        <th scope="col">Matricule</th>
-                                        <th scope="col">Nom & Prénoms</th>
-                                        
-                                        @foreach($deliberation->deliberationUes as $ue)
-                                            <th scope="col" colspan="{{ $ue->deliberationEcues->count() + 1 }}" class="text-center bg-light">
-                                                {{ $ue->nom }} ({{ $ue->semestre }})
-                                            </th>
+                                        <th rowspan="2">#</th>
+                                        <th rowspan="2">Matricule</th>
+                                        <th rowspan="2">Nom &amp; Prénoms</th>
+                                        @foreach($semestres as $sem)
+                                            @php
+                                                // compter total colonnes UE: nb ECUE + 1 pour Moyenne
+                                                $ueCount = count($sem['ues']);
+                                                $colspan = 0;
+                                                foreach($sem['ues'] as $ue) {
+                                                    $colspan += count($ue['ecues']) + 1;
+                                                }
+                                            @endphp
+                                            <th class="text-center" colspan="{{ $colspan }}">{{ $sem['nom'] }}</th>
                                         @endforeach
-                                        
-                                        <th scope="col" class="bg-light">UE Validées</th>
-                                        <th scope="col" class="bg-light">Crédits Validés</th>
-                                        <th scope="col" class="bg-light">Moyenne</th>
-                                        <th scope="col" class="bg-light">Décision</th>
+                                        <th class="text-center" colspan="{{ count($global) }}">Global</th>
                                     </tr>
                                     <tr>
-                                        <th colspan="3"></th>
-                                        @foreach($deliberation->deliberationUes as $ue)
-                                            @foreach($ue->deliberationEcues as $ecue)
-                                                <th>{{ $ecue->nom }}</th>
+                                        @foreach($semestres as $sem)
+                                            @foreach($sem['ues'] as $ue)
+                                                @foreach(array_keys($ue['ecues']) as $ecueName)
+                                                    <th>{{ $ecueName }}</th>
+                                                @endforeach
+                                                <th>Moy. UE</th>
                                             @endforeach
-                                            <th class="bg-soft-light">Moy. UE</th>
                                         @endforeach
-                                        <th colspan="4"></th>
+                                        @foreach(array_keys($global) as $gKey)
+                                            <th>{{ ucfirst(str_replace('_',' ',$gKey)) }}</th>
+                                        @endforeach
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($deliberation->resultats as $index => $resultat)
+                                    @foreach($notes as $idx => $note)
+                                        @php $data = json_decode($note->notes, true); @endphp
                                         <tr>
-                                            <td class="text-center">{{ $index + 1 }}</td>
-                                            <td>{{ $resultat->matricule_etudiant ?? 'N/A' }}</td>
-                                            <td>{{ $resultat->nom_etudiant ?? 'N/A' }}</td>
-                                            
-                                            @foreach($deliberation->deliberationUes as $ue)
-                                                @foreach($ue->deliberationEcues as $ecue)
-                                                    @php
-                                                        $noteEcue = $resultat->deliberationStudentNotes
-                                                            ->where('deliberation_ecue_id', $ecue->id)
-                                                            ->first();
-                                                    @endphp
-                                                    <td class="{{ isset($noteEcue->note) && $noteEcue->note >= 10 ? 'table-success' : (isset($noteEcue->note) ? 'table-danger' : '') }}">
-                                                        {{ isset($noteEcue->note) ? number_format($noteEcue->note, 2) : '-' }}
+                                            <td>{{ $idx + 1 }}</td>
+                                            <td>{{ $note->matricule }}</td>
+                                            <td>{{ $data['nom_prenom'] ?? '-' }}</td>
+                                            @foreach($data['semestres'] as $sem)
+                                                @foreach($sem['ues'] as $ue)
+                                                    @foreach($ue['ecues'] as $val)
+                                                        <td class="{{ $val >= 10 ? 'table-success':'table-danger' }}">
+                                                            {{ $val !== null ? number_format($val,2) : '-' }}
+                                                        </td>
+                                                    @endforeach
+                                                    <td class="{{ $ue['moy'] >= 10 ? 'table-success':'table-danger' }}">
+                                                        {{ isset($ue['moy']) ? number_format($ue['moy'],2) : '-' }}
                                                     </td>
                                                 @endforeach
-                                                
-                                                @php
-                                                    $moyenneUe = $resultat->deliberationStudentUeMoyennes
-                                                        ->where('deliberation_ue_id', $ue->id)
-                                                        ->first();
-                                                @endphp
-                                                <td class="fw-bold {{ isset($moyenneUe->moyenne) && $moyenneUe->moyenne >= 10 ? 'table-success' : (isset($moyenneUe->moyenne) ? 'table-danger' : '') }} bg-soft-light">
-                                                    {{ isset($moyenneUe->moyenne) ? number_format($moyenneUe->moyenne, 2) : '-' }}
-                                                </td>
                                             @endforeach
-                                            
-                                            <td>{{ $resultat->nbre_ue_valide ?? '-' }}</td>
-                                            <td>{{ $resultat->nbre_credits_valide ?? '-' }}</td>
-                                            <td class="fw-bold">{{ isset($resultat->moyenne_annuelle) ? number_format($resultat->moyenne_annuelle, 2) : '-' }}</td>
-                                            <td>
-                                                @if(isset($resultat->decision))
-                                                    <span class="badge {{ str_contains(strtolower($resultat->decision), 'admis') ?  'bg-danger' :'bg-success'  }}">
-                                                        {{ $resultat->decision }}
-                                                    </span>
-                                                @else
-                                                    -
-                                                @endif
-                                            </td>
+                                            @foreach($data['global'] as $val)
+                                                <td>{{ is_numeric($val) ? number_format($val,2) : ($val ?: '-') }}</td>
+                                            @endforeach
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
-                        </div>
-                    @else
-                        <div class="alert alert-info">
-                            <i class="ri-information-line me-2"></i>
-                            Aucun résultat étudiant trouvé pour cette délibération.
                         </div>
                     @endif
                 </div>
