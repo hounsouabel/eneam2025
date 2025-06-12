@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\DefautController;
-use App\Http\Controllers\EtudiantsController;
 use App\Http\Controllers\WEB\GestionContrats\CahierController;
 use App\Http\Controllers\WEB\GestionContrats\Cours_Controller;
 use App\Http\Controllers\WEB\AnneeController;
@@ -26,7 +25,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
 use App\Http\Controllers\EtudiantController;
-
+//use App\Http\Controllers\WEB\EtudiantController;
 
 require __DIR__ . '/front.php';
 

@@ -35,58 +35,141 @@ class DeliberationController extends Controller
     public function postMatricule(Request $request) {
         $request->validate([
             'matricule' => 'required',
-        ]);        $etudiant=Etudiant::where('matricule',$request->matricule)->first();
+        ]);
+        
+        $etudiant = Etudiant::where('matricule', $request->matricule)->first();
+        
         if($etudiant && $etudiant->email){
             $code_attendu = rand(100000, 999999);
             Mail::to($etudiant->email)
                 ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
 
             session([
-            'code' => false,
-            'code_attendu' => $code_attendu,
-            'matricule' => $request->matricule,
-        ]);
-        return view('frontend.deliberations.code', compact('etudiant'));
-        }else{
-            return redirect()->route('deliberation.index')->with('error', 'Veuillez vérifier votre numéro matricule');
+                'code' => false,
+                'code_attendu' => $code_attendu,
+                'matricule' => $request->matricule,
+            ]);
+            
+            // Format de réponse pour l'API
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'email' => $etudiant->email,
+                    'message' => 'Code envoyé avec succès'
+                ]);
+            }
+            
+            // Format de réponse pour les requêtes normales (fallback)
+            return view('frontend.deliberations.code', compact('etudiant'));
+        } else {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Veuillez vérifier votre numéro matricule'
+                ], 400);
+            }
+            
+            return redirect()->route('deliberation.index')
+                ->with('error', 'Veuillez vérifier votre numéro matricule');
         }
-    
     }
 
-     public function resultats(Request $request)
+    public function resultats(Request $request)
     {
-        $session   = $request->session();
-        $code      = $request->code;
+        try {
+            $session = $request->session();
+            $code = $request->input('code');
+            
+            // Journaliser pour déboguer
+            Log::info("Traitement de la requête resultats - Session code: " . ($session->get('code') ? 'true' : 'false') . 
+                      ", Code reçu: " . ($code ? $code : 'non fourni') . 
+                      ", Code attendu: " . ($session->get('code_attendu') ? $session->get('code_attendu') : 'non défini'));
+            
+            // Vérifier si le code est valide ou déjà validé
+            if ($session->get('code') === true || ($code && $code == $session->get('code_attendu'))) {
+                // Marquer le code comme validé
+                $session->put('code', true);
+                $matricule = $session->get('matricule');
+                
+                if (!$matricule) {
+                    Log::error("Session matricule non défini dans resultats()");
+                    throw new \Exception("Votre session a expiré. Veuillez recommencer.");
+                }
+                
+                Log::info("Code validé pour matricule: " . $matricule);
+                
+                // Récupérer l'étudiant
+                $etudiant = Etudiant::with(['classe.filiere'])
+                    ->where('matricule', $matricule)
+                    ->first();
+                
+                if (!$etudiant) {
+                    Log::error("Étudiant avec matricule {$matricule} non trouvé");
+                    throw new \Exception("Étudiant non trouvé pour le matricule: " . $matricule);
+                }
+                
+                // Délibération publiée la plus récente
+                $deliberation = Deliberation::where('isPublier', true)
+                    ->with(['classes', 'annee'])
+                    ->latest()
+                    ->first();
+                
+                if (!$deliberation) {
+                    Log::error("Aucune délibération publiée trouvée");
+                    throw new \Exception("Aucune délibération n'est disponible actuellement.");
+                }
+                
+                // Récupérer les notes de l'étudiant
+                $notes = DeliberationNote::where('deliberation_id', $deliberation->id)
+                    ->where('matricule', $matricule)
+                    ->get();
+                
+                if ($notes->isEmpty()) {
+                    Log::error("Aucune note trouvée pour l'étudiant {$matricule} dans la délibération {$deliberation->id}");
+                    throw new \Exception("Aucun résultat n'a été trouvé pour votre matricule.");
+                }
+                
+                // Injecter full_name
+                foreach ($notes as $note) {
+                    $note->full_name = $etudiant->nom . ' ' . $etudiant->prenoms;
+                }
+                
+                // Format de réponse pour l'API
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json([
+                        'success' => true, 
+                        'redirect' => route('deliberation.resultats')
+                    ]);
+                }
 
-        if ($session->get('code') === true || $code == $session->get('code_attendu')) {
-            $session->put('code', true);
-            $matricule = $session->get('matricule');
-
-            // Récupérer l'étudiant
-            $etudiant = Etudiant::with('classe')
-                ->where('matricule', $matricule)
-                ->firstOrFail();
-
-            // Délibération publiée la plus récente
-            $deliberation = Deliberation::where('isPublier', true)
-                ->with(['classes', 'annee', 'deliberation_notes'])
-                ->latest()
-                ->firstOrFail();
-
-            // Ses notes
-            $notes = $deliberation->deliberation_notes
-                ->where('matricule', $matricule);
-
-            // Injecter full_name
-            foreach ($notes as $note) {
-                $note->full_name = $etudiant->nom . ' ' . $etudiant->prenoms;
+                return view('frontend.deliberations.resultats', compact('deliberation', 'notes', 'etudiant'));
+            }
+            
+            // Si code invalide et requête AJAX
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Code de vérification erroné. Veuillez réessayer.'
+                ], 400);
             }
 
-            return view('frontend.deliberations.resultats', compact('deliberation', 'notes', 'etudiant'));
+            // Si code invalide et requête normale
+            return redirect()->route('deliberation.index')
+                             ->with('error', 'Code de vérification erroné. Veuillez réessayer.');
+                             
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la récupération des résultats: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+            
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+            
+            return redirect()->route('deliberation.index')
+                ->with('error', $e->getMessage() ?: 'Une erreur est survenue lors de la récupération des résultats.');
         }
-
-        return redirect()->route('deliberation.index')
-                         ->with('error', 'Code de vérification erroné. Veuillez réessayer.');
     }
 
 
