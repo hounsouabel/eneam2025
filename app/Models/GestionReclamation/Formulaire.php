@@ -33,6 +33,7 @@ class Formulaire extends Model
         'classe',
         'statut',
         'is_publie',
+        'code_suivi',
         'user_id',
         'etudiant_id',
         'deliberation_id',

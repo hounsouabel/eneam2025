@@ -11,15 +11,16 @@ use Illuminate\Support\Facades\Mail;
 
 class ReclamationController extends Controller
 {
-
     public function index() {
         return view('frontend.menu1.eneam.reclamation.index');
     }
 
-    // Affiche la page pour entrer le matricule
+    public function suivie() {
+        return view('frontend.menu1.eneam.reclamation.suiviReclamation');
+    }
+
     public function showMatriculeForm()
     {
-        // Vide la session de vérification
         session([
             'reclam_code' => false,
             'reclam_code_attendu' => null,
@@ -28,7 +29,6 @@ class ReclamationController extends Controller
         return view('frontend.menu1.eneam.reclamation.matricule');
     }
 
-    // Traite le matricule et envoie le code
     public function postMatricule(Request $request)
     {
         $request->validate([
@@ -52,7 +52,6 @@ class ReclamationController extends Controller
         }
     }
 
-    // Affiche la page pour entrer le code
     public function showCodeForm()
     {
         $matricule = session('reclam_matricule');
@@ -60,7 +59,6 @@ class ReclamationController extends Controller
         return view('frontend.menu1.eneam.reclamation.code', compact('etudiant'));
     }
 
-    // Vérifie le code et autorise l'accès au formulaire
     public function verifyCode(Request $request)
     {
         $session = $request->session();
@@ -76,20 +74,33 @@ class ReclamationController extends Controller
         }
     }
 
-    // Affiche le formulaire de réclamation (sans section matricule)
-public function showFormulaire(Request $request)
-{
-    if (!$request->session()->get('reclam_code')) {
-        return redirect()->route('reclamation.matricule');
-    }
-    $matricule = session('reclam_matricule');
-    $etudiant = \App\Models\Etudiant::where('matricule', $matricule)->first();
-    $deliberation = \App\Models\Deliberation::where('isPublier', true)->latest()->first();
+    public function showFormulaire(Request $request)
+    {
+        if (!$request->session()->get('reclam_code')) {
+            return redirect()->route('reclamation.matricule');
+        }
 
-    return view('frontend.menu1.eneam.reclamation.formulaireReclamation', [
-        'deliberation_id' => $deliberation ? $deliberation->id : null,
-        'etudiant' => $etudiant,
-        'hide_matricule' => true
-    ]);
-}
+        $matricule = session('reclam_matricule');
+        $etudiant = Etudiant::where('matricule', $matricule)->first();
+        $deliberation = Deliberation::where('isPublier', true)->latest()->first();
+
+        // Préparer le nom de la classe
+        $classeNom = '';
+        if ($etudiant && $etudiant->classe) {
+            if (is_object($etudiant->classe)) {
+                $classeNom = $etudiant->classe->nom ?? '';
+            } elseif (is_array($etudiant->classe)) {
+                $classeNom = $etudiant->classe['nom'] ?? '';
+            } else {
+                $classeNom = $etudiant->classe ?? '';
+            }
+        }
+
+        return view('frontend.menu1.eneam.reclamation.formulaireReclamation', [
+            'deliberation_id' => $deliberation ? $deliberation->id : null,
+            'etudiant' => $etudiant,
+            'classeNom' => $classeNom, // Nouvelle variable
+            'hide_matricule' => true
+        ]);
+    }
 }
