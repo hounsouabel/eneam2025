@@ -38,7 +38,8 @@
         <div class="max-w-6xl mx-auto px-4 py-8">
 
             {{-- Lien menant vers les évaluations déjà remplies --}}
-            <div class="px-6 flex flex-col space-y-5 md:space-y-0 md:flex-row items-center justify-between mb-6 py-4 border-b border-gray-200">
+            <div
+                class="px-6 flex flex-col space-y-5 md:space-y-0 md:flex-row items-center justify-between mb-6 py-4 border-b border-gray-200">
                 <div class="flex items-center">
                     <div
                         class="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full mr-4">
@@ -65,15 +66,19 @@
                     Voir mes réponses
                 </a>
 
-                <a href="{{ route('etudiant.logout') }}"
-                    class="inline-flex items-center px-4 py-2 text-sm font-medium text-red-600 hover:text-red-800 border border-red-300 hover:border-red-400 rounded-lg transition-all duration-200 hover:bg-red-50">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
-                        </path>
-                    </svg>
-                    Se déconnecter
-                </a>
+                <form method="POST" action="{{ route('etudiant.logout') }}" class="inline-block">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-red-600 hover:text-red-800 border border-red-300 hover:border-red-400 rounded-lg transition-all duration-200 hover:bg-red-50">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                            </path>
+                        </svg>
+                        Se déconnecter
+                    </button>
+                </form>
             </div>
 
             {{-- Liste des évaluations disponibles --}}
