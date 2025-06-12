@@ -504,7 +504,8 @@ class DeliberationImport implements ToCollection
                 }
 
                 if (!empty($headerValue)) {
-                    $cellValue = $sheet->getCellByColumnAndRow($col, $rowIndex)->getValue();
+                    $cell       = $sheet->getCellByColumnAndRow($col, $rowIndex);
+                    $cellValue  = $cell->getCalculatedValue(); // récupère la valeur calculée si la cellule contient une formule
                     $cleanedValue = $this->cleanNoteValue($cellValue, $headerValue); // Utiliser headerValue comme type pour cleanNoteValue
                     
                     // Normaliser les noms d'en-tête pour les clés JSON (optionnel, mais peut être une bonne pratique)
@@ -622,7 +623,8 @@ foreach ($this->ueAndEcueData as $ueName => $ueInfo) {
         }
         
         if (stripos($headerValue, self::MOYENNE_UE_IDENTIFIER) !== false) {
-            $cellValue = $sheet->getCellByColumnAndRow($ueInfo['moy_ue_col'], $rowIndex)->getValue();
+            $cell     = $sheet->getCellByColumnAndRow($ueInfo['moy_ue_col'], $rowIndex);
+            $cellValue = $cell->getCalculatedValue(); // valeur calculée si formule
             $moyUeValue = $this->cleanNoteValue($cellValue, $headerValue);
             Log::debug("Moyenne UE '{$ueName}' trouvée dans colonne {$ueInfo['moy_ue_col']} avec valeur: " . 
                       (is_null($moyUeValue) ? 'null' : $moyUeValue));
@@ -643,7 +645,7 @@ Log::info("Structure finale avant sauvegarde: " . json_encode($structured));
                 DeliberationNote::updateOrCreate(
                     [
                         'deliberation_id' => $this->deliberationId,
-                        'matricule_id'    => $student->id, 
+                        'matricule'       => $matriculeEtudiant,  // changer ici
                         'annee_id'        => $annee_id,
                     ],
                     [
