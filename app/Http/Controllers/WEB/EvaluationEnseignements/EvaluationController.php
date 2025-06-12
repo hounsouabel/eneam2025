@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\WEB\EvaluationEnseignements;
 
 use App\Http\Controllers\Controller;
-use App\Models\Choice;
 use App\Models\Classe;
 use App\Models\Cour;
-use App\Models\Defaut;
-use App\Models\Evaluation;
-use App\Models\Question;
-use App\Models\Soumission;
-use App\Models\Type;
+use App\Models\EvaluationEnseignements\Choice;
+use App\Models\EvaluationEnseignements\Defaut;
+use App\Models\EvaluationEnseignements\Evaluation;
+use App\Models\EvaluationEnseignements\Question;
+use App\Models\EvaluationEnseignements\Soumission;
+use App\Models\EvaluationEnseignements\Type;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;

@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cour;
-use App\Models\Defaut;
-use App\Models\Question;
-use App\Models\Soumission;
+use App\Models\EvaluationEnseignements\Defaut;
+use App\Models\EvaluationEnseignements\Question;
+use App\Models\EvaluationEnseignements\Soumission;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -28,7 +28,7 @@ class EvaluationController extends Controller
             ->whereHas('ue', function ($query) {
                 $query->whereNotIn('nom', ['Stage de programmation', 'Attitude comportementale']);
             })
-            ->with(['ue', 'enseignant'])
+            ->with(['ue', 'professeur'])
             ->get();
 
         return view('frontend.menu1.eneam.evaluation.index', compact('cours', 'etudiant'));
@@ -41,7 +41,7 @@ class EvaluationController extends Controller
         $cours = $etudiant->classe
             ->cours()
             ->whereIn('id', $etudiant->soumissions()->pluck('cour_id'))
-            ->with(['ue', 'enseignant'])
+            ->with(['ue', 'professeur'])
             ->get();
 
         return view('frontend.menu1.eneam.evaluation.submitted-index', compact('cours'));
@@ -74,15 +74,28 @@ class EvaluationController extends Controller
 
         $questions = Question::whereIn('id', Defaut::pluck('question_id'))
             ->with(['choices', 'type'])
+            ->orderBy('categorie')
             ->get();
 
-        return view('frontend.menu1.eneam.evaluation.show-formulaire', compact('cours', 'etudiant', 'soumission', 'hasSubmitted', 'questions', 'reponsesByQuestion'));
+        $questionsByCategory = $questions->groupBy('categorie');
+
+        $categories = $questions->pluck('categorie')->unique()->sort()->values();
+
+        return view('frontend.menu1.eneam.evaluation.show-formulaire', compact(
+            'cours',
+            'etudiant',
+            'soumission',
+            'hasSubmitted',
+            'questions',
+            'questionsByCategory',
+            'categories',
+            'reponsesByQuestion'
+        ));
 
     }
 
     public function createSoumission(Request $request)
     {
-        /* dd($request->all()); */
 
         $validator = Validator::make($request->all(), [
             'user_id' => ['required', 'exists:users,id'],
@@ -94,20 +107,30 @@ class EvaluationController extends Controller
             'reponses.*.question_id' => ['required', 'exists:questions,id'],
         ]);
 
-        $validator->after(function ($validator) {
-            $reponses = request()->input('reponses', []);
+        $reponses = request()->input('reponses', []);
 
+        // Récupérer les questions pour validation
+        $questionIds = array_column($reponses, 'question_id');
+        $questions = Question::whereIn('id', $questionIds)->get()->keyBy('id');
+
+        $validator->after(function ($validator) use ($questions, $reponses) {
             foreach ($reponses as $index => $reponse) {
                 $hasValeur = isset($reponse['valeur']) && $reponse['valeur'] !== null && $reponse['valeur'] !== '';
                 $hasChoice = isset($reponse['choice_id']) && $reponse['choice_id'] !== null && $reponse['choice_id'] !== '';
 
+                // 'valeur' et 'choice_id' ne peuvent pas tous les deux etre non nuls
                 if ($hasValeur && $hasChoice) {
-                    $validator->errors()->add("reponses.$index", "'valeur' et 'choice_id' ne peuvent pas être non nuls en même temps.");
+                    $validator->errors()->add("reponses.$index", 'Vous ne pouvez pas fournir à la fois une réponse libre et sélectionner un choix.');
                 }
 
-                // BUG: Pour les questions optionnelles, si on laisse 'valeur' et 'choice_id' vides, la validation echoue
                 if (! $hasValeur && ! $hasChoice) {
-                    $validator->errors()->add("reponses.$index", "'valeur' et 'choice_id' sont tous les deux vides.");
+                    $questionId = $reponse['question_id'] ?? null;
+                    $question = $questions->get($questionId);
+
+                    // Si la question est obligatoire, interdire de laisser vide
+                    if ($question && $question->obligatoire) {
+                        $validator->errors()->add("reponses.$index", 'Cette question est obligatoire et ne peut pas rester vide.');
+                    }
                 }
             }
         });
@@ -115,6 +138,13 @@ class EvaluationController extends Controller
         $validated = $validator->validate();
 
         $etudiant = $this->getEtudiant();
+
+        if ($etudiant->id != $validated['user_id']) {
+            dd('somehow the ids do not match');
+
+            return redirect()->route('front-evaluations')
+                ->with('error', 'Une erreur s\'est produite');
+        }
 
         if (! $this->belongsToStudent($etudiant, $validated['cour_id'])) {
             return redirect()->route('front-evaluations')

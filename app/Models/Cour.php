@@ -20,14 +20,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $code_ue
  * @property int $ue_id
  * @property int $credit
- * @property string|null $code_ecue1
- * @property int|null $ecue1
- * @property int|null $enseignant1
- * @property int|null $heure_theorique1
- * @property string|null $code_ecue2
- * @property int|null $ecue2
- * @property int|null $enseignant2
- * @property int|null $heure_theorique2
+ * @property string|null $code_ecue
+ * @property int|null $ecue
+ * @property int|null $enseignant
+ * @property int|null $heure_theorique
  * @property string|null $slug
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -36,14 +32,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property Classe $class
- * @property Contrat|null $contrat
- * @property Ecue|null $ecue
+ * @property Class $class
  * @property User|null $enseignant
  * @property Ue $ue
  * @property Collection|Evaluation[] $evaluations
- * @property Collection|Soumission[] $soumissions
  * @property Collection|Presence[] $presences
+ * @property Collection|Soumission[] $soumissions
  *
  * @package App\Models
  */
@@ -86,17 +80,12 @@ class Cour extends Model
 		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
-	public function classe()
-    {
-        return $this->belongsTo('App\Models\Classe', 'classe_id');
-    }
-
 	public function ecue()
 	{
 		return $this->belongsTo(Ecue::class, 'ecue');
 	}
 
-	public function enseignant()
+	public function professeur()
 	{
 		return $this->belongsTo(User::class, 'enseignant');
 	}
@@ -111,13 +100,13 @@ class Cour extends Model
 		return $this->hasMany(Evaluation::class);
 	}
 
+	public function presences()
+	{
+		return $this->hasMany(Presence::class, 'cours_id');
+	}
+
 	public function soumissions()
 	{
 		return $this->hasMany(Soumission::class);
-	}
-
-	public function presences()
-	{
-		return $this->hasMany(Presence::class);
 	}
 }
