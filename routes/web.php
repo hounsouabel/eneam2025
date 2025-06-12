@@ -28,7 +28,6 @@ use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
 use App\Http\Controllers\WEB\EntrepriseController;
 use App\Http\Controllers\WEB\EtudiantController;
-use App\Http\Controllers\WEB\MaitreMemoireController;
 use App\Http\Controllers\WEB\StageController;
 
 require __DIR__ . '/front.php';
@@ -193,9 +192,6 @@ Route::prefix('admin')->group(function () {
  
     // Route::get('planifier-soutenance', [PlanificationSoutenanceController::class, 'showPage'])->name('planifier-soutenance');
  
-    // Routes RESTful pour la gestion des binômes via MaitreMemoireController
-    Route::resource('maitre_memoires', MaitreMemoireController::class);
-    
 });
 
 

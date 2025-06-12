@@ -29,9 +29,7 @@ use App\Http\Controllers\Front\PartenaireController;
 use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
-use App\Http\Controllers\WEB\AttributionController;
 use App\Http\Controllers\WEB\EtudiantController;
-use App\Http\Controllers\WEB\MaitreMemoireController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -42,9 +40,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [AccueilController::class,'index'])->name('welcome');
 Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire')->middleware('etudiant.acces');
 Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
-
-Route::get('/attribution/memoires/licence', [AttributionController::class,'licence']);
-                                                    
 Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
 Route::get('/choix/maitres-memoires/licence', [DepotController::class,'master'])->name('form-choix');
 Route::post('/dépots/memoires/licence', [EtudiantController::class, 'depotMemoireLicence'])->name('upload-licence');
