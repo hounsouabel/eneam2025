@@ -6,11 +6,40 @@ Contact: Themesbrand@gmail.com
 File: datatables init js
 */
 
+// DataTable utilisé dans la plupart des CRUD
 document.addEventListener('DOMContentLoaded', function () {
     let table = new DataTable('#example', {
         language: {
             url: 'https://cdn.datatables.net/plug-ins/2.0.7/i18n/fr-FR.json'
+        },
+        columnDefs: [
+            {
+                targets: -1, // Cible la dernière colonne
+                orderable: false // Désactive le tri
+            }
+        ],
+        initComplete: function() {
+            // Injecter les deux CSS directement
+            $('<style>')
+                .text(`
+                    .dataTables_length select { width: 65px !important; padding-left:0rem !}
+                    
+                    /* Style pour les icônes de tri */
+                    table.dataTable thead th.sorting:before,
+                    table.dataTable thead th.sorting_asc:before,
+                    table.dataTable thead th.sorting_desc:before,
+                    table.dataTable thead th.sorting:after,
+                    table.dataTable thead th.sorting_asc:after,
+                    table.dataTable thead th.sorting_desc:after {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        top: 50% !important;
+                        transform: translateY(-50%) !important;
+                    }
+                `)
+                .appendTo('head');
         }
+
     });
 });
 
@@ -93,7 +122,7 @@ document.addEventListener('DOMContentLoaded', function () {
     
 }); 
 
-//buttons exmples
+//Datatable avec les boutons de modification
 document.addEventListener('DOMContentLoaded', function () {
   let table = new DataTable('#buttons-datatables', {
         language: {
@@ -101,7 +130,32 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         dom: 'Bfrtip',
         buttons: [
-            'copy', 'csv', 'excel', 'print', 'pdf'
+            {
+                extend: 'copy',
+                className: 'btn btn-sm btn-outline-secondary',
+                text: '<i class="fas fa-copy"></i> Copier'
+            },
+            {
+                extend: 'csv',
+                className: 'btn btn-sm btn-outline-primary',
+                text: '<i class="fas fa-file-csv"></i> CSV'
+            },
+            {
+                extend: 'excel',
+                className: 'btn btn-sm btn-outline-success',
+                text: '<i class="fas fa-file-excel"></i> Excel'
+            },
+            {
+                extend: 'pdf',
+                className: 'btn btn-sm btn-outline-danger',
+                text: '<i class="fas fa-file-pdf"></i> PDF'
+            },
+            {
+                extend: 'print',
+                className: 'btn btn-sm btn-outline-info',
+                text: '<i class="fas fa-print"></i> Imprimer'
+            }
+            // 'copy', 'csv', 'excel', 'print', 'pdf'
         ]
     });
 }); 

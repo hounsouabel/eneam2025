@@ -9,7 +9,7 @@
                 <div class="card-body">
                     <div class="py-2 row">
                         <div class="mb-3 col-md-4">
-                            <label for="nom" class="form-label">Nom du jury</label>
+                            <label for="nom" class="form-label">Nom du jury <span class="text-danger"> *</span></label>
                             <input  class="form-control" name="nom" required>
                             @error('jurys.*.nom')
                                 <span class="text-danger">{{ $message }}</span>

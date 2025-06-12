@@ -138,6 +138,28 @@ class TestSeeder extends Seeder
         }
 
         // Seed 10 entreprises
+        $entreprisesReal = [
+            [
+                'Bénin Digital',
+                
+            ],
+            [
+                'Open SI',
+            ],
+            [
+                'KAMGOKO'
+            ],
+            [
+                'Romas Technlogie'
+            ],
+            [
+                'QCT Group'
+            ],
+            [
+                'Numerica Tech'
+            ],
+        ];
+
         $entreprises = [];
         for ($i = 0; $i < 10; $i++) {
             $entreprise = Entreprise::create([

@@ -50,6 +50,16 @@ class Entreprise extends Model
 		'deleted_by'
 	];
 
+	public function getStageAttribute()
+    {
+        // Vérifie que l'entreprise a une propriété 'stages'
+        if ($this->stages) {
+            return $this->stages->count();
+        }
+        
+        return null; // ou une valeur par défaut comme 'Non défini'
+    }
+
 	public function stages()
 	{
 		return $this->hasMany(Stage::class);

@@ -56,7 +56,7 @@
                                 <th>Maitre Stage</th>
 
                                 <th>Période</th>
-                                
+
                                 {{-- <th>Contact</th> --}}
                                 <th width="20px">Actions</th>
                             </tr>
@@ -69,8 +69,13 @@
                                     <td class="text-uppercase">{{ $stage->entreprise->nom }}</td>
                                     <td>{{ $stage->service }}</td>
                                     <td width="70px">{{ $stage->maitre_stage }}</td>
-                                    <td>Du:  <span class="text-muted fs-14">{{ $stage->date_debut->format('d-m-Y') }}</span> <br>
-                                    Au:  <span class="text-muted fs-14">{{ $stage->date_fin->format('d-m-Y') }}</span></td>
+                                    <td>
+                                        <span class="text-muted fw-bold fs-12">Début:</span> <span
+                                            class=" fs-12">{{ $stage->date_debut->locale('fr')->isoFormat('D MMMM YYYY') }}</span>
+                                        <br>
+                                        <span class="text-muted fw-bold fs-12">Fin:&nbsp &nbsp &nbsp</span> <span
+                                            class=" fs-12">{{ $stage->date_fin->locale('fr')->isoFormat('D MMMM YYYY') }}</span>
+                                    </td>
                                     {{-- <td>{{ $stage->contact_maitre_stage }}</td> --}}
                                     {{-- <td>{{ $stage->etudiant->classe->nom }}</td> --}}
 
@@ -78,14 +83,14 @@
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">
                                                 <a href="{{ route('stages.edit', $stage->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-primary" title="Modifier">
-                                                    <i class="mdi mdi-eye"></i>
+                                                    class="btn rounded-0 btn-sm btn-secondary" title="Details" style="">
+                                                    <i class="mdi mdi-eye fs-6"></i>
                                                 </a>
                                             </div>
                                             <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
                                                 data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
                                                 data-id="{{ $stage->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
+                                                <i class="ri-delete-bin-2-line fs-6"></i>
                                             </button>
                                         </div>
                                     </td>

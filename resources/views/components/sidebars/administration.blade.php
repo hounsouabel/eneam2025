@@ -5,17 +5,17 @@
     </a>
     <div class="collapse menu-dropdown" id="sidebarAdministration">
         <ul class="nav nav-sm flex-column">
-            <li class="nav-item">
-                <a href="{{ route('binomes.index') }}" class="nav-link"
+            {{-- <li class="nav-item">
+                <a href="{{ route('jurys.index') }}" class="nav-link"
                    data-key="t-sweet-alerts">Jurys</a>
-            </li>
+            </li> --}}
             <li class="nav-item">
-                <a href="{{ route('projets.index') }}" class="nav-link"
+                <a href="{{ route('attribution.index') }}" class="nav-link"
                    data-key="t-sweet-alerts">Encadreurs Attr.</a>
             </li>
             <li class="nav-item">
-                <a href="{{ route('memoires.index') }}" class="nav-link"
-                   data-key="t-sweet-alerts">Planning</a>
+                <a href="{{ route('planning-soutenance') }}" class="nav-link"
+                   data-key="t-sweet-alerts">Planning Soutenance</a>
             </li>
             <li class="nav-item">
                 <a href="{{ route('memoires.index') }}" class="nav-link"

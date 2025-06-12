@@ -55,7 +55,6 @@
                                 <th>Examinateur</th>
                                 <th>Rapporteur</th>
                                 <th width="42px">Statut</th>
-                                <th class="hidden">Cycle</th>
                                 <th width="20px">Actions</th>
                             </tr>
                         </thead>
@@ -74,7 +73,7 @@
                                                 'À valider' => 'bg-warning',
                                             ][$jury->statut] ?? 'bg-secondary';
                                         @endphp
-                                        <span class="badge {{ $badgeClass }} fs-14">
+                                        <span class="badge {{ $badgeClass }} fs-12">
                                             {{ ucfirst($jury->statut) }}
                                         </span>
                                     </td> 
@@ -84,7 +83,7 @@
                                             <div style="margin-right: 5px;">
                                                 <a href="{{ route('jurys.edit', $jury->id) }}"
                                                     class="btn rounded-0 btn-sm btn-warning" title="Modifier">
-                                                    <i class="mdi mdi-pencil"></i>
+                                                    <i class="mdi mdi-pencil fs-6"></i>
                                                 </a>
                                             </div>
                                             <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"

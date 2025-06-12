@@ -1,4 +1,3 @@
-
 @extends('layouts.master')
 
 @section('title')
@@ -46,44 +45,44 @@
                 </div>
                 <div class="card-body">
                     <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle"
-
                         style="width:100%;">
                         <thead>
                             <tr>
                                 <th>Entreprise</th>
                                 <th>Adresse</th>
-                                <th>Est Publié</th>
+                                <th>Statut Publication</th>
+                                <th>Stages enregistrés</th>
                                 <th width="20px">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($entreprises as $entreprises)
-                                <tr>
-                                    <td>{{ $entreprises->nom }}</td>
-                                    <td>{{ $entreprises->adresse }}</td>
-                                    <td>
-                                        @if ($entreprises->estPublié)
-                                            Oui
-                                        @else
-                                        Non
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <div class="btn-group rounded-0" role="group">
-                                            <div style="margin-right: 5px;">
-                                                <a href="{{ route('entreprises.edit', $entreprises->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-warning" title="Modifier">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
-                                            </div>
-                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $entreprises->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                            @foreach($entreprises as $entreprise)
+                                                <tr>
+                                                    <td>{{ $entreprise->nom }}</td>
+                                                    <td>{{ $entreprise->adresse }}</td>
+                                                    <td
+                                                        class="text-center {{ $entreprise->estPublié ? 'bg-success text-white fw-bold' : 'text-muted' }}">
+                                                        {{$entreprise->estPublié ?
+                                'Publié' : 'Non Publié'}}
+                                                    </td>
+                                                    <td class="text-center {{ $entreprise->stage != 0 ? 'text-primary' : 'text-danger' }}">
+                                                        {{ $entreprise->stage != 0 ? sprintf("%02d", $entreprise->stage) : 'Aucun' }}</td>
+                                                    <td>
+                                                        <div class="btn-group rounded-0" role="group">
+                                                            <div style="margin-right: 5px;">
+                                                                <a href="{{ route('entreprises.edit', $entreprise->id) }}"
+                                                                    class="btn rounded-0 btn-sm btn-warning" title="Modifier">
+                                                                    <i class="mdi mdi-pencil fs-6"></i>
+                                                                </a>
+                                                            </div>
+                                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
+                                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                                data-id="{{ $entreprise->id }}">
+                                                                <i class="ri-delete-bin-2-line"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
                             @endforeach
                         </tbody>
                     </table>

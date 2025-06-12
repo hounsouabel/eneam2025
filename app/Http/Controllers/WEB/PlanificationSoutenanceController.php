@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\WEB;
 
 use App\Http\Controllers\Controller;
+use App\Models\Annee;
 use App\Models\Defense;
+use App\Models\GestionMemoires\Binome;
+use App\Models\GestionMemoires\Soutenance;
 use App\Models\User;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PlanificationSoutenanceController extends Controller
 {
@@ -22,11 +26,211 @@ class PlanificationSoutenanceController extends Controller
      */
     public function showPage()
     {
-        $titlepage = "Planification";
+        $titlepage = "Planification Manuelle";
         $title = "Soutenances";
+        // $binomesAPlanifier = Binome::whereDoesntHave('soutenances', function($query) {
+        //     $query->whereIn('statut', ['Planifiée', 'Confirmée']);
+        // })
+        // ->with(['etudiant1', 'etudiant2', 'maitre_memoire_attribue'])
+        // ->get();
+    
+        // // Soutenances existantes
+        // $soutenances = Soutenance::with(['binome.etudiant1', 'binome.etudiant2', 'salle'])
+        //     ->get();
 
-        return view('app.planification.index', compact( 'titlepage', 'title'));
+        // return view(view: 'app.planification.manuelle', compact( 'titlepage', 'title','binomesAPlanifier','soutenances'));
+
+        // Binômes sans soutenance planifiée
+    $unplannedBinomes = Binome::whereDoesntHave('soutenances')
+    ->with(['etudiant1', 'etudiant2'])
+    ->get();
+
+// Soutenances déjà planifiées (formatées pour FullCalendar)
+$plannedSoutenances = Soutenance::with(['binome.etudiant1', 'binome.etudiant2'])
+    ->get()
+    ->map(function ($soutenance) {
+        return [
+            'title' => $soutenance->binome->etudiant1->name . ' & ' . $soutenance->binome->etudiant2->name,
+            'start' => $soutenance->date . 'T' . $soutenance->debut_creneau,
+            'end' => $soutenance->date . 'T' . $soutenance->fin_creneau,
+            'extendedProps' => [
+                'binome_id' => $soutenance->binome_id,
+                'soutenance_id' => $soutenance->id
+            ],
+            'backgroundColor' => '#0d6efd',
+            'borderColor' => '#0d6efd'
+        ];
+    });
+
+        return view('app.planification.manuelle', compact( 'titlepage', 'title','plannedSoutenances','unplannedBinomes'));
+
     }
+
+    public function storePlanning(Request $request)
+{
+    $request->validate([
+        'soutenances' => 'required|array',
+        'soutenances.*.binome_id' => 'required|exists:binomes,id',
+        'soutenances.*.date' => 'required|date',
+        'soutenances.*.debut_creneau' => 'required|date_format:H:i:s',
+        'soutenances.*.fin_creneau' => 'required|date_format:H:i:s|after:soutenances.*.debut_creneau',
+    ]);
+
+    DB::beginTransaction();
+
+    try {
+        // Supprimer les anciennes soutenances non confirmées
+        Soutenance::where('statut', 'Planifiée')->delete();
+
+        // Créer les nouvelles soutenances
+        foreach ($request->soutenances as $soutenanceData) {
+            Soutenance::create([
+                'binome_id' => $soutenanceData['binome_id'],
+                'date' => $soutenanceData['date'],
+                'debut_creneau' => $soutenanceData['debut_creneau'],
+                'fin_creneau' => $soutenanceData['fin_creneau'],
+                'statut' => 'Planifiée',
+                'annee_id' => Annee::current()->id,
+                // 'created_by' => auth()->id()    public function store(Request $request)
+// {
+//     $request->validate([
+//         'binome_id' => 'required|exists:binomes,id',
+//         'date' => 'required|date',
+//         'debut_creneau' => 'required',
+//         'fin_creneau' => 'required'
+//     ]);
+
+//     $soutenance = Soutenance::create([
+//         'binome_id' => $request->binome_id,
+//         'date' => $request->date,
+//         'debut_creneau' => $request->debut_creneau,
+//         'fin_creneau' => $request->fin_creneau,
+//         'statut' => 'Planifiée',
+//         'salle_id' => 1, // Par défaut ou à choisir
+//         // 'created_by' => auth()->id()
+//     ]);
+
+//     return response()->json([
+//         'id' => $soutenance->id,
+//         'message' => 'Soutenance planifiée avec succès'
+//     ]);
+// }
+
+// public function savePlanning(Request $request)
+// {
+//     $request->validate([
+//         'planning' => 'required|array',
+//         'planning.*.binome_id' => 'required|exists:binomes,id'
+//     ]);
+
+//     DB::beginTransaction();
+//     try {
+//         foreach ($request->planning as $item) {
+//             if ($item['id']) {
+//                 // Mise à jour existante
+//                 Soutenance::find($item['id'])->update([
+//                     'date' => $item['date'],
+//                     'debut_creneau' => $item['debut_creneau'],
+//                     'fin_creneau' => $item['fin_creneau'],
+//                     // 'updated_by' => auth()->id()
+//                 ]);
+//             } else {
+//                 // Nouvelle soutenance
+//                 Soutenance::create([
+//                     'binome_id' => $item['binome_id'],
+//                     'date' => $item['date'],
+//                     'debut_creneau' => $item['debut_creneau'],
+//                     'fin_creneau' => $item['fin_creneau'],
+//                     'statut' => 'Planifiée',
+//                     'salle_id' => 1, // Par défaut ou à choisir
+//                     // 'created_by' => auth()->id()
+//                 ]);
+//             }
+//         }
+        
+//         DB::commit();
+//         return response()->json(['message' => 'Planning enregistré avec succès']);
+//     } catch (\Exception $e) {
+//         DB::rollBack();
+//         return response()->json(['message' => 'Erreur lors de l\'enregistrement'], 500);
+//     }
+// }
+            ]);
+        }
+
+        DB::commit();
+
+        return response()->json(['success' => true, 'message' => 'Planning enregistré avec succès']);
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+    }
+}
+
+//     public function store(Request $request)
+// {
+//     $request->validate([
+//         'binome_id' => 'required|exists:binomes,id',
+//         'date' => 'required|date',
+//         'debut_creneau' => 'required',
+//         'fin_creneau' => 'required'
+//     ]);
+
+//     $soutenance = Soutenance::create([
+//         'binome_id' => $request->binome_id,
+//         'date' => $request->date,
+//         'debut_creneau' => $request->debut_creneau,
+//         'fin_creneau' => $request->fin_creneau,
+//         'statut' => 'Planifiée',
+//         'salle_id' => 1, // Par défaut ou à choisir
+//         // 'created_by' => auth()->id()
+//     ]);
+
+//     return response()->json([
+//         'id' => $soutenance->id,
+//         'message' => 'Soutenance planifiée avec succès'
+//     ]);
+// }
+
+// public function savePlanning(Request $request)
+// {
+//     $request->validate([
+//         'planning' => 'required|array',
+//         'planning.*.binome_id' => 'required|exists:binomes,id'
+//     ]);
+
+//     DB::beginTransaction();
+//     try {
+//         foreach ($request->planning as $item) {
+//             if ($item['id']) {
+//                 // Mise à jour existante
+//                 Soutenance::find($item['id'])->update([
+//                     'date' => $item['date'],
+//                     'debut_creneau' => $item['debut_creneau'],
+//                     'fin_creneau' => $item['fin_creneau'],
+//                     // 'updated_by' => auth()->id()
+//                 ]);
+//             } else {
+//                 // Nouvelle soutenance
+//                 Soutenance::create([
+//                     'binome_id' => $item['binome_id'],
+//                     'date' => $item['date'],
+//                     'debut_creneau' => $item['debut_creneau'],
+//                     'fin_creneau' => $item['fin_creneau'],
+//                     'statut' => 'Planifiée',
+//                     'salle_id' => 1, // Par défaut ou à choisir
+//                     // 'created_by' => auth()->id()
+//                 ]);
+//             }
+//         }
+        
+//         DB::commit();
+//         return response()->json(['message' => 'Planning enregistré avec succès']);
+//     } catch (\Exception $e) {
+//         DB::rollBack();
+//         return response()->json(['message' => 'Erreur lors de l\'enregistrement'], 500);
+//     }
+// }
     
     public function generate(Request $request)
     {

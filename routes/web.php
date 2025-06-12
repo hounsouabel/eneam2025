@@ -194,13 +194,16 @@ Route::prefix('admin')->group(function () {
     Route::resource('memoires', MemoireController::class);
 
     // Attribution de maitre mémoire
-    Route::get('/maitres-memoire', [MaitreMemoireController::class, 'index'])->name('maitres-memoire.index');
+    Route::get('/maitres-memoire', [MaitreMemoireController::class, 'index'])->name('attribution.index');
     Route::post('/attribution/automatique', [MaitreMemoireController::class, 'automatique'])->name('attribution.automatique');
     Route::post('/attribution/reassigner/{binome_id}', [MaitreMemoireController::class, 'reassigner'])->name('attribution.reassigner');
     Route::post('/attribution/valider', [MaitreMemoireController::class, 'valider'])->name('attribution.valider');
-    
-    Route::get('planifier-soutenance', action: [PlanificationSoutenanceController::class, 'showPage'])->name('planifier-soutenance');
 
+    // Plannification de soutenance
+    Route::get('planning-soutenance', action: [PlanificationSoutenanceController::class, 'showPage'])->name('planning-soutenance');
+    Route::post('/soutenances/store-planning', [SoutenanceController::class, 'storePlanning'])->name('soutenances.store-planning');
+    // Route::post('/soutenances', [SoutenanceController::class, 'store'])->name('soutenances.store');
+    // Route::post('/soutenances/save-planning', [SoutenanceController::class, 'savePlanning'])->name('soutenances.save-planning');
     Route::get('test', [PlanificationSoutenanceController::class, 'test']);
 
     
