@@ -97,20 +97,66 @@
     .accordion-content {
         max-height: 0;
         overflow: hidden;
-        transition: max-height 0.4s ease;
+        transition: max-height 0.6s ease;
     }
     
     .accordion-content.active {
-        max-height: 500px; /* Assez grand pour contenir le contenu */
+        max-height: 2000px; /* Augmentation significative pour accommoder de grands tableaux */
+        transition: max-height 0.8s ease-in;
     }
     
-    .accordion-toggle {
-        font-size: 1.2em;
-        transition: transform 0.3s;
+    /* Ajouter un conteneur avec défilement pour les grands tableaux */
+    .table-container {
+        max-height: 600px; /* Hauteur maximale du conteneur de tableau */
+        overflow-y: auto;
+        margin-bottom: 15px;
+        position: relative; /* Pour le positionnement des éléments internes */
     }
     
-    .accordion-toggle.active {
-        transform: rotate(180deg);
+    /* Rendre le tableau plus lisible */
+    .table-container table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+    
+    /* Fixer l'en-tête du tableau pendant le défilement */
+    .table-container thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #2c3e50;
+    }
+    
+    /* Ajouter une ombre subtile à l'en-tête fixe pour améliorer la lisibilité */
+    .table-container thead::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        height: 5px;
+        background: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0));
+        pointer-events: none;
+    }
+    
+    /* Améliorer l'indicateur de défilement */
+    .table-container::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .table-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+    
+    .table-container::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+    
+    .table-container::-webkit-scrollbar-thumb:hover {
+        background: #555;
     }
     
     .student-info {
@@ -230,51 +276,53 @@
                     </div>
                     <div class="accordion-content" id="accordion-{{ $loop->index }}">
                         <div class="p-3">
-                            <table class="table table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>Unité d'Enseignement</th>
-                                        <th>Crédits</th>
-                                        <th>Matière (ECUE)</th>
-                                        <th>Note</th>
-                                        <th>Moyenne UE</th>
-                                        <th>Validation</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($semestre['ues'] as $ueNom => $ue)
-                                        @php 
-                                            // Extraire les crédits depuis le nom de l'UE (ex: "COMPTABILITE ANALYTIQUE APPROFONDIE (4cr)")
-                                            $credits = preg_match('/\((\d+)cr\)/', $ueNom, $matches) ? $matches[1] : '';
-                                            $rowCount = count($ue['ecues'] ?? []);
-                                            $moyenneUe = $ue['moy'] ?? 0; // Utiliser la clé 'moy' au lieu de 'moyenne'
-                                            $isValidated = $moyenneUe >= 10;
-                                        @endphp
-                                        
-                                        @if($rowCount > 0)
-                                            @foreach($ue['ecues'] as $ecueNom => $ecueNote)
-                                                <tr>
-                                                    @if($loop->first)
-                                                        <td rowspan="{{ $rowCount }}">{{ $ueNom }}</td>
-                                                        <td rowspan="{{ $rowCount }}" class="text-center">{{ $credits }}</td>
-                                                    @endif
-                                                    <td>{{ $ecueNom }}</td>
-                                                    <td class="text-center">{{ $ecueNote }}</td>
-                                                    
-                                                    @if($loop->first)
-                                                        <td rowspan="{{ $rowCount }}" class="text-center">
-                                                            <strong>{{ $moyenneUe }}</strong>
-                                                        </td>
-                                                        <td rowspan="{{ $rowCount }}" class="text-center {{ $isValidated ? 'validé' : 'échoué' }}">
-                                                            {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
-                                                        </td>
-                                                    @endif
-                                                </tr>
-                                            @endforeach
-                                        @endif
-                                    @endforeach
-                                </tbody>
-                            </table>
+                            <div class="table-container">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Unité d'Enseignement</th>
+                                            <th>Crédits</th>
+                                            <th>Matière (ECUE)</th>
+                                            <th>Note</th>
+                                            <th>Moyenne UE</th>
+                                            <th>Validation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($semestre['ues'] as $ueNom => $ue)
+                                            @php 
+                                                // Extraire les crédits depuis le nom de l'UE (ex: "COMPTABILITE ANALYTIQUE APPROFONDIE (4cr)")
+                                                $credits = preg_match('/\((\d+)cr\)/', $ueNom, $matches) ? $matches[1] : '';
+                                                $rowCount = count($ue['ecues'] ?? []);
+                                                $moyenneUe = $ue['moy'] ?? 0; // Utiliser la clé 'moy' au lieu de 'moyenne'
+                                                $isValidated = $moyenneUe >= 10;
+                                            @endphp
+                                            
+                                            @if($rowCount > 0)
+                                                @foreach($ue['ecues'] as $ecueNom => $ecueNote)
+                                                    <tr>
+                                                        @if($loop->first)
+                                                            <td rowspan="{{ $rowCount }}">{{ $ueNom }}</td>
+                                                            <td rowspan="{{ $rowCount }}" class="text-center">{{ $credits }}</td>
+                                                        @endif
+                                                        <td>{{ $ecueNom }}</td>
+                                                        <td class="text-center">{{ $ecueNote }}</td>
+                                                        
+                                                        @if($loop->first)
+                                                            <td rowspan="{{ $rowCount }}" class="text-center">
+                                                                <strong>{{ $moyenneUe }}</strong>
+                                                            </td>
+                                                            <td rowspan="{{ $rowCount }}" class="text-center {{ $isValidated ? 'validé' : 'échoué' }}">
+                                                                {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
+                                                            </td>
+                                                        @endif
+                                                    </tr>
+                                                @endforeach
+                                            @endif
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -319,12 +367,27 @@
         const accordion = accordionContent.parentElement;
         const accordionToggle = accordion.querySelector('.accordion-toggle');
         
+        // Fermer tous les autres accordéons si vous le souhaitez
+        // const allAccordions = document.querySelectorAll('.accordion-content');
+        // allAccordions.forEach(acc => {
+        //     if (acc.id !== 'accordion-' + index && acc.classList.contains('active')) {
+        //         acc.classList.remove('active');
+        //         acc.parentElement.querySelector('.accordion-toggle').classList.remove('active');
+        //     }
+        // });
+        
+        // Basculer l'état de l'accordéon cliqué
         if (accordionContent.classList.contains('active')) {
             accordionContent.classList.remove('active');
             accordionToggle.classList.remove('active');
         } else {
             accordionContent.classList.add('active');
             accordionToggle.classList.add('active');
+            
+            // Défilement doux vers l'accordéon après l'ouverture
+            setTimeout(() => {
+                accordion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
         }
     }
     
