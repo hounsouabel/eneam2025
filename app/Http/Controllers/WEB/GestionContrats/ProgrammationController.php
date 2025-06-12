@@ -76,6 +76,7 @@ class ProgrammationController extends Controller
 
     public function update(ProgrammationUpdateRequest $request): RedirectResponse
     {
+        /* dd($request); */
         $cours = Programmation::find($request->cours);
         if (!$cours) {
             /* notyf()->addError("Cours introuvable."); */

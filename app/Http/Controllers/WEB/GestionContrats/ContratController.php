@@ -165,6 +165,8 @@ class ContratController extends Controller
         // Validation du fichier
         $request->validate([
             'fichier_contrat' => 'required|file|mimes:pdf,doc,docx|max:5120', // max 5 Mo
+            'numero' => 'required|string|max:255',
+            'date_contrat' => 'required|date_format:d/m/Y',
         ]);
 
         // Si un fichier existait déjà, on le supprime
@@ -183,6 +185,8 @@ class ContratController extends Controller
 
         // Mise à jour du contrat
         $contrat->fichier = $filename;
+        $contrat->numero = $request->numero;
+        $contrat->date_contrat = $request->date_contrat ? \Carbon\Carbon::createFromFormat('d/m/Y', $request->date_contrat)->format('Y-m-d') : null;
         $contrat->save();
 
         return redirect()->route('contrats.show', ['enseignant_id' => encryptid($contrat->enseignant_id)])->with('success', 'Le fichier du contrat a été téléversé avec succès.');
