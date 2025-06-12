@@ -47,6 +47,7 @@ class Etudiant extends Model
 		'deleted_by' => 'int'
 	];
 
+	// autoriser le remplissage en masse de ces colonnes
 	protected $fillable = [
 		'classe_id',
 		'matricule',
@@ -54,9 +55,10 @@ class Etudiant extends Model
 		'prenoms',
 		'email',
 		'date_naissance',
+		'lieu_naissance',
 		'sexe',
-		'nationalite',
 		'telephone',
+		'nationalite',
 		'annee_etude',
 		'date_validation',
 		'created_by',

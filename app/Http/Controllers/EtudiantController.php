@@ -148,7 +148,7 @@ class EtudiantController extends Controller
         $cprenom=$request->get('prenom');
         $cemail=$request->get('email');
         $cdate_naissance=$request->get('date_naissance');
-        $clieu_naissance=$request->get('lieu_naissance');
+        $clieu_naissance = $request->get('lieu_naissance', 'F');  // défaut sur F
         $csexe=$request->get('sexe');
         $ctelephone=$request->get('telephone');
         $cnationalite=$request->get('nationalite');
@@ -167,6 +167,10 @@ class EtudiantController extends Controller
                 $email = $worksheet->getCell($cemail . $row)->getCalculatedValue();
                 $date_naissance = $worksheet->getCell($cdate_naissance . $row)->getCalculatedValue();
                 $lieu_naissance = $worksheet->getCell($clieu_naissance . $row)->getCalculatedValue();
+                // fallback si vide
+                if ($lieu_naissance === null || $lieu_naissance === '') {
+                    $lieu_naissance = $worksheet->getCell('F' . $row)->getCalculatedValue();
+                }
                 $sexe = $worksheet->getCell($csexe . $row)->getCalculatedValue();
                 $telephone = $worksheet->getCell($ctelephone . $row)->getCalculatedValue();
                 $nationalite = $worksheet->getCell($cnationalite . $row)->getCalculatedValue();

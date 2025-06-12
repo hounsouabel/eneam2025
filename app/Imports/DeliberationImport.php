@@ -3,10 +3,10 @@
 namespace App\Imports; 
 
 
-use App\Models\DeliberationNote; // Added for JSON notes
-use App\Models\User; // Added for student details
-use App\Models\Etudiant; // Ajout du modèle Etudiant
-use App\Models\Annee; // Added for annee_id fallback
+use App\Models\DeliberationNote; 
+use App\Models\User; 
+use App\Models\Etudiant; 
+use App\Models\Annee; 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\ToCollection;
