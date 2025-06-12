@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\EvaluationEnseignements;
 
 use App\Http\Controllers\Controller;
-use App\Models\Evaluation;
-use App\Models\Question;
+use App\Models\EvaluationEnseignements\Evaluation;
+use App\Models\EvaluationEnseignements\Question;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;

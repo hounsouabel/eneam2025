@@ -13,9 +13,7 @@ return new class extends Migration
     {
         Schema::create('choices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('question_id')->constrained()->cascadeOnDelete();
             $table->text('valeur');
-            $table->integer('position')->default(0);
             $table->timestamps();
         });
     }

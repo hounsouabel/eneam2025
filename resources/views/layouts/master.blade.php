@@ -348,8 +348,12 @@
                         <div class="collapse menu-dropdown" id="sidebarEvaluationEnseignement">
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
-                                    <a href="{{ route('evaluations.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Evaluations</a>
+                                    <a href="{{ route('defauts.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Formulaire d'évaluation des enseignements</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('evaluations.afficher') }}" class="nav-link"
+                                       data-key="t-nestable-list">Voir</a>
                                 </li>
                             </ul>
                         </div>

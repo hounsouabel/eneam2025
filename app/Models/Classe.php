@@ -88,4 +88,9 @@ class Classe extends Model
 	{
 		return $this->hasMany(User::class, 'classe_id');
 	}
+
+	public function cours()
+	{
+		return $this->hasMany(Cour::class, 'classe_id');
+	}
 }

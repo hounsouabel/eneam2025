@@ -27,25 +27,28 @@ use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
 use App\Http\Controllers\EtudiantController;
 
+
 require __DIR__ . '/front.php';
 
 Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 
-// Route::prefix('admin')->group(function () {
-//     Route::get('/', function () {
-//         return view('app.index');
-//     });
-//     Route::resources([
-//         'departements' => DepartementController::class,
-//     ]);
-// });
-
-
+//Authentification
 Route::prefix('auth')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1'); // 5 attempts per minute
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1'); // 5 tentatives au plus par minute
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    
+
+    Route::get('/etudiant', [EtudiantController::class, 'showAccessPage'])->name('etudiant.acces');
+        // Route::middleware('student.access')->group(function () {
+    //     Route::get('/etudiant/consultation', [EtudiantController::class, 'dashboard'])->name('etudiant.dashboard');
+    //     Route::post('/etudiant/soumettre', [EtudiantController::class, 'uploadDocument'])->name('etudiant.upload');
+    // });
+});
+
+Route::middleware('throttle:5,1')->group(function () {
+    Route::post('/etudiant/check-matricule', [EtudiantController::class, 'checkMatricule'])->name('check-matricule');
+    Route::post('/etudiant/verify-answer', [EtudiantController::class, 'verifyAnswer'])->name('verify-answer');
+    Route::delete('/etudiant/logout', [EtudiantController::class, 'logout'])->name('etudiant.logout');
 });
 
 
@@ -105,7 +108,8 @@ Route::prefix('admin')->group(function () {
     ]);
 
     Route::resource('classes', ClasseController::class);
-    Route::resource('evaluations', EvaluationController::class);
+    Route::get('evaluations/afficher', [EvaluationController::class, 'afficher'])->name('evaluations.afficher');
+    Route::resource('evaluations', EvaluationController::class)->except(['update', 'edit', 'show']);
 
     Route::get('defauts', [DefautController::class, 'index'])->name('defauts.index');
     Route::patch('defauts', [DefautController::class, 'update'])->name('defauts.update');
@@ -172,4 +176,3 @@ Route::prefix('admin')->group(function () {
 Route::get('/login', function () {
     return view('welcome');
 })->name('login');
-
