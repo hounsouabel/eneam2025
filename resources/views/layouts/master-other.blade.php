@@ -83,7 +83,7 @@
                                         alt="Header Avatar">
                                     <span class="text-start ms-xl-2">
                                         <span class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ?  Auth::user()->prenom . " " . Auth::user()->nom : "IBGS" }}</span>
-                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">{{ Auth::user()?->getRoleByName(Auth::user()->getRoleNames()[0])->display_name }} | {{ session('year')}}</span>
+                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">Personnel</span>
                                     </span>
                                 </span>
                             </button>
@@ -108,7 +108,7 @@
             <!-- LOGO -->
             <div class="navbar-brand-box" style="background : #f3f3f9;">
                 <!-- Dark Logo-->
-                <a href="{{ route('dashboard') }}" class="logo logo-dark">
+                <a href="" class="logo logo-dark">
                     <span class="logo-sm">
                         <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
                     </span>
@@ -117,7 +117,7 @@
                     </span>
                 </a>
                 <!-- Light Logo-->
-                <a href="{{ route('dashboard') }}" class="logo logo-light">
+                <a href="" class="logo logo-light">
                     <span class="logo-sm">
                         <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
                     </span>
@@ -138,7 +138,7 @@
                     <ul class="navbar-nav" id="navbar-nav">
                         <li class="menu-title"><span data-key="t-menu">Menu</span></li>
                         <li class="nav-item">
-                            <a class="nav-link menu-link @if (Route::is('dashboard')) active @endif" href="{{ route('dashboard') }}">
+                            <a class="nav-link menu-link ">
                                 <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
                             </a>
                         </li>
@@ -239,7 +239,7 @@
                             </li>
                         @endif
                         <li class="nav-item">
-                            <a class="nav-link menu-link {{ (request()->is('*besoins*')) ? 'active' : ''  }}" href="{{ route('besoins.index')  }}">
+                            <a class="nav-link menu-link " href="">
                                 <i class="mdi mdi-layers"></i> <span data-key="t-authentication">Demande d'achat</span>
                             </a>
                         </li>

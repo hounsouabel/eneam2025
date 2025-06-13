@@ -184,38 +184,40 @@
                     <ul class="dropdownhorizontal">
                         <li><a href="{{ route('etudiants.index') }}">Gestion des étudiants</a></li>
                         <li><a href="{{ route('etudiants.import') }}">Importer les étudiants</a></li>
+                        <li><a href="{{ route('etudiants.import') }}">Gestion de la présence</a></li>
                     </ul>
                 </li>
                 <li>
                     <a href="#"
                         class="nav-link menu-link {{ (request()->is('*achat*') || request()->is('*besoins*')) ? 'activeshow' : '' }}">
                         <i class="mdi mdi-dolly"></i>
-                        <span data-key="t-dashboards">Service achat</span>
+                        <span data-key="t-dashboards">Résultas</span>
                     </a>
                     <ul class="dropdownhorizontal">
-                        <li><a href="">Expression des besoins</a></li>
-                        <li><a href="">Bons de commandes</a></li>
-                        <li><a href="">Liste du matériel</a></li>
+                        <li><a href="">Gestion des délibérations</a></li>
+                        <li><a href="">Gestion des réclammations</a></li>
                     </ul>
                 </li>
                 <li>
                     <a href="#" class="nav-link menu-link {{ (request()->is('*courriers*')) ? 'activeshow' : '' }}">
                         <i class="mdi  mdi-email-outline"></i>
-                        <span data-key="t-dashboards">Gestion des courriers</span>
+                        <span data-key="t-dashboards">Gestion des contrats</span>
                     </a>
                     <ul class="dropdownhorizontal">
-                        <li><a href="">Courriers arrivées</a></li>
-                        <li><a href="">Courriers départs</a></li>
+                        <li><a href="">Tables de spécification</a></li>
+                        <li><a href="">Transféré les TS</a></li>
+                        <li><a href="">Programmation des cours</a></li>
+                        <li><a href="">Contrats</a></li>
                     </ul>
                 </li>
                 <li>
                     <a href="#" class="nav-link menu-link {{ (request()->is('*rapports*')) ? 'activeshow' : '' }}">
                         <i class="mdi mdi-printer-outline"></i>
-                        <span data-key="t-dashboards">Rapports</span>
+                        <span data-key="t-dashboards">Mémoires</span>
                     </a>
                     <ul class="dropdownhorizontal">
-                        <li><a href="">Productions</a></li>
-                        <li><a href="">Livraisons</a></li>
+                        <li><a href="">Jurys</a></li>
+                        <li><a href="">Programmation</a></li>
                     </ul>
                 </li>
 
@@ -265,15 +267,42 @@
                             </a>
                         </li>
 
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="{{route('annees.index')}}" data-bs-toggle=""
+                                role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                                <i class="mdi mdi-calendar-month"></i><span data-key="t-advance-ui">Année
+                                    Académique</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="{{route('enseignants.index')}}" data-bs-toggle=""
+                                role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                                <i class="mdi mdi-account-tie"></i> <!-- Personne avec cravate --> <span
+                                    data-key="t-advance-ui">Evaluations des cours</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="{{route('users.index')}}" data-bs-toggle=""
+                                role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                                <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
+                                    data-key="t-advance-ui">Utilisateurs</span>
+                            </a>
+                        </li>
+
                         @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
                             <li class="nav-item">
                                 <a class="nav-link menu-link" href="#sidebarPersonnel" data-bs-toggle="collapse"
                                     role="button" aria-expanded="false" aria-controls="sidebarPersonnel">
-                                    <i class="mdi mdi-school"></i> <span data-key="t-advance-ui">Unités
-                                        Pédagogiques</span>
+                                    <i class="mdi mdi-school"></i> <span data-key="t-advance-ui"> Paramètres de base</span>
                                 </a>
                                 <div class="collapse menu-dropdown" id="sidebarPersonnel">
                                     <ul class="nav nav-sm flex-column">
+                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
+                                            <li class="nav-item">
+                                                <a href="{{route('enseignants.index')}}" class="nav-link"
+                                                    data-key="t-sweet-alerts">Enseignants</a>
+                                            </li>
+                                        @endif
                                         @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Personnel'))
                                             <li class="nav-item">
                                                 <a href="{{ route('departements.index') }}" class="nav-link"
@@ -310,29 +339,18 @@
                                                     data-key="t-sweet-alerts">Banques</a>
                                             </li>
                                         @endif
+
                                     </ul>
                                 </div>
                             </li>
                         @endif
 
 
-                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                        {{-- @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel')) --}}
                             @if (Auth::check() && Auth::user()->hasRole('Administrateur'))
-                                <li class="nav-item">
-                                    <a class="nav-link menu-link" href="{{route('annees.index')}}" data-bs-toggle=""
-                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                        <i class="mdi mdi-calendar-month"></i><span data-key="t-advance-ui">Année
-                                            Académique</span>
-                                    </a>
-                                </li>
+                                
                             @endif
-                            <li class="nav-item">
-                                <a class="nav-link menu-link" href="{{route('enseignants.index')}}" data-bs-toggle=""
-                                    role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                    <i class="mdi mdi-account-tie"></i> <!-- Personne avec cravate --> <span
-                                        data-key="t-advance-ui">Enseignants</span>
-                                </a>
-                            </li>
+                            
                             @if (Auth::check() && !Auth::user()->hasRole('Chef de Département') && !Auth::user()->hasRole('Personnel'))
                                 {{-- <li class="nav-item">
                                     <a class="nav-link menu-link" href="{{route('users_.index')}}" data-bs-toggle=""
@@ -341,16 +359,10 @@
                                             data-key="t-advance-ui">Gestion des utilisateurs</span>
                                     </a>
                                 </li> --}}
-                                <li class="nav-item">
-                                    <a class="nav-link menu-link" href="{{route('users.index')}}" data-bs-toggle=""
-                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                        <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
-                                            data-key="t-advance-ui">Utilisateurs</span>
-                                    </a>
-                                </li>
+                                
                             @endif
 
-                        @endif
+                        {{-- @endif --}}
 
                         <li class="nav-item">
                                     {{-- @if (Auth::check() && !Auth::user()->hasRole('Administrateur') && !Auth::user()->hasRole('Manager')) --}}

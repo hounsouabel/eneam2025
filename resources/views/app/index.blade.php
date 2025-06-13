@@ -1,4 +1,4 @@
-@extends('layouts.master')
+@extends('layouts.master-other')
 
 @section('content')
 <div class="row">
