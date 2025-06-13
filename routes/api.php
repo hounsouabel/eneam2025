@@ -11,6 +11,7 @@ use App\Http\Controllers\EvaluationEnseignements\ReponseController;
 use App\Http\Controllers\EvaluationEnseignements\SoumissionController;
 use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\AnneeController;
+use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\GestionContrats\CahierController;
 use App\Http\Controllers\GestionContrats\ExercerController;
 use App\Http\Controllers\GestionContrats\ProgrammationController;
@@ -69,14 +70,7 @@ Route::prefix('/admin')->group(function () {
 });
 
 Route::prefix('/gestioncontrat')->group(function () {
-
-    // Routes pour Contrats
-    Route::get('/contrats/show', [ContratController::class, 'getAllContrat'])->name('contrats.index');
-    Route::get('/contrats/{id}', [ContratController::class, 'getOneContrat'])->name('contrats.show');
-    Route::post('/contrats/create', [ContratController::class, 'create'])->name('contrats.create');
-    Route::put('/contrats/{id}', [ContratController::class, 'update'])->name('contrats.update');
-    Route::delete('/contrats/{id}', [ContratController::class, 'destroy'])->name('contrats.delete');
-
+    
     // Routes pour Cours
     Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
@@ -118,9 +112,7 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::post('/exercer/create', [ExercerController::class, 'create'])->name('exercer.create');
     Route::put('/exercer/{id}', [ExercerController::class, 'update'])->name('exercer.update');
     Route::delete('/exercer/{id}', [ExercerController::class, 'destroy'])->name('exercer.delete');
-
-
-
+    
 });
 
 Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
@@ -145,6 +137,18 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
     //Route::post('/admin/liste-presence', [AdminController::class, 'imprimerListePresence'])->name('admin.liste_presence');
     //Route::get('/admin/qrcode-data/{cour_id}', [AdminController::class, 'getQrCodeData'])->name('admin.qrcode_data');
+    // QR Code
+    Route::get('/qrcode-data/{cour_id}', [PresenceController::class, 'getQrCodeData'])->name('qrcode.data');
+    
+    // Impression liste des présences 
+    Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
+    // Routes pour Cours
+    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
+    Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
+    Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
+    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
+    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
+
 });
 
 

@@ -13,9 +13,9 @@ class PresenceSeeder extends Seeder
 {
     public function run(): void
     {
-        $etudiants = User::pluck('id')->toArray();
-        $cours = Cour::pluck('id')->toArray();
-        $sessions = SessionPresence::pluck('session_id')->toArray();
+        // Récupérer quelques étudiants avec un matricule (rôle "etudiant" implicite ici)
+        $etudiants = User::whereNotNull('matricule')->take(5)->get();
+        $cours = Cour::take(3)->get();
 
         if (empty($etudiants) || empty($cours) || empty($sessions)) {
             $this->command->warn("Aucune donnée dans users, cours ou session_presences !");

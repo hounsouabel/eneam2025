@@ -33,11 +33,11 @@ return new class extends Migration
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 
-            /*$table->foreign('ufr_id')
+            $table->foreign('ufr_id')
                 ->references('id')
                 ->on('ufrs')
                 ->onUpdate('restrict')
-                ->onDelete('restrict');*/
+                ->onDelete('restrict');
 
             $table->foreign('annee_id')
                 ->references('id')

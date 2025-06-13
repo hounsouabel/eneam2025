@@ -1,50 +1,72 @@
 @extends('layouts.master')
+@section('title')
+    Délibérations
+@endsection
+@section('css')
+    <!--datatable css-->
+    <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet" type="text/css" />
+    <!--datatable responsive css-->
+    <link href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.bootstrap.min.css" rel="stylesheet"
+        type="text/css" />
+    <link href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/select/1.7.0/css/select.dataTables.min.css">
+    <link href="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+@endsection
 
 @section('content')
-<div class="container-fluid">
+    @component('components.breadcrumb')
+    @slot('title')
+    {{ 'Délibérations' }}
+    @endslot
+    @slot('li_1')
+    {{ 'Délibérations' }}
+    @endslot
+    @slot('route')
+    {{ route('deliberations.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ 'Liste' }}
+    @endslot
+    @endcomponent
+
     <div class="row">
-        <div class="col-12">
+        <div class="col-lg-12">
             <div class="card">
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des délibérations</h4>
                         <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
-                            <i class="fa fa-plus"></i> Nouvelle délibération
+                            <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
                         </a>
                     </div>
                 </div>
+
                 <div class="card-body">
                     @if (session('success'))
                         <div class="alert alert-success alert-dismissible fade show">
                             {{ session('success') }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     @endif
 
                     @if (session('error'))
                         <div class="alert alert-danger alert-dismissible fade show">
                             {{ session('error') }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     @endif
 
                     <div class="table-responsive">
-                        <table class="table table-bordered table-striped">
+                        <table id="deliberationsTable" class="table align-middle table-bordered table-striped" style="width:100%">
                             <thead>
                                 <tr>
                                     <th>ID</th>
                                     <th>Nom</th>
-                                    <th>Type</th>
-                                    <th>Date</th>
                                     <th>Classe</th>
-                                    <th>Semestre</th>
-                                    <th>Année</th>
+                                    <th>Période de reclammation</th>
+                                    <th>Année académique</th>
                                     <th>Statut</th>
-                                    <th>Actions</th>
+                                    <th class="text-center" data-sort="action" style="width: 120px;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -52,43 +74,57 @@
                                     <tr>
                                         <td>{{ $deliberation->id }}</td>
                                         <td>{{ $deliberation->nom }}</td>
-                                        <td>{{ $deliberation->type ?? 'Non spécifié' }}</td>
-                                        <td>{{ $deliberation->date->format('d/m/Y') }}</td>
-                                        <td>{{ $deliberation->class->nom }}</td>
-                                        <td>{{ $deliberation->semestre }}</td>
-                                        <td>{{ $deliberation->annee->nom }}</td>
+                                        <td>{{ $deliberation->classes->first() ? $deliberation->classes->first()->nom : 'N/A' }}</td>
                                         <td>
-                                            @if ($deliberation->isfinal)
-                                                <span class="badge badge-success">Publiée</span>
+                                            @if($deliberation->debut_reclamation && $deliberation->fin_reclamation)
+                                                {{ $deliberation->debut_reclamation->format('d/m/Y') }} au {{ $deliberation->fin_reclamation->format('d/m/Y') }}
                                             @else
-                                                <span class="badge badge-warning">En attente</span>
+                                                N/A
+                                            @endif
+                                        </td>
+                                        <td>{{ $deliberation->annee ? $deliberation->annee->nom : 'N/A' }}</td>
+                                        <td>
+                                            @if ($deliberation->isPublier)
+                                                <span class="badge bg-success">Publiée</span>
+                                            @else
+                                                <span class="badge bg-warning">En attente</span>
                                             @endif
                                         </td>
                                         <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="{{ route('deliberations.show', $deliberation) }}" class="btn btn-sm btn-info" title="Voir">
-                                                    <i class="fa fa-eye"></i>
+                                            <div class="d-flex justify-content-center">
+                                               <a href="{{ route('deliberations.show', $deliberation) }}"
+                                                    class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"
+                                                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir">
+                                                    <i class="ri-eye-line"></i> 
                                                 </a>
-                                                <a href="{{ route('deliberations.download', $deliberation) }}" class="btn btn-sm btn-secondary" title="Télécharger">
-                                                    <i class="fa fa-download"></i>
-                                                </a>
-                                                <a href="{{ route('deliberations.edit', $deliberation) }}" class="btn btn-sm btn-primary" title="Modifier">
-                                                    <i class="fa fa-edit"></i>
-                                                </a>
-                                                @if (!$deliberation->isfinal)
-                                                    <form action="{{ route('deliberations.publish', $deliberation) }}" method="POST" style="display: inline;">
+                                              <!--  <a href="{{ route('deliberations.download', $deliberation) }}"
+                                                    class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
+                                                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Télécharger">
+                                                    <i class="ri-download-line"></i>
+                                                </a>-->
+                                      <!--          <a href="{{ route('deliberations.edit', $deliberation) }}"
+                                                    class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"
+                                                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
+                                                    <i class="ri-edit-line"></i>
+                                                </a> -->
+                                                @if (!$deliberation->isPublier)
+                                                    <form action="{{ route('deliberations.publish', $deliberation) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         @method('PUT')
-                                                        <button type="submit" class="btn btn-sm btn-success" title="Publier" onclick="return confirm('Êtes-vous sûr de vouloir publier cette délibération ?')">
-                                                            <i class="fa fa-check-circle"></i>
+                                                        <button type="submit"
+                                                            class="mb-1 ms-1 btn btn-sm btn-success btn-icon waves-effect waves-light publish-btn"
+                                                            data-bs-toggle="tooltip" data-bs-placement="bottom" title="Publier">
+                                                            <i class="ri-check-line"></i>
                                                         </button>
                                                     </form>
                                                 @endif
-                                                <form action="{{ route('deliberations.destroy', $deliberation) }}" method="POST" style="display: inline;">
+                                                <form action="{{ route('deliberations.destroy', $deliberation) }}" method="POST" class="d-inline delete-form">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger" title="Supprimer" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette délibération ?')">
-                                                        <i class="fa fa-trash"></i>
+                                                    <button type="submit"
+                                                        class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
+                                                        <i class="ri-delete-bin-line"></i>
                                                     </button>
                                                 </form>
                                             </div>
@@ -96,7 +132,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="text-center">Aucune délibération disponible</td>
+                                        <td colspan="7" class="text-center">Aucune délibération disponible</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -107,8 +143,78 @@
                         {{ $deliberations->links() }}
                     </div>
                 </div>
+                <!-- end card -->
             </div>
+            <!-- end col -->
         </div>
+        <!-- end col -->
     </div>
-</div>
+    <!-- end row -->
+@endsection
+
+@section('script')
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/select/1.7.0/js/dataTables.select.min.js"></script>
+
+    <script src="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/js/app.min.js') }}"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#deliberationsTable').DataTable({
+                responsive: true,
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json',
+                }
+            });
+
+            // Confirmer la suppression
+            $('.delete-form').on('submit', function(e) {
+                e.preventDefault();
+                const form = this;
+                Swal.fire({
+                    title: "Êtes-vous sûr ?",
+                    text: "Cette action est irréversible !",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Oui, supprimer",
+                    cancelButtonText: "Annuler"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+
+            // Confirmer la publication
+            $('.publish-btn').on('click', function(e) {
+                e.preventDefault();
+                const button = this;
+                Swal.fire({
+                    title: "Publier cette délibération ?",
+                    text: "Les résultats seront visibles par les étudiants.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonColor: "#28a745",
+                    cancelButtonColor: "#6c757d",
+                    confirmButtonText: "Oui, publier",
+                    cancelButtonText: "Annuler"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        button.closest('form').submit();
+                    }
+                });
+            });
+
+            // Initialiser les tooltips
+            $('[data-bs-toggle="tooltip"]').tooltip();
+        });
+    </script>
 @endsection

@@ -12,7 +12,7 @@ function getTime(params) {
     params = new Date(params);
     if (params.getHours() != null) {
         var hour = params.getHours();
-        var minute = (params.getMinutes()) ? params.getMinutes() : 00;
+        var minute = (params.getMinutes()) ? params.getMinutes() : 0;
         return hour + ":" + minute;
     }
 }
@@ -566,6 +566,7 @@ var Invoices = [{
     notes: 'All accounts are to be paid within 7 days from receipt of invoice. To be paid by cheque or credit card or direct payment online. If account is not paid within 7 days the credits details supplied as confirmation of work undertaken will be charged the agreed quoted fee noted above.'
 }, {
     invoice_no: '25000359',
+    customer: 'frontend Cardenas',
     customer: 'Christian Cardenas',
     img: 'avatar-1.jpg',
     email: "id.erat@aol.org",
@@ -573,6 +574,7 @@ var Invoices = [{
     invoice_amount: 875,
     status: 'Paid',
     billing_address: {
+        full_name: 'frontend Cardenas',
         full_name: 'Christian Cardenas',
         address: '414-240 Odio. Rd Vietnam. Louisville 41715',
         phone: '1-681-342-7158',

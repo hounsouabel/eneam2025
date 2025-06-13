@@ -37,11 +37,13 @@ class CreateUsersTable extends Migration
             $table->timestamps();
 
             //Attributs Enseignants
-            $table->string('npi')->nullable()->unique();;
+            $table->string('npi')->nullable()->unique();
+            ;
             $table->string('civilite')->nullable();
             $table->string('adresse')->nullable();
             $table->string('compte')->nullable();
-            $table->string('ifu')->nullable()->unique();;
+            $table->string('ifu')->nullable()->unique();
+            ;
             $table->string('nationalite')->nullable();
             $table->string('profession')->nullable();
             $table->date('date_naissance')->nullable();
@@ -62,6 +64,7 @@ class CreateUsersTable extends Migration
             $table->string('diplome_actuel')->nullable();
             $table->string('specialite_diplome_actuel')->nullable();
             $table->integer('limite_etudiants')->nullable(); // gestion memoire
+            $table->unsignedBigInteger('annee_id')->nullable();
 
             $table->unsignedBigInteger('grade_id')->nullable();
             $table->unsignedBigInteger('banque_id')->nullable();
@@ -87,7 +90,7 @@ class CreateUsersTable extends Migration
                 ->onDelete('restrict');
 
             $table->foreign('ufr_id')
-            ->nullable()
+                ->nullable()
                 ->references('id')
                 ->on('ufrs')
                 ->onUpdate('restrict')
@@ -106,6 +109,13 @@ class CreateUsersTable extends Migration
                 ->nullable()
                 ->references('id')
                 ->on('classes')
+                ->onUpdate('restrict')
+                ->onDelete('restrict');
+
+            $table->foreign('annee_id')
+                ->nullable()
+                ->references('id')
+                ->on('annees')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');
 

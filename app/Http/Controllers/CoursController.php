@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 
 use App\Http\Controllers\Controller;
+use App\Models\Cour;
 use App\Models\Cours;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
@@ -35,7 +36,7 @@ class CoursController extends Controller
                 'deleted_by' => 'nullable|exists:users,id'
             ]);
 
-            $cours = Cours::create($validated);
+            $cours = Cour::create($validated);
 
             return response()->json([
                 'success' => true,
@@ -67,7 +68,7 @@ class CoursController extends Controller
     public function getAllCours()
     {
         try {
-            $cours = Cours::all();
+            $cours = Cour::all();
 
             return response()->json([
                 'success' => true,
@@ -86,7 +87,7 @@ class CoursController extends Controller
     public function getOneCours(string $id)
     {
         try {
-            $cours = Cours::findOrFail($id);
+            $cours = Cour::findOrFail($id);
 
             return response()->json([
                 'success' => true,
@@ -130,7 +131,7 @@ class CoursController extends Controller
                 'deleted_by' => 'nullable|exists:users,id'
             ]);
 
-            $cours = Cours::findOrFail($id);
+            $cours = Cour::findOrFail($id);
             $cours->update($validated);
 
             return response()->json([
@@ -163,7 +164,7 @@ class CoursController extends Controller
     public function destroy(string $id)
     {
         try {
-            $cours = Cours::findOrFail($id);
+            $cours = Cour::findOrFail($id);
             $cours->delete();
 
             return response()->json([

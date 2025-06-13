@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Classe;
+use App\Models\Exercer;
 use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
@@ -23,7 +24,7 @@ class UserController extends Controller
     public function index()
     {
         try {
-            $users = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status'])->get();
+            $users = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status', 'annee'])->get();
 
             return response()->json([
                 'success' => true,
@@ -63,9 +64,10 @@ class UserController extends Controller
                 'ufr_id' => 'nullable|exists:ufrs,id',
                 'departement_id' => 'nullable|exists:departements,id',
                 'classe_id' => 'nullable|exists:classes,id',
+                'annee_id' => 'nullable|exists:annees,id',
                 'password' => 'required|min:8',
                 'avatar' => 'nullable|string',
-                'slug' => 'required|string|unique:users,slug',
+                'slug' => 'nullable|string|unique:users,slug',
                 'npi' => 'nullable|string|unique:users,npi',
                 'civilite' => 'nullable|string',
                 'adresse' => 'nullable|string',
@@ -97,7 +99,17 @@ class UserController extends Controller
                 'created_by' => 'required|exists:users,id',
                 'updated_by' => 'nullable|exists:users,id',
                 'deleted_by' => 'nullable|exists:users,id',
-                'roles' => 'required|array'
+                'roles' => [
+                    'required',
+                    'array',
+                    function ($attribute, $value, $fail) {
+                        foreach ($value as $roleName) {
+                            if (!Role::where('name', $roleName)->exists()) {
+                                $fail("Le rôle '$roleName' n'existe pas.");
+                            }
+                        }
+                    }
+                ]
             ]);
 
             $validated['password'] = Hash::make($validated['password']);
@@ -109,8 +121,22 @@ class UserController extends Controller
                 $user->assignRole($validated['roles']);
             }
 
+            if (!empty($validated['roles']) && in_array('Enseignant', $validated['roles'])) {
+                // On vérifie que l'ufr_id est bien fourni
+                \App\Models\Exercer::create([
+                    'user_id' => $user->id,
+                    'ufr_id' => 1,
+                    'annee_id' => getAnnee()->id,
+                    'created_by' => $validated['created_by'],
+                    'updated_by' => $validated['updated_by'] ?? null,
+                ]);
+
+            }
+
             // Charger toutes les relations
-            $user->load(['departement', 'classe', 'banque', 'grade_relation', 'status', 'ufr']);
+            $user->load(['departement', 'classe', 'banque', 'grade_relation', 'status', 'ufr', 'annee']);
+
+            $roles = $user->getRoleNames();
 
             return response()->json([
                 'success' => true,
@@ -148,8 +174,10 @@ class UserController extends Controller
     public function show($id)
     {
         try {
-            $user = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status'])
+            $user = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status', 'annee'])
                 ->findOrFail($id);
+
+            $roles = $user->getRoleNames();
 
             return response()->json([
                 'success' => true,
@@ -180,9 +208,9 @@ class UserController extends Controller
     public function edit($id)
     {
         try {
-            $user = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status'])
+            $user = User::with(['departement', 'classe', 'banque', 'grade_relation', 'status', 'annee'])
                 ->findOrFail($id);
-
+            $roles = $user->getRoleNames();
             return response()->json([
                 'success' => true,
                 'data' => $user,
@@ -224,6 +252,7 @@ class UserController extends Controller
                 'ufr_id' => 'nullable|exists:ufrs,id',
                 'departement_id' => 'nullable|exists:departements,id',
                 'classe_id' => 'nullable|exists:classes,id',
+                'annee_id' => 'nullable|exists:annees,id',
                 'avatar' => 'nullable|string',
                 'slug' => ['required', 'string', Rule::unique('users')->ignore($id)],
                 'npi' => ['nullable', 'string', Rule::unique('users')->ignore($id)],
@@ -255,7 +284,18 @@ class UserController extends Controller
                 'banque_id' => 'nullable|exists:banques,id',
                 'matricule' => ['nullable', 'string', Rule::unique('users')->ignore($id)],
                 'updated_by' => 'required|exists:users,id',
-                'roles' => 'sometimes|required|array'
+                'roles' => [
+                    'sometimes',
+                    'required',
+                    'array',
+                    function ($attribute, $value, $fail) {
+                        foreach ($value as $roleName) {
+                            if (!Role::where('name', $roleName)->exists()) {
+                                $fail("Le rôle '$roleName' n'existe pas.");
+                            }
+                        }
+                    }
+                ]
             ]);
 
             if ($request->has('password') && !empty($request->password)) {
@@ -270,8 +310,8 @@ class UserController extends Controller
             }
 
             // Charger toutes les relations
-            $user->load(['departement', 'classe', 'banque', 'grade', 'status', 'ufr']);
-
+            $user->load(['departement', 'classe', 'banque', 'grade', 'status', 'ufr', 'annee']);
+            $roles = $user->getRoleNames();
             return response()->json([
                 'success' => true,
                 'data' => $user,
@@ -341,7 +381,7 @@ class UserController extends Controller
     {
         try {
             $users = User::role($role)
-                ->with(['departement', 'classe', 'banque', 'grade_relation', 'status'])
+                ->with(['departement', 'classe', 'banque', 'grade_relation', 'status', 'annee'])
                 ->get();
 
             if ($users->isEmpty()) {
@@ -352,9 +392,16 @@ class UserController extends Controller
                 ], 200);
             }
 
+            // Ajout des rôles pour chaque utilisateur
+            $usersWithRoles = $users->map(function ($user) {
+                $userData = $user->toArray();
+                $userData['roles'] = $user->getRoleNames();
+                return $userData;
+            });
+
             return response()->json([
                 'success' => true,
-                'data' => $users,
+                'data' => $usersWithRoles,
                 'message' => 'Liste des utilisateurs avec le rôle ' . $role . ' récupérée avec succès.'
             ], 200);
 
@@ -377,7 +424,7 @@ class UserController extends Controller
     {
         try {
             $users = User::where('departement_id', $departement_id)
-                ->with(['departement', 'classe', 'banque', 'grade_relation', 'status'])
+                ->with(['departement', 'classe', 'banque', 'grade_relation', 'status', 'annee'])
                 ->get();
 
             if ($users->isEmpty()) {
@@ -388,9 +435,16 @@ class UserController extends Controller
                 ], 200);
             }
 
+            // Ajout des rôles pour chaque utilisateur
+            $usersWithRoles = $users->map(function ($user) {
+                $userData = $user->toArray();
+                $userData['roles'] = $user->getRoleNames();
+                return $userData;
+            });
+
             return response()->json([
                 'success' => true,
-                'data' => $users,
+                'data' => $usersWithRoles,
                 'message' => 'Liste des utilisateurs du département récupérée avec succès.'
             ], 200);
 
@@ -413,7 +467,7 @@ class UserController extends Controller
     {
         try {
             $users = User::where('classe_id', $classe_id)
-                ->with(['departement', 'classe', 'banque', 'grade_relation', 'status'])
+                ->with(['departement', 'classe', 'banque', 'grade_relation', 'status', 'annee'])
                 ->get();
 
             if ($users->isEmpty()) {
@@ -424,13 +478,21 @@ class UserController extends Controller
                 ], 200);
             }
 
+
             $classe = Classe::findOrFail($classe_id);
+
+            // Ajout des rôles pour chaque utilisateur
+            $usersWithRoles = $users->map(function ($user) {
+                $userData = $user->toArray();
+                $userData['roles'] = $user->getRoleNames();
+                return $userData;
+            });
 
             return response()->json([
                 'success' => true,
                 'data' => [
                     'classe' => $classe->nom,
-                    'users' => $users,
+                    'users' => $usersWithRoles,
                     'total' => $users->count()
                 ],
                 'message' => 'Liste des utilisateurs de la classe récupérée avec succès.'

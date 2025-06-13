@@ -4,8 +4,9 @@
  * Created by Reliese Model.
  */
 
-namespace App\Models;
+namespace App\Models\GestionReclamation;
 
+use App\Models\User; // Added to resolve User model dependency
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * 
  * @property User $user
  *
- * @package App\Models
+ * @package App\\Models\\GestionReclamation
  */
 class Historique extends Model
 {

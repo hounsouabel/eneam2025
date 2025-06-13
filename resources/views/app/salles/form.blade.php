@@ -1,7 +1,7 @@
 <div class="row">
     <div class="mb-3 col-lg-12">
         <label for="code" class="form-label">Nom de la salle <span class="text-danger">*</span> </label>
-        <input type="text" name="nom" value="{{($salle ?? null) ? $salle->nom : old('nom')}}"
+        <input  name="nom" value="{{($salle ?? null) ? $salle->nom : old('nom')}}"
             class="form-control @error("nom") is-invalid @enderror" id="nom" placeholder="Nom">
 
         @error('nom')
