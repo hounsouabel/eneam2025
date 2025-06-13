@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\DefautController;
-use App\Http\Controllers\EtudiantsController;
 use App\Http\Controllers\WEB\GestionContrats\BanqueController;
 use App\Http\Controllers\WEB\GestionContrats\CahierController;
 use App\Http\Controllers\WEB\GestionContrats\Cours_Controller;
@@ -17,11 +16,12 @@ use App\Http\Controllers\WEB\GestionContrats\ProgrammationController;
 use App\Http\Controllers\WEB\SalleController;
 use App\Http\Controllers\WEB\FiliereController;
 use App\Http\Controllers\WEB\PresenceController;
+use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
-use App\Http\Controllers\GestionReclamations\FormulaireController;
+
 use App\Http\Controllers\WEB\UserController;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
@@ -177,36 +177,35 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::post('qr-code/generer', [QrCodeController::class, 'generer'])->name('qrCode.generer');
     Route::get('qr-code/telecharger/{filename}', [QrCodeController::class, 'telecharger'])->name('qrCode.telecharger');
     Route::get('qr-code/export-presences', [QrCodeController::class, 'exportPresencesCSV'])->name('qrCode.exportPresencesCSV');
-    // Routes pour les sessions QR Code
-    Route::get('sessions', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'index'])->name('sessions.index');
-    Route::get('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'show'])->name('sessions.show');
-    Route::get('sessions/{sessionId}/export', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'exportSession'])->name('sessions.export');
-    Route::delete('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'destroy'])->name('sessions.destroy');
+    // Routes pour les sessions QR Code    // Routes pour la gestion des délibérations
+    Route::get('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminIndex'])->name('deliberations.index');
+    Route::get('deliberations/create', [App\Http\Controllers\Front\DeliberationController::class, 'adminCreate'])->name('deliberations.create');
+    Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');
+    Route::get('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminShow'])->name('deliberations.show');
+    Route::get('deliberations/{deliberation}/edit', [App\Http\Controllers\Front\DeliberationController::class, 'adminEdit'])->name('deliberations.edit');
+    Route::put('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminUpdate'])->name('deliberations.update');
+    Route::delete('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminDestroy'])->name('deliberations.destroy');
+    Route::put('deliberations/{deliberation}/publish', [App\Http\Controllers\Front\DeliberationController::class, 'adminPublish'])->name('deliberations.publish');
+    Route::get('deliberations/{deliberation}/download', [App\Http\Controllers\Front\DeliberationController::class, 'adminDownload'])->name('deliberations.download');
 
-    // Route pour l'export CSV des présences (à partir de la vue index)
-    Route::get('presences/exportCSV', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
-    // Routes n'utilisant pas ressource
-    Route::prefix('corbeille')->name('corbeille.')->group(function () {
-        Route::get('{modelName}', [CorbeilleController::class, 'index'])->name('index');
-        Route::get('{modelName}/restore/{id}', [CorbeilleController::class, 'restore'])->name('restore');
-        Route::get('{modelName}/destroy/{id}', [CorbeilleController::class, 'destroy'])->name('destroy');
-    });
+    // Routes pour la gestion des étudiants
+      // D'abord les routes spécifiques pour éviter les conflits
+    Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('admin.etudiants.import');
+    Route::post('etudiants/import', [EtudiantController::class, 'postImport'])->name('admin.etudiants.import.post');
+    
+     // Ensuite la resource principale
+    Route::resource('etudiants', EtudiantController::class)->names([
+        'index' => 'admin.etudiants.index',
+        'create' => 'admin.etudiants.create',
+        'store' => 'admin.etudiants.store',
+        'show' => 'admin.etudiants.show',
+        'edit' => 'admin.etudiants.edit',
+        'update' => 'admin.etudiants.update',
+        'destroy' => 'admin.etudiants.destroy',
+    ]);
 
-    //Routes pour la gestion des délibérations
-    Route::prefix('deliberations')->name('deliberations.')->group(function () {
-        Route::get('/', [DeliberationController::class, 'index'])->name('index');
-        Route::get('/create', [DeliberationController::class, 'create'])->name('create');
-        Route::post('/', [DeliberationController::class, 'store'])->name('store');
-        Route::get('/{deliberation}', [DeliberationController::class, 'show'])->name('show');
-        Route::get('/{deliberation}/edit', [DeliberationController::class, 'edit'])->name('edit');
-        Route::put('/{deliberation}', [DeliberationController::class, 'update'])->name('update');
-        Route::delete('/{deliberation}', [DeliberationController::class, 'destroy'])->name('destroy');
-        Route::get('/{deliberation}/download', [DeliberationController::class, 'downloadDocument'])->name('download');
-        Route::put('/{deliberation}/publish', [DeliberationController::class, 'publish'])->name('publish');
-    });
 
-    // Routes pour la gestion des réclamations
-Route::prefix('reclamations')->name('reclamations.')->group(function () {
+    Route::prefix('reclamations')->name('reclamations.')->group(function () {
     Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
     Route::get('/formulaires/{formulaire}', [FormulaireController::class, 'show'])->name('formulaires.show');
     Route::delete('/formulaires/{formulaire}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
@@ -218,27 +217,6 @@ Route::prefix('reclamations')->name('reclamations.')->group(function () {
     ->name('formulaires.publishAll');
     Route::post('/formulaires/{formulaire}/traiter', [FormulaireController::class, 'traiter'])->name('formulaires.traiter');
 });
-
-    // Routes pour la gestion des délibérations
-    Route::resource('deliberations', DeliberationController::class);
-    Route::put('deliberations/{deliberation}/publish', [DeliberationController::class, 'publish'])->name('deliberations.publish');
-    Route::get('deliberations/{deliberation}/download', [DeliberationController::class, 'download'])->name('deliberations.download');
-
-    // Routes pour la gestion des étudiants
-      // D'abord les routes spécifiques pour éviter les conflits
-    Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('admin.etudiants.import');
-    Route::post('etudiants/import', [EtudiantController::class, 'postImport'])->name('admin.etudiants.import.post');
-    
-    // Ensuite la resource principale
-    Route::resource('etudiants', EtudiantController::class)->names([
-        'index' => 'admin.etudiants.index',
-        'create' => 'admin.etudiants.create',
-        'store' => 'admin.etudiants.store',
-        'show' => 'admin.etudiants.show',
-        'edit' => 'admin.etudiants.edit',
-        'update' => 'admin.etudiants.update',
-        'destroy' => 'admin.etudiants.destroy',
-    ]);
 
 });
 

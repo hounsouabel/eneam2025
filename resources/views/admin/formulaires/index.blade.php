@@ -1,5 +1,12 @@
-{{-- filepath: c:\xampp\htdocs\eneam2025\resources\views\admin\formulaires\index.blade.php --}}
-@extends('layouts.master')
+@php
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('Administrateur')) {
+        $layout = 'layouts.master-other';
+    }
+@endphp
+
+@extends($layout)
 
 @section('title')
     Gestion des réclamations étudiantes

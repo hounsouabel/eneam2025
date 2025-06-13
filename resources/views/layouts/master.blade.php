@@ -182,9 +182,9 @@
                         <span data-key="t-dashboards">Service inscription</span>
                     </a>
                     <ul class="dropdownhorizontal">
-                        <li><a href="{{ route('etudiants.index') }}">Gestion des étudiants</a></li>
-                        <li><a href="{{ route('etudiants.import') }}">Importer les étudiants</a></li>
-                        <li><a href="{{ route('etudiants.import') }}">Gestion de la présence</a></li>
+                        <li><a href="{{ route('admin.etudiants.index') }}">Gestion des étudiants</a></li>
+                        <li><a href="{{ route('admin.etudiants.import') }}">Importer les étudiants</a></li>
+                        <li><a href="{{ route('admin.etudiants.import') }}">Gestion de la présence</a></li>
                     </ul>
                 </li>
                 <li>
