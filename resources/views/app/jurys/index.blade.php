@@ -77,7 +77,6 @@
                                             {{ ucfirst($jury->statut) }}
                                         </span>
                                     </td> 
-                                    <td>{{ $jury->cycle }}</td>
                                     <td>
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">
