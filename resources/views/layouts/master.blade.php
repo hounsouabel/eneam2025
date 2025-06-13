@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="light" data-sidebar-size="lg">
 
 <head>
@@ -428,28 +428,22 @@
                                     {{-- @endif --}}
                                 </li>
 
-
-
-
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse"
-                                role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                <i class="mdi mdi-layers-triple-outline"></i> <span data-key="t-advance-ui">Gestion des
-                                    réclamations</span>
-                            </a>
-                            <div class="collapse menu-dropdown" id="sidebarReclamation">
-                                <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item">
-                                        <a href="{{ route('formulaires.index') }}" class="nav-link"
-                                            data-key="t-nestable-list">Formulaires</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{ route('quittances.index') }}" class="nav-link"
-                                            data-key="t-nestable-list">Quittances</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
+                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
+                            <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
+                                        <i class="mdi mdi-form-select"></i>
+                                        <span data-key="t-nestable-list">Formulaires</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
 
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarPresences" data-bs-toggle="collapse"
@@ -599,11 +593,19 @@
     <!-- END layout-wrapper -->
 
 
-    <!--start back-to-top-->
-    <button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
-        <i class="ri-arrow-up-line"></i>
-    </button>
-    <!--end back-to-top-->
+<!--start back-to-top-->
+<button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
+    <i class="ri-arrow-up-line"></i>
+</button>
+<!--end back-to-top-->
+
+<style>
+    #scrollbar {
+        max-height: 90vh;   /* Ajuste selon la hauteur souhaitée */
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+</style>
 
     <!-- JAVASCRIPT -->
     <div id="removeNotificationModal"></div>

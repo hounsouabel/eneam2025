@@ -70,4 +70,5 @@ class Etudiant extends Model
 	{
 		return $this->belongsTo(Classe::class);
 	}
+	
 }

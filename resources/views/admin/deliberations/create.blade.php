@@ -307,14 +307,14 @@ document.addEventListener("DOMContentLoaded", function() {
             if(numberSpanNew) numberSpanNew.textContent = repeaterContainer.children.length + 1;
             
             newSection.querySelectorAll('[id]').forEach(el => {
-                if(el.id) el.id = el.id.replace(/_0_|_0$/, '_' + deliberationIndex + '_')
+                if(el.id) el.id = el.id.replace(/0|0$/, '' + deliberationIndex + '_')
                                  .replace(/deliberations_0/, 'deliberations_' + deliberationIndex);
             });
             newSection.querySelectorAll('[name]').forEach(el => {
                 if(el.name) el.name = el.name.replace('deliberations[0]', 'deliberations[' + deliberationIndex + ']');
             });
             newSection.querySelectorAll('label[for]').forEach(el => {
-                if(el.htmlFor) el.htmlFor = el.htmlFor.replace(/_0_|_0$/, '_' + deliberationIndex + '_')
+                if(el.htmlFor) el.htmlFor = el.htmlFor.replace(/0|0$/, '' + deliberationIndex + '_')
                                    .replace(/deliberations_0/, 'deliberations_' + deliberationIndex);
             });
 

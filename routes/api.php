@@ -20,7 +20,6 @@ use App\Http\Controllers\GestionMemoires\EntrepriseController;
 use App\Http\Controllers\GestionMemoires\MemoireController;
 use App\Http\Controllers\GestionMemoires\ProjetController;
 use App\Http\Controllers\GestionMemoires\StageController;
-use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\ReclamationController;
 use App\Http\Controllers\GestionReclamations\CommentaireController;
 use App\Http\Controllers\GestionReclamations\HistoriqueController;
@@ -31,6 +30,9 @@ use App\Http\Controllers\UniversiteController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SuiviPresences\ResponsableController;
 use App\Http\Controllers\SuiviPresences\AdminController;
+use App\Http\Controllers\GestionReclamations\FormulaireApiController;
+use App\Http\Controllers\GestionDeliberation\DeliberationController;
+use App\Models\GestionReclamation\Formulaire;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -190,11 +192,62 @@ Route::prefix('/gestionreclamation')->group(function () {
     Route::delete('/commentaires/{id}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
 
     // Routes pour les Formulaires
-    Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
-    Route::get('/formulaires/{id}', [FormulaireController::class, 'show'])->name('formulaires.show');
-    Route::post('/formulaires', [FormulaireController::class, 'store'])->name('formulaires.store');
-    Route::put('/formulaires/{id}', [FormulaireController::class, 'update'])->name('formulaires.update');
-    Route::delete('/formulaires/{id}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
+    Route::get('/etudiant-by-matricule/{matricule}', [FormulaireApiController::class, 'getEtudiantByMatricule']);
+    Route::post('/enregistrer-reclamations', [FormulaireApiController::class, 'enregistrerReclamations'])->name('formulaires.enregistrerReclamations');
+    Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionDeliberation\DeliberationController::class, 'ecuesParDeliberation']);
+    Route::get('/reclamation/by-code/{code}', function($code) {
+    $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
+    if ($formulaire) {
+        // Récupère toutes les réclamations de cet étudiant
+        $reclamations = \App\Models\GestionReclamation\Formulaire::where('matricule', $formulaire->matricule)->get();
+
+        // Statistiques
+        $total = $reclamations->count();
+        $processing = $reclamations->filter(function($rec) {
+    // Si ce n'est pas traité OU pas publié, c'est en traitement
+    return !($rec->statut === 'Traitée' && $rec->is_publie == 1);
+})->count();
+
+$resolved = $reclamations->filter(function($rec) {
+    // Seulement si traité ET publié
+    return $rec->statut === 'Traitée' && $rec->is_publie == 1;
+})->count();
+
+        // Formatage des réclamations
+        $reclamationsData = $reclamations->map(function($rec) {
+    $isResolved = $rec->statut === 'Traitée' && $rec->is_publie == 1;
+    return [
+        'id' => $rec->id,
+        'code_suivi' => $rec->code_suivi,
+        'statut' => $isResolved ? 'Traitée' : 'En cours de révision',
+        'date_demande' => $rec->date_demande,
+        'type_reclamation' => $rec->type_reclamation,
+        'matiere' => $rec->matiere,
+        'probleme' => $rec->probleme,
+        'decision_jury' => $rec->decision_jury, 
+        'note_avant' => $rec->note_avant,       
+        'note_apres' => $rec->note_apres,       
+    ];
+})->values();
+
+        return response()->json([
+            'success' => true,
+            'formulaire' => [
+                'matricule' => $formulaire->matricule,
+                'nom' => $formulaire->nom,
+                'prenom' => $formulaire->prenom,
+                'classe' => $formulaire->classe,
+            ],
+            'stats' => [
+                'total' => $total,
+                'processing' => $processing,
+                'resolved' => $resolved,
+            ],
+            'reclamations' => $reclamationsData,
+        ]);
+    }
+    return response()->json(['success' => false]);
+});
 
     // Routes pour les Historiques
     Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');
@@ -263,5 +316,7 @@ Route::prefix('/gestion-memoires')->group(function () {
     // Route::post('memoires/{id}/restore', [MemoireController::class, 'restore']);    
     // Route pour les binomes
     //Route::post('binomes/{id}/restore', [BinomeController::class, 'restore']);
+
+    
 
 });

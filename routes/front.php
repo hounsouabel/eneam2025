@@ -28,6 +28,7 @@ use App\Http\Controllers\Front\PartenaireController;
 use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
+use App\Http\Controllers\Front\ReclamationController;
 use App\Http\Controllers\Front\DeliberationController;
 use App\Http\Controllers\WEB\EtudiantController;
 use Illuminate\Support\Facades\Route;
@@ -42,30 +43,26 @@ Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats
 
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
-// ACCUEIL
-Route::get('/', [AccueilController::class, 'index'])->name('welcome');
-Route::get('/dépots/memoires', [DepotController::class, 'index'])->name('depot-memoire')->middleware('etudiant.acces');
-Route::get('/dépots/memoires/licence', [DepotController::class, 'licence'])->name('form-licence');
-Route::get('/dépots/memoires/master', [DepotController::class, 'master'])->name('form-master');
-Route::get('/choix/maitres-memoires/licence', [DepotController::class, 'master'])->name('form-choix');
-Route::post('/dépots/memoires/licence', [EtudiantController::class, 'depotMemoireLicence'])->name('upload-licence');
-Route::post('/dépots/memoires/master', [EtudiantController::class, 'depotMemoireMaster'])->name('upload-master');
+// Page d'accès (pré-reclamation)
+Route::get('/reclamation/matricule', [ReclamationController::class, 'showMatriculeForm'])->name('reclamation.matricule');
+Route::post('/reclamation/matricule', [ReclamationController::class, 'postMatricule'])->name('reclamation.postMatricule');
+Route::get('/reclamation/code', [ReclamationController::class, 'showCodeForm'])->name('reclamation.code');
+Route::post('/reclamation/code', [ReclamationController::class, 'verifyCode'])->name('reclamation.verifyCode');
 
-Route::middleware('etudiant.acces')->group(function () {
-    Route::get('/evaluations', [EvaluationController::class, 'index'])->name('front-evaluations');
-    Route::get('/evaluations/remplies', [EvaluationController::class, 'showSubmittedFormulaire'])->name('show-submitted-formulaire');
-    Route::get('/evaluations/{courId}', [EvaluationController::class, 'showFormulaire'])
-        ->where('courId', '[0-9]+')
-        ->name('show-formulaire');
-    Route::post('/soumission', [EvaluationController::class, 'createSoumission'])->name('create-soumission');
-});
-
-Route::get('/dépots/plaintes', [DepotController::class, 'plainte'])->name('depot-plainte');
-Route::get('/consultations/resultats', [ConsultationController::class, 'index'])->name('consultation');
-Route::get('/actualités', [ActualiteController::class, 'index'])->name('actualite');
-Route::get('/actualités/{id}', [ActualiteController::class, 'read'])->name('lire-article');
-Route::get('/actes-academiques', [ActeAcademiqueController::class, 'index'])->name('acte-academique');
-Route::get('/bourses-d\'études', [LMDController::class, 'bourse'])->name('bourse');
+    // ACCUEIL
+Route::get('/', [AccueilController::class,'index'])->name('index');
+Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire');
+Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
+Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
+Route::get('/dépots/plaintes', [DepotController::class,'plainte'])->name('depot-plainte');
+Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
+Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation');
+Route::get('/consultations/reclamations/suivie', [ReclamationController::class,'suivie'])->name('suivie-reclamation');
+Route::get('/consultations/resultats', [ConsultationController::class,'index'])->name('consultation');
+Route::get('/actualités', [ActualiteController::class,'index'])->name('actualite');
+Route::get('/actualités/{id}', [ActualiteController::class,'read'])->name('lire-article');
+Route::get('/actes-academiques', [ActeAcademiqueController::class,'index'])->name('acte-academique');
+Route::get('/bourses-d\'études', [LMDController::class,'bourse'])->name('bourse');
 
 // ENEAM
 Route::get('/historique', [HistoriqueController::class,'index'])->name('historique');
