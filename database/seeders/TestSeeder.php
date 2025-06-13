@@ -22,8 +22,8 @@ class TestSeeder extends Seeder
         $faker = Faker::create('fr_FR');
 
         // Ensure roles exist
-        Role::firstOrCreate(['name' => 'Enseignant']);
-        Role::firstOrCreate(['name' => 'Etudiant']);
+        Role::firstOrCreate(['name' => 'ROLE_ENSEIGNANT', 'display_name' => 'Enseignant']);
+        Role::firstOrCreate(['name' => 'ROLE_ETUDIANT', 'display_name' => 'Étudiant']);
 
         // Fetch existing data from external tables
         $ufrIds = \App\Models\Ufr::pluck('id')->toArray();
@@ -82,7 +82,7 @@ class TestSeeder extends Seeder
                 'banque_id' => $faker->randomElement($banqueIds),
             ]);
 
-            $teacher->assignRole('Enseignant');
+            $teacher->assignRole('ROLE_ENSEIGNANT');
 
             // Créer l'enregistrement dans la table exercer (comme dans ton contrôleur)
             Exercer::create([
@@ -123,7 +123,7 @@ class TestSeeder extends Seeder
                 'nationalite' => $faker->country,
             ]);
 
-            $student->assignRole('Etudiant');
+            $student->assignRole('ROLE_ETUDIANT');
             $students[] = $student;
         }
 

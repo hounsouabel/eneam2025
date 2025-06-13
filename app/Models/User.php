@@ -225,5 +225,17 @@ class User extends Authenticatable
     {
         return $this->hasMany(Programmation::class, 'enseignant');
     }
+
+    public function getRoleByName(string $roleName): ?Role {
+        return Role::where('name', $roleName)->first();
+    }
+
+    public function hasRole( $roleName) {
+        $roles = $this->getRoleNames()->toArray();
+        if (in_array($roleName, $roles)){
+            return true;
+        }
+        return false;
+    }
 }
 

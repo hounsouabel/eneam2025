@@ -57,7 +57,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
 
     Route::get('/', function () {
         return view('app.index');
-    });
+    })->name('dashboard');
 
     Route::get('/cahier/create/{ecue}/{programmation_id}', [CahierController::class, 'cahierCreate'])->name('cahier.create')->where('programmation_id', '.*');
     Route::get('/cahier/edit/{cahier_id}', [CahierController::class, 'cahierEdit'])->name('cahier.edit')->where('cahier_id', '.*');
