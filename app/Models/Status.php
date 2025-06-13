@@ -50,7 +50,7 @@ class Status extends Model
 
 	public function enseignants()
 	{
-		return $this->hasMany(Enseignant::class);
+		return $this->hasMany(User::class);
 	}
 
 	public function users()

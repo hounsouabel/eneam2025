@@ -1,4 +1,3 @@
-
 @extends('layouts.master')
 
 @section('title')
@@ -14,22 +13,22 @@
 
 @section('content')
 
-@component('components.breadcrumb')
-        @slot('title')
-            {{$titlepage ?? "Gestion des départements"}}
-        @endslot
-        @slot('li_1')
-            {{ $title ?? "Départements" }}
-        @endslot
-        @slot('route')
-            {{ route('departements.index') }}
-        @endslot
-        @slot('subtitle')
-            {{$titlepage ?? "Liste"}}
-        @endslot
+    @component('components.breadcrumb')
+    @slot('title')
+    {{$titlepage ?? "Gestion des départements"}}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? "Départements" }}
+    @endslot
+    @slot('route')
+    {{ route('departements.index') }}
+    @endslot
+    @slot('subtitle')
+    {{$titlepage ?? "Liste"}}
+    @endslot
     @endcomponent
 
-    @component('components.breadcrumb')
+    {{-- @component('components.breadcrumb')
     @slot('title')
     {{ $titlepage ?? "Gestion des départements" }}
     @endslot
@@ -42,7 +41,7 @@
     @slot('subtitle')
     {{ $titlepage ?? "Liste" }}
     @endslot
-    @endcomponent
+    @endcomponent --}}
 
     <div class="row">
         <div class="col-lg-12">
@@ -61,13 +60,17 @@
                 </div>
                 <div class="card-body">
                     <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle"
-
                         style="width:100%;">
                         <thead>
                             <tr>
                                 <th>Code</th>
                                 <th>Nom du département</th>
-                                <th width="20px">Actions</th>
+                                <th>Nombre de filières</th>
+                                <th>Nombre de classes</th>
+                                <th>Chef département</th>
+                                @if (Auth::check() && (Auth::user()->hasRole('Manager') || Auth::user()->hasRole('Administrateur')))
+                                    <th width="20px">Actions</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -75,21 +78,28 @@
                                 <tr>
                                     <td>{{ $departement->code }}</td>
                                     <td>{{ $departement->nom }}</td>
-                                    <td>
-                                        <div class="btn-group rounded-0" role="group">
-                                            <div style="margin-right: 5px;">
-                                                <a href="{{ route('departements.edit', $departement->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-warning" title="Modifier">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
+                                    <td>{{ count($departement->filieres) }}</td>
+                                    <td>{{ count(getClasseByDepartement($departement->id)) }}</td>
+                                    <td>{{ getCD($departement->id) ? getCD($departement->id)->nom : ''}}
+                                        {{getCD($departement->id) ? getCD($departement->id)->prenom : ''}}</td>
+                                    @if (Auth::check() && (Auth::user()->hasRole('Manager') || Auth::user()->hasRole('Administrateur')))
+                                        <td>
+                                            <div class="btn-group rounded-0" role="group">
+                                                <div style="margin-right: 5px;">
+                                                    <a href="{{ route('departements.edit', $departement->id) }}"
+                                                        class="btn rounded-1 btn-sm btn-warning btn-icon" title="Modifier">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                </div>
+                                                <button type="button" class="btn ms-1 rounded-1 btn-sm btn-danger btn-icon"
+                                                    title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                    data-id="{{ $departement->id }}">
+                                                    <i class="ri-delete-bin-2-line"></i>
+                                                </button>
                                             </div>
-                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $departement->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                                        </td>
+                                    @endif
+
                                 </tr>
                             @endforeach
                         </tbody>

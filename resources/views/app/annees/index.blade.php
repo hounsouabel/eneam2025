@@ -60,17 +60,17 @@
                                     <td>{{ $annee->fin ? \Carbon\Carbon::parse($annee->fin)->format('d/m/Y') : 'Non renseigné' }}</td>
                                    
                                     <td>
-                                        <div class="btn-group rounded-0" role="group">
+                                        <div class="btn-group" role="group">
                                             <div style="margin-right: 5px;">
                                                 <a href="{{ route('annees.edit', $annee->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-warning" title="Modifier">
+                                                    class="btn btn-sm btn-warning btn-icon" title="Modifier">
                                                     <i class="mdi mdi-pencil"></i>
                                                 </a>
                                             </div>
-                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
+                                            <button type="button" class="btn btn-sm btn-danger rounded-1 mb-1 ms-1 btn-icon" title="Supprimer"
                                                 data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
                                                 data-id="{{ $annee->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
+                                                <i class="ri-delete-bin-line"></i>
                                             </button>
                                         </div>
                                     </td>

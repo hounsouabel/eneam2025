@@ -6,6 +6,21 @@
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+    @component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Modifier un enseignant ' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Enseignants' }}
+    @endslot
+    @slot('route')
+    {{ route('enseignants.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+        
     <div class="card rounded-0 ">
         <div class="card-header">
             <h2 class="card-title">
@@ -13,6 +28,15 @@
             </h2>
         </div>
         <div class="card-body">
+            @if ($errors->any())
+                {{-- <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div> --}}
+            @endif
             <form action="{{ route('enseignants.update', ['enseignant' => $enseignant->id]) }}" method="post">
                 @method('put')
                 @csrf
@@ -138,7 +162,7 @@
                     <div class="mb-3 col-md-4 col-sm-6">
                         <label for="basiInput" class="form-label">Npi <span class="text-danger">*</span></label>
                         <input style="height: 40px; font-size: small" type="text" class="form-control @error('npi') is-invalid @enderror" name="npi"
-                            value="{{ old('npi',$enseignant->npi) }}" id="basiInput">
+                          readonly  value="{{ old('npi',$enseignant->npi) }}" id="basiInput">
                         @error('npi')
                             <span class="text-danger"> {{ $errors->first('npi') }}</span>
                         @enderror
@@ -147,7 +171,7 @@
                     <div class="mb-3 col-md-4 col-sm-6">
                         <label for="basiInput" class="form-label">Numéro IFU <span class="text-danger">*</span></label>
                         <input style="height: 40px; font-size: small" type="text" class="form-control @error('ifu') is-invalid @enderror" name="ifu"
-                            value="{{ old('ifu',$enseignant->ifu) }}" id="basiInput">
+                           readonly value="{{ old('ifu',$enseignant->ifu) }}" id="basiInput">
                         @error('ifu')
                             <span class="text-danger"> {{ $errors->first('ifu') }}</span>
                         @enderror
@@ -155,11 +179,12 @@
 
                     <div class="mb-3 col-md-4 col-sm-6">
                         <label for="basiInput" class="form-label">Banque <span class="text-danger">*</span></label>
-                        <select style="height: 40px; font-size: small" name="banque_id" class="form-control" value="{{ old('banque_id',$enseignant->banque_id) }}"
-                            id="basiInput" @error('banque_id') is-invalid @enderror>
+                        <select style="height: 40px; font-size: small" name="banque_id" class="form-control @error('banque_id') is-invalid @enderror"
+                            id="banque_id">
                             @foreach ($banques as $banque)
-                                <option {{ $banque->id == $enseignant->banque_id ? 'selected' : '' }}
-                                    value="{{ $enseignant->banque_id }}">{{ $banque->nom }}</option>
+                                <option value="{{ $banque->id }}" {{ old('banque_id', $enseignant->banque_id) == $banque->id ? 'selected' : '' }}>
+                                    {{ $banque->nom }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -179,7 +204,7 @@
                             id="status_id" @error('status_id') is-invalid @enderror>
                             @foreach ($status as $_status)
                                 <option {{ $enseignant->status_id == $_status->id ? 'selected' : '' }}
-                                    value="{{ $_status->id }}">{{ $_status->nom }}</option>
+                                    value="{{ $_status->id }}" {{ old('status_id', $enseignant->status_id) == $_status->id ? 'selected' : '' }}>{{ $_status->nom }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -246,7 +271,7 @@
                         id="grade_id" @error('grade_id') is-invalid @enderror>
                         @foreach ($grades as $grade)
                             <option {{ $enseignant->grade_id == $grade->id ? 'selected' : '' }}
-                                value="{{ $grade->id }}">
+                                value="{{ $grade->id }}" {{ old('grade_id', $enseignant->grade_id) == $grade->id ? 'selected' : '' }}>
                                 {{ $grade->nom }}</option>
                         @endforeach
                     </select>

@@ -6,7 +6,7 @@
             </div>
             <div class="hidden w-full lg:block  bg-bleu text-white font-bold text-base  justify-center items-center">
                 <div class="py-6 pl-2">
-                    <a href="{{ route('welcome') }}" class="mb-1">Ecole Nationale D'EconomieAppliquée et de
+                    <a href="{{ route('welcome') }}" class="mb-1">Ecole Nationale D'Economie Appliquée et de
                         Management</a> <br>
                     <a href="{{ route('welcome') }}" class="">The Benin School of Applied Economics and
                         Management</a>
