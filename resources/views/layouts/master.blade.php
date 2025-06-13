@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="light" data-sidebar-size="lg">
 
 <head>
@@ -174,52 +174,6 @@
                 </div>
             </div>
 
-<<<<<<< HEAD
-        <ul class="menuhorizontal d-flex" style="margin-bottom: 5px !important;">
-            <li>
-                <a href="#"
-                   class="nav-link menu-link {{ (request()->is('*commercial*') || request()->is('*livraison*')) ? 'activeshow' : '' }}">
-                    <i class="mdi mdi-cart-outline"></i>
-                    <span data-key="t-dashboards">Service inscription</span>
-                </a>
-                <ul class="dropdownhorizontal">
-                    <li><a href="">Gestion des étudiants</a></li>
-                    <li><a href="">Importer les étudiants</a></li>
-                </ul>
-            </li>
-            <li>
-                <a href="#"
-                   class="nav-link menu-link {{ (request()->is('*achat*')||request()->is('*besoins*')) ? 'activeshow' : '' }}">
-                    <i class="mdi mdi-dolly"></i>
-                    <span data-key="t-dashboards">Service achat</span>
-                </a>
-                <ul class="dropdownhorizontal">
-                    <li><a href="">Expression des besoins</a></li>
-                    <li><a href="">Bons de commandes</a></li>
-                    <li><a href="">Liste du matériel</a></li>
-                </ul>
-            </li>
-            <li>
-                <a href="#" class="nav-link menu-link {{ (request()->is('*courriers*')) ? 'activeshow' : '' }}">
-                    <i class="mdi  mdi-email-outline"></i>
-                    <span data-key="t-dashboards">Gestion des courriers</span>
-                </a>
-                <ul class="dropdownhorizontal">
-                    <li><a href="">Courriers arrivées</a></li>
-                    <li><a href="">Courriers départs</a></li>
-                </ul>
-            </li>
-            <li>
-                <a href="#" class="nav-link menu-link {{ (request()->is('*rapports*')) ? 'activeshow' : '' }}">
-                    <i class="mdi mdi-printer-outline"></i>
-                    <span data-key="t-dashboards">Rapports</span>
-                </a>
-                <ul class="dropdownhorizontal">
-                    <li><a href="">Productions</a></li>
-                    <li><a href="">Livraisons</a></li>
-                </ul>
-            </li>
-=======
             <ul class="menuhorizontal d-flex" style="margin-bottom: 5px !important;">
                 <li>
                     <a href="#"
@@ -228,9 +182,9 @@
                         <span data-key="t-dashboards">Service inscription</span>
                     </a>
                     <ul class="dropdownhorizontal">
-                        <li><a href="{{ route('etudiants.index') }}">Gestion des étudiants</a></li>
-                        <li><a href="{{ route('etudiants.import') }}">Importer les étudiants</a></li>
-                        <li><a href="{{ route('etudiants.import') }}">Gestion de la présence</a></li>
+                        <li><a href="">Gestion des étudiants</a></li>
+                        <li><a href="">Importer les étudiants</a></li>
+                        <li><a href="">Gestion de la présence</a></li>
                     </ul>
                 </li>
                 <li>
@@ -266,7 +220,6 @@
                         <li><a href="">Programmation</a></li>
                     </ul>
                 </li>
->>>>>>> origin/aurel_jordy
 
 
             </ul>
@@ -406,107 +359,6 @@
                                             data-key="t-advance-ui">Gestion des utilisateurs</span>
                                     </a>
                                 </li> --}}
-<<<<<<< HEAD
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarGestionReclamations">
-                            <i class="mdi mdi-layers-triple-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
-                        </a>
-                        <div class="collapse menu-dropdown" id="sidebarReclamation">
-                            <ul class="nav nav-sm flex-column">
-                                <li class="nav-item">
-                                    <a href="{{ route('formulaires.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Formulaires</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ route('quittances.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Quittances</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarPresences" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarPresences">
-                            <i class="ri-group-line"></i> <span data-key="t-presences">Gestion de suivi des présences</span>
-                        </a>
-                        <div class="collapse menu-dropdown" id="sidebarPresences">
-                            <ul class="nav nav-sm flex-column">
-                                <li class="nav-item">
-                                    <a href="{{ route('presences.index') }}" class="nav-link" data-key="t-liste-presences">
-                                        Liste des présences
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ route('qrCode.form') }}" class="nav-link" data-key="t-liste-presences">
-                                        Générer Qr Code
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ route('sessions.index') }}" class="nav-link" data-key="t-liste-presences">
-                                        Sessions QR Code
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarEvaluationEnseignement">
-                            <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des enseignements</span>
-                        </a>
-                        <div class="collapse menu-dropdown" id="sidebarEvaluationEnseignement">
-                            <ul class="nav nav-sm flex-column">
-                                <li class="nav-item">
-                                    <a href="{{ route('defauts.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Formulaire d'évaluation des enseignements</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ route('evaluations.afficher') }}" class="nav-link"
-                                       data-key="t-nestable-list">Voir</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarGestionDeliberation">
-                            <i class="mdi mdi-television-guide"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
-                        </a>
-                        <div class="collapse menu-dropdown" id="sidebarGestionDeliberation">
-                            <ul class="nav nav-sm flex-column">
-                                <li class="nav-item">
-                                    <a href="{{ route('deliberations.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Délibérations</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarUtiliateur" data-bs-toggle="collapse" role="button"
-                           aria-expanded="false" aria-controls="sidebarUtiliateur">
-                            <i class="mdi mdi-account-outline"></i> <span data-key="t-advance-ui">Utilisateurs </span>
-                        </a>
-                        <div class="collapse menu-dropdown" id="sidebarUtiliateur">
-                            <ul class="nav nav-sm flex-column">
-                                <li class="nav-item">
-                                    <a href="{{ route('users.index') }}" class="nav-link"
-                                       data-key="t-sweet-alerts">Liste utilisateurs</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ route('roles.index') }}" class="nav-link"
-                                       data-key="t-nestable-list">Roles</a>
-                                </li>
-=======
->>>>>>> origin/aurel_jordy
                                 
                             @endif
 
@@ -576,28 +428,22 @@
                                     {{-- @endif --}}
                                 </li>
 
-
-
-
-                        <li class="nav-item">
-                            <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse"
-                                role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                <i class="mdi mdi-layers-triple-outline"></i> <span data-key="t-advance-ui">Gestion des
-                                    réclamations</span>
-                            </a>
-                            <div class="collapse menu-dropdown" id="sidebarReclamation">
-                                <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item">
-                                        <a href="{{ route('formulaires.index') }}" class="nav-link"
-                                            data-key="t-nestable-list">Formulaires</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{ route('quittances.index') }}" class="nav-link"
-                                            data-key="t-nestable-list">Quittances</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
+                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
+                            <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link" href="">
+                                        <i class="mdi mdi-form-select"></i>
+                                        <span data-key="t-nestable-list">Formulaires</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
 
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarPresences" data-bs-toggle="collapse"
@@ -747,11 +593,19 @@
     <!-- END layout-wrapper -->
 
 
-    <!--start back-to-top-->
-    <button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
-        <i class="ri-arrow-up-line"></i>
-    </button>
-    <!--end back-to-top-->
+<!--start back-to-top-->
+<button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
+    <i class="ri-arrow-up-line"></i>
+</button>
+<!--end back-to-top-->
+
+<style>
+    #scrollbar {
+        max-height: 90vh;   /* Ajuste selon la hauteur souhaitée */
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+</style>
 
     <!-- JAVASCRIPT -->
     <div id="removeNotificationModal"></div>
