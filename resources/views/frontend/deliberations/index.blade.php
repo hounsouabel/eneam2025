@@ -54,10 +54,12 @@
 
             <!-- Boutons -->
             <div class="flex justify-between items-center font-Poppins my-5">
-                <button type="button"
-                    class="bg-gray-300 text-black rounded-sm px-5 py-3 transition duration-500 ease select-none hover:bg-gray-400 focus:outline-none focus:shadow-outline">
-                    Retour
-                </button>
+                <a href="route('index')">
+                    <button type="button"
+                        class="bg-gray-300 text-black rounded-sm px-5 py-3 transition duration-500 ease select-none hover:bg-gray-400 focus:outline-none focus:shadow-outline">
+                        Retour
+                    </button>
+                </a>
                 <button type="submit"
                     class="bg-bleu text-white rounded-sm px-5 py-3 transition duration-500 ease select-none hover:bg-blue-600 focus:outline-none focus:shadow-outline">
                     Valider

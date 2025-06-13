@@ -72,7 +72,7 @@ class ExercerController extends Controller
     public function getAllExercer()
     {
         try {
-            $exercers = Exercer::with(['enseignant', 'ufr'])->get();
+            $exercers = Exercer::with(['professeur', 'ufr'])->get();
 
             return response()->json([
                 'success' => true,
@@ -88,18 +88,18 @@ class ExercerController extends Controller
         }
     }
 
-    public function getOneExercer(string $enseignant_id, string $ufr_id)
+    public function getExercerById(string $enseignant_id, string $ufr_id)
     {
         try {
-            $exercer = Exercer::with(['enseignant', 'ufr'])
-                ->where('enseignant_id', $enseignant_id)
+            $exercer = Exercer::where('enseignant_id', $enseignant_id)
                 ->where('ufr_id', $ufr_id)
+                ->with(['professeur', 'ufr'])
                 ->firstOrFail();
 
             return response()->json([
                 'success' => true,
                 'data' => $exercer,
-                'message' => 'Assignation trouvée avec succès.'
+                'message' => 'Assignation récupérée avec succès.'
             ], 200);
         } catch (ModelNotFoundException $e) {
             return response()->json([

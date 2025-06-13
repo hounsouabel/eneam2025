@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use NumberToWords\NumberToWords;
 use PhpOffice\PhpWord\Style\Paper;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Illuminate\Support\Facades\Storage;
 
 class ContratController extends Controller
 {
@@ -38,8 +39,9 @@ class ContratController extends Controller
         $enseignants->each(function ($enseignant) {
             $enseignant->contrats_count = $enseignant->contrats()->count();
             $enseignant->programmations_count = $enseignant->programmations()->count();
-            $enseignant->contractes_count = $enseignant->programmations()
-                ->whereDate('date_fin', '<=', now())
+            // Total des contrats signés (ayant un fichier non nul)
+            $enseignant->contractes_count = $enseignant->contrats()
+                ->whereNotNull('fichier')
                 ->count();
         });
 
@@ -130,7 +132,7 @@ class ContratController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($contrat_id): View
+    public function edit($contrat_id)
     {
         $contrat = Contrat::find(decryptid($contrat_id));
         if ($contrat) {
@@ -139,6 +141,55 @@ class ContratController extends Controller
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer"); */
             return redirect()->route('contrats.index')->with('error', 'Une erreur s\'est produite. Veuillez réessayer');
         }
+    }
+
+    public function sauvegarder($contrat_id)
+    {
+        $contrat = Contrat::find(decryptid($contrat_id));
+        if ($contrat) {
+            return view('app.contrats.sauvegarder', compact('contrat'));
+        } else {
+            /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer"); */
+            return redirect()->route('contrats.index')->with('error', 'Une erreur s\'est produite. Veuillez réessayer');
+        }
+    }
+
+    public function sauvegarder_post(Request $request, $contrat_id)
+    {
+        $contrat_id = decryptid($contrat_id);
+        if (!$contrat_id) {
+            /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer"); */
+            return view('app.index');
+        }
+        $contrat = Contrat::findOrFail($contrat_id);
+        // Validation du fichier
+        $request->validate([
+            'fichier_contrat' => 'required|file|mimes:pdf,doc,docx|max:5120', // max 5 Mo
+            'numero' => 'required|string|max:255',
+            'date_contrat' => 'required|date_format:d/m/Y',
+        ]);
+
+        // Si un fichier existait déjà, on le supprime
+        if ($contrat->fichier && Storage::disk('public')->exists('contrats_fichiers/' . $contrat->fichier)) {
+            Storage::disk('public')->delete('contrats_fichiers/' . $contrat->fichier);
+        }
+
+        // Stockage du nouveau fichier
+        $file = $request->file('fichier_contrat');
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $originalName = \Str::slug($originalName); // Nettoie le nom (espaces, accents, etc.)
+
+        $filename = $originalName . '_' . $contrat->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+
+        $file->storeAs('contrats_fichiers', $filename, 'public');
+
+        // Mise à jour du contrat
+        $contrat->fichier = $filename;
+        $contrat->numero = $request->numero;
+        $contrat->date_contrat = $request->date_contrat ? \Carbon\Carbon::createFromFormat('d/m/Y', $request->date_contrat)->format('Y-m-d') : null;
+        $contrat->save();
+
+        return redirect()->route('contrats.show', ['enseignant_id' => encryptid($contrat->enseignant_id)])->with('success', 'Le fichier du contrat a été téléversé avec succès.');
     }
 
     /**
@@ -694,6 +745,39 @@ class ContratController extends Controller
             return redirect()->route('contrats.index')->with('success', 'Une erreur s\'est produite. Veuillez réessayer.');
         }
     }
+
+    public function telechargerFichierContrat($contrat_id)
+    {
+        $contrat_id = decryptid($contrat_id);
+        if (!$contrat_id) {
+            return view('app.index');
+        }
+        $contrat = Contrat::findOrFail($contrat_id);
+
+        if (!$contrat->fichier || !Storage::disk('public')->exists('contrats_fichiers/' . $contrat->fichier)) {
+            abort(404, 'Fichier non trouvé.');
+        }
+
+        return Storage::disk('public')->download('contrats_fichiers/' . $contrat->fichier);
+    }
+
+    public function imprimerFichierContrat($contrat_id)
+    {
+        $contrat_id = decryptid($contrat_id);
+        if (!$contrat_id) {
+            return view('app.index');
+        }
+        $contrat = Contrat::findOrFail($contrat_id);
+
+        if (!$contrat->fichier || !Storage::disk('public')->exists('contrats_fichiers/' . $contrat->fichier)) {
+            abort(404, 'Fichier non trouvé.');
+        }
+
+        $path = Storage::disk('public')->path('contrats_fichiers/' . $contrat->fichier);
+
+        return response()->file($path); // ou ->stream() si tu préfères
+    }
+
 
     public function generateLettreMission()
     {

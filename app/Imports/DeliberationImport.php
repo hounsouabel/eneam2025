@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Imports; // Correction du namespace si nécessaire, enlever les \\
+namespace App\Imports; 
 
 use App\Models\DeliberationEcue;
 use App\Models\DeliberationStudentNote;

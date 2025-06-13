@@ -49,14 +49,15 @@ class Etudiant extends Model
 
 	protected $fillable = [
 		'classe_id',
+		'matricule',
 		'nom',
 		'prenoms',
 		'email',
 		'date_naissance',
 		'sexe',
-		'nationnalite',
+		'nationalite',
 		'telephone',
-		'date_naissance',
+		'annee_etude',
 		'date_validation',
 		'created_by',
 		'updated_by',

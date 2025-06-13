@@ -37,9 +37,8 @@ use Illuminate\Support\Facades\Route;
 // Page d'accès (pré-délibération)
 Route::get('/deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
 Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
-Route::post('/deliberation/code', [DeliberationController::class, 'postCode'])->name('deliberation.code');
-Route::post('/deliberations/verification', [DeliberationController::class, 'verificationDeliberation'])->name('deliberation.verification');
-Route::post('/deliberations', [DeliberationController::class, 'deliberation'])->name('deliberation');
+Route::post('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat.post');
+Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultats');
 
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
@@ -211,4 +210,13 @@ Route::get('/test', function () {
 // });
 Route::get('/admin2', function () {
     return view('admin.index');
+});
+
+// Routes de délibération (frontend)
+Route::prefix('deliberation')->name('deliberation.')->group(function () {
+    Route::get('/', [DeliberationController::class, 'index'])->name('index');
+    Route::post('/', [DeliberationController::class, 'search'])->name('search');
+    Route::get('/code', [DeliberationController::class, 'code'])->name('code');
+    Route::post('/resultats', [DeliberationController::class, 'resultats'])->name('resultats');
+    Route::get('/resultats', [DeliberationController::class, 'resultats'])->name('resultats');
 });

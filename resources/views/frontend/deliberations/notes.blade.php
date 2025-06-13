@@ -2,7 +2,7 @@
 @extends('frontend.components.top-page')
 
 @section('top-title')
-   Délibération
+   PV - Reprises - Réclamations
 @endsection
 
 @section('top-image')
