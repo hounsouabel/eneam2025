@@ -48,32 +48,38 @@
                         <thead>
                             <tr>
                                 <th>Code</th>
-                                <th>Nom de la filière</th>
                                 <th>Département</th>
-                                <th width="20px">Actions</th>
+                                <th>Nom de la filière</th>
+                                <th>Nombre de classes</th>
+                                @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                    <th width="20px">Actions</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($filieres as $filiere)
                                 <tr>
                                     <td>{{ $filiere->code }}</td>
-                                    <td>{{ $filiere->nom }}</td>
                                     <td>{{ $filiere->departement->nom ?? 'Non défini' }}</td>
-                                    <td>
-                                        <div class="btn-group rounded-0" role="group">
-                                            <div style="margin-right: 5px;">
-                                                <a href="{{ route('filieres.edit', $filiere->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-warning" title="Modifier">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
+                                    <td>{{ $filiere->nom }}</td>
+                                    <td>{{ count($filiere->classes) }}</td>
+                                    @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                        <td>
+                                            <div class="btn-group rounded-0" role="group">
+                                                <div style="margin-right: 5px;">
+                                                    <a href="{{ route('filieres.edit', $filiere->id) }}"
+                                                        class="btn rounded-1 btn-icon btn-sm btn-warning" title="Modifier">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                </div>
+                                                <button type="button" class="btn rounded-1 ms-1 btn-sm btn-icon btn-danger"
+                                                    title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                    data-id="{{ $filiere->id }}">
+                                                    <i class="ri-delete-bin-2-line"></i>
+                                                </button>
                                             </div>
-                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $filiere->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>

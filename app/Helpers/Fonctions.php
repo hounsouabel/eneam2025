@@ -93,7 +93,7 @@ function getCoursByClasseBySemestre($classe_id, $semestre)
         ->get();
 
     // ⚠️ Exclure les cours sans ue_id (à part si tu veux les gérer différemment)
-    $cours = $cours->filter(fn ($c) => $c->ue_id !== null);
+    $cours = $cours->filter(fn($c) => $c->ue_id !== null);
 
     // Grouper par ue_id
     return $cours->groupBy('ue_id')->map(function ($coursGroup) {
@@ -125,33 +125,102 @@ function getProgrammationByClasseBySemestre($classe_id, $semestre)
         'semestre' => $semestre,
         'annee_id' => getAnnee()->id,
     ])
-    ->with(['ue', 'enseignantRelation', 'ecueRelation']) // relations à définir si ce n'est pas fait
-    ->get()
-    ->groupBy('ue_id');
+        ->with(['ue', 'enseignantRelation', 'ecueRelation']) // relations à définir si ce n'est pas fait
+        ->get()
+        ->groupBy('ue_id');
 }
 
 function getEcueByClasseBySemestre($classe_id, $semestre)
 {
-    $cours = DB::select("SELECT programmations.id, ue_id, code_ue, ecue1 as ecue_id, code_ecue1 as code_ecue, heure_theorique1 as heure_theorique, heure_execute1 as heure_execute, etat1 as etat, date_debut1 as date_debut, date_fin1 as date_fin from programmations where ecue1 is not null and classe_id=" . $classe_id . " and semestre=". $semestre ." and annee_id=". getAnnee()->id ."
+    /* $cours = DB::select("SELECT programmations.id, ue_id, code_ue, ecue1 as ecue_id, code_ecue1 as code_ecue, heure_theorique1 as heure_theorique, heure_execute1 as heure_execute, etat1 as etat, date_debut1 as date_debut, date_fin1 as date_fin from programmations where ecue1 is not null and classe_id=" . $classe_id . " and semestre=" . $semestre . " and annee_id=" . getAnnee()->id . "
                          UNION
-                         SELECT programmations.id, ue_id, code_ue, ecue2 as ecue_id, code_ecue1 as code_ecue, heure_theorique2 as heure_theorique, heure_execute2 as heure_execute, etat2 as etat, date_debut2 as date_debut, date_fin2 as date_fin from programmations where ecue2 is not null and classe_id=" . $classe_id . " and semestre=". $semestre ." and annee_id=". getAnnee()->id);
-   return $cours;
+                         SELECT programmations.id, ue_id, code_ue, ecue2 as ecue_id, code_ecue1 as code_ecue, heure_theorique2 as heure_theorique, heure_execute2 as heure_execute, etat2 as etat, date_debut2 as date_debut, date_fin2 as date_fin from programmations where ecue2 is not null and classe_id=" . $classe_id . " and semestre=" . $semestre . " and annee_id=" . getAnnee()->id);
+    return $cours; */
+    return DB::table('programmations')
+        ->select(
+            'programmations.id',
+            'programmations.ue_id',
+            'programmations.ecue as ecue_id',
+            'programmations.heure_theorique',
+            'programmations.heure_execute',
+            'programmations.etat',
+            'programmations.date_debut',
+            'programmations.date_fin',
+            'ues.code as code_ue',
+            'ues.nom as ue_nom',
+            'ecues.code as code_ecue',
+            'ecues.nom as ecue_nom'
+        )
+        ->join('ues', 'programmations.ue_id', '=', 'ues.id')
+        ->join('ecues', 'programmations.ecue', '=', 'ecues.id')
+        ->where('programmations.classe_id', $classe_id)
+        ->where('programmations.semestre', $semestre)
+        ->where('programmations.annee_id', getAnnee()->id)
+        ->whereNotNull('programmations.ecue')
+        ->get()
+        ->groupBy('ue_id');
 }
 
 function getEcueByClasse($classe_id)
 {
-    $cours = DB::select("SELECT programmations.id, ue_id, code_ue, ecue1 as ecue_id, code_ecue1 as code_ecue, heure_theorique1 as heure_theorique, heure_execute1 as heure_execute, etat1 as etat, date_debut1 as date_debut, date_fin1 as date_fin from programmations where ecue1 is not null and classe_id=" . $classe_id  . " and annee_id=" . getAnnee()->id . "
+    /* $cours = DB::select("SELECT programmations.id, ue_id, code_ue, ecue1 as ecue_id, code_ecue1 as code_ecue, heure_theorique1 as heure_theorique, heure_execute1 as heure_execute, etat1 as etat, date_debut1 as date_debut, date_fin1 as date_fin from programmations where ecue1 is not null and classe_id=" . $classe_id  . " and annee_id=" . getAnnee()->id . "
                          UNION
                          SELECT programmations.id, ue_id, code_ue, ecue2 as ecue_id, code_ecue2 as code_ecue, heure_theorique2 as heure_theorique, heure_execute2 as heure_execute, etat2 as etat, date_debut2 as date_debut, date_fin2 as date_fin from programmations where ecue2 is not null and classe_id=" . $classe_id  . " and annee_id=" . getAnnee()->id);
-    return $cours;
+    return $cours; */
+    return DB::table('programmations')
+        ->select(
+            'programmations.id',
+            'programmations.ue_id',
+            'programmations.ecue',
+            'programmations.heure_theorique',
+            'programmations.heure_execute',
+            'programmations.etat',
+            'programmations.date_debut',
+            'programmations.date_fin',
+            'ues.code as code_ue',
+            'ues.nom as ue_nom',
+            'ecues.code as code_ecue',
+            'ecues.nom as ecue_nom'
+        )
+        ->join('ues', 'programmations.ue_id', '=', 'ues.id')
+        ->join('ecues', 'programmations.ecue', '=', 'ecues.id')
+        ->where('programmations.classe_id', $classe_id)
+        ->where('programmations.annee_id', getAnnee()->id)
+        ->whereNotNull('programmations.ecue')
+        ->get()
+        ->groupBy('ue_id');
 }
 
 function getEcueTermineByClasseBySemestre($classe_id, $semestre)
 {
-    $cours = DB::select("SELECT ue_id, code_ue, ecue1 as ecue_id, code_ecue1 as code_ecue, heure_theorique1 as heure_theorique, heure_execute1 as heure_execute, etat1 as etat, date_debut1 as date_debut, date_fin1 as date_fin from programmations where etat1=2 and classe_id=" . $classe_id . " and semestre=" . $semestre . " and annee_id=" . getAnnee()->id . "
+    /* $cours = DB::select("SELECT ue_id, code_ue, ecue1 as ecue_id, code_ecue1 as code_ecue, heure_theorique1 as heure_theorique, heure_execute1 as heure_execute, etat1 as etat, date_debut1 as date_debut, date_fin1 as date_fin from programmations where etat1=2 and classe_id=" . $classe_id . " and semestre=" . $semestre . " and annee_id=" . getAnnee()->id . "
                          UNION
                          SELECT ue_id, code_ue, ecue2 as ecue_id, code_ecue2 as code_ecue, heure_theorique2 as heure_theorique, heure_execute2 as heure_execute, etat2 as etat, date_debut2 as date_debut, date_fin2 as date_fin from programmations where etat2=2 and  classe_id=" . $classe_id . " and semestre=" . $semestre . " and annee_id=" . getAnnee()->id);
-    return $cours;
+    return $cours; */
+    return DB::table('programmations')
+        ->select(
+            'programmations.id',
+            'programmations.ue_id',
+            'programmations.ecue as ecue_id',
+            'programmations.heure_theorique',
+            'programmations.heure_execute',
+            'programmations.etat',
+            'programmations.date_debut',
+            'programmations.date_fin',
+            'ues.code as code_ue',
+            'ues.nom as ue_nom',
+            'ecues.code as code_ecue',
+            'ecues.nom as ecue_nom'
+        )
+        ->join('ues', 'programmations.ue_id', '=', 'ues.id')
+        ->join('ecues', 'programmations.ecue', '=', 'ecues.id')
+        ->where('programmations.classe_id', $classe_id)
+        ->where('programmations.semestre', $semestre)
+        ->where('programmations.annee_id', getAnnee()->id)
+        ->where('programmations.etat', 2)
+        ->whereNotNull('programmations.ecue')
+        ->get()
+        ->groupBy('ue_id');
 }
 
 function getEnseignantsByUfr($ufr_id)
@@ -271,7 +340,7 @@ function getCoursByEnseignantByUfr($enseignant_id, $ufr_id)
 {
     $cours = DB::select("SELECT programmations.id as cours_id, ue_id, ecue1 as ecue_id, contrat1_id as contrat_id, classe_id, semestre, montant, heure_theorique1 as heure_theorique, heure_execute1 as heure_execute, etat1 as etat, date_debut1 as date_debut, date_fin1 as date_fin from programmations, classes, filieres, departements where programmations.classe_id = classes.id  and classes.filiere_id = filieres.id and filieres.departement_id = departements.id AND date_debut1 IS NOT NULL AND date_fin1 IS NOT NULL AND enseignant1=" . $enseignant_id . " and annee_id=" . getAnnee()->id . " and departements.ufr_id=" . $ufr_id . "
                         UNION
-                       SELECT programmations.id as cours_id, ue_id, ecue2 as ecue_id, contrat2_id as contrat_id, classe_id, semestre, montant, heure_theorique2 as heure_theorique, heure_execute2 as heure_execute, etat2 as etat, date_debut2 as date_debut, date_fin2 as date_fin from programmations, classes, filieres, departements where programmations.classe_id = classes.id and classes.filiere_id = filieres.id and filieres.departement_id = departements.id AND date_debut2 IS NOT NULL AND date_fin2 IS NOT NULL AND enseignant2=" . $enseignant_id .  " and annee_id=" . getAnnee()->id . " and departements.ufr_id=" . $ufr_id);
+                       SELECT programmations.id as cours_id, ue_id, ecue2 as ecue_id, contrat2_id as contrat_id, classe_id, semestre, montant, heure_theorique2 as heure_theorique, heure_execute2 as heure_execute, etat2 as etat, date_debut2 as date_debut, date_fin2 as date_fin from programmations, classes, filieres, departements where programmations.classe_id = classes.id and classes.filiere_id = filieres.id and filieres.departement_id = departements.id AND date_debut2 IS NOT NULL AND date_fin2 IS NOT NULL AND enseignant2=" . $enseignant_id . " and annee_id=" . getAnnee()->id . " and departements.ufr_id=" . $ufr_id);
     return $cours;
 }
 
@@ -487,32 +556,44 @@ function checkEtatCours($programmation_id, $ecue_id)
     $cours = Programmation::find($programmation_id);
     $params = ['programmation_id' => $programmation_id, 'ecue_id' => $ecue_id];
     $cumul = Cahier::where($params)->sum('duree');
-    if ($cours->ecue1 == $ecue_id) {
-        if ($cumul >= $cours->heure_theorique1) {
-            $cours->etat1 = 2;
-            $cours->date_debut1 = Cahier::where($params)->min('date');
-            $cours->date_fin1 = Cahier::where($params)->max('date');
-        } else if ($cumul > 0) {
-            $cours->etat1 = 1;
-            $cours->date_debut1 = Cahier::where($params)->min('date');
-            $cours->date_fin1 = Cahier::where($params)->max('date');
-        } else {
-            $cours->etat1 = 0;
-        }
-    } else if ($cours->ecue2 == $ecue_id) {
-        if ($cumul >= $cours->heure_theorique2) {
-            $cours->etat2 = 2;
-            $cours->date_debut2 = Cahier::where($params)->min('date');
-            $cours->date_fin2 = Cahier::where($params)->max('date');
-        } else if ($cumul > 0) {
-            $cours->etat2 = 1;
-            $cours->date_debut2 = Cahier::where($params)->min('date');
-            $cours->date_fin2 = Cahier::where($params)->max('date');
-        } else {
-            $cours->etat1 = 0;
-        }
+
+    if ($cumul >= $cours->heure_theorique) {
+        $cours->etat = 2;
+        $cours->date_debut = Cahier::where($params)->min('date');
+        $cours->date_fin = Cahier::where($params)->max('date');
+    } else if ($cumul > 0) {
+        $cours->etat = 1;
+        $cours->date_debut = Cahier::where($params)->min('date');
+        $cours->date_fin = Cahier::where($params)->max('date');
+    } else {
+        $cours->etat = 0;
     }
+
     $cours->save();
+}
+
+function terminerCours($programmation_id, $ecue_id)
+{
+    $cours = Programmation::find($programmation_id);
+    
+    if (!$cours) {
+        return false; // Programmation non trouvée
+    }
+    
+    // Mettre l'état à 2 (Terminé)
+    $cours->etat = 2;
+    
+    // Optionnel : Mettre à jour les dates de début et fin basées sur le cahier
+    $params = ['programmation_id' => $programmation_id, 'ecue_id' => $ecue_id];
+    $dateDebut = Cahier::where($params)->min('date');
+    $dateFin = Cahier::where($params)->max('date');
+    
+    if ($dateDebut && $dateFin) {
+        $cours->date_debut = $dateDebut;
+        $cours->date_fin = $dateFin;
+    }
+    
+    return $cours->save();
 }
 
 function getCD($departement_id)
@@ -540,23 +621,48 @@ function getClasseByDepartementByCycle($departement_id, $cycle_id)
     return $classes;
 }
 
-function getFilieresByUfr($ufr_id){
+function getFilieresByUfr($ufr_id)
+{
     return Filiere::with('departement')
-                ->whereHas('departement', function ($query) use ($ufr_id) {
-                    $query->where('ufr_id', $ufr_id);
-                })
-                ->get();
+        ->whereHas('departement', function ($query) use ($ufr_id) {
+            $query->where('ufr_id', $ufr_id);
+        })
+        ->get();
 }
 
-function getClassesByUfr($ufr_id){
+function getClassesByUfr($ufr_id)
+{
     return Classe::with('filiere.departement')
-                ->whereHas('filiere.departement', function ($query) use ($ufr_id) {
-                    $query->where('ufr_id', $ufr_id);
-                })
-                ->get();
+        ->whereHas('filiere.departement', function ($query) use ($ufr_id) {
+            $query->where('ufr_id', $ufr_id);
+        })
+        ->get();
 }
 
 function formaterDate($date)
 {
     return Carbon::createFromFormat('Y-m-d', $date)->locale('fr-FR')->isoFormat('DD MMMM YYYY');
+}
+
+function contratAUnFichier($contratId)
+{
+    $contrat = Contrat::find($contratId);
+
+    // Si le contrat n'existe pas ou si le champ fichier est null, on retourne false
+    if (!$contrat || is_null($contrat->fichier)) {
+        return false;
+    }
+
+    return true;
+}
+
+function getNomFichierContrat($contrat_id)
+{
+    $contrat = Contrat::find($contrat_id);
+
+    if (!$contrat) {
+        return null; // ou throw une exception si tu préfères
+    }
+
+    return $contrat->fichier; // retourne null si le champ est vide
 }

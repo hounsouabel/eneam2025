@@ -69,7 +69,7 @@
                                                                         @php
                                                                             $ens = rechercherEnseignant($ecue['enseignant']);
                                                                         @endphp
-                                                                        {{ $ens?->nom }} {{ $ens?->prenoms }}
+                                                                        {{ $ens?->nom }} {{ $ens?->prenom }}
                                                                     </p>
                                                                 </div>
                                                             </div>

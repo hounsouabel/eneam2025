@@ -15,6 +15,7 @@ use App\Models\Ecue;
 use App\Models\Cours;
 use App\Models\Classe;
 use Barryvdh\DomPDF\PDF;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
 use App\Models\Programmation;
@@ -75,12 +76,38 @@ class ProgrammationController extends Controller
 
     public function update(ProgrammationUpdateRequest $request): RedirectResponse
     {
+        /* dd($request); */
         $cours = Programmation::find($request->cours);
         if (!$cours) {
             /* notyf()->addError("Cours introuvable."); */
-            return back();
+            return back()->with('error', 'Cours introuvable.');
         }
-        /* dd($request); */
+        $validator = Validator::make($request->all(), []);
+        // Vérification des validations pour les dates
+        foreach ($request->enseignant as $ecueId => $enseignantId) {
+            // Vérifier les dates avant de continuer
+            $dateDebutStr = $request->date_debut[$ecueId] ?? null;
+            $dateFinStr = $request->date_fin[$ecueId] ?? null;
+    
+            if ($dateDebutStr && $dateFinStr) {
+                try {
+                    $dateDebut = Carbon::createFromFormat('d/m/Y', $dateDebutStr);
+                    $dateFin = Carbon::createFromFormat('d/m/Y', $dateFinStr);
+    
+                    if ($dateFin->lessThanOrEqualTo($dateDebut)) {
+                        $ecueNom = rechercherEcue($ecueId)->nom ?? "ECUE inconnu";
+                        /* return back()->with('error', "La date de fin doit être postérieure à la date de début pour l'ECUE ID : $ecueNom."); */
+                        $validator->errors()->add("date_fin.$ecueId", "La date de fin doit être postérieure à la date de début.");
+                    }
+                } catch (\Exception $e) {
+                    return back()->with('error', "Format de date invalide pour l'ECUE ID : $ecueId.");
+                }
+            }
+        }
+        if ($validator->errors()->any()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
         foreach ($request->enseignant as $ecueId => $enseignantId) {
             $coursProgrammation = Programmation::find($ecueId);
             $coursProgrammation->montant = $coursProgrammation->classe->cycle->montant;
@@ -249,3 +276,49 @@ class ProgrammationController extends Controller
         return \view('exports.programmation_annuelle', compact('programmations'));
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
