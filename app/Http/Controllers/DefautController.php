@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Choice;
 use App\Models\Cour;
-use App\Models\Defaut;
-use App\Models\Question;
-use App\Models\Type;
+use App\Models\EvaluationEnseignements\Defaut;
+use App\Models\EvaluationEnseignements\Question;
+use App\Models\EvaluationEnseignements\Type;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
