@@ -205,6 +205,6 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
 
 });
 
-Route::get('/login', function () {
-    return view('welcome');
-})->name('login');
+//Route::get('/login', function () {
+ //   return view('welcome');
+//})->name('login');
