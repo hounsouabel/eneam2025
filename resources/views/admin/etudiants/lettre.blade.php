@@ -1,3 +1,12 @@
+@php
+$layout='layouts.master';
+
+if (Auth::check()&& Auth::user()->hasRole('Presence')){
+    $layout='layouts.master-other';
+}
+@endphp
+
+@extends($layout)
 <!-- Single letters A-Z -->
 <option value="A" {{ $default=='A' ? 'selected' : '' }}>A</option>
 <option value="B" {{ $default=='B' ? 'selected' : '' }}>B</option>

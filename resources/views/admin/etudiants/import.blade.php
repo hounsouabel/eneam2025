@@ -1,4 +1,12 @@
-@extends('layouts.master')
+@php
+$layout='layouts.master';
+
+if (Auth::check()&& Auth::user()->hasRole('Presence')){
+    $layout='layouts.master-other';
+}
+@endphp
+
+@extends($layout)
 
 @section('title')
     Gestion des étudiants
@@ -151,7 +159,7 @@
                 <div class="row">
                     <div class="d-flex justify-content-between">
 
-                        <a href="{{ route('etudiants.index') }}" type="button" class="btn btn-info d-flex align-items-center justify-content-center gap-2" style="height: 40px;">
+                        <a href="{{ route('admin.etudiants.index') }}" type="button" class="btn btn-info d-flex align-items-center justify-content-center gap-2" style="height: 40px;">
                             <i class="ri-arrow-left-line label-icon fs-2"></i> Annuler
                         </a>
 

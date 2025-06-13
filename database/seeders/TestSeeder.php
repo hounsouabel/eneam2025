@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 
 use App\Model\GestionMemoires\Binome;
+use App\Models\Exercer;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -41,11 +42,11 @@ class TestSeeder extends Seeder
                 'telephone' => $faker->phoneNumber,
                 'sexe' => $faker->randomElement(['M', 'F']),
                 'email' => $faker->unique()->safeEmail,
-                'ufr_id' => $faker->randomElement($ufrIds),
+                'ufr_id' => 1,
                 'departement_id' => $faker->randomElement($departementIds),
                 'email_verified_at' => now(),
                 'password' => Hash::make('password123'),
-                'avatar' => $faker->imageUrl(200, 200, 'people'),
+                'avatar' => "",
                 'remember_token' => Str::random(10),
                 'slug' => Str::slug($faker->unique()->userName),
                 'created_by' => null,
@@ -53,7 +54,7 @@ class TestSeeder extends Seeder
                 'deleted_by' => null,
                 // Teacher-specific fields
                 'npi' => $faker->unique()->numerify('NPI#####'),
-                'civilite' => $faker->randomElement(['M.', 'Mme', 'Dr', 'Prof']),
+                'civilite' => $faker->randomElement(['Monsieur', 'Madame', 'Docteur', 'Professeur']),
                 'adresse' => $faker->address,
                 'compte' => $faker->bankAccountNumber,
                 'ifu' => $faker->unique()->numerify('IFU#####'),
@@ -81,7 +82,17 @@ class TestSeeder extends Seeder
                 'banque_id' => $faker->randomElement($banqueIds),
             ]);
 
-            $teacher->assignRole('enseignant');
+            $teacher->assignRole('Enseignant');
+
+            // Créer l'enregistrement dans la table exercer (comme dans ton contrôleur)
+            Exercer::create([
+                'user_id' => $teacher->id,
+                'ufr_id' => $teacher->ufr_id, // Utiliser l'UFR de l'enseignant créé
+                'annee_id' => getAnnee()->id, // Utiliser la fonction getAnnee() si elle existe
+                'created_by' => null, // Pas d'utilisateur connecté dans le seeder
+                'updated_by' => null,
+            ]);
+
             $teachers[] = $teacher;
         }
 
@@ -99,7 +110,7 @@ class TestSeeder extends Seeder
                 'classe_id' => $faker->randomElement($classeIds),
                 'email_verified_at' => now(),
                 'password' => Hash::make('password123'),
-                'avatar' => $faker->imageUrl(200, 200, 'people'),
+                'avatar' => "",
                 'remember_token' => Str::random(10),
                 'slug' => Str::slug($faker->unique()->userName),
                 'created_by' => null,
@@ -112,7 +123,7 @@ class TestSeeder extends Seeder
                 'nationalite' => $faker->country,
             ]);
 
-            $student->assignRole('etudiant');
+            $student->assignRole('Etudiant');
             $students[] = $student;
         }
 
