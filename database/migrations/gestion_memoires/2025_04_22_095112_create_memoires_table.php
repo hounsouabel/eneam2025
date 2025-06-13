@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('theme');
             $table->text('resume');
             $table->string('mots_cles');
-            $table->enum('statut',['en cours','soumis', 'soutenu','en correction','valid\u00E9', 'publié']);
+            $table->enum('statut',['en cours','soumis', 'soutenu','en correction','validé', 'publié']);
             
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

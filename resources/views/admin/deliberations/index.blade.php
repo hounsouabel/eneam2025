@@ -1,4 +1,12 @@
-@extends('layouts.master')
+@php
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('Administrateur')) {
+        $layout = 'layouts.master-other';
+    }
+@endphp
+
+@extends($layout)
 @section('title')
     Délibérations
 @endsection
@@ -92,16 +100,16 @@
                                         </td>
                                         <td>
                                             <div class="d-flex justify-content-center">
-                                                <a href="{{ route('deliberations.show', $deliberation) }}"
+                                               <a href="{{ route('deliberations.show', $deliberation) }}"
                                                     class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir">
-                                                    <i class="ri-eye-line"></i>
+                                                    <i class="ri-eye-line"></i> 
                                                 </a>
-                                                <a href="{{ route('deliberations.download', $deliberation) }}"
+                                              <!--  <a href="{{ route('deliberations.download', $deliberation) }}"
                                                     class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Télécharger">
                                                     <i class="ri-download-line"></i>
-                                                </a>
+                                                </a>-->
                                       <!--          <a href="{{ route('deliberations.edit', $deliberation) }}"
                                                     class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">

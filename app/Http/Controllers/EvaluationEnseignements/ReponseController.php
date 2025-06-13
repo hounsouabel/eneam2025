@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\EvaluationEnseignements;
 
 use App\Http\Controllers\Controller;
-use App\Models\Reponse;
+use App\Models\EvaluationEnseignements\Reponse;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;

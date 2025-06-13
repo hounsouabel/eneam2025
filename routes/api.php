@@ -11,6 +11,7 @@ use App\Http\Controllers\EvaluationEnseignements\ReponseController;
 use App\Http\Controllers\EvaluationEnseignements\SoumissionController;
 use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\AnneeController;
+use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\GestionContrats\CahierController;
 use App\Http\Controllers\GestionContrats\ExercerController;
 use App\Http\Controllers\GestionContrats\ProgrammationController;

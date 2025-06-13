@@ -520,7 +520,6 @@
 
 
 
-
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarReclamation" data-bs-toggle="collapse"
                                 role="button" aria-expanded="false" aria-controls="sidebarReclamation">
@@ -683,8 +682,6 @@
 
     </div>
     <!-- END layout-wrapper -->
-
-
     <!--start back-to-top-->
     <button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
         <i class="ri-arrow-up-line"></i>
@@ -697,9 +694,8 @@
         overflow-x: hidden;
     }
 </style>
-
-<!-- JAVASCRIPT -->
 <div id="removeNotificationModal"></div>
+=======
 
 
     @include('layouts.vendor-scripts')

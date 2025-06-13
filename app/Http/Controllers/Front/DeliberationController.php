@@ -35,250 +35,143 @@ class DeliberationController extends Controller
     public function postMatricule(Request $request) {
         $request->validate([
             'matricule' => 'required',
-        ]);        $etudiant=Etudiant::where('matricule',$request->matricule)->first();
+        ]);
+        
+        $etudiant = Etudiant::where('matricule', $request->matricule)->first();
+        
         if($etudiant && $etudiant->email){
             $code_attendu = rand(100000, 999999); 
             Mail::to($etudiant->email)
                 ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
 
             session([
-            'code' => false,
-            'code_attendu' => $code_attendu,
-            'matricule' => $request->matricule,
-        ]);
-        return view('frontend.deliberations.code', compact('etudiant'));
-        }else{
-            return redirect()->route('deliberation.index')->with('error', 'Veuillez vérifier votre numéro matricule');
+                'code' => false,
+                'code_attendu' => $code_attendu,
+                'matricule' => $request->matricule,
+            ]);
+            
+            // Format de réponse pour l'API
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'email' => $etudiant->email,
+                    'message' => 'Code envoyé avec succès'
+                ]);
+            }
+            
+            // Format de réponse pour les requêtes normales (fallback)
+            return view('frontend.deliberations.code', compact('etudiant'));
+        } else {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Veuillez vérifier votre numéro matricule'
+                ], 400);
+            }
+            
+            return redirect()->route('deliberation.index')
+                ->with('error', 'Veuillez vérifier votre numéro matricule');
         }
-    
     }
 
     public function resultats(Request $request)
     {
-        $session = $request->session();
-        $code = $request->code;
-        
-        // Vérifier si l'accès est déjà validé ou si le code est correct
-        if ($session->get('code') === true || $code == $session->get('code_attendu')) {
-            // Marquer la session comme validée si ce n'est pas déjà le cas
-            if ($session->get('code') !== true) {
+        try {
+            $session = $request->session();
+            $code = $request->input('code');
+            
+            // Journaliser pour déboguer
+            Log::info("Traitement de la requête resultats - Session code: " . ($session->get('code') ? 'true' : 'false') . 
+                      ", Code reçu: " . ($code ? $code : 'non fourni') . 
+                      ", Code attendu: " . ($session->get('code_attendu') ? $session->get('code_attendu') : 'non défini'));
+            
+            // Vérifier si le code est valide ou déjà validé
+            if ($session->get('code') === true || ($code && $code == $session->get('code_attendu'))) {
+                // Marquer le code comme validé
                 $session->put('code', true);
-            }
-            
-            $matricule = $session->get('matricule') ?? '21363924'; // Fallback à un matricule test
-            
-            try {
-                // Récupérer l'étudiant par matricule
-                $etudiant = Etudiant::where('matricule', $matricule)->first();
+                $matricule = $session->get('matricule');
                 
-                if (!$etudiant) {
-                    // Pour le test, utilisez un étudiant par défaut ou des données simulées
-                    Log::warning("Étudiant non trouvé avec matricule: $matricule - Utilisation de données de test");
-                    
-                    // Données d'étudiant simulées pour le test
-                    $etudiantInfo = [
-                        'nom' => 'AHOYO Yèdo Juste William',
-                        'matricule' => '21363924',
-                        'filiere' => 'Finance et Comptabilité',
-                        'niveau' => 'L3',
-                        'annee_academique' => '2024-2025',
-                        'decision' => 'Validé',
-                        'moyenne_generale' => '15',
-                        'credits_valides' => '60',
-                        'pourcentage_credits' => '100',
-                    ];
-                    
-                    // Données de semestres simulées pour le test
-                    $semestres = [
-                        [
-                            'code' => 'semestre_5',
-                            'nom' => 'SEMESTRE 5',
-                            'ues' => [
-                                [
-                                    'nom' => 'COMPTABILITE ANALYTIQUE APPROFONDIE (4cr)',
-                                    'credits' => 4,
-                                    'moyenne' => 16,
-                                    'ecues' => [
-                                        ['nom' => 'Analyse différentielle et méthode des coûts variables', 'note' => 16],
-                                        ['nom' => 'Nouvelles Méthodes de la Comptabilité Analytique', 'note' => 16]
-                                    ]
-                                ],
-                                [
-                                    'nom' => 'BUDGET ET CONTROLE DE GESTION (4cr)',
-                                    'credits' => 4,
-                                    'moyenne' => 16,
-                                    'ecues' => [
-                                        ['nom' => 'Gestion prévisionnelle et budgétaire', 'note' => 16],
-                                        ['nom' => 'Introduction au Contrôle de gestion', 'note' => 16]
-                                    ]
-                                ]
-                            ]
-                        ],
-                        [
-                            'code' => 'semestre_6',
-                            'nom' => 'SEMESTRE 6',
-                            'ues' => [
-                                [
-                                    'nom' => 'Finance Internationale (2cr)',
-                                    'credits' => 2,
-                                    'moyenne' => 16,
-                                    'ecues' => [
-                                        ['nom' => 'Finance internationale', 'note' => 16]
-                                    ]
-                                ],
-                                [
-                                    'nom' => 'Stage et Mémoire (18cr)',
-                                    'credits' => 18,
-                                    'moyenne' => 16,
-                                    'ecues' => [
-                                        ['nom' => 'Stage et Mémoire', 'note' => 16]
-                                    ]
-                                ]
-                            ]
-                        ]
-                    ];
-                    
-                    return view('frontend.deliberations.resultats', compact('etudiantInfo', 'semestres'));
+                if (!$matricule) {
+                    Log::error("Session matricule non défini dans resultats()");
+                    throw new \Exception("Votre session a expiré. Veuillez recommencer.");
                 }
                 
-                // Récupérer la dernière délibération publiée (isPublier=true)
+                Log::info("Code validé pour matricule: " . $matricule);
+                
+                // Récupérer l'étudiant
+                $etudiant = Etudiant::with(['classe.filiere'])
+                    ->where('matricule', $matricule)
+                    ->first();
+                
+                if (!$etudiant) {
+                    Log::error("Étudiant avec matricule {$matricule} non trouvé");
+                    throw new \Exception("Étudiant non trouvé pour le matricule: " . $matricule);
+                }
+                
+                // Délibération publiée la plus récente
                 $deliberation = Deliberation::where('isPublier', true)
                     ->with(['classes', 'annee'])
                     ->latest()
                     ->first();
                 
                 if (!$deliberation) {
-                    $etudiantInfo = [
-                        'nom' => $etudiant->nom . ' ' . $etudiant->prenom,
-                        'matricule' => $etudiant->matricule,
-                        'filiere' => $etudiant->classe ? $etudiant->classe->nom : 'Non spécifiée',
-                        'niveau' => $etudiant->classe ? preg_replace('/^.*?(\d+).*?$/i', 'L$1', $etudiant->classe->nom) : 'Non spécifié',
-                        'annee_academique' => date('Y') . '-' . (date('Y') + 1),
-                        'decision' => 'En attente',
-                        'moyenne_generale' => '-',
-                        'credits_valides' => '-',
-                        'pourcentage_credits' => '-',
-                    ];
-                    
-                    return view('frontend.deliberations.resultats', compact('etudiantInfo'));
+                    Log::error("Aucune délibération publiée trouvée");
+                    throw new \Exception("Aucune délibération n'est disponible actuellement.");
                 }
                 
-                // Récupérer les notes de l'étudiant pour cette délibération
-                $deliberationNote = DeliberationNote::where('deliberation_id', $deliberation->id)
-                    ->where('matricule_id', $etudiant->id)
-                    ->first();
+                // Récupérer les notes de l'étudiant
+                $notes = DeliberationNote::where('deliberation_id', $deliberation->id)
+                    ->where('matricule', $matricule)
+                    ->get();
                 
-                if (!$deliberationNote) {
-                    $etudiantInfo = [
-                        'nom' => $etudiant->nom . ' ' . $etudiant->prenom,
-                        'matricule' => $etudiant->matricule,
-                        'filiere' => $etudiant->classe ? $etudiant->classe->nom : 'Non spécifiée',
-                        'niveau' => $etudiant->classe ? preg_replace('/^.*?(\d+).*?$/i', 'L$1', $etudiant->classe->nom) : 'Non spécifié',
-                        'annee_academique' => $deliberation->annee ? $deliberation->annee->nom : date('Y') . '-' . (date('Y') + 1),
-                        'decision' => 'Notes non disponibles',
-                        'moyenne_generale' => '-',
-                        'credits_valides' => '-',
-                        'pourcentage_credits' => '-',
-                    ];
-                    
-                    return view('frontend.deliberations.resultats', compact('etudiantInfo'));
+                if ($notes->isEmpty()) {
+                    Log::error("Aucune note trouvée pour l'étudiant {$matricule} dans la délibération {$deliberation->id}");
+                    throw new \Exception("Aucun résultat n'a été trouvé pour votre matricule.");
                 }
                 
-                // Décoder les notes JSON
-                $notesData = json_decode($deliberationNote->notes, true);
-                
-                if (!$notesData || !isset($notesData['semestres']) || !isset($notesData['global'])) {
-                    $etudiantInfo = [
-                        'nom' => $etudiant->nom . ' ' . $etudiant->prenom,
-                        'matricule' => $etudiant->matricule,
-                        'filiere' => $etudiant->classe ? $etudiant->classe->nom : 'Non spécifiée',
-                        'niveau' => $etudiant->classe ? preg_replace('/^.*?(\d+).*?$/i', 'L$1', $etudiant->classe->nom) : 'Non spécifié',
-                        'annee_academique' => $deliberation->annee ? $deliberation->annee->nom : date('Y') . '-' . (date('Y') + 1),
-                        'decision' => 'Format de données incorrect',
-                        'moyenne_generale' => '-',
-                        'credits_valides' => '-',
-                        'pourcentage_credits' => '-',
-                    ];
-                    
-                    return view('frontend.deliberations.resultats', compact('etudiantInfo'));
+                // Injecter full_name
+                foreach ($notes as $note) {
+                    $note->full_name = $etudiant->nom . ' ' . $etudiant->prenoms;
                 }
                 
-                // Structurer les informations de l'étudiant pour la vue
-                $etudiantInfo = [
-                    'nom' => $etudiant->nom . ' ' . $etudiant->prenom,
-                    'matricule' => $etudiant->matricule,
-                    'filiere' => $etudiant->classe ? $etudiant->classe->nom : 'Non spécifiée',
-                    'niveau' => $etudiant->classe ? preg_replace('/^.*?(\d+).*?$/i', 'L$1', $etudiant->classe->nom) : 'Non spécifié',
-                    'annee_academique' => $deliberation->annee ? $deliberation->annee->nom : date('Y') . '-' . (date('Y') + 1),
-                    'decision' => $notesData['global']['decision'] ?? 'Non disponible',
-                    'moyenne_generale' => $notesData['global']['moyenne_annuelle'] ?? 'Non disponible',
-                    'credits_valides' => $notesData['global']['nbre_credits_valide'] ?? 'Non disponible',
-                    'pourcentage_credits' => $notesData['global']['pourcentage_credit_valide'] ?? 'Non disponible',
-                ];
-                
-                // Les UEs structurées par semestre pour l'affichage
-                $semestres = [];
-                foreach ($notesData['semestres'] as $semCode => $semData) {
-                    if (!isset($semData['ues']) || !is_array($semData['ues'])) continue;
-                    
-                    $semUes = [];
-                    foreach ($semData['ues'] as $ueName => $ueData) {
-                        if (!isset($ueData['ecues']) || !is_array($ueData['ecues'])) continue;
-                        
-                        $ecues = [];
-                        foreach ($ueData['ecues'] as $ecueNom => $ecueNote) {
-                            $ecues[] = [
-                                'nom' => $ecueNom,
-                                'note' => $ecueNote
-                            ];
-                        }
-                        
-                        // Extraire le nombre de crédits du nom de l'UE si disponible
-                        $credits = 0;
-                        if (preg_match('/\((\d+)cr\)$/i', $ueName, $matches)) {
-                            $credits = (int)$matches[1];
-                        }
-                        
-                        $semUes[] = [
-                            'nom' => $ueName,
-                            'credits' => $credits,
-                            'moyenne' => $ueData['moy'] ?? 0,
-                            'ecues' => $ecues
-                        ];
-                    }
-                    
-                    $semestres[] = [
-                        'code' => $semCode,
-                        'nom' => $semData['nom'] ?? 'Semestre',
-                        'ues' => $semUes
-                    ];
+                // Format de réponse pour l'API
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json([
+                        'success' => true, 
+                        'redirect' => route('deliberation.resultats')
+                    ]);
                 }
-                
-                return view('frontend.deliberations.resultats', compact('etudiantInfo', 'semestres'));
-                
-            } catch (\Exception $e) {
-                Log::error('Erreur lors de la récupération des résultats: ' . $e->getMessage());
-                
-                // Données fictives en cas d'erreur
-                $etudiantInfo = [
-                    'nom' => 'AHOYO Yèdo Juste William',
-                    'matricule' => '21363924',
-                    'filiere' => 'Finance et Comptabilité',
-                    'niveau' => 'L3',
-                    'annee_academique' => '2024-2025',
-                    'decision' => 'Erreur système',
-                    'moyenne_generale' => '-',
-                    'credits_valides' => '-',
-                    'pourcentage_credits' => '-',
-                ];
-                
-                return view('frontend.deliberations.resultats', compact('etudiantInfo'));
+
+                return view('frontend.deliberations.resultats', compact('deliberation', 'notes', 'etudiant'));
             }
-        } else {
-            // Code incorrect, rediriger vers la page d'index avec message d'erreur
-            return redirect()->route('deliberation.index')->with('error', 'Code de vérification erroné. Veuillez réessayer.');
+            
+            // Si code invalide et requête AJAX
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Code de vérification erroné. Veuillez réessayer.'
+                ], 400);
+            }
+
+            // Si code invalide et requête normale
+            return redirect()->route('deliberation.index')
+                             ->with('error', 'Code de vérification erroné. Veuillez réessayer.');
+                             
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la récupération des résultats: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+            
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+            
+            return redirect()->route('deliberation.index')
+                ->with('error', $e->getMessage() ?: 'Une erreur est survenue lors de la récupération des résultats.');
         }
     }
+
 
     /**
      * Affiche la liste de toutes les délibérations pour l'administration.
@@ -435,7 +328,17 @@ class DeliberationController extends Controller
      */
     public function adminShow(Deliberation $deliberation)
     {
-        $deliberation->load(['classes', 'annee', 'deliberation_notes.user']);
+        $deliberation->load(['classes', 'annee', 'deliberation_notes']); // charger toutes les notes
+        // Récupérer tous les matricules distincts des notes
+        $matricules = $deliberation->deliberation_notes->pluck('matricule')->unique();
+        // Charger les étudiants correspondants et les indexer par matricule
+        $students = \App\Models\Etudiant::whereIn('matricule', $matricules)->get()->keyBy('matricule');
+        // Ajouter le nom complet dans chaque note
+        foreach ($deliberation->deliberation_notes as $note) {
+            $note->full_name = isset($students[$note->matricule])
+                ? $students[$note->matricule]->nom . ' ' . $students[$note->matricule]->prenoms
+                : null;
+        }
         return view('admin.deliberations.show', compact('deliberation'));
     }
 

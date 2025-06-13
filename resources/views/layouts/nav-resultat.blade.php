@@ -10,36 +10,9 @@
                     <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
                 </a>
             </li>
-            @if(Auth::user()->hasRole('ROLE_PRODUCTION'))
-                <li class="nav-item">
-                    <a class="nav-link menu-link {{ (request()->is('*presence*')) ? 'active' : ''  }}"
-                        href="{{ route('presence.index')  }}">
-                        <i class="mdi mdi-clock-outline"></i> <span data-key="t-authentication">Gestion des
-                            présences</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link menu-link {{ (request()->is('*productions*')) ? 'active' : ''  }}"
-                        href="{{ route('productions.index')  }}">
-                        <i class="ri-dashboard-2-line"></i> <span data-key="t-authentication">Production</span>
-                    </a>
-                </li>
 
-                <li class="nav-item">
-                    <a class="nav-link menu-link {{ (request()->is('*livraison*')) ? 'active' : ''  }}"
-                        href="{{ route('livraisons.index')  }}">
-                        <i class="mdi mdi-truck-minus"></i> <span data-key="t-authentication">Livraison</span>
-                    </a>
-                </li>
 
-                <li class="nav-item">
-                    <a class="nav-link menu-link @if (request()->is('*materiel*')) active @endif"
-                        href="{{ route('materiel.index') }}">
-                        <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
-                    </a>
-                </li>
-
-            @endif
+            
             @if(Auth::user()->hasRole('ROLE_COMMERCIAL'))
                 <li class="nav-item">
                     <a class="nav-link menu-link @if (request()->is('*clients*')) active @endif"
@@ -123,11 +96,41 @@
                     </a>
                 </li>
             @endif
-            <li class="nav-item">
-                <a class="nav-link menu-link " href="">
-                    <i class="mdi mdi-layers"></i> <span data-key="t-authentication">Demande d'achat</span>
-                </a>
-            </li>
+            
+
+             <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
+                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
+                            <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
+                                        <i class="mdi mdi-form-select"></i>
+                                        <span data-key="t-nestable-list">Formulaires</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                 <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarGestionDeliberation">
+                            <i class="mdi mdi-television-guide"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionDeliberation">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('deliberations.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Délibérations</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+
 
         </ul>
     </div>

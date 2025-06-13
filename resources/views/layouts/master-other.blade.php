@@ -6,8 +6,8 @@
     <meta charset="utf-8" />
     <title> {{ config('app.name')  }} | @yield('title')</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta content="Industrie Béninoises de Granite et Services (IBGS)" name="description"/>
-    <meta content="IBGS" name="author"/>
+    <meta content="Industrie Béninoises de Granite et Services (IBGS)" name="description" />
+    <meta content="IBGS" name="author" />
     <!-- App favicon -->
     <link rel="icon" href="{{ asset('logo/logomini.png') }}">
 
@@ -24,72 +24,77 @@
     <div id="layout-wrapper">
 
         <header id="page-topbar">
-    <div class="layout-width">
-        <div class="navbar-header" style="background : #f3f3f9;">
-            <div class="d-flex">
-                <!-- LOGO -->
-                <div class="navbar-brand-box horizontal-logo">
-                    <a href="index.html" class="logo logo-dark">
-                        <span class="logo-sm">
-                            <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="22">
-                        </span>
-                        <span class="logo-lg">
-                            <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="17">
-                        </span>
-                    </a>
+            <div class="layout-width">
+                <div class="navbar-header" style="background : #f3f3f9;">
+                    <div class="d-flex">
+                        <!-- LOGO -->
+                        <div class="navbar-brand-box horizontal-logo">
+                            <a href="index.html" class="logo logo-dark">
+                                <span class="logo-sm">
+                                    <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="22">
+                                </span>
+                                <span class="logo-lg">
+                                    <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="17">
+                                </span>
+                            </a>
 
-                    <a href="index.html" class="logo logo-light">
-                        <span class="logo-sm">
-                            <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="22">
-                        </span>
-                        <span class="logo-lg">
-                            <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="17">
-                        </span>
-                    </a>
-                </div>
+                            <a href="index.html" class="logo logo-light">
+                                <span class="logo-sm">
+                                    <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="22">
+                                </span>
+                                <span class="logo-lg">
+                                    <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="17">
+                                </span>
+                            </a>
+                        </div>
 
-                <button type="button" class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger shadow-none"
-                    id="topnav-hamburger-icon">
-                    <span class="hamburger-icon">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </span>
-                </button>
+                        <button type="button"
+                            class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger shadow-none"
+                            id="topnav-hamburger-icon">
+                            <span class="hamburger-icon">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </span>
+                        </button>
 
-                <!-- App Search-->
-                <div data-toggle="tooltip" data-placement="top" class="d-flex  text-left justify-items-start align-items-center">
-                    <h3 class="mb-0 " style="font-weight: bold; font-size: 20px; text-transform: uppercase">
-                        Industrie Béninoise de Granite et Services (IBGS)
-                    </h3>
-                </div>
-                <form class="app-search d-none d-md-block">
-                    <div class="position-relative">
-                        <input type="hidden" class="form-control" placeholder="Search..." autocomplete="off"
-                            id="search-options" value="">
-                        <span class="mdi mdi-close-circle search-widget-icon search-widget-icon-close d-none"
-                            id="search-close-options"></span>
+                        <!-- App Search-->
+                        <div data-toggle="tooltip" data-placement="top"
+                            class="d-flex  text-left justify-items-start align-items-center">
+                            <h3 class="mb-0 " style="font-weight: bold; font-size: 20px; text-transform: uppercase">
+                                Industrie Béninoise de Granite et Services (IBGS)
+                            </h3>
+                        </div>
+                        <form class="app-search d-none d-md-block">
+                            <div class="position-relative">
+                                <input type="hidden" class="form-control" placeholder="Search..." autocomplete="off"
+                                    id="search-options" value="">
+                                <span class="mdi mdi-close-circle search-widget-icon search-widget-icon-close d-none"
+                                    id="search-close-options"></span>
+                            </div>
+                        </form>
                     </div>
-                </form>
-            </div>
 
-            <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center">
 
-                <div class="dropdown ms-sm-3 header-item topbar-user">
-                            <button type="button" class="btn shadow-none" id="page-header-user-dropdown" data-bs-toggle="dropdown"
-                                aria-haspopup="true" aria-expanded="false">
+                        <div class="dropdown ms-sm-3 header-item topbar-user">
+                            <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="d-flex align-items-center">
-                                    <img class="rounded-circle header-profile-user" src="{{ URL::asset('assets/images/users/avatar-1.jpg')}}"
-                                        alt="Header Avatar">
+                                    <img class="rounded-circle header-profile-user"
+                                        src="{{ URL::asset('assets/images/users/avatar-1.jpg')}}" alt="Header Avatar">
                                     <span class="text-start ms-xl-2">
-                                        <span class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ?  Auth::user()->prenom . " " . Auth::user()->nom : "IBGS" }}</span>
-                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">Personnel</span>
+                                        <span
+                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "IBGS" }}</span>
+                                        <span
+                                            class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">Personnel</span>
                                     </span>
                                 </span>
                             </button>
                             <div class="dropdown-menu dropdown-menu-end">
                                 <!-- item-->
-                                <h6 class="dropdown-header">Bienvenue {{ Auth::user() ?  Auth::user()->prenom : 'IBGS'}}!</h6>
+                                <h6 class="dropdown-header">Bienvenue
+                                    {{ Auth::user() ? Auth::user()->prenom : 'IBGS'}}!</h6>
                                 <a class="dropdown-item" href="pages-profile.html"><i
                                         class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i> <span
                                         class="align-middle">Profile</span></a>
@@ -99,10 +104,10 @@
                                         class="align-middle" data-key="t-logout">Déconnexion</span></a>
                             </div>
                         </div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
-</header>
+        </header>
         <!-- ========== App Menu ========== -->
         <div class="app-menu navbar-menu">
             <!-- LOGO -->
@@ -125,12 +130,20 @@
                         <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
                     </span>
                 </a>
-                <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover" id="vertical-hover">
+                <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover"
+                    id="vertical-hover">
                     <i class="ri-record-circle-line"></i>
                 </button>
             </div>
 
-            <div id="scrollbar">
+
+            @if(Auth::check() && Auth::user()->hasRole('Administrateur'))
+
+                @include('layouts.nav-resultat')
+
+            @endif
+            <!--    <div id="scrollbar">
+            
                 <div class="container-fluid">
             
                     <div id="two-column-menu">
@@ -247,8 +260,8 @@
 
                     </ul>
                 </div>
-                <!-- Sidebar -->
-            </div>
+                
+            </div> -->
         </div>
         <!-- Left Sidebar End -->
         <!-- Vertical Overlay-->
@@ -262,10 +275,10 @@
             <div class="page-content">
                 <div class="container-fluid">
                     <!-- start page title -->
-                        
+
                     <!-- end page title -->
-                        @include('layouts.flash')
-                        @yield('content')
+                    @include('layouts.flash')
+                    @yield('content')
 
                 </div>
                 <!-- container-fluid -->
@@ -304,41 +317,41 @@
     <div id="removeNotificationModal"></div>
 
 
-@include('layouts.vendor-scripts')
+    @include('layouts.vendor-scripts')
 
-{{--@livewireScripts--}}
+    {{--@livewireScripts--}}
 
 
-<script type="text/javascript">
-    function confirmTaskDone(event, message) {
-        Swal.fire({
-            title: event.target.dataset.action,
-            text: message,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonClass: "btn btn-primary",
-            cancelButtonClass: "btn btn-danger ms-1",
-            confirmButtonText: "Oui, confirmer",
-            cancelButtonText: "Annuler",
-            confirmButtonColor: "#3085d6",
-        }).then((answer) => {
-            if (answer.isConfirmed) {
-                htmx.trigger(event.target, "confirmed")
-            }
-        });
-    }
-</script>
-<script>
-    // Disparition automatique après 5 secondes
-    setTimeout(function() {
-        let alertElement = document.getElementById('successAlert');
-        if (alertElement) {
-            alertElement.classList.remove('show');
-            alertElement.classList.add('fade');
-            setTimeout(() => alertElement.remove(), 2000);
+    <script type="text/javascript">
+        function confirmTaskDone(event, message) {
+            Swal.fire({
+                title: event.target.dataset.action,
+                text: message,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonClass: "btn btn-primary",
+                cancelButtonClass: "btn btn-danger ms-1",
+                confirmButtonText: "Oui, confirmer",
+                cancelButtonText: "Annuler",
+                confirmButtonColor: "#3085d6",
+            }).then((answer) => {
+                if (answer.isConfirmed) {
+                    htmx.trigger(event.target, "confirmed")
+                }
+            });
         }
-    }, 5000);
-</script>
+    </script>
+    <script>
+        // Disparition automatique après 5 secondes
+        setTimeout(function () {
+            let alertElement = document.getElementById('successAlert');
+            if (alertElement) {
+                alertElement.classList.remove('show');
+                alertElement.classList.add('fade');
+                setTimeout(() => alertElement.remove(), 2000);
+            }
+        }, 5000);
+    </script>
 </body>
 
 </html>

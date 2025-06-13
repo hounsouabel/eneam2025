@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('questions', function (Blueprint $table) {
             $table->id();
             $table->string('intitule');
+            $table->string('categorie')->nullable();
             $table->boolean('obligatoire')->default(false);
             $table->foreignId('type_id')->constrained();
             $table->timestamps();
