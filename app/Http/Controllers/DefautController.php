@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Choice;
-use App\Models\Cour;
+use App\Models\EvaluationEnseignements\Choice;
 use App\Models\EvaluationEnseignements\Defaut;
 use App\Models\EvaluationEnseignements\Question;
 use App\Models\EvaluationEnseignements\Type;
@@ -18,10 +17,19 @@ class DefautController extends Controller
     public function index()
     {
 
-        $defauts = Defaut::with(['question.choices', 'question.type'])->get();
-        $types = Type::select('id', 'nom')->get();
+        $defauts = Defaut::with(['question.choices', 'question.type'])
+            ->get()
+            ->sortBy('question.categories')
+            ->sortBy('question.index_in_categorie');
 
-        $cours = Cour::with('ue')->get();
+        $categories = $defauts->groupBy(function ($item) {
+            return $item->question->categorie;
+        });
+
+        $types = Type::select('id', 'nom')->get();
+        $allCategories = Question::distinct('categorie')->pluck('categorie');
+
+        /* $cours = Cour::with('ue')->get(); */
         // $cours = Cours::select('id', 'nom')->get();
         // TODO: Peut être qu'il faudra aussi envoyer la liste des classes
         // on pourra ainsi, sélectionner la classe et voir le dropdown des cours
@@ -30,7 +38,15 @@ class DefautController extends Controller
         $titlepage = "Modifier formulaire d'évaluation des enseignements";
         $title = "Evaluation d'enseignements";
 
-        return view('admin.evaluations.defaut.edit', compact('cours', 'defauts', 'title', 'titlepage', 'types'));
+        return view('admin.evaluations.defaut.edit', compact(
+            /* 'cours', */
+            'categories',
+            'allCategories',
+            'defauts',
+            'title',
+            'titlepage',
+            'types',
+        ));
     }
 
     /**
@@ -38,7 +54,7 @@ class DefautController extends Controller
      */
     public function update(Request $request)
     {
-        /* dd($request->all()); */
+        dd($request->all());
 
         $validated = $request->validate([
             // Validation for questions and nested choices
@@ -47,6 +63,8 @@ class DefautController extends Controller
             'questions.*.intitule' => ['required', 'string', 'max:255'],
             'questions.*.type_id' => ['required', 'integer', 'exists:types,id'],
             'questions.*.obligatoire' => ['nullable'],
+            'questions.*.categorie' => ['nullable', 'string', 'max:255'],
+            'questions.*.index_in_categorie' => ['nullable', 'integer'],
             'questions.*.choices' => [
                 'required_if:questions.*.type_id,2',
                 'prohibited_unless:questions.*.type_id,2',
@@ -70,12 +88,16 @@ class DefautController extends Controller
                     $question = Question::findOrFail($questionData['id']);
                     $question->update([
                         'intitule' => $questionData['intitule'],
+                        'categorie' => $questionData['categorie'],
+                        'index_in_categorie' => $questionData['index_in_categorie'],
                         'obligatoire' => ($questionData['obligatoire'] ?? '') === 'on',
                         'type_id' => $questionData['type_id'],
                     ]);
                 } else {
                     $question = Question::create([
                         'intitule' => $questionData['intitule'],
+                        'categorie' => $questionData['categorie'],
+                        'index_in_categorie' => $questionData['index_in_categorie'],
                         'obligatoire' => ($questionData['obligatoire'] ?? '') === 'on',
                         'type_id' => $questionData['type_id'],
                     ]);
@@ -124,7 +146,10 @@ class DefautController extends Controller
 
             // refill the table
             $defautData = collect($questionIds)->map(fn ($id) => ['question_id' => $id])->toArray();
-            Defaut::insert($defautData);
+            $chunks = array_chunk($defautData, 100);
+            foreach ($chunks as $chunk) {
+                Defaut::insert($chunk);
+            }
 
             DB::commit();
 

@@ -25,7 +25,8 @@
                         @endif
                     </div>
                     <p class="text-sm text-gray-600 mb-3 flex-1">
-                        {{ $cour->professeur?->nom ?? 'Enseignant non renseigné' }} {{ $cour->professeur?->prenom ?? '' }}
+                        {{ $cour->professeur?->nom ?? 'Enseignant non renseigné' }}
+                        {{ $cour->professeur?->prenom ?? '' }}
                     </p>
                     <div class="flex gap-4 text-xs font-medium mt-auto">
                         <span class="bg-gray-100 text-gray-700 rounded-full px-3 py-1">

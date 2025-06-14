@@ -247,11 +247,20 @@ class EvaluationSeeder extends Seeder
             ],
         ];
 
+        $currentCategorie = null;
+        $index = 1;
+
         foreach ($questions as $question) {
+            if ($question['categorie'] !== $currentCategorie) {
+                $currentCategorie = $question['categorie'];
+                $index = 1;
+            }
+
             $createdQuestion = Question::create([
                 'intitule' => $question['intitule'],
                 'obligatoire' => $question['obligatoire'],
                 'categorie' => $question['categorie'],
+                'index_in_categorie' => $index,
                 'type_id' => $question['type_id'],
             ]);
 
@@ -264,6 +273,8 @@ class EvaluationSeeder extends Seeder
             Defaut::create([
                 'question_id' => $createdQuestion->id,
             ]);
+
+            $index++;
 
         }
 

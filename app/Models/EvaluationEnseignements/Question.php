@@ -41,6 +41,7 @@ class Question extends Model
         'intitule',
         'obligatoire',
         'categorie',
+        'index_in_categorie',
         'type_id',
     ];
 
