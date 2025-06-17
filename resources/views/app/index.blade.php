@@ -1,4 +1,8 @@
-@extends('layouts.master-other')
+@php
+    (Auth::user()->hasRole('Administrateur') || Auth::user()->hasRole('Manager')) ? $layout = 'layouts.master' : $layout = 'layouts.master-other';
+@endphp
+@extends($layout)
+
 
 @section('content')
 <div class="row">

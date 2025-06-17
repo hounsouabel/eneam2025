@@ -1,8 +1,15 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole('Administrateur') || Auth::user()->hasRole('Manager')) ? $layout = 'layouts.master' : $layout = 'layouts.master-other';
+@endphp
+@extends($layout)
+
+
 @section('title')
     Gestion des contrats
 @endsection
 @section('css')
+@extends($layout)
+
     <!--datatable css-->
     <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet" type="text/css" />
     <!--datatable responsive css-->
