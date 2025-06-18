@@ -62,7 +62,7 @@
                         <div data-toggle="tooltip" data-placement="top"
                             class="d-flex  text-left justify-items-start align-items-center">
                             <h3 class="mb-0 " style="font-weight: bold; font-size: 20px; text-transform: uppercase">
-                                Industrie Béninoise de Granite et Services (IBGS)
+                                Plateforme d'administration numérique des services de l'ENEAM
                             </h3>
                         </div>
                         <form class="app-search d-none d-md-block">

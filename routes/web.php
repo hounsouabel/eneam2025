@@ -20,7 +20,7 @@ use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
-use App\Http\Controllers\GestionDeliberation\DeliberationController;
+
 
 use App\Http\Controllers\WEB\UserController;
 use App\Models\Departement;
@@ -29,6 +29,8 @@ use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\WEB\EtudiantController as WebEtuidantController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AppController;
 
 require __DIR__ . '/front.php';
 
@@ -218,6 +220,12 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::post('/formulaires/{formulaire}/traiter', [FormulaireController::class, 'traiter'])->name('formulaires.traiter');
 });
 
+});
+
+Route::get('/dashboard', [AppController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [AppController::class, 'index'])->name('dashboard');
 });
 
 //Route::get('/login', function () {

@@ -1,13 +1,10 @@
 <div id="scrollbar">
     <div class="container-fluid">
-
-        <div id="two-column-menu">
-        </div>
         <ul class="navbar-nav" id="navbar-nav">
             <li class="menu-title"><span data-key="t-menu">Menu</span></li>
             <li class="nav-item">
-                <a class="nav-link menu-link ">
-                    <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
+                <a class="nav-link menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                    <i class="ri-dashboard-2-line"></i> <span data-key="t-dashboards">Tableau de bord</span>
                 </a>
             </li>
             @if(Auth::user()->hasRole('ROLE_PRODUCTION'))
@@ -26,7 +23,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link menu-link {{ (request()->is('*livraison*')) ? 'active' : ''  }}"
+                    <a class="nav-link menu-link {{ (request()->is('livraisons*')) ? 'active' : ''  }}"
                         href="{{ route('livraisons.index')  }}">
                         <i class="mdi mdi-truck-minus"></i> <span data-key="t-authentication">Livraison</span>
                     </a>
@@ -56,14 +53,14 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link menu-link @if (request()->is('*produits*')) active @endif"
+                    <a class="nav-link menu-link @if (request()->is('*commandes*')) active @endif"
                         href="{{ route('commandes.index') }}">
                         <i class="mdi mdi-cart-outline"></i> Commandes
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link menu-link @if (request()->is('*produits*')) active @endif"
+                    <a class="nav-link menu-link @if (request()->is('admin/livraison*')) active @endif"
                         href="{{ route('admin.livraison') }}">
                         <i class="mdi mdi-truck-minus"></i> Livraison
                     </a>
