@@ -1,12 +1,14 @@
+@extends('layouts.master')
 @php
-$layout='layouts.master';
+    $layout = 'layouts.master';
 
-if (Auth::check()&& Auth::user()->hasRole('Presence')){
-    $layout='layouts.master-other';
-}
+    if (Auth::check() && Auth::user()->hasRole('Evaluation')) {
+        $layout = 'layouts.master-other';
+    }
 @endphp
 
 @extends($layout)
+
 
 @section('title')
     Détails de l'étudiant

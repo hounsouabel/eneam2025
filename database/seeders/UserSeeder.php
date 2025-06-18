@@ -26,7 +26,9 @@ class UserSeeder extends Seeder
             'created_at' => now()
         ]);
 
-        $administrateur->assignRole('Presence');
+        $administrateur->assignRole('Administrateur');
+        $administrateur->assignRole('Service_Inscription');
+
 
         $manager = User::create([
             'nom' => 'AKODJENOU',

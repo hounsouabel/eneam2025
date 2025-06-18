@@ -130,7 +130,7 @@
                 </button>
             </div>
 
-            @if(Auth::check() && Auth::user()->hasRole('Presence'))@include('layouts.nav-inscription')
+            @if(Auth::check() && Auth::user()->hasRole('Service_Inscription'))@include('layouts.nav-inscription')
             @endif
         </div>
         <!-- Left Sidebar End -->

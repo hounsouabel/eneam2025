@@ -67,7 +67,7 @@ class RoleSeeder extends Seeder
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Presence',
+                'name' => 'Service_Inscription',
                 'guard_name' => 'web',
             ],
             
