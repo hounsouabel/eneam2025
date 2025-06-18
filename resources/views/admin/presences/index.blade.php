@@ -9,7 +9,6 @@
 
 @extends($layout)
 
-
 @section('title')
     Gestion de suivi des présences 
 @endsection
@@ -73,7 +72,7 @@
                             <select name="cours_id" id="cours_id" class="form-select">
                                 <option value="">-- Tous les cours --</option>
                                 @foreach($cours as $cour)
-                                    <option value="{{ $cour->id }}" {{ request('cours_id') == $cour->ue->nom ? 'selected' : '' }}>
+                                    <option value="{{ $cour->id }}" {{ request('cours_id') == $cour->id ? 'selected' : '' }}>
                                         {{ $cour->ue->nom ?? 'N/A' }} 
                                     </option>
                                 @endforeach
@@ -86,8 +85,7 @@
                     
                     <div class="row mt-2">
                         <div class="col-md-6">
-                            <a href="{{ route('presences.exportCSV', ['date' => request('date'), 'classe_id' => request('classe_id'), 'cours_id' => request('cours_id')]) }}" class="btn btn-success">
-                                <i class="ri-file-download-line me-1"></i> Télécharger CSV
+                            <a href="{{ route('presences.exportCSV') }}?date={{ request('date') }}&classe_id={{ request('classe_id') }}&cours_id={{ request('cours_id') }}" class="btn btn-success"></i> Télécharger CSV
                             </a>
                             <a href="{{ route('qrCode.form') }}" class="btn btn-info ms-2">
                                 <i class="ri-qr-code-line me-1"></i> Générer QR Code
@@ -113,12 +111,25 @@
                         @foreach($presences as $presence)
                         <tr>
                             <td>{{ $presence->id }}</td>
-                            <td>@php
-                                $etudiant = App\Models\User::find($presence->etudiant_id);
-                            @endphp
-                            {{ $etudiant ? $etudiant->nom.' '.$etudiant->prenom : 'N/A' }}</td>
-                            <td>{{ $cour->ue->nom ?? 'N/A' }}</td>
-                            <td>{{ $classe->nom ?? 'Aucune classe' }}</td>
+                            <td>
+                                @php
+                                    $etudiant = App\Models\User::find($presence->etudiant_id);
+                                @endphp
+                                {{ $etudiant ? $etudiant->nom.' '.$etudiant->prenom : 'N/A' }}
+                            </td>
+                            <td>
+                                @php
+                                    $coursActuel = App\Models\Cour::find($presence->cours_id);
+                                @endphp
+                                {{ $coursActuel->ue->nom ?? 'N/A' }}
+                            </td>
+                            <td>
+                                @php
+                                    $etudiantPourClasse = App\Models\User::find($presence->etudiant_id);
+                                    $classeActuelle = $etudiantPourClasse->classe ?? null;
+                                @endphp
+                                {{ $classeActuelle->nom ?? 'Aucune classe' }}
+                            </td>
                             <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
                             <td>
                                 @if($presence->status == 'present')

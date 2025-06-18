@@ -42,32 +42,74 @@
 
         .step-indicator {
             transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .step-indicator:hover {
+            transform: scale(1.1);
         }
 
         .step-indicator.active {
             background-color: #4f46e5;
             color: white;
         }
+
+        .step-indicator.completed {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .step-indicator.has-error {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .validation-message {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .validation-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
     </style>
 @endsection
 
 @section('content')
-    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4 sm:px-6 lg:px-8">
-        <div class="wrapper max-w-2xl mx-auto"> <!-- Header Section -->
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-0 sm:px-6 lg:px-8">
+        <div class="wrapper max-w-2xl mx-auto">
             @include('frontend.menu1.eneam.evaluation.components._header', [
                 'hasSubmitted' => $hasSubmitted,
                 'etudiant' => $etudiant,
                 'cours' => $cours,
             ])
 
-            <!-- Status Section -->
+            {{-- Erreurs de soumission du formulaire --}}
             @if ($errors->any())
                 @include('frontend.menu1.eneam.evaluation.components._errors-list', [
                     'errors' => $errors,
                 ])
             @endif
 
-            <!-- Questions Section -->
+            {{-- Section de questions --}}
             <div class="rounded-xl py-8">
                 <div class="flex items-center mb-6">
                     {{-- SVG de point d'interrogation --}}
@@ -85,16 +127,33 @@
                         <input type="hidden" name="user_id" value="{{ $etudiant->id }}">
                         <input type="hidden" name="cour_id" value="{{ $cours->id }}">
 
-                        <!-- Stepper Progress -->
+                        {{-- Messages de validation --}}
+                        <div id="validation-message" class="validation-message">
+                            <div class="flex items-start">
+                                <svg class="w-5 h-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div>
+                                    <h4 class="font-medium">Veuillez répondre aux questions obligatoires</h4>
+                                    <p class="text-sm mt-1" id="validation-details"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Barre de progression --}}
                         <div class="mb-8">
                             <div class="flex justify-between mb-6">
                                 @foreach ($categories as $index => $category)
                                     <div class="flex flex-col items-center">
                                         <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold bg-gray-200 {{ $index === 0 ? 'active' : '' }}"
-                                            data-step="{{ $index }}">
+                                            data-step="{{ $index }}" onclick="goToStep({{ $index }})"
+                                            title="Cliquez pour aller à cette étape">
                                             {{ $index + 1 }}
                                         </div>
-                                        <span class="mt-2 text-xs text-center text-gray-600">{{ $category }}</span>
+                                        <span
+                                            class="mt-2 hidden sm:block text-xs text-center text-gray-600">{{ $category }}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -116,8 +175,9 @@
 
                             @if ($categoryQuestions->isNotEmpty())
                                 <div class="step-content {{ $categoryIndex === 0 ? 'active' : '' }}"
-                                    id="step-{{ $categoryIndex }}">
-                                    <!-- Category Header -->
+                                    id="step-{{ $categoryIndex }}" data-step="{{ $categoryIndex }}">
+
+                                    {{-- En-tete de categories --}}
                                     <div id="category-{{ $categoryIndex }}"
                                         class="category-header bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-6 border border-indigo-200 shadow-sm mb-6">
                                         <div class="flex items-center mb-2">
@@ -136,8 +196,8 @@
                                         </div>
                                     </div>
 
-                                    <!-- Questions in this category -->
-                                    <div class="space-y-6 ml-4">
+                                    {{-- Questions de la categorie --}}
+                                    <div class="space-y-6">
                                         @foreach ($categoryQuestions as $question)
                                             @php
                                                 $hasError =
@@ -147,8 +207,9 @@
                                             @endphp
 
                                             <div class="p-2">
-                                                <div
-                                                    class="bg-white hover:shadow-md rounded-lg p-6 border {{ $hasError ? 'border-red-300 bg-red-50' : 'border-gray-200' }} border-l-4 {{ $hasError ? 'border-l-red-500' : 'border-l-indigo-500' }}">
+                                                <div class="question-container bg-white hover:shadow-md rounded-lg p-6 border {{ $hasError ? 'border-red-300 bg-red-50' : 'border-gray-200' }} border-l-4 {{ $hasError ? 'border-l-red-500' : 'border-l-indigo-500' }}"
+                                                    data-question-index="{{ $globalIndex }}"
+                                                    data-required="{{ $question['obligatoire'] ? 'true' : 'false' }}">
                                                     <input type="hidden" value="{{ $question->id }}"
                                                         name="reponses[{{ $globalIndex }}][question_id]">
 
@@ -202,7 +263,8 @@
                                                                         name="reponses[{{ $globalIndex }}][choice_id]"
                                                                         value="{{ $choice['id'] }}"
                                                                         {{ old("reponses.$globalIndex.choice_id") == $choice['id'] ? 'checked' : '' }}
-                                                                        class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 focus:ring-indigo-500 focus:ring-2">
+                                                                        class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 focus:ring-indigo-500 focus:ring-2"
+                                                                        onchange="validateQuestion({{ $globalIndex }})">
                                                                     <span
                                                                         class="text-gray-700 select-none">{{ $choice['valeur'] }}</span>
                                                                 </label>
@@ -210,7 +272,8 @@
                                                         @elseif($question['type']['nom'] == 'normal')
                                                             <textarea name="reponses[{{ $globalIndex }}][valeur]" rows="4"
                                                                 class="w-full p-3 border {{ $hasError ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500' }} rounded-md resize-vertical"
-                                                                placeholder="Votre réponse...">{{ old("reponses.$globalIndex.valeur") }}</textarea>
+                                                                placeholder="Votre réponse..." {{ $question['obligatoire'] ? 'required' : '' }}
+                                                                oninput="validateQuestion({{ $globalIndex }})">{{ old("reponses.$globalIndex.valeur") }}</textarea>
                                                         @endif
                                                     </div>
 
@@ -226,7 +289,7 @@
                                         @endforeach
                                     </div>
 
-                                    <!-- Navigation buttons -->
+                                    {{-- Boutons de navigation --}}
                                     <div class="flex justify-between mt-8">
                                         @if ($categoryIndex > 0)
                                             <button type="button" onclick="changeStep({{ $categoryIndex - 1 }})"
@@ -237,8 +300,8 @@
                                             <a href="{{ route('front-evaluations') }}"
                                                 class="inline-flex items-center px-5 py-2.5 bg-white border border-gray-300 rounded-lg shadow-sm text-gray-700 hover:bg-gray-50 transition-colors font-medium">
                                                 {{-- SVG de fichier --}}
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none"
-                                                    viewBox="0 0 24 24" stroke="currentColor">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2"
+                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                         d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                                 </svg>
@@ -249,12 +312,12 @@
                                         @endif
 
                                         @if ($categoryIndex < count($categories) - 1)
-                                            <button type="button" onclick="changeStep({{ $categoryIndex + 1 }})"
+                                            <button type="button" onclick="validateAndProceed({{ $categoryIndex + 1 }})"
                                                 class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
                                                 Suivant
                                             </button>
                                         @else
-                                            <button type="submit"
+                                            <button type="button" onclick="validateAndSubmit()"
                                                 class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
                                                 Soumettre l'Évaluation
                                             </button>
@@ -281,10 +344,139 @@
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize stepper
             updateProgressBar();
+            updateStepStates();
         });
 
-        // In the scripts section
+        function validateQuestion(questionIndex) {
+            const questionContainer = document.querySelector(`[data-question-index="${questionIndex}"]`);
+            const isRequired = questionContainer.dataset.required === 'true';
+
+            if (!isRequired) return true;
+
+            // Check if question is answered
+            const radioInputs = questionContainer.querySelectorAll('input[type="radio"]');
+            const textareaInputs = questionContainer.querySelectorAll('textarea');
+
+            let isAnswered = false;
+
+            if (radioInputs.length > 0) {
+                isAnswered = Array.from(radioInputs).some(input => input.checked);
+            } else if (textareaInputs.length > 0) {
+                isAnswered = textareaInputs[0].value.trim() !== '';
+            }
+
+            // Update visual state
+            questionContainer.classList.toggle('border-red-300', !isAnswered && isRequired);
+            questionContainer.classList.toggle('bg-red-50', !isAnswered && isRequired);
+            questionContainer.classList.toggle('border-l-red-500', !isAnswered && isRequired);
+            questionContainer.classList.toggle('border-gray-200', isAnswered || !isRequired);
+            questionContainer.classList.toggle('border-l-indigo-500', isAnswered || !isRequired);
+
+            updateStepStates();
+            return isAnswered;
+        }
+
+        function validateCurrentStep() {
+            const currentStep = document.querySelector('.step-content.active');
+            const stepIndex = parseInt(currentStep.dataset.step);
+            const requiredQuestions = currentStep.querySelectorAll('[data-required="true"]');
+
+            let unansweredQuestions = [];
+
+            requiredQuestions.forEach(questionContainer => {
+                const questionIndex = questionContainer.dataset.questionIndex;
+                const isAnswered = validateQuestion(questionIndex);
+
+                if (!isAnswered) {
+                    const questionTitle = questionContainer.querySelector('h4').textContent.trim();
+                    unansweredQuestions.push(questionTitle);
+                }
+            });
+
+            return {
+                isValid: unansweredQuestions.length === 0,
+                unansweredQuestions: unansweredQuestions,
+                stepIndex: stepIndex
+            };
+        }
+
+        function showValidationMessage(unansweredQuestions) {
+            const validationMessage = document.getElementById('validation-message');
+            const validationDetails = document.getElementById('validation-details');
+
+            if (unansweredQuestions.length === 1) {
+                validationDetails.textContent = `Question non répondue: ${unansweredQuestions[0]}`;
+            } else {
+                validationDetails.textContent =
+                    `${unansweredQuestions.length} questions non répondues: ${unansweredQuestions.join(', ')}`;
+            }
+
+            validationMessage.classList.add('show');
+
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                validationMessage.classList.remove('show');
+            }, 5000);
+
+            // Scroll to top to show message
+            document.getElementById('questions-top').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        function validateAndProceed(nextStepIndex) {
+            const validation = validateCurrentStep();
+
+            if (validation.isValid) {
+                changeStep(nextStepIndex);
+            } else {
+                showValidationMessage(validation.unansweredQuestions);
+            }
+        }
+
+        function validateAndSubmit() {
+            // Validate all steps
+            let allValid = true;
+            let firstErrorStep = -1;
+            const allUnansweredQuestions = [];
+
+            document.querySelectorAll('.step-content').forEach((stepContent, stepIndex) => {
+                const requiredQuestions = stepContent.querySelectorAll('[data-required="true"]');
+
+                requiredQuestions.forEach(questionContainer => {
+                    const questionIndex = questionContainer.dataset.questionIndex;
+                    const isAnswered = validateQuestion(questionIndex);
+
+                    if (!isAnswered) {
+                        allValid = false;
+                        if (firstErrorStep === -1) {
+                            firstErrorStep = stepIndex;
+                        }
+                        const questionTitle = questionContainer.querySelector('h4').textContent.trim();
+                        allUnansweredQuestions.push(`Étape ${stepIndex + 1}: ${questionTitle}`);
+                    }
+                });
+            });
+
+            if (allValid) {
+                document.getElementById('evaluation-form').submit();
+            } else {
+                // Go to first step with error
+                changeStep(firstErrorStep);
+                showValidationMessage(allUnansweredQuestions);
+            }
+        }
+
+        function goToStep(stepIndex) {
+            // Allow clicking on any step indicator
+            changeStep(stepIndex);
+        }
+
         function changeStep(stepIndex) {
+            // Hide validation message
+            document.getElementById('validation-message').classList.remove('show');
+
             // Hide all steps
             document.querySelectorAll('.step-content').forEach(step => {
                 step.classList.remove('active');
@@ -296,17 +488,18 @@
 
             // Update indicators
             document.querySelectorAll('.step-indicator').forEach((indicator, index) => {
+                indicator.classList.remove('active', 'bg-indigo-600');
+                indicator.classList.add('bg-gray-200');
+
                 if (index === stepIndex) {
                     indicator.classList.add('active', 'bg-indigo-600');
                     indicator.classList.remove('bg-gray-200');
-                } else {
-                    indicator.classList.remove('active', 'bg-indigo-600');
-                    indicator.classList.add('bg-gray-200');
                 }
             });
 
             // Update progress bar
             updateProgressBar();
+            updateStepStates();
 
             // Scroll to category header with offset
             setTimeout(() => {
@@ -321,7 +514,7 @@
                         behavior: 'smooth'
                     });
                 }
-            }, 50); // Small delay to allow DOM update
+            }, 50);
         }
 
         function updateProgressBar() {
@@ -341,7 +534,55 @@
             }
         }
 
-        // Handle form validation errors
+        function updateStepStates() {
+            document.querySelectorAll('.step-content').forEach((stepContent, stepIndex) => {
+                const indicator = document.querySelector(`[data-step="${stepIndex}"]`);
+                const requiredQuestions = stepContent.querySelectorAll('[data-required="true"]');
+
+                let hasUnanswered = false;
+                let hasAnswered = false;
+
+                requiredQuestions.forEach(questionContainer => {
+                    const questionIndex = questionContainer.dataset.questionIndex;
+                    const radioInputs = questionContainer.querySelectorAll('input[type="radio"]');
+                    const textareaInputs = questionContainer.querySelectorAll('textarea');
+
+                    let isAnswered = false;
+
+                    if (radioInputs.length > 0) {
+                        isAnswered = Array.from(radioInputs).some(input => input.checked);
+                    } else if (textareaInputs.length > 0) {
+                        isAnswered = textareaInputs[0].value.trim() !== '';
+                    }
+
+                    if (isAnswered) {
+                        hasAnswered = true;
+                    } else {
+                        hasUnanswered = true;
+                    }
+                });
+
+                // Update indicator state (only if not currently active)
+                if (!indicator.classList.contains('active')) {
+                    indicator.classList.remove('completed', 'has-error', 'bg-green-500', 'bg-red-500');
+
+                    if (requiredQuestions.length === 0 || (hasAnswered && !hasUnanswered)) {
+                        // Step is completed
+                        indicator.classList.add('completed', 'bg-green-500');
+                        indicator.classList.remove('bg-gray-200');
+                    } else if (hasUnanswered && hasAnswered) {
+                        // Step has some errors
+                        indicator.classList.add('has-error', 'bg-red-500');
+                        indicator.classList.remove('bg-gray-200');
+                    } else {
+                        // Step is not started or no required questions
+                        indicator.classList.add('bg-gray-200');
+                    }
+                }
+            });
+        }
+
+        // Handle form validation errors from server
         @if ($errors->any())
             // Find first step with error
             let firstErrorStep = -1;
@@ -358,5 +599,13 @@
                 changeStep(firstErrorStep);
             }
         @endif
+
+        // Initialize validation on page load
+        setTimeout(() => {
+            document.querySelectorAll('[data-required="true"]').forEach(questionContainer => {
+                const questionIndex = questionContainer.dataset.questionIndex;
+                validateQuestion(questionIndex);
+            });
+        }, 100);
     </script>
 @endsection

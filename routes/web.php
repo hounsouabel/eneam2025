@@ -22,6 +22,8 @@ use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
 
+
+
 use App\Http\Controllers\WEB\UserController;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +31,7 @@ use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\WEB\EtudiantController as WebEtuidantController;
+
 
 require __DIR__ . '/front.php';
 
@@ -38,8 +41,10 @@ Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 Route::prefix('auth')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('auth.login')->middleware('throttle:5,1'); // 5 attempts per minute
+    Route::post('/login', [AuthController::class, 'login'])->name('auth.login')->middleware('throttle:5,1'); // 5 attempts per minute
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    Route::get('/etudiant', [WebEtuidantController::class, 'showAccessPage'])->name('etudiant.acces');
     Route::get('/etudiant', [WebEtuidantController::class, 'showAccessPage'])->name('etudiant.acces');
         // Route::middleware('student.access')->group(function () {
     //     Route::get('/etudiant/consultation', [EtudiantController::class, 'dashboard'])->name('etudiant.dashboard');
@@ -48,6 +53,9 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::middleware('throttle:5,1')->group(function () {
+    Route::post('/etudiant/check-matricule', [WebEtuidantController::class, 'checkMatricule'])->name('check-matricule');
+    Route::post('/etudiant/verify-answer', [WebEtuidantController::class, 'verifyAnswer'])->name('verify-answer');
+    Route::delete('/etudiant/logout', [WebEtuidantController::class, 'logout'])->name('etudiant.logout');
     Route::post('/etudiant/check-matricule', [WebEtuidantController::class, 'checkMatricule'])->name('check-matricule');
     Route::post('/etudiant/verify-answer', [WebEtuidantController::class, 'verifyAnswer'])->name('verify-answer');
     Route::delete('/etudiant/logout', [WebEtuidantController::class, 'logout'])->name('etudiant.logout');
@@ -130,6 +138,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     ]);
 
     
+    
     Route::resources([
         'salles' => SalleController::class,
     ]);
@@ -184,7 +193,8 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::delete('sessions/{sessionId}', [App\Http\Controllers\SuiviPresences\SessionQrCodeController::class, 'destroy'])->name('sessions.destroy');
     
     // Route pour l'export CSV des présences (à partir de la vue index)
-    Route::get('presences/exportCSV', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
+    Route::get('/presences/export-csv/{date?}/{classe_id?}/{cours_id?}', [PresenceController::class, 'exportCSV'])
+    ->name('presences.exportCSV');
    
 
     Route::get('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminIndex'])->name('deliberations.index');

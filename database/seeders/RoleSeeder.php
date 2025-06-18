@@ -70,6 +70,10 @@ class RoleSeeder extends Seeder
                 'name' => 'Service_Inscription',
                 'guard_name' => 'web',
             ],
+            [
+                'name' => 'Service_Inscription',
+                'guard_name' => 'web',
+            ],
             
            
         ];
