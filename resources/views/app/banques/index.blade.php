@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des banques
@@ -65,7 +70,7 @@
                                                     <i class="ri-eye-line"></i>
                                                 </a>
                                             </div>
-                                            @if (Auth::check() && (Auth::user()->hasRole('Concepteur') || Auth::user()->hasRole('Administrateur')))
+                                            @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
                                                 <div style="margin-right: 5px;">
                                                     <a href="{{ route('banques.edit', $banque->id) }}"
                                                         class="btn  btn-sm btn-warning" title="Modifier">

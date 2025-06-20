@@ -1,5 +1,10 @@
 <!-- filepath: /home/aureltchn/Documents/PROJET_AIP_2025/eneam2025/resources/views/app/programmation/programmer.blade.php -->
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 @section('title')
     Programmation - {{ $cours->classe->nom }} - Semestre {{ $cours->semestre }}
 @endsection

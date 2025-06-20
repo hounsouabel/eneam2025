@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Choice;
 use App\Models\Cour;
-use App\Models\Defaut;
-use App\Models\Question;
-use App\Models\Type;
+use App\Models\EvaluationEnseignements\Defaut;
+use App\Models\EvaluationEnseignements\Question;
+use App\Models\EvaluationEnseignements\Type;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -27,7 +27,7 @@ class DefautController extends Controller
         // on pourra ainsi, sélectionner la classe et voir le dropdown des cours
         // se mettre a jour. Il faudra voir comment implémenter avec du javascript surement
 
-        $titlepage = "Modifier questions d'évaluation";
+        $titlepage = "Modifier formulaire d'évaluation des enseignements";
         $title = "Evaluation d'enseignements";
 
         return view('admin.evaluations.defaut.edit', compact('cours', 'defauts', 'title', 'titlepage', 'types'));
@@ -54,6 +54,7 @@ class DefautController extends Controller
                 'min:2',
             ],
             'questions.*.choices.*.valeur' => ['required', 'string', 'max:255'],
+            'questions.*.choices.*.id' => ['nullable', 'integer', 'exists:choices,id'],
         ]);
 
         try {
@@ -63,46 +64,54 @@ class DefautController extends Controller
             // update the questions
             foreach ($validated['questions'] as $questionData) {
                 $question = null;
+
                 // Update existing question or create new
                 if (isset($questionData['id'])) {
                     $question = Question::findOrFail($questionData['id']);
                     $question->update([
                         'intitule' => $questionData['intitule'],
-                        'obligatoire' => $questionData['obligatoire'] ?? false,
+                        'obligatoire' => ($questionData['obligatoire'] ?? '') === 'on',
                         'type_id' => $questionData['type_id'],
                     ]);
                 } else {
                     $question = Question::create([
                         'intitule' => $questionData['intitule'],
-                        'obligatoire' => $questionData['obligatoire'] ?? false,
+                        'obligatoire' => ($questionData['obligatoire'] ?? '') === 'on',
                         'type_id' => $questionData['type_id'],
                     ]);
                 }
 
                 // Process choices only for type_id = 2
-                if ($questionData['type_id'] === 2 && isset($questionData['choices'])) {
-                    $choicePosition = 0;
-                    $existingChoiceIds = [];
+                if ($questionData['type_id'] == 2 && isset($questionData['choices'])) {
+                    $choiceIds = [];
+                    $pivotData = [];
 
-                    foreach ($questionData['choices'] as $choice) {
-                        if (isset($choice['id'])) {
-                            $currentChoice = Choice::findOrFail($choice['id']);
-                            $currentChoice->update([
-                                'valeur' => $choice['valeur'],
-                                'position' => $choicePosition++,
+                    foreach ($questionData['choices'] as $position => $choiceData) {
+                        $choice = null;
+
+                        if (isset($choiceData['id']) && ! empty($choiceData['id'])) {
+                            // Update existing choice
+                            $choice = Choice::findOrFail($choiceData['id']);
+                            $choice->update([
+                                'valeur' => $choiceData['valeur'],
                             ]);
-                            $existingChoiceIds[] = $currentChoice->id;
                         } else {
-                            $newChoice = $question->choices()->create([
-                                'valeur' => $choice['valeur'],
-                                'position' => $choicePosition++,
+                            // Create new choice
+                            $choice = Choice::create([
+                                'valeur' => $choiceData['valeur'],
                             ]);
-                            $existingChoiceIds[] = $newChoice->id;
                         }
+
+                        $choiceIds[] = $choice->id;
+                        $pivotData[$choice->id] = ['position' => $position];
                     }
 
-                    // Delete choices not present in the request
-                    $question->choices()->whereNotIn('id', $existingChoiceIds)->delete();
+                    // Sync choices with pivot data (this will add new, update existing, remove old)
+                    $question->choices()->sync($pivotData);
+
+                } else {
+                    // If not type 2, detach all choices
+                    $question->choices()->detach();
                 }
 
                 // save the id
@@ -123,7 +132,7 @@ class DefautController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return redirect()->route('evaluations.index')->with('error', 'Une erreur est survenue: '.$e->getMessage());
+            return redirect()->route('defauts.index')->with('error', 'Une erreur est survenue: '.$e->getMessage());
         }
     }
 }

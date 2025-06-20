@@ -33,9 +33,9 @@ class ProgrammationController extends Controller
 {
     public function index(Request $request): View
     {
-        /* $user = Auth::user(); */
-        $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
-        if ($user->hasRole('Administrateur')) {
+        $user = Auth::user();
+        /* $user = User::first(); */ // Pour les tests, utilisez un utilisateur fixe
+        if ($user->hasRole('ROLE_ADMINISTRATEUR') || $user->hasRole('ROLE_PROGRAMMATION') ) {
             $classes = Classe::get();
         } else if ($user->hasRole('Ufr')) {
             $classes = Classe::with('filiere.departement.ufr')->whereHas('filiere.departement', function ($query) use ($user) {

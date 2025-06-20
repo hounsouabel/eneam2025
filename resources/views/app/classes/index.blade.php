@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des classes
@@ -36,7 +41,7 @@
                         Liste des classes
                     </div>
                     <div class="">
-                        @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                        @if (Auth::user()->hasRole('ROLE_MANAGER') or Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                             <a href="{{ route('classes.create') }}" class="btn btn-secondary">
                                 Créer une classe
                             </a>
@@ -59,7 +64,7 @@
                                 
                                 
                                 
-                                @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                @if (Auth::user()->hasRole('ROLE_MANAGER') or Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -77,7 +82,7 @@
                                     
                                    
                                     
-                                    @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                    @if (Auth::user()->hasRole('ROLE_MANAGER') or Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">

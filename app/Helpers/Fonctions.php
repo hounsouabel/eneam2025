@@ -35,11 +35,11 @@ function showEtat($etat)
 }
 function getUfr()
 {
-    /* $user = Auth::user(); */
-    $user = User::first();
-    if ($user->hasRole('Administrateur@')) {
+    $user = Auth::user();
+    /* $user = User::first(); */
+    if ($user->hasRole('ROLE_ADMINISTRATEUR@')) {
         return Ufr::find(session()->get('UFR_ID'));
-    } else if (!$user->hasRole('Responsable')) {
+    } else if (!$user->hasRole('ROLE_RESPONSABLE')) {
         return Ufr::find($user->ufr_id);
     } else {
         return null;
@@ -49,7 +49,7 @@ function getUfr()
 function getClasse()
 {
     $user = Auth::user();
-    if ($user->hasRole('Responsable')) {
+    if ($user->hasRole('ROLE_RESPONSABLE')) {
         return Classe::find($user->classe_id);
     } else {
         return Classe::find(session()->get('CLASSE_ID'));

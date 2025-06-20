@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des filières
@@ -51,7 +56,7 @@
                                 <th>Département</th>
                                 <th>Nom de la filière</th>
                                 <th>Nombre de classes</th>
-                                @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                @if (Auth::user()->hasRole('ROLE_MANAGER') or Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -63,7 +68,7 @@
                                     <td>{{ $filiere->departement->nom ?? 'Non défini' }}</td>
                                     <td>{{ $filiere->nom }}</td>
                                     <td>{{ count($filiere->classes) }}</td>
-                                    @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                    @if (Auth::user()->hasRole('ROLE_MANAGER') or Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">

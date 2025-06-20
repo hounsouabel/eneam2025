@@ -43,19 +43,19 @@
             <h3 class="text-lg md:text-3xl font-bold text-bleu">Cette page arrive bientôt</h3>
             <div class="w-20 h-2 md:h-4  my-2 bg-bleu" data-aos="fade-down" data-aos-duration="3000"> </div>
         </div> --}}
-            <div class="flex justify-around items-center">
+            <div class="flex-col justify-around items-center ">
                 <a href="{{ route('form-licence') }}"
-                    class="inline-block px-4 w-full text-center mx-4 py-4 bg-green-500 text-white md:text-xl text-xs font-bold  leading-tight uppercase rounded shadow-md  hover:shadow-lg  focus:shadow-lg focus:outline-none focus:ring-0  active:shadow-lg transition duration-150 ease-in-out"
+                    class="inline-block px-4 w-full text-center mx-4 my-3 py-4 bg-green-500 text-white md:text-xl text-xs font-bold  leading-tight uppercase rounded shadow-md  hover:shadow-lg  focus:shadow-lg focus:outline-none focus:ring-0  active:shadow-lg transition duration-150 ease-in-out"
                     data-mdb-ripple="true" data-mdb-ripple-color="light">
                     Mémoire de Licence
                 </a>
                 <a href=" {{ route('form-master') }} "
-                    class="inline-block px-4  w-full text-center mx-4 py-4 bg-bleu_jaune text-white md:text-xl text-xs font-bold leading-tight uppercase rounded shadow-md  hover:shadow-lg  focus:shadow-lg focus:outline-none focus:ring-0  active:shadow-lg transition duration-150 ease-in-out"
+                    class="inline-block px-4  w-full text-center mx-4 my-3 py-4 bg-bleu_jaune text-white md:text-xl text-xs font-bold leading-tight uppercase rounded shadow-md  hover:shadow-lg  focus:shadow-lg focus:outline-none focus:ring-0  active:shadow-lg transition duration-150 ease-in-out"
                     data-mdb-ripple="true" data-mdb-ripple-color="light">
                     Mémoire de Master
                 </a>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+            {{-- <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
                 <div class="flex items-center justify-center pl-4 rounded border border-gray-200 dark:border-gray-700">
                     <input id="bordered-radio-1" type="radio" value="" name="bordered-radio"
                         class="w-8 h-8 text-bleu bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
@@ -68,7 +68,7 @@
                     <label for="bordered-radio-2"
                         class="py-4 ml-2 w-full text-sm font-medium text-gray-900 dark:text-gray-300">Checked state</label>
                 </div>
-            </div>
+            </div> --}}
 
             <div class="flex font-Poppins my-5">
                 <a href=" {{ route('welcome') }} "

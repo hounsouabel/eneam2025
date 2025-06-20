@@ -12,6 +12,7 @@ class DepotController extends Controller
         return view('frontend.menu1.eneam.depot-memoire.index');
     }
     public function licence() {
+        
         return view('frontend.menu1.eneam.depot-memoire.formulaireLicence');
     }
     public function master() {

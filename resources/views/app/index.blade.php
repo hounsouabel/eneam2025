@@ -1,5 +1,5 @@
 @php
-    (Auth::user()->hasRole('Administrateur') || Auth::user()->hasRole('Manager')) ? $layout = 'layouts.master' : $layout = 'layouts.master-other';
+    (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')) ? $layout = 'layouts.master' : $layout = 'layouts.master-other';
 @endphp
 @extends($layout)
 

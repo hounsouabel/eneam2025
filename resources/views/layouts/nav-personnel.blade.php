@@ -13,12 +13,12 @@
 
             <li class="nav-item">
                 <a class="nav-link menu-link {{ (request()->is('*presence*')) ? 'active' : ''  }}" href="{{ route('contrats.index') }}">
-                    <i class="mdi mdi-clock-outline"></i> <span data-key="t-authentication">Contrat</span>
+                    <i class="mdi mdi-file-document-outline"></i> <span data-key="t-authentication">Contrat</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link menu-link {{ (request()->is('*presence*')) ? 'active' : ''  }}" href="{{ route('contrats.show') }}">
-                    <i class="mdi mdi-clock-outline"></i> <span data-key="t-authentication">Imprimer contrat</span>
+                    <i class="mdi mdi-printer-outline"></i> <span data-key="t-authentication">Imprimer contrat</span>
                 </a>
             </li>
             

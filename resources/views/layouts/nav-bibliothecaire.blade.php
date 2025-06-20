@@ -6,12 +6,12 @@
         <ul class="navbar-nav" id="navbar-nav">
             <li class="menu-title"><span data-key="t-menu">Menu</span></li>
             <li class="nav-item">
-                <a class="nav-link menu-link ">
-                    <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
+                <a class="nav-link menu-link " href={{route('memoires.index')}}>
+                    <i class="mdi mdi-book-education-outline"></i> <span data-key="t-dashboards">Mémoires</span>
                 </a>
             </li>
-            @if(Auth::user()->hasRole('ROLE_PRODUCTION'))
-                <li class="nav-item">
+            {{-- @if(Auth::user()->hasRole('ROLE_PRODUCTION')) --}}
+                {{-- <li class="nav-item">
                     <a class="nav-link menu-link {{ (request()->is('*presence*')) ? 'active' : ''  }}"
                         href="{{ route('presence.index')  }}">
                         <i class="mdi mdi-clock-outline"></i> <span data-key="t-authentication">Gestion des
@@ -37,10 +37,10 @@
                         href="{{ route('materiel.index') }}">
                         <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
                     </a>
-                </li>
+                </li> --}}
 
-            @endif
-            @if(Auth::user()->hasRole('ROLE_COMMERCIAL'))
+            {{-- @endif --}}
+            {{-- @if(Auth::user()->hasRole('ROLE_COMMERCIAL'))
                 <li class="nav-item">
                     <a class="nav-link menu-link @if (request()->is('*clients*')) active @endif"
                         href="{{ route('clients.index') }}">
@@ -122,12 +122,12 @@
                         <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
                     </a>
                 </li>
-            @endif
-            <li class="nav-item">
+            @endif --}}
+            {{-- <li class="nav-item">
                 <a class="nav-link menu-link " href="">
                     <i class="mdi mdi-layers"></i> <span data-key="t-authentication">Demande d'achat</span>
                 </a>
-            </li>
+            </li> --}}
 
         </ul>
     </div>

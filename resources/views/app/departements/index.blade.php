@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des départements
@@ -68,7 +73,7 @@
                                 <th>Nombre de filières</th>
                                 <th>Nombre de classes</th>
                                 <th>Chef département</th>
-                                @if (Auth::check() && (Auth::user()->hasRole('Manager') || Auth::user()->hasRole('Administrateur')))
+                                @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -82,7 +87,7 @@
                                     <td>{{ count(getClasseByDepartement($departement->id)) }}</td>
                                     <td>{{ getCD($departement->id) ? getCD($departement->id)->nom : ''}}
                                         {{getCD($departement->id) ? getCD($departement->id)->prenom : ''}}</td>
-                                    @if (Auth::check() && (Auth::user()->hasRole('Manager') || Auth::user()->hasRole('Administrateur')))
+                                    @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">

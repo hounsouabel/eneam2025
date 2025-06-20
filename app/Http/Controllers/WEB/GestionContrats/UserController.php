@@ -5,6 +5,7 @@ namespace App\Http\Controllers\WEB\GestionContrats;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
+use App\Models\Departement;
 use App\Models\Role;
 use App\Models\Universite;
 use App\Models\User;
@@ -21,7 +22,7 @@ class UserController extends Controller
     public function index()
     {
         $users = User::get();
-        if (auth()->user()->hasRole('Manager')) {
+        if (auth()->user()->hasRole('ROLE_MANAGER')) {
             $users = User::whereUfrId(auth()->user()->ufr_id)->get();
         }
         return view('app.users_.index', compact('users'));
@@ -33,8 +34,9 @@ class UserController extends Controller
     public function create()
     {
         $universites = Universite::all();
+        $departements = Departement::all();
         $roles = Role::all();
-        return view('app.users_.create', compact('universites', 'roles'));
+        return view('app.users_.create', compact('universites', 'roles', 'departements'));
     }
 
     /**
@@ -45,6 +47,7 @@ class UserController extends Controller
         $validated = $request->validated();
 
         // Hasher le mot de passe
+        $validated['ufr_id'] = 1;
         $validated['password'] = Hash::make($validated['password']);
 
         // Gérer l'upload d'avatar
@@ -56,12 +59,17 @@ class UserController extends Controller
         // Créer l'utilisateur
         $user = User::create($validated);
 
-        // Assigner le rôle
-        $role = \App\Models\Role::find($request->role_id);
-        $user->assignRole($role->name);
+        // Gestion des rôles multiples
+        $roleIds = $request->role_id; // Tableau des IDs de rôles
+        $roles = \App\Models\Role::whereIn('id', $roleIds)->get();
+        $roleNames = $roles->pluck('name')->toArray();
 
-        // Si le rôle est "Enseignant", créer un enregistrement dans la table Exercer
-        if ($role->name === 'Enseignant') {
+        // Assigner tous les rôles sélectionnés
+        $user->assignRole($roleNames);
+
+
+        // Si l'utilisateur a le rôle "ROLE_ENSEIGNANT", créer un enregistrement dans la table Exercer
+        if (in_array('ROLE_ENSEIGNANT', $roleNames)) {
             \App\Models\Exercer::create([
                 'user_id' => $user->id,
                 'ufr_id' => $user->ufr_id,
@@ -83,8 +91,9 @@ class UserController extends Controller
     {
         $user = $users_;
         $universites = Universite::all();
+        $departements = Departement::all();
         $roles = Role::all();
-        return view('app.users_.show', compact('user', 'universites', 'roles'));
+        return view('app.users_.show', compact('user', 'universites', 'roles', 'departements'));
     }
 
     /**
@@ -94,8 +103,9 @@ class UserController extends Controller
     {
         $user = $users_;
         $universites = Universite::all();
+        $departements = Departement::all();
         $roles = Role::all();
-        return view('app.users_.edit', compact('user', 'universites', 'roles'));
+        return view('app.users_.edit', compact('user', 'universites', 'roles', 'departements'));
     }
 
     /**
@@ -106,8 +116,8 @@ class UserController extends Controller
         $user = $users_;
         $validated = $request->validated();
 
-        // Récupérer l'ancien rôle avant modification
-        $oldRole = $user->roles->first();
+        // Récupérer les anciens rôles avant modification
+        $oldRoles = $user->roles->pluck('name')->toArray();
 
         // Gérer l'upload d'avatar
         if ($request->hasFile('avatar')) {
@@ -120,23 +130,31 @@ class UserController extends Controller
             $avatarPath = $request->file('avatar')->store('avatars', 'public');
             $validated['avatar'] = $avatarPath;
         }
+        $validated['ufr_id'] = 1;
 
         $user->update($validated);
 
-        // Gestion des rôles
-        $newRole = \App\Models\Role::find($request->role_id);
-        $user->syncRoles([$newRole->name]);
+        // Gestion des rôles multiples
+        $newRoleIds = $request->role_id;
+        $newRoles = \App\Models\Role::whereIn('id', $newRoleIds)->get();
+        $newRoleNames = $newRoles->pluck('name')->toArray();
+        // Synchroniser les rôles
+        $user->syncRoles($newRoleNames);
+        // Gestion de la table Exercer
+        $wasTeacher = in_array('ROLE_ENSEIGNANT', $oldRoles);
+        $isTeacher = in_array('ROLE_ENSEIGNANT', $newRoleNames);
 
         // Gestion de la table Exercer selon les changements de rôle
-        if ($oldRole && $oldRole->name === 'Enseignant' && $newRole->name !== 'Enseignant') {
-            // L'utilisateur était enseignant et ne l'est plus → supprimer de Exercer
+        if ($wasTeacher && !$isTeacher) {
+            // N'est plus enseignant → supprimer de Exercer
             \App\Models\Exercer::where('user_id', $user->id)->delete();
-        } elseif ((!$oldRole || $oldRole->name !== 'Enseignant') && $newRole->name === 'Enseignant') {
-            // L'utilisateur n'était pas enseignant et le devient → ajouter dans Exercer
-            \App\Models\Exercer::create([
+        } elseif (!$wasTeacher && $isTeacher) {
+            // Devient enseignant → ajouter dans Exercer
+            \App\Models\Exercer::firstOrCreate([
                 'user_id' => $user->id,
                 'ufr_id' => $user->ufr_id,
                 'annee_id' => getAnnee()->id,
+            ], [
                 'created_by' => Auth::id(),
                 'updated_by' => null,
             ]);

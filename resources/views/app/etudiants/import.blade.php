@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des étudiants
@@ -13,7 +18,7 @@
         {{ $title ?? "Etudiants" }}
     @endslot
     @slot('route')
-        {{ route('etudiants.index') }}
+        {{ route('admin.etudiants.index') }}
     @endslot
     @slot('subtitle')
         {{$titlepage ?? "Importation"}}
@@ -32,7 +37,7 @@
             <div class="card-body">
 
                 {{-- Formulaire de création --}}
-                <form id="departement-form" action="{{ route('etudiants.import.post') }}" method="POST" enctype="multipart/form-data">
+                <form id="departement-form" action="{{ route('admin.etudiants.import.post') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="row">
                         <div class="mb-3 col-lg-12">
@@ -151,7 +156,7 @@
                 <div class="row">
                     <div class="d-flex justify-content-between">
 
-                        <a href="{{ route('etudiants.index') }}" type="button" class="btn btn-info d-flex align-items-center justify-content-center gap-2" style="height: 40px;">
+                        <a href="{{ route('admin.etudiants.index') }}" type="button" class="btn btn-info d-flex align-items-center justify-content-center gap-2" style="height: 40px;">
                             <i class="ri-arrow-left-line label-icon fs-2"></i> Annuler
                         </a>
 
