@@ -97,8 +97,7 @@ class DeliberationController extends Controller
                 }
                 
                 Log::info("Code validé pour matricule: " . $matricule);
-                
-                // Récupérer l'étudiant
+                  // Récupérer l'étudiant
                 $etudiant = Etudiant::with(['classe.filiere'])
                     ->where('matricule', $matricule)
                     ->first();
@@ -107,17 +106,73 @@ class DeliberationController extends Controller
                     Log::error("Étudiant avec matricule {$matricule} non trouvé");
                     throw new \Exception("Étudiant non trouvé pour le matricule: " . $matricule);
                 }
-                
-                // Délibération publiée la plus récente
+
+                if (!$etudiant->classe_id) {
+                    Log::error("Étudiant {$matricule} n'a pas de classe assignée");
+                    throw new \Exception("Aucune classe n'est assignée à votre compte. Veuillez contacter l'administration.");
+                }
+
+                Log::info("Recherche de délibération pour l'étudiant {$matricule} de la classe {$etudiant->classe_id}");
+
+                // Délibération publiée la plus récente pour la classe de l'étudiant
                 $deliberation = Deliberation::where('isPublier', true)
+                    ->whereHas('classes', function($query) use ($etudiant) {
+                        $query->where('classe_id', $etudiant->classe_id);
+                    })
                     ->with(['classes', 'annee'])
-                    ->latest()
+                    ->latest('created_at')
                     ->first();
                 
-                if (!$deliberation) {
-                    Log::error("Aucune délibération publiée trouvée");
-                    throw new \Exception("Aucune délibération n'est disponible actuellement.");
+                Log::info("Délibérations trouvées: " . Deliberation::where('isPublier', true)->count());
+                Log::info("Délibérations pour la classe {$etudiant->classe_id}: " . 
+                    Deliberation::where('isPublier', true)
+                        ->whereHas('classes', function($query) use ($etudiant) {
+                            $query->where('classe_id', $etudiant->classe_id);
+                        })->count());
+                  if (!$deliberation) {
+                    // Debug : Essayer une recherche alternative
+                    Log::info("Recherche alternative via table classe_deliberations");
+                    
+                    $deliberationIds = DB::table('classe_deliberations')
+                        ->where('classe_id', $etudiant->classe_id)
+                        ->pluck('deliberation_id');
+                    
+                    Log::info("IDs délibérations trouvés pour classe {$etudiant->classe_id}: " . $deliberationIds->implode(','));
+                    
+                    if ($deliberationIds->isNotEmpty()) {
+                        $deliberation = Deliberation::where('isPublier', true)
+                            ->whereIn('id', $deliberationIds)
+                            ->with(['classes', 'annee'])
+                            ->latest('created_at')
+                            ->first();
+                        
+                        if ($deliberation) {
+                            Log::info("Délibération trouvée via méthode alternative: {$deliberation->nom}");
+                        }
+                    }
                 }
+                
+                if (!$deliberation) {
+                    // Debug : Lister toutes les délibérations publiées
+                    $toutes = Deliberation::where('isPublier', true)->with('classes')->get();
+                    $debugInfo = $toutes->map(function($d) {
+                        return "ID:{$d->id} - {$d->nom} - Classes: [" . $d->classes->pluck('id')->implode(',') . "]";
+                    })->implode(' | ');
+                    Log::info("Toutes les délibérations publiées: " . $debugInfo);
+                    
+                    // Recherche alternative : toute délibération publiée (fallback)
+                    $anyDeliberation = Deliberation::where('isPublier', true)->latest('created_at')->first();
+                      if ($anyDeliberation) {
+                        $classeNom = $etudiant->classe ? $etudiant->classe->nom : 'classe inconnue';
+                        Log::error("Délibération publiée existe mais pas pour la classe {$etudiant->classe_id}. Délibération trouvée: {$anyDeliberation->nom}");
+                        throw new \Exception("Aucune délibération n'est disponible pour votre classe ({$classeNom}) actuellement. Veuillez contacter l'administration.");
+                    } else {
+                        Log::error("Aucune délibération publiée trouvée dans le système");
+                        throw new \Exception("Aucune délibération n'est publiée actuellement. Veuillez contacter l'administration.");
+                    }
+                }
+
+                Log::info("Délibération trouvée: {$deliberation->nom} (ID: {$deliberation->id})");
                 
                 // Récupérer les notes de l'étudiant
                 $notes = DeliberationNote::where('deliberation_id', $deliberation->id)
@@ -128,11 +183,37 @@ class DeliberationController extends Controller
                     Log::error("Aucune note trouvée pour l'étudiant {$matricule} dans la délibération {$deliberation->id}");
                     throw new \Exception("Aucun résultat n'a été trouvé pour votre matricule.");
                 }
-                
-                // Injecter full_name
+                  // Injecter full_name et filtrer les semestres vides
                 foreach ($notes as $note) {
                     $note->full_name = $etudiant->nom . ' ' . $etudiant->prenoms;
+                    
+                    // Décoder et filtrer les données JSON
+                    if ($note->notes) {
+                        $notesData = json_decode($note->notes, true);
+                        
+                        if (isset($notesData['semestres']) && is_array($notesData['semestres'])) {
+                            $semestresNonVides = [];
+                              foreach ($notesData['semestres'] as $semestreKey => $semestre) {
+                                // Vérifier si le semestre a des données non vides
+                                $hasData = $this->semestreHasData($semestre);
+                                Log::info("Semestre '{$semestre['nom']}' - Contient des données: " . ($hasData ? 'Oui' : 'Non'));
+                                
+                                if ($hasData) {
+                                    $semestresNonVides[$semestreKey] = $semestre;
+                                }
+                            }
+                            
+                            Log::info("Nombre de semestres avant filtrage: " . count($notesData['semestres']));
+                            Log::info("Nombre de semestres après filtrage: " . count($semestresNonVides));
+                            
+                            // Mettre à jour les données avec seulement les semestres non vides
+                            $notesData['semestres'] = $semestresNonVides;
+                            $note->notes = json_encode($notesData);
+                        }
+                    }
                 }
+                
+                Log::info("Notes filtrées pour l'étudiant {$matricule} - Nombre d'enregistrements: " . $notes->count());
                 
                 // Format de réponse pour l'API
                 if ($request->ajax() || $request->wantsJson()) {
@@ -196,6 +277,51 @@ class DeliberationController extends Controller
     {
         $classes = Classe::orderBy('nom')->get();
         return view('admin.deliberations.create', compact('classes'));
+    }    /**
+     * Vérifie s'il existe une délibération finale pour la classe/année donnée
+     */
+    private function hasDeliberationFinale($classeId, $anneeId)
+    {
+        return Deliberation::whereHas('classes', function($query) use ($classeId) {
+                $query->where('classe_id', $classeId);
+            })
+            ->where('annee_id', $anneeId)
+            ->where('nom', 'like', '%Délibération Finale%')
+            ->exists();
+    }    /**
+     * Trouve et supprime les délibérations existantes pour permettre l'écrasement par classe
+     */
+    private function findAndDeleteExistingDeliberations($classeId, $anneeId)
+    {
+        $existingDeliberations = Deliberation::whereHas('classes', function($query) use ($classeId) {
+                $query->where('classe_id', $classeId);
+            })
+            ->where('annee_id', $anneeId)
+            ->get();
+
+        foreach ($existingDeliberations as $existing) {
+            // Vérifier si c'est une délibération finale (ne pas écraser)
+            if (str_contains($existing->nom, 'Délibération Finale')) {
+                throw new \Exception("Impossible d'écraser une Délibération Finale. Les délibérations finales sont définitives.");
+            }
+
+            Log::info("Suppression de la délibération existante (écrasement par classe): {$existing->nom} (ID: {$existing->id})");
+            
+            // Supprimer les notes associées
+            $existing->deliberation_notes()->delete();
+            
+            // Supprimer le fichier associé
+            $classeDeliberation = $existing->classes()->first();
+            if ($classeDeliberation && $classeDeliberation->pivot->document) {
+                if (Storage::disk('public')->exists($classeDeliberation->pivot->document)) {
+                    Storage::disk('public')->delete($classeDeliberation->pivot->document);
+                }
+            }
+            
+            // Détacher les relations et supprimer
+            $existing->classes()->detach();
+            $existing->delete();
+        }
     }
 
     /**
@@ -205,16 +331,18 @@ class DeliberationController extends Controller
      * @return \Illuminate\Http\RedirectResponse
      */
     public function adminStore(Request $request)
-    {
-        $validatedData = $request->validate([
+    {        $validatedData = $request->validate([
             'classe_id' => 'required|exists:classes,id',
             'deliberations' => 'required|array',
             'deliberations.*.nom_complet' => 'required|string|max:255',
             'deliberations.*.semestre' => 'required|string|in:0,1,2',
-            'deliberations.*.debut_reclamation' => 'nullable|date',
-            'deliberations.*.fin_reclamation' => 'nullable|date|after_or_equal:deliberations.*.debut_reclamation',
+            'deliberations.*.debut_reclamation' => 'nullable|date|after_or_equal:today',
+            'deliberations.*.fin_reclamation' => 'nullable|date|after_or_equal:deliberations.*.debut_reclamation|after_or_equal:today',
             'deliberations.*.fichier_deliberation' => 'required|file|mimes:xlsx,xls',
             'deliberations.*.isPublier' => 'nullable|boolean',
+        ], [
+            'deliberations.*.debut_reclamation.after_or_equal' => 'La date de début de réclamation ne peut pas être antérieure à aujourd\'hui.',
+            'deliberations.*.fin_reclamation.after_or_equal' => 'La date de fin de réclamation doit être postérieure ou égale à la date de début et ne peut pas être antérieure à aujourd\'hui.',
         ]);
 
         // Récupérer la dernière année académique par ID décroissant
@@ -224,15 +352,47 @@ class DeliberationController extends Controller
         $classeId = $validatedData['classe_id'];
         $deliberationsArray = $validatedData['deliberations'];
 
-        DB::beginTransaction();
+        // Vérification préalable : bloquer si délibération finale existe
+        if ($this->hasDeliberationFinale($classeId, $annee->id)) {
+            return redirect()->back()
+                ->with('error', 'Une Délibération Finale existe déjà pour cette classe. Les délibérations finales sont définitives et ne peuvent être modifiées.')
+                ->withInput();
+        }        DB::beginTransaction();
         $storedFilePaths = []; 
 
         try {
-            foreach ($deliberationsArray as $index => $deliberationData) {
+            // Écrasement par classe : supprimer toutes les délibérations existantes pour cette classe/année
+            // sauf les délibérations finales (qui lèvent une exception)
+            $this->findAndDeleteExistingDeliberations($classeId, $annee->id);            foreach ($deliberationsArray as $index => $deliberationData) {
                 $file = $request->file("deliberations.{$index}.fichier_deliberation");
 
                 if (!$file || !$file->isValid()) {
                     throw new \Exception("Fichier invalide ou non fourni pour la délibération #".($index+1));
+                }
+
+                $nomComplet = $deliberationData['nom_complet'];
+                $semestre = $deliberationData['semestre'];
+
+                // Validation supplémentaire des dates de réclamation
+                $today = now()->startOfDay();
+                $debutReclamation = $deliberationData['debut_reclamation'] ?? null;
+                $finReclamation = $deliberationData['fin_reclamation'] ?? null;
+
+                if ($debutReclamation) {
+                    $debutDate = \Carbon\Carbon::parse($debutReclamation)->startOfDay();
+                    if ($debutDate->lt($today)) {
+                        throw new \Exception("La date de début de réclamation pour la délibération #".($index+1)." ne peut pas être antérieure à aujourd'hui.");
+                    }
+                }
+
+                if ($finReclamation) {
+                    $finDate = \Carbon\Carbon::parse($finReclamation)->startOfDay();
+                    if ($finDate->lt($today)) {
+                        throw new \Exception("La date de fin de réclamation pour la délibération #".($index+1)." ne peut pas être antérieure à aujourd'hui.");
+                    }
+                    if ($debutReclamation && $finDate->lt(\Carbon\Carbon::parse($debutReclamation)->startOfDay())) {
+                        throw new \Exception("La date de fin de réclamation pour la délibération #".($index+1)." doit être postérieure ou égale à la date de début.");
+                    }
                 }
 
                 $originalName = $file->getClientOriginalName();
@@ -248,8 +408,8 @@ class DeliberationController extends Controller
                 }
 
                 $deliberation = Deliberation::create([
-                    'nom' => $deliberationData['nom_complet'],
-                    'semestre' => $deliberationData['semestre'],
+                    'nom' => $nomComplet,
+                    'semestre' => $semestre,
                     'debut_reclamation' => $deliberationData['debut_reclamation'] ?? null,
                     'fin_reclamation' => $deliberationData['fin_reclamation'] ?? null,
                     'isPublier' => isset($deliberationData['isPublier']) && $deliberationData['isPublier'] == '1', 
@@ -391,9 +551,7 @@ class DeliberationController extends Controller
         }
 
         return redirect()->route('deliberations.index')->with('success', 'Délibération mise à jour avec succès.');
-    }
-
-    /**
+    }    /**
      * Supprime une délibération pour l'administration.
      *
      * @param  \App\Models\Deliberation  $deliberation
@@ -401,6 +559,12 @@ class DeliberationController extends Controller
      */
     public function adminDestroy(Deliberation $deliberation)
     {
+        // Bloquer la suppression des délibérations finales
+        if (str_contains($deliberation->nom, 'Délibération Finale')) {
+            return redirect()->route('deliberations.index')
+                ->with('error', 'Impossible de supprimer une Délibération Finale. Les délibérations finales sont définitives.');
+        }
+
         DB::beginTransaction();
         try {
             // Récupérer le document avant de supprimer la relation
@@ -428,5 +592,152 @@ class DeliberationController extends Controller
             Log::error("Erreur lors de la suppression de la délibération: " . $e->getMessage());
             return redirect()->route('deliberations.index')->with('error', 'Une erreur est survenue lors de la suppression: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Vérifie les délibérations existantes pour une classe donnée (AJAX)
+     *
+     * @param  int  $classeId
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function checkDeliberationFinale($classeId)
+    {
+        $annee = Annee::orderBy('id', 'desc')->firstOrFail();
+        
+        // Vérifier s'il existe une délibération finale
+        $hasFinale = $this->hasDeliberationFinale($classeId, $annee->id);
+          // Récupérer les délibérations existantes pour information
+        $existingDeliberations = Deliberation::whereHas('classes', function($query) use ($classeId) {
+                $query->where('classe_id', $classeId);
+            })
+            ->where('annee_id', $annee->id)
+            ->get()
+            ->map(function($deliberation) {
+                // Extraire le type de délibération du nom
+                $parts = explode(' - ', $deliberation->nom);
+                $type = count($parts) >= 2 ? $parts[1] : $deliberation->nom;
+                
+                return [
+                    'id' => $deliberation->id,
+                    'nom' => $deliberation->nom,
+                    'type' => $type,
+                    'semestre' => $deliberation->semestre,
+                    'is_finale' => str_contains($deliberation->nom, 'Délibération Finale')
+                ];
+            });
+
+        return response()->json([
+            'has_finale' => $hasFinale,
+            'existing_deliberations' => $existingDeliberations,
+            'can_create' => !$hasFinale,
+            'message' => $existingDeliberations->isNotEmpty() ? 
+                'Toutes les délibérations existantes pour cette classe seront écrasées (progression LMD).' : 
+                'Aucune délibération existante pour cette classe.'
+        ]);
+    }
+
+    /**
+     * Méthode de débogage pour vérifier les délibérations et relations
+     */
+    public function debugDeliberations(Request $request)
+    {
+        $matricule = $request->get('matricule', '');
+        
+        if (!$matricule) {
+            return response()->json(['error' => 'Matricule requis'], 400);
+        }
+        
+        $etudiant = Etudiant::with(['classe'])->where('matricule', $matricule)->first();
+        
+        if (!$etudiant) {
+            return response()->json(['error' => 'Étudiant non trouvé'], 404);
+        }
+        
+        $deliberations = Deliberation::where('isPublier', true)->with(['classes'])->get();
+        
+        $debugInfo = [
+            'etudiant' => [
+                'matricule' => $etudiant->matricule,
+                'nom' => $etudiant->nom . ' ' . $etudiant->prenoms,
+                'classe_id' => $etudiant->classe_id,
+                'classe_nom' => $etudiant->classe ? $etudiant->classe->nom : 'Aucune classe'
+            ],
+            'deliberations_publiees' => $deliberations->map(function($deliberation) {
+                return [
+                    'id' => $deliberation->id,
+                    'nom' => $deliberation->nom,
+                    'isPublier' => $deliberation->isPublier,
+                    'classes_associees' => $deliberation->classes->pluck('id')->toArray(),
+                    'classes_noms' => $deliberation->classes->pluck('nom')->toArray()
+                ];
+            }),
+            'deliberations_pour_classe' => Deliberation::where('isPublier', true)
+                ->whereHas('classes', function($query) use ($etudiant) {
+                    $query->where('classe_id', $etudiant->classe_id);
+                })
+                ->with(['classes'])
+                ->get()
+                ->map(function($deliberation) {
+                    return [
+                        'id' => $deliberation->id,
+                        'nom' => $deliberation->nom,
+                        'isPublier' => $deliberation->isPublier
+                    ];
+                }),
+            'relation_classe_deliberation' => DB::table('classe_deliberations')
+                ->where('classe_id', $etudiant->classe_id)
+                ->get()
+        ];
+        
+        return response()->json($debugInfo);
+    }    /**
+     * Vérifie si un semestre contient des données non vides
+     */
+    private function semestreHasData($semestre)
+    {
+        // Vérifier si le semestre a un nom valide
+        if (empty($semestre['nom']) || trim($semestre['nom']) === '') {
+            return false;
+        }
+        
+        // Vérifier s'il y a des UEs avec des données
+        if (!isset($semestre['ues']) || !is_array($semestre['ues']) || empty($semestre['ues'])) {
+            return false;
+        }
+        
+        $hasValidData = false;
+        
+        // Parcourir chaque UE pour vérifier s'il y a des notes non vides
+        foreach ($semestre['ues'] as $ueNom => $ue) {
+            // Ignorer les UEs avec des noms vides
+            if (empty(trim($ueNom))) {
+                continue;
+            }
+            
+            // Vérifier si l'UE a une moyenne valide
+            if (isset($ue['moy']) && !is_null($ue['moy']) && $ue['moy'] !== '' && $ue['moy'] !== 0 && is_numeric($ue['moy'])) {
+                $hasValidData = true;
+                break;
+            }
+            
+            // Vérifier s'il y a des ECUEs avec des notes valides
+            if (isset($ue['ecues']) && is_array($ue['ecues'])) {
+                foreach ($ue['ecues'] as $ecueNom => $ecueNote) {
+                    // Ignorer les ECUEs avec des noms vides
+                    if (empty(trim($ecueNom))) {
+                        continue;
+                    }
+                    
+                    // Vérifier si la note est valide (non nulle, non vide, et numérique ou '-')
+                    if (!is_null($ecueNote) && $ecueNote !== '' && $ecueNote !== 0 && 
+                        ($ecueNote === '-' || is_numeric($ecueNote))) {
+                        $hasValidData = true;
+                        break 2; // Sortir des deux boucles
+                    }
+                }
+            }
+        }
+        
+        return $hasValidData;
     }
 }
