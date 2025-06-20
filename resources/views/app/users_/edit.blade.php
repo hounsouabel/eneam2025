@@ -429,6 +429,10 @@
 
                     // Changer l'action du formulaire
                     $('form').attr('action', '{{ route("find-by-npi") }}');
+
+                    // Supprimer la méthode PUT et remettre POST
+                    $('input[name="_method"]').remove();
+                    $('form').attr('method', 'POST');
                 } else {
                     // Afficher le formulaire normal et cacher le formulaire NPI
                     $('#normal_form_fields').show();
@@ -437,7 +441,7 @@
                     $('#npi_search_btn').hide();
 
                     // Remettre l'action du formulaire normale
-                    $('form').attr('action', '{{ route("users_.store") }}');
+                    $('form').attr('action', '{{ route("users_.update", $user) }}');
                 }
 
                 if (hasCDRole) {
