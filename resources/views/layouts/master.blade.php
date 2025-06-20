@@ -517,7 +517,7 @@
                             <div class="collapse menu-dropdown" id="sidebarUtiliateur">
                                 <ul class="nav nav-sm flex-column">
                                     <li class="nav-item">
-                                        <a href="{{ route('users.index') }}" class="nav-link"
+                                        <a href="{{ route('users_.index') }}" class="nav-link"
                                             data-key="t-sweet-alerts">Liste utilisateurs</a>
                                     </li>
                                     <li class="nav-item">
