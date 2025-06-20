@@ -145,9 +145,14 @@
                                             class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
                                         @auth
                                             <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
-                                                {{ Auth::user()->getRoleNames()->first() ?? 'Aucun rôle' }}
+                                                @if(Auth::check() && Auth::user()->hasRole('Deliberation'))
+                                                    Service Déliberation
+                                                @else
+                                                    {{ Auth::user()->getRoleNames()->first() ?? 'Utilisateur' }}
+                                                @endif
                                             </span>
-                                        @endauth </span>
+                                        @endauth
+                                         </span>
                                 </span>
                             </button>
                             <div class="dropdown-menu dropdown-menu-end">

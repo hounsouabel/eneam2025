@@ -41,6 +41,10 @@ class DatabaseSeeder extends Seeder
                 SessionPresenceSeeder::class,
                 PresenceSeeder::class,
             ]);
+            //etudiants
+            $this->call([
+                EtudiantSeeder::class,
+            ]);
   
         }); 
     }

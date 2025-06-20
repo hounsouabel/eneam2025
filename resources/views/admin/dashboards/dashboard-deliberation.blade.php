@@ -1,0 +1,12 @@
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Espace Délibération</h5>
+                <p class="card-text">
+                    Bienvenue sur le tableau de bord des délibérations. C'est ici que vous pourrez gérer les sessions de délibération, consulter les résultats et valider les procès-verbaux.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

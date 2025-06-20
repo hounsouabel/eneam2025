@@ -48,7 +48,7 @@
                             </a>
                         </div>
 
-                        <button type="button"
+                        <!--<button type="button"
                             class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger shadow-none"
                             id="topnav-hamburger-icon">
                             <span class="hamburger-icon">
@@ -56,7 +56,7 @@
                                 <span></span>
                                 <span></span>
                             </span>
-                        </button>
+                        </button>-->
 
                         <!-- App Search-->
                         <div data-toggle="tooltip" data-placement="top"
@@ -81,13 +81,28 @@
                             <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
                                 data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="d-flex align-items-center">
+                                    @php
+                                        $nom_complet = '';
+                                        if (Auth::check()) {
+                                            $user = Auth::user();
+                                            $nom_complet = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
+                                        }
+                                        $nom_complet = $nom_complet ?: 'IBGS';
+                                        $nom_encoded = urlencode($nom_complet);
+                                    @endphp
                                     <img class="rounded-circle header-profile-user"
-                                        src="{{ URL::asset('assets/images/users/avatar-1.jpg')}}" alt="Header Avatar">
+                                        src="{{ Auth::check() && Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=40" }}"
+                                        alt="Avatar de {{ $nom_complet }}">
                                     <span class="text-start ms-xl-2">
                                         <span
                                             class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "IBGS" }}</span>
-                                        <span
-                                            class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">Personnel</span>
+                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
+                                            @if(Auth::check() && Auth::user()->hasRole('Deliberation'))
+                                                Service Déliberation
+                                            @else
+                                                {{ Auth::user() ? (Auth::user()->getRoleNames()->first() ?? 'Utilisateur') : 'Utilisateur' }}
+                                            @endif
+                                        </span>
                                     </span>
                                 </span>
                             </button>
@@ -99,9 +114,12 @@
                                         class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i> <span
                                         class="align-middle">Profile</span></a>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" href="{{ route('logout') }}"><i
-                                        class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i> <span
-                                        class="align-middle" data-key="t-logout">Déconnexion</span></a>
+                                <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    <a class="dropdown-item" href="#" onclick="event.preventDefault(); this.closest('form').submit();"><i
+                                            class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i> <span
+                                            class="align-middle" data-key="t-logout">Déconnexion</span></a>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -137,7 +155,7 @@
             </div>
 
 
-            @if(Auth::check() && Auth::user()->hasRole('Administrateur'))
+            @if(Auth::check() && Auth::user()->hasRole('Deliberation'))
 
                 @include('layouts.nav-resultat')
 

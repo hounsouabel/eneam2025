@@ -1,7 +1,7 @@
 @php
     $layout = 'layouts.master';
 
-    if (Auth::check() && Auth::user()->hasRole('Administrateur')) {
+    if (Auth::check() && Auth::user()->hasRole('Deliberation')) {
         $layout = 'layouts.master-other';
     }
 @endphp
