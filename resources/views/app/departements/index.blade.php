@@ -58,9 +58,12 @@
                         Liste des départements
                     </div>
                     <div class="">
-                        <a href="{{ route('departements.create') }}" class="btn btn-secondary">
-                            Créer un département
-                        </a>
+                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                            <a href="{{ route('departements.create') }}" class="btn btn-secondary">
+                                Créer un département
+                            </a>
+                        @endif
+                        
                     </div>
                 </div>
                 <div class="card-body">
@@ -73,7 +76,7 @@
                                 <th>Nombre de filières</th>
                                 <th>Nombre de classes</th>
                                 <th>Chef département</th>
-                                @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                                @if (Auth::check() && ( Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -87,7 +90,7 @@
                                     <td>{{ count(getClasseByDepartement($departement->id)) }}</td>
                                     <td>{{ getCD($departement->id) ? getCD($departement->id)->nom : ''}}
                                         {{getCD($departement->id) ? getCD($departement->id)->prenom : ''}}</td>
-                                    @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                                    @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">

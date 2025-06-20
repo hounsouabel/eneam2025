@@ -43,7 +43,7 @@
                         Liste des enseignants
                     </div>
                     <div class="d-flex gap-2">
-                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')))
+                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
                             <a href="{{ route('enseignants.search') }}" class="btn btn-secondary">
                                 <i class="ri-add-line me-1"></i> Ajouter un enseignant
                             </a>

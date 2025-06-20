@@ -1,7 +1,7 @@
 @php
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-    ? $layout = 'layouts.master'
-    : $layout = 'layouts.master-other'
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
 @endphp
 @extends($layout)
 
@@ -42,9 +42,12 @@
                         Liste des banques
                     </div>
                     <div class="">
-                        <a href="{{ route('banques.create') }}" class="btn btn-secondary">
-                            Créer une banque
-                        </a>
+                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                            <a href="{{ route('banques.create') }}" class="btn btn-secondary">
+                                Créer une banque
+                            </a>
+                        @endif
+
                     </div>
                 </div>
                 <div class="card-body">
@@ -65,12 +68,12 @@
                                     <td>
                                         <div class="btn-group " role="group">
                                             <div style="margin-right: 5px;">
-                                                <a href="{{ route('banques.show', $banque->id) }}"
-                                                    class="btn  btn-sm btn-info" title="Voir">
+                                                <a href="{{ route('banques.show', $banque->id) }}" class="btn  btn-sm btn-info"
+                                                    title="Voir">
                                                     <i class="ri-eye-line"></i>
                                                 </a>
                                             </div>
-                                            @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                                            @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
                                                 <div style="margin-right: 5px;">
                                                     <a href="{{ route('banques.edit', $banque->id) }}"
                                                         class="btn  btn-sm btn-warning" title="Modifier">

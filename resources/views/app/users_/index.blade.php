@@ -38,10 +38,12 @@
                         Liste des utilisateurs
                     </div>
                     <div class="d-flex gap-2">
+                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                            <a href="{{ route('users_.create') }}" class="btn btn-secondary">
+                                <i class="ri-add-line me-1"></i> Ajouter un utilisateur
+                            </a>
+                        @endif
 
-                        <a href="{{ route('users_.create') }}" class="btn btn-secondary">
-                            <i class="ri-add-line me-1"></i> Ajouter un utilisateur
-                        </a>
                         @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                             <button class="btn btn-danger" id="delete-record">
                                 <i class="ri-delete-bin-2-line me-1"></i> Supprimer sélection
@@ -97,7 +99,7 @@
                                     <td>{{ Str::limit($item->email, 28) }}</td>
                                     {{-- <td>@php
                                         $telephone_clean = preg_replace('/[\s\-\(\)\.]+/', '', $item->telephone ?? '');
-                                    @endphp
+                                        @endphp
                                         {{ Str::limit($telephone_clean ?: '-', 13)}}
                                     </td> --}}
                                     <td>
@@ -115,33 +117,33 @@
                                                     // Rôles administratifs - Rouge (danger)
                                                     'ROLE_ADMINISTRATEUR' => 'danger',
                                                     'ROLE_MANAGER' => 'danger',
-                                                    
+
                                                     // Rôles de direction/responsabilité - Vert (success)
                                                     'ROLE_CD' => 'primary',
                                                     'ROLE_RESPONSABLE' => 'primary',
-                                                    
+
                                                     // Rôles académiques - Orange (warning)
                                                     'ROLE_ENSEIGNANT' => 'info',
                                                     'ROLE_DELIBERATION' => 'secondary',
                                                     'ROLE_EVALUATION' => 'secondary',
-                                                    
+
                                                     // Rôles de services - Bleu (info)
                                                     'ROLE_ETUDIANT' => 'info',
                                                     'ROLE_INSCRIPTION' => 'secondary',
                                                     'ROLE_BIBLIOTHECAIRE' => 'secondary',
                                                     'ROLE_RESULTAT' => 'secondary',
-                                                    
+
                                                     // Rôles opérationnels - Gris (secondary)
                                                     'ROLE_PROGRAMMATION' => 'secondary',
                                                     'ROLE_PERSONNEL' => 'secondary',
                                                     'ROLE_PRESENCE' => 'secondary',
                                                     'ROLE_RECLAMATION' => 'secondary',
-                                                    
+
                                                     // Rôles assistants - Sombre (dark)
                                                     'ROLE_ASSISTANT_PERSONNEL' => 'secondary',
                                                     'ROLE_ASSISTANT_PROGRAMMATION' => 'secondary',
                                                     'ROLE_SECRETAIRE DES DEPARTEMENTS' => 'secondary',
-                                                    
+
                                                     // Défaut
                                                     default => 'dark',
                                                 }

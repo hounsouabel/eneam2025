@@ -1,7 +1,7 @@
 @php
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-    ? $layout = 'layouts.master'
-    : $layout = 'layouts.master-other'
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
 @endphp
 @extends($layout)
 
@@ -42,9 +42,12 @@
                         Liste des filières
                     </div>
                     <div class="">
-                        <a href="{{ route('filieres.create') }}" class="btn btn-secondary">
-                            Créer une filière
-                        </a>
+                        @if ( Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                            <a href="{{ route('filieres.create') }}" class="btn btn-secondary">
+                                Créer une filière
+                            </a>
+                        @endif
+
                     </div>
                 </div>
                 <div class="card-body">
@@ -56,7 +59,7 @@
                                 <th>Département</th>
                                 <th>Nom de la filière</th>
                                 <th>Nombre de classes</th>
-                                @if (Auth::user()->hasRole('ROLE_MANAGER') or Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -68,7 +71,7 @@
                                     <td>{{ $filiere->departement->nom ?? 'Non défini' }}</td>
                                     <td>{{ $filiere->nom }}</td>
                                     <td>{{ count($filiere->classes) }}</td>
-                                    @if (Auth::user()->hasRole('ROLE_MANAGER') or Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">
