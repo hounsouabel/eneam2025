@@ -42,7 +42,8 @@ class ProgrammationController extends Controller
                 $query->where('ufr_id', $user->ufr_id);
             })->get();
         } else {
-            $classes = null;
+            /* $classes = null; */
+            $classes = Classe::get();
         }
         return view('app.programmation.index', compact('classes'));
     }
