@@ -43,6 +43,7 @@ class ProgrammationController extends Controller
             })->get();
         } else {
             $classes = null;
+            $classes = Classe::get();
         }
         return view('app.programmation.index', compact('classes'));
     }
