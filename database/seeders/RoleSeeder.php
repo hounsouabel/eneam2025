@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 use App\Models\Role;
-
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class RoleSeeder extends Seeder
 {
@@ -14,60 +15,129 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $roles = [
+            // [
+            //     'name' => 'Ufr',
+            //     'guard_name' => 'web',
+            // ],
             [
-                'name' => 'Administrateur',
+                'name' => 'ROLE_ADMINISTRATEUR',
+                'display_name' => 'Administrateur',
+                'guard_name' => 'web',
+            ],
+            
+            [
+                'name' => 'ROLE_MANAGER',
+                'display_name' => 'Manager',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Ufr',
+                'name' => 'ROLE_RESPONSABLE',
+                'display_name' => 'Responsable',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Manager',
+                'name' => 'ROLE_ETUDIANT',
+                'display_name' => 'Étudiant',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Chef de Département',
+                'name' => 'ROLE_CD',
+                'display_name' => 'Chef de Département',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Comptabilité',
+                'name' => 'ROLE_DELIBERATION',
+                'display_name' => 'Délibération',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Programmation',
+                'name' => 'ROLE_RECLAMATION',
+                'display_name' => 'Réclammation',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Assistant Programmation',
+                'name' => 'ROLE_SECRETAIRE DES DEPARTEMENTS',
+                'display_name' => 'Secrétaire des départements',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Personnel',
+                'name' => 'ROLE_EVALUATION',
+                'display_name' => 'Évaluation',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Assistant Personnel',
+                'name' => 'ROLE_PRESENCE',
+                'display_name' => 'Présence',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Responsable',
+                'name' => 'ROLE_PERSONNEL',
+                'display_name' => 'Personnel',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Etudiant',
+                'name' => 'ROLE_PROGRAMMATION',
+                'display_name' => 'Programmation',
                 'guard_name' => 'web',
             ],
             [
-                'name' => 'Maitre Memoire',
+                'name' => 'ROLE_BIBLIOTHECAIRE',
+                'display_name' => 'Bibliothécaire',
                 'guard_name' => 'web',
             ],
+            [
+                'name' => 'ROLE_ASSISTANT_PERSONNEL',
+                'display_name' => 'Assistant Personnel',
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => 'ROLE_ASSISTANT_PROGRAMMATION',
+                'display_name' => 'Assistant Programmation',
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => 'ROLE_INSCRIPTION',
+                'display_name' => 'Service Inscription',
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => 'ROLE_RESULTAT',
+                'display_name' => 'Résulat',
+                'guard_name' => 'web',
+            ],
+            // [
+            //     'name' => 'Comptabilité',
+            //     'display_name' => 'Service Comptabilité',
+            //     'guard_name' => 'web',
+            // ],
+            // [
+            //     'name' => 'Programmation',
+            //     'display_name' => '',
+            //     'guard_name' => 'web',
+            // ],
+            // [
+            //     'name' => 'Assistant Programmation',
+            //     'display_name' => '',
+            //     'guard_name' => 'web',
+            // ],
+            // [
+            //     'name' => 'Personnel',
+            //     'guard_name' => 'web',
+            // ],
+            // [
+            //     'name' => 'Assistant Personnel',
+            //     'guard_name' => 'web',
+            // ],
+           
+            
+            // [
+            //     'name' => 'Maitre Memoire',
+            //     'guard_name' => 'web',
+            // ],
+            
             [
                 'name' => 'Enseignant',
-                'guard_name' => 'web',
-            ],
-            [
-                'name' => 'Service_Inscription',
+                'display_name' => '',
                 'guard_name' => 'web',
             ],
             
@@ -76,10 +146,24 @@ class RoleSeeder extends Seeder
 
         foreach ($roles as $role) {
 
-            Role::create([
+            $currentRole = Role::create([
                 'name' => $role['name'],
+                'display_name' => $role['display_name'],
                 'guard_name' => $role['guard_name'],
             ]);
+
+            $user = User::create([
+                'nom' => 'User',
+            'prenom' =>  $role['display_name'],
+            'email' => 'user'. str_replace('ROLE_', '', strtolower($role['display_name'])) .'@uac.bj',
+            'ufr_id' => 1,
+            'password' => Hash::make('Eneam@2025'),
+            'email_verified_at'=>'2022-01-02 17:04:58',
+            'avatar' => 'avatar-1.jpg',
+            'created_at' => now()
+            ]);
+
+            $user->assignRole($currentRole->name);
         }
     }
 }

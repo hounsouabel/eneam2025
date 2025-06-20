@@ -1,5 +1,10 @@
 {{-- Formulaire de détails --}}
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Détails du formulaire

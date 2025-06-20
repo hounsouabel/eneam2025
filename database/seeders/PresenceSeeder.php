@@ -33,7 +33,7 @@ class PresenceSeeder extends Seeder
                     'etudiant_id'   => $etudiants->random()->id, // Fixed: Get the id properly
                     'cours_id'      => $cours->random()->id, // Fixed: Get the id properly
                     'date_presence' => Carbon::now()->subDays(rand(1, 30)),
-                    'status'        => ['present', 'absent', 'retard'][rand(0, 2)],
+                    'status' => ['present', 'absent'][rand(0, 1)],
                     'qr_code'       => fake()->uuid,
                     'localisation'  => fake()->latitude . ',' . fake()->longitude,
                     'valide'        => rand(0, 1),

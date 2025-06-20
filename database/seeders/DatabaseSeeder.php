@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,12 +17,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        DB::transaction(function () {
+        
             $this->call(AnneeSeeder::class);
-            $this->call(RoleSeeder::class);
-            $this->call(CycleSeeder::class);
             $this->call(UniversiteSeeder::class);
             $this->call(UfrSeeder::class);
+            $this->call(RoleSeeder::class);
+            $this->call(CycleSeeder::class);
             $this->call(DepartementSeeder::class);
             $this->call(FiliereSeeder::class);
             $this->call(ClasseSeeder::class);
@@ -41,7 +43,9 @@ class DatabaseSeeder extends Seeder
                 SessionPresenceSeeder::class,
                 PresenceSeeder::class,
             ]);
-  
-        }); 
+
+            $this->command->info('Tous les seeders ont été exécutés avec succès.');
+
+       
     }
 }

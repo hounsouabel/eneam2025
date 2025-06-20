@@ -60,7 +60,7 @@
                 <!-- App Search-->
                 <div data-toggle="tooltip" data-placement="top" class="d-flex  text-left justify-items-start align-items-center">
                     <h3 class="mb-0 " style="font-weight: bold; font-size: 20px; text-transform: uppercase">
-                        Industrie Béninoise de Granite et Services (IBGS)
+                        ECOLE NATIONALE D'ÉCONOMIE APPLIQUÉE ET DE MANAGEMENT
                     </h3>
                 </div>
                 <form class="app-search d-none d-md-block">
@@ -81,9 +81,11 @@
                                 <span class="d-flex align-items-center">
                                     <img class="rounded-circle header-profile-user" src="{{ URL::asset('assets/images/users/avatar-1.jpg')}}"
                                         alt="Header Avatar">
-                                    <span class="text-start ms-xl-2">
+                                     <span class="text-start ms-xl-2">
                                         <span class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ?  Auth::user()->prenom . " " . Auth::user()->nom : "IBGS" }}</span>
-                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">Personnel</span>
+                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">{{ Auth::user()?->getRoleByName(Auth::user()->getRoleNames()->first())->display_name }} 
+                                            {{-- | {{ session('year')}} --}}
+                                        </span>
                                     </span>
                                 </span>
                             </button>
@@ -108,21 +110,21 @@
             <!-- LOGO -->
             <div class="navbar-brand-box" style="background : #f3f3f9;">
                 <!-- Dark Logo-->
-                <a href="" class="logo logo-dark">
+                <a href="{{ route('dashboard') }}" class="logo logo-dark">
                     <span class="logo-sm">
-                        <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                     <span class="logo-lg">
-                        <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 </a>
                 <!-- Light Logo-->
-                <a href="" class="logo logo-light">
-                    <span class="logo-sm">
-                        <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
+                <a href="{{ route('dashboard') }}" class="logo logo-light">
+                    <span class="logo-sm">logo
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                     <span class="logo-lg">
-                        <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 </a>
                 <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover" id="vertical-hover">
@@ -130,7 +132,26 @@
                 </button>
             </div>
 
-            @if(Auth::check() && Auth::user()->hasRole('Service_Inscription'))@include('layouts.nav-inscription')
+            @if (Auth::user()->hasRole('ROLE_CD'))
+                @include('layouts.nav-cd')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_PERSONNEL'))
+                @include('layouts.nav-personnel')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_INSCRIPTION'))
+                @include('layouts.nav-inscription')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_BIBLIOTHECAIRE'))
+                @include('layouts.nav-bibliothecaire')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_EVALUATION'))
+                @include('layouts.nav-evaluation')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_   PROGRAMATION'))
+                @include('layouts.nav-programmation')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_SECRETAIRE_DES_DEPARTEMENTS'))
+                @include('layouts.nav-resultat')
             @endif
         </div>
         <!-- Left Sidebar End -->

@@ -1,12 +1,8 @@
-@extends('layouts.master')
 @php
-    $layout = 'layouts.master';
-
-    if (Auth::check() && Auth::user()->hasRole('Evaluation')) {
-        $layout = 'layouts.master-other';
-    }
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
 @endphp
-
 @extends($layout)
 
 @section('title')
@@ -134,14 +130,11 @@
                             <td>
                                 @if($presence->status == 'present')
                                     <span class="badge bg-success">Présent</span>
-                                @elseif($presence->status == 'absent')
-                                    <span class="badge bg-danger">Absent</span>
-                                @elseif($presence->status == 'retard')
-                                    <span class="badge bg-warning">Retard</span>
                                 @else
-                                    <span class="badge bg-secondary">{{ $presence->status }}</span>
+                                    <span class="badge bg-danger">Absent</span>
                                 @endif
                             </td>
+
                         </tr>
                         @endforeach
                     </tbody>
