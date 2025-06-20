@@ -183,7 +183,7 @@
                             @enderror
                         </div> --}}
 
-                        @if ($departements)
+                        @if ($user->hasRole('ROLE_CD'))
                             <div class="mb-3 col-md-12" id="champ_departement">
                                 <label for="basiInput" class="form-label">Département</label>
                                 <select style="font-size: small; height: 40px;" class="form-control " name="departement_id">
@@ -442,6 +442,15 @@
 
                     // Remettre l'action du formulaire normale
                     $('form').attr('action', '{{ route("users_.update", $user) }}');
+
+                    // Remettre la méthode PUT pour la mise à jour
+                    if ($('input[name="_method"]').length === 0) {
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: '_method',
+                            value: 'PUT'
+                        }).appendTo('form');
+                    }
                 }
 
                 if (hasCDRole) {

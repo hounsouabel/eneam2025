@@ -87,8 +87,10 @@ class UserController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(User $users_)
+    public function show(string $users_)
     {
+        $users_ = decryptid($users_);
+        $users_ = User::findOrFail($users_);
         $user = $users_;
         $universites = Universite::all();
         $departements = Departement::all();
@@ -99,8 +101,10 @@ class UserController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(User $users_)
+    public function edit(string $users_)
     {
+        $users_ = decryptid($users_);
+        $users_ = User::findOrFail($users_);
         $user = $users_;
         $universites = Universite::all();
         $departements = Departement::all();

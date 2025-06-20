@@ -150,7 +150,7 @@
 
                     <div style="display: none;" class="mb-3 col-md-12" id="champ_departement">
                         <label for="basiInput" class="form-label">Département</label>
-                        <select  style="font-size: small; height: 40px;" class="form-control " name="departement_id" required>
+                        <select  style="font-size: small; height: 40px;" class="form-control " name="departement_id" >
                             <option value="">Sélectionner un département</option>
                             @foreach($departements as $departement)
                                 <option value="{{$departement->id}}">

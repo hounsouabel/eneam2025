@@ -190,7 +190,7 @@
                         class="btn btn-info rounded-0 btn-label waves-effect waves-light"><i
                             class="align-middle ri-arrow-drop-left-line label-icon fs-16 me-2"></i> Annuler </a>
                     
-                     <a href="{{ route('users_.edit', ['users_' => $user->id]) }}">
+                     <a href="{{ route('users_.edit', ['users_' => encryptid($user->id)]) }}">
                         <button class="btn btn-success rounded-0 btn-label waves-effect waves-light"><i
                             class="align-middle ri-check-line label-icon fs-16 me-2"></i> Editer</button>
                         </a>

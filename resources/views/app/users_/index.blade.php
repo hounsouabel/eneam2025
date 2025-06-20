@@ -152,14 +152,14 @@
                                     <td>
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">
-                                                <a href="{{ route('users_.show', $item->id) }}"
+                                                <a href="{{ route('users_.show', encryptid($item->id)) }}"
                                                     class="btn rounded-1 btn-icon btn-sm btn-info" title="Voir">
                                                     <i class="ri-eye-line"></i>
                                                 </a>
                                             </div>
                                             @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
                                                 <div style="margin-right: 5px;">
-                                                    <a href="{{ route('users_.edit', $item->id) }}"
+                                                    <a href="{{ route('users_.edit', encryptid($item->id)) }}"
                                                         class="btn rounded-1 btn-icon btn-sm btn-warning" title="Modifier">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
