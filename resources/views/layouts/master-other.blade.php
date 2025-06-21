@@ -270,10 +270,11 @@
                             </li>
                         @endif
                         <li class="nav-item">
-                            <a class="nav-link menu-link " href="">
-                                <i class="mdi mdi-layers"></i> <span data-key="t-authentication">Demande d'achat</span>
-                            </a>
-                        </li>
+                <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
+                    <i class="mdi mdi-form-select"></i>
+                    <span data-key="t-nestable-list">Formulaires</span>
+                </a>
+            </li>
 
                     </ul>
                 </div>

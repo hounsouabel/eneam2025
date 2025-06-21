@@ -130,8 +130,12 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::resources([
         'departements' => DepartementController::class,
     ]);
+    Route::get('etudiants/import', [EtudiantsController::class, 'import'])->name('admin.etudiants.import');
+    Route::post('etudiants/import', [EtudiantsController::class, 'postImport'])->name('admin.etudiants.import.post');
 
-    
+    Route::resources([
+        'etudiants' => EtudiantsController::class,
+    ]);
     Route::resources([
         'salles' => SalleController::class,
     ]);
