@@ -1,5 +1,12 @@
-{{-- resources/views/admin/formulaires/show.blade.php --}}
-@extends('layouts.master')
+@php
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('Deliberation')) {
+        $layout = 'layouts.master-other';
+    }
+@endphp
+
+@extends($layout)
 
 @section('title')
     Détail de la réclamation
