@@ -66,6 +66,7 @@ class EtudiantSeeder extends Seeder
                 'date_validation' => '2025-03-13',
                 'classe_id' => $classe->id,
             ],
+            
         ];
 
         foreach ($etudiants as $etudiantData) {
