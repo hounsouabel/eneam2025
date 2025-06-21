@@ -1,14 +1,16 @@
-@extends('layouts.master')
+@php
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('Deliberation')) {
+        $layout = 'layouts.master-other';
+    }
+@endphp
+
+@extends($layout)
 
 @push('styles')
 <style>
-    /* Uniform height for all inputs, selects, file inputs and c                                            <small class="form-text text-muted">
-                                                <i class="ri-information-line"></i> Le fichier peut contenir des données pour un seul semestre (l'autre sera vide).
-                                                <br><strong>⚠️ Important :</strong> 
-                                                <span class="text-warning">Les délibérations non-finales seront écrasées automatiquement.</span>
-                                                <br><strong>🔒 Attention :</strong> 
-                                                <span class="text-danger">Si une Délibération Finale existe pour cette classe, aucune création ne sera possible.</span>
-                                            </small>kboxes */
+    /* Uniform height for all inputs, selects, file inputs and checkboxes */
     .uniform-input .form-control,
     .uniform-input .custom-file-input,
     .uniform-input .custom-file-label,
@@ -221,7 +223,7 @@
 @section('scripts')
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    console.log("Script de création de délibération chargé avec logique de classe obligatoire.");
+    // console.log("Script de création de délibération chargé avec logique de classe obligatoire.");
 
     const repeaterContainer = document.getElementById('deliberation_repeater_container');
     const addSectionBtn = document.getElementById('add_deliberation_section_btn');
@@ -231,31 +233,79 @@ document.addEventListener("DOMContentLoaded", function() {
     const submitBtn = document.getElementById('submit-btn');
     let deliberationIndex = 0;
 
+    // Vérification des éléments DOM
+    // console.log("Elements found:", {
+    //     repeaterContainer: !!repeaterContainer,
+    //     addSectionBtn: !!addSectionBtn,
+    //     classeSelect: !!classeSelect,
+    //     classeNotice: !!classeNotice,
+    //     sectionSeparator: !!sectionSeparator,
+    //     submitBtn: !!submitBtn
+    // });
+
+    // Fonction de test accessible depuis la console (à supprimer en production)
+    window.testClasseSelect = function() {
+        console.log('=== TEST CLASSE SELECT ===');
+        console.log('classeSelect element:', classeSelect);
+        console.log('classeSelect value:', classeSelect ? classeSelect.value : 'NOT FOUND');
+        console.log('classeSelect options count:', classeSelect ? classeSelect.options.length : 'NOT FOUND');
+        
+        if (classeSelect && classeSelect.options.length > 1) {
+            console.log('Manually setting value to first option...');
+            classeSelect.value = classeSelect.options[1].value;
+            console.log('New value:', classeSelect.value);
+            
+            console.log('Manually triggering change event...');
+            const changeEvent = new Event('change', { bubbles: true });
+            classeSelect.dispatchEvent(changeEvent);
+        }
+    };
+
+    // Fonction pour forcer l'activation (à supprimer en production)
+    window.forceActivate = function() {
+        console.log('Force activating sections...');
+        toggleSectionsState(true);
+    };
+
     function getSelectedClasseNom() {
         if (classeSelect && classeSelect.selectedIndex >= 0 && classeSelect.options[classeSelect.selectedIndex]) {
             if (classeSelect.value === "") return null;
             return classeSelect.options[classeSelect.selectedIndex].getAttribute('data-classe-nom');
         }
         return null;
-    }
-
-    function toggleSectionsState(enabled) {
+    }    function toggleSectionsState(enabled) {
+        // console.log('toggleSectionsState called with enabled:', enabled);
+        
         const allInputs = repeaterContainer.querySelectorAll('input, select, button, textarea');
-        allInputs.forEach(input => {
+        // console.log('Found', allInputs.length, 'input elements to toggle');
+        
+        allInputs.forEach((input, index) => {
             input.disabled = !enabled;
+            // if (index < 5) { // Log only first 5 for brevity
+            //     console.log(`Element ${index}: ${input.tagName} - ${input.name || input.id} - disabled: ${input.disabled}`);
+            // }
         });
         
-        if (addSectionBtn) addSectionBtn.disabled = !enabled;
-        if (submitBtn) submitBtn.disabled = !enabled;
+        if (addSectionBtn) {
+            addSectionBtn.disabled = !enabled;
+            // console.log('Add section button disabled:', addSectionBtn.disabled);
+        }
+        
+        if (submitBtn) {
+            submitBtn.disabled = !enabled;
+            // console.log('Submit button disabled:', submitBtn.disabled);
+        }
         
         if (enabled) {
             repeaterContainer.classList.remove('disabled-section');
             if (classeNotice) classeNotice.style.display = 'none';
             if (sectionSeparator) sectionSeparator.style.display = 'block';
+            // console.log('Sections enabled - UI updated');
         } else {
             repeaterContainer.classList.add('disabled-section');
             if (classeNotice) classeNotice.style.display = 'block';
             if (sectionSeparator) sectionSeparator.style.display = 'none';
+            // console.log('Sections disabled - UI updated');
         }
     }
 
@@ -403,12 +453,12 @@ document.addEventListener("DOMContentLoaded", function() {
         if (existingError) {
             existingError.remove();
         }
-    }
-
-    async function checkDeliberationFinale(classeId) {
-        if (!classeId) return;
+    }        async function checkDeliberationFinale(classeId) {
+        // console.log('checkDeliberationFinale called with classeId:', classeId);
+        if (!classeId) return false;
         
         try {
+            // console.log('Fetching check-finale for classe:', classeId);
             const response = await fetch(`/admin/deliberations/check-finale/${classeId}`, {
                 method: 'GET',
                 headers: {
@@ -417,17 +467,22 @@ document.addEventListener("DOMContentLoaded", function() {
                 },
             });
             
+            // console.log('Response status:', response.status);
+            
             if (response.ok) {
                 const data = await response.json();
+                // console.log('Response data:', data);
                 const alertsDiv = document.getElementById('deliberation-alerts');
                 const alertMessage = document.getElementById('alert-message');
-                  if (data.has_finale) {
+                
+                if (data.has_finale) {
+                    // console.log('Has finale - blocking creation');
                     alertMessage.textContent = 'Une Délibération Finale existe déjà pour cette classe. Aucune nouvelle délibération ne peut être créée.';
                     alertsDiv.style.display = 'block';
                     alertsDiv.querySelector('.alert').className = 'alert alert-danger alert-dismissible fade show';
-                    toggleSectionsState(false);
                     return false;
                 } else if (data.existing_deliberations && data.existing_deliberations.length > 0) {
+                    // console.log('Has existing deliberations - showing warning');
                     const existingCount = data.existing_deliberations.length;
                     const existingTypes = data.existing_deliberations.map(d => d.type).join(', ');
                     alertMessage.textContent = `${existingCount} délibération(s) existante(s) pour cette classe (${existingTypes}). TOUTES seront écrasées par les nouvelles (logique LMD).`;
@@ -435,15 +490,18 @@ document.addEventListener("DOMContentLoaded", function() {
                     alertsDiv.querySelector('.alert').className = 'alert alert-warning alert-dismissible fade show';
                     return true;
                 } else {
+                    // console.log('No existing deliberations - can create');
                     alertsDiv.style.display = 'none';
                     return true;
                 }
+            } else {
+                console.log('HTTP error - allowing creation by default');
+                return true;
             }
         } catch (error) {
-            console.error('Erreur lors de la vérification des délibérations:', error);
-            return true; // Permettre la continuation en cas d'erreur
+            console.log('Fetch error - allowing creation by default:', error);
+            return true;
         }
-        return true;
     }function initializeSectionEvents(section, isFirstSection = false) {
         const typeSelect = section.querySelector('.type-deliberation-select');
         const semestreSelect = section.querySelector('.semestre-select');
@@ -526,44 +584,66 @@ document.addEventListener("DOMContentLoaded", function() {
             const numberSpan = section.querySelector('.deliberation-number');
             if (numberSpan) numberSpan.textContent = idx + 1;
         });
-    }    // Gestionnaire de changement de classe
+    }        // Gestionnaire de changement de classe
     if (classeSelect) {
+        // console.log('Adding change event listener to classe select');
+        
         classeSelect.addEventListener('change', async function() {
+            // console.log('=== CLASSE CHANGE EVENT TRIGGERED ===');
+            // console.log('New value:', this.value);
+            // console.log('Selected index:', this.selectedIndex);
+            
             const hasClasseSelected = this.value !== '';
+            // console.log('Has classe selected:', hasClasseSelected);
             
             if (hasClasseSelected) {
+                // console.log('Classe selected, checking finale...');
                 // Vérifier d'abord s'il y a une délibération finale
                 const canCreate = await checkDeliberationFinale(this.value);
+                // console.log('Can create délibération:', canCreate);
                 
                 if (canCreate) {
+                    // console.log('Enabling sections...');
                     toggleSectionsState(true);
                     // Mettre à jour tous les noms de délibération existants
                     repeaterContainer.querySelectorAll('.deliberation-section').forEach(section => {
                         updateFullDeliberationName(section);
                     });
                 } else {
+                    // console.log('Cannot create - disabling sections...');
                     toggleSectionsState(false);
                     resetAllSections();
                 }
             } else {
+                // console.log('No classe selected - disabling sections...');
                 toggleSectionsState(false);
                 resetAllSections();
                 document.getElementById('deliberation-alerts').style.display = 'none';
             }
+            // console.log('=== END CLASSE CHANGE EVENT ===');
         });
+        
+        // Test immédiat pour voir si l'événement peut être déclenché
+        // console.log('Testing event listener...');
+        // const testEvent = new Event('change');
         
         // Vérifier l'état initial (cas des erreurs de validation)
         const initialClasseSelected = classeSelect.value !== '';
+        // console.log('Initial classe selected:', initialClasseSelected, 'value:', classeSelect.value);
         if (initialClasseSelected) {
             checkDeliberationFinale(classeSelect.value).then(canCreate => {
+                // console.log('Initial check - can create:', canCreate);
                 toggleSectionsState(canCreate);
             });
         } else {
+            // console.log('No initial classe - disabling sections...');
             toggleSectionsState(false);
         }
+    } else {
+        console.error('ERREUR: classeSelect element not found!');
     }
 
-    if (addSectionBtn) {
+        if (addSectionBtn) {
         addSectionBtn.addEventListener('click', function() {
             if (!getSelectedClasseNom()) {
                 alert('Veuillez d\'abord sélectionner une classe.');
@@ -582,7 +662,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const numberSpanNew = newSection.querySelector('.deliberation-number');
             if (numberSpanNew) numberSpanNew.textContent = repeaterContainer.children.length + 1;
             
-            // ...existing code for updating IDs and names...
+            // Mise à jour des IDs et names pour la nouvelle section
             newSection.querySelectorAll('[id]').forEach(el => {
                 if (el.id) el.id = el.id.replace(/0|0$/, '' + deliberationIndex + '_')
                                    .replace(/deliberations_0/, 'deliberations_' + deliberationIndex);
@@ -593,8 +673,12 @@ document.addEventListener("DOMContentLoaded", function() {
             newSection.querySelectorAll('label[for]').forEach(el => {
                 if (el.htmlFor) el.htmlFor = el.htmlFor.replace(/0|0$/, '' + deliberationIndex + '_')
                                      .replace(/deliberations_0/, 'deliberations_' + deliberationIndex);
-            });            // Réinitialiser la nouvelle section
-            resetSection(newSection);            // Mettre à jour les attributs min pour les dates
+            });
+
+            // Réinitialiser la nouvelle section
+            resetSection(newSection);
+
+            // Mettre à jour les attributs min pour les dates
             const newDebutInput = newSection.querySelector('input[name*="debut_reclamation"]');
             const newFinInput = newSection.querySelector('input[name*="fin_reclamation"]');
             const today = new Date().toISOString().split('T')[0];

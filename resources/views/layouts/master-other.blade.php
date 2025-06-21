@@ -332,9 +332,11 @@
 
     <!-- JAVASCRIPT -->
     <div id="removeNotificationModal"></div>
-
-
     @include('layouts.vendor-scripts')
+
+    {{-- Scripts personnalisés des pages --}}
+    @yield('scripts')
+    @stack('scripts')
 
     {{--@livewireScripts--}}
 
