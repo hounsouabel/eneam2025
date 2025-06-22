@@ -158,6 +158,21 @@ class TestSeeder extends Seeder
             [
                 'Numerica Tech'
             ],
+            [
+                'Techma'
+            ],
+            [
+                'TechnoServe'
+            ],
+            [
+                'Nautilus'
+            ],
+            [
+                'InnovaTech'
+            ],
+            [
+                'Almighty technology'
+            ],
         ];
 
         $entreprises = [];
