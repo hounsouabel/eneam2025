@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
 use App\Mail\CodeVerificationEtudiant;
+use App\Mail\DeliberationCreated;
 use App\Models\Classe;
 use App\Models\ClasseDeliberation;
 use App\Models\DeliberationNote;
@@ -427,11 +428,38 @@ class DeliberationController extends Controller
 
                 $import = new DeliberationImport($deliberation->id, $absoluteFilePath);
                 Excel::import($import, $absoluteFilePath);
-                Log::info("Importation des données Excel terminée pour Deliberation ID: {$deliberation->id}");
-            }
+                Log::info("Importation des données Excel terminée pour Deliberation ID: {$deliberation->id}");            }
 
             DB::commit();
             Log::info("Toutes les délibérations ont été importées et créées avec succès.");
+            
+            // Vérifier s'il y a des délibérations publiées immédiatement pour envoyer les notifications
+            $deliberationsPubliees = [];
+            foreach ($deliberationsArray as $index => $deliberationData) {
+                if (isset($deliberationData['isPublier']) && $deliberationData['isPublier'] == '1') {
+                    // Récupérer la délibération qui vient d'être créée
+                    $deliberationCreee = Deliberation::whereHas('classes', function($query) use ($classeId) {
+                            $query->where('classe_id', $classeId);
+                        })
+                        ->where('nom', $deliberationData['nom_complet'])
+                        ->latest('created_at')
+                        ->first();
+                    
+                    if ($deliberationCreee) {
+                        $deliberationsPubliees[] = $deliberationCreee;
+                    }
+                }
+            }
+            
+            // Envoyer les notifications pour les délibérations publiées immédiatement
+            if (!empty($deliberationsPubliees)) {
+                foreach ($deliberationsPubliees as $deliberation) {
+                    Log::info("Délibération créée et publiée immédiatement: {$deliberation->nom} - Envoi des notifications");
+                    $this->sendDeliberationNotifications($classeId, [], $deliberation);
+                }
+                return redirect()->route('deliberations.index')->with('success', 'Délibérations importées et créées avec succès. Les étudiants ont été notifiés des délibérations publiées.');
+            }
+            
             return redirect()->route('deliberations.index')->with('success', 'Délibérations importées et créées avec succès.');
 
         } catch (Throwable $e) {
@@ -446,9 +474,7 @@ class DeliberationController extends Controller
             }
             return redirect()->back()->with('error', 'Une erreur est survenue lors de l\'importation : ' . $e->getMessage())->withInput();
         }
-    }
-
-    /**
+    }    /**
      * Publie une délibération.
      *
      * @param  \App\Models\Deliberation  $deliberation
@@ -457,7 +483,15 @@ class DeliberationController extends Controller
     public function adminPublish(Deliberation $deliberation)
     {
         $deliberation->update(['isPublier' => true]);
-        return redirect()->route('deliberations.index')->with('success', 'La délibération a été publiée avec succès.');
+        
+        // Envoyer les notifications aux étudiants concernés lors de la publication
+        if ($deliberation->classes->isNotEmpty()) {
+            $classeId = $deliberation->classes->first()->id;
+            Log::info("Publication de la délibération {$deliberation->nom} - Envoi des notifications aux étudiants de la classe {$classeId}");
+            $this->sendDeliberationNotifications($classeId, [], $deliberation);
+        }
+        
+        return redirect()->route('deliberations.index')->with('success', 'La délibération a été publiée avec succès. Les étudiants ont été notifiés par email.');
     }
 
     /**
@@ -737,7 +771,80 @@ class DeliberationController extends Controller
                 }
             }
         }
-        
-        return $hasValidData;
+          return $hasValidData;
+    }    /**
+     * Envoie les notifications email aux étudiants concernés par les nouvelles délibérations
+     *
+     * @param int $classeId
+     * @param array $deliberationsArray
+     * @param \App\Models\Deliberation|null $specificDeliberation
+     * @return void
+     */
+    private function sendDeliberationNotifications($classeId, $deliberationsArray = [], $specificDeliberation = null)
+    {
+        try {
+            Log::info("Début de l'envoi des notifications email pour la classe ID: {$classeId}");
+            
+            // Récupérer tous les étudiants de la classe avec une adresse email
+            $etudiants = Etudiant::where('classe_id', $classeId)
+                ->whereNotNull('email')
+                ->where('email', '!=', '')
+                ->get();
+            
+            Log::info("Nombre d'étudiants trouvés avec email pour la classe {$classeId}: " . $etudiants->count());
+            
+            if ($etudiants->isEmpty()) {
+                Log::warning("Aucun étudiant avec email trouvé pour la classe {$classeId}");
+                return;
+            }
+            
+            // Utiliser la délibération spécifique si fournie, sinon récupérer la dernière
+            if ($specificDeliberation) {
+                $deliberationPourNotification = $specificDeliberation;
+                Log::info("Utilisation de la délibération spécifique: {$deliberationPourNotification->nom} (ID: {$deliberationPourNotification->id})");
+            } else {
+                // Récupérer la dernière délibération créée pour cette classe
+                $deliberationPourNotification = Deliberation::whereHas('classes', function($query) use ($classeId) {
+                        $query->where('classe_id', $classeId);
+                    })
+                    ->with(['annee'])
+                    ->latest('created_at')
+                    ->first();
+                
+                if ($deliberationPourNotification) {
+                    Log::info("Délibération la plus récente trouvée: {$deliberationPourNotification->nom} (ID: {$deliberationPourNotification->id})");
+                }
+            }
+            
+            if (!$deliberationPourNotification) {
+                Log::error("Aucune délibération trouvée pour envoyer les notifications");
+                return;
+            }
+            
+            $emailsEnvoyes = 0;
+            $emailsErreur = 0;
+            
+            // Envoyer un email à chaque étudiant
+            foreach ($etudiants as $etudiant) {
+                try {
+                    Log::info("Envoi d'email à {$etudiant->email} pour l'étudiant {$etudiant->matricule}");
+                    
+                    Mail::to($etudiant->email)
+                        ->send(new DeliberationCreated($etudiant, $deliberationPourNotification));
+                    
+                    $emailsEnvoyes++;
+                    Log::info("Email envoyé avec succès à {$etudiant->email}");
+                    
+                } catch (\Exception $e) {
+                    $emailsErreur++;
+                    Log::error("Erreur lors de l'envoi d'email à {$etudiant->email}: " . $e->getMessage());
+                }
+            }
+            
+            Log::info("Notifications terminées - Emails envoyés: {$emailsEnvoyes}, Erreurs: {$emailsErreur}");
+            
+        } catch (\Exception $e) {
+            Log::error("Erreur générale lors de l'envoi des notifications: " . $e->getMessage());
+        }
     }
 }
