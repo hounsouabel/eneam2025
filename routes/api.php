@@ -194,60 +194,50 @@ Route::prefix('/gestionreclamation')->group(function () {
     // Routes pour les Formulaires
     Route::get('/etudiant-by-matricule/{matricule}', [FormulaireApiController::class, 'getEtudiantByMatricule']);
     Route::post('/enregistrer-reclamations', [FormulaireApiController::class, 'enregistrerReclamations'])->name('formulaires.enregistrerReclamations');
-    Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionDeliberation\DeliberationController::class, 'ecuesParDeliberation']);
+    Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionReclamations\FormulaireApiController::class, 'ecuesParDeliberation']);
     Route::get('/reclamation/by-code/{code}', function($code) {
-    $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
-    if ($formulaire) {
-        // Récupère toutes les réclamations de cet étudiant
-        $reclamations = \App\Models\GestionReclamation\Formulaire::where('matricule', $formulaire->matricule)->get();
+        $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
 
-        // Statistiques
-        $total = $reclamations->count();
-        $processing = $reclamations->filter(function($rec) {
-    // Si ce n'est pas traité OU pas publié, c'est en traitement
-    return !($rec->statut === 'Traitée' && $rec->is_publie == 1);
-})->count();
+        if ($formulaire) {
+            // Statistiques pour UNE réclamation
+            $isResolved = $formulaire->statut === 'Traitée' && $formulaire->is_publie == 1;
+            $total = 1;
+            $processing = $isResolved ? 0 : 1;
+            $resolved = $isResolved ? 1 : 0;
 
-$resolved = $reclamations->filter(function($rec) {
-    // Seulement si traité ET publié
-    return $rec->statut === 'Traitée' && $rec->is_publie == 1;
-})->count();
+            // Formatage de la réclamation
+            $reclamationData = [
+                'id' => $formulaire->id,
+                'code_suivi' => $formulaire->code_suivi,
+                'statut' => $isResolved ? 'Traitée' : 'En traitement',
+                'date_demande' => $formulaire->date_demande,
+                'type_reclamation' => $formulaire->type_reclamation,
+                'matiere' => $formulaire->matiere,
+                'probleme' => $formulaire->probleme,
+                'decision_jury' => $formulaire->decision_jury,
+                'note_avant' => $formulaire->note_avant,
+                'note_apres' => $formulaire->note_apres,
+            ];
 
-        // Formatage des réclamations
-        $reclamationsData = $reclamations->map(function($rec) {
-    $isResolved = $rec->statut === 'Traitée' && $rec->is_publie == 1;
-    return [
-        'id' => $rec->id,
-        'code_suivi' => $rec->code_suivi,
-        'statut' => $isResolved ? 'Traitée' : 'En cours de révision',
-        'date_demande' => $rec->date_demande,
-        'type_reclamation' => $rec->type_reclamation,
-        'matiere' => $rec->matiere,
-        'probleme' => $rec->probleme,
-        'decision_jury' => $rec->decision_jury, 
-        'note_avant' => $rec->note_avant,       
-        'note_apres' => $rec->note_apres,       
-    ];
-})->values();
+            return response()->json([
+                'success' => true,
+                'formulaire' => [
+                    'matricule' => $formulaire->matricule,
+                    'nom' => $formulaire->nom,
+                    'prenom' => $formulaire->prenom,
+                    'classe' => $formulaire->classe,
+                ],
+                'stats' => [
+                    'total' => $total,
+                    'processing' => $processing,
+                    'resolved' => $resolved,
+                ],
+                'reclamations' => [$reclamationData],
+            ]);
+        }
 
-        return response()->json([
-            'success' => true,
-            'formulaire' => [
-                'matricule' => $formulaire->matricule,
-                'nom' => $formulaire->nom,
-                'prenom' => $formulaire->prenom,
-                'classe' => $formulaire->classe,
-            ],
-            'stats' => [
-                'total' => $total,
-                'processing' => $processing,
-                'resolved' => $resolved,
-            ],
-            'reclamations' => $reclamationsData,
-        ]);
-    }
-    return response()->json(['success' => false]);
-});
+        return response()->json(['success' => false]);
+    });
 
     // Routes pour les Historiques
     Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');

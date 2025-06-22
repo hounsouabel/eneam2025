@@ -69,7 +69,7 @@ class FormulaireApiController extends Controller
         $notesData = null;
         if ($deliberation) {
             $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $deliberation->id)
-                ->where('matricule_id', $validated['etudiant_id'])
+                ->where('matricule', $validated['matricule'])
                 ->first();
             if (!$delibNote) {
                 \Log::error('Aucune note trouvée pour l\'étudiant', [
@@ -153,5 +153,36 @@ class FormulaireApiController extends Controller
             ]
         ]);
     }
+
+public function ecuesParDeliberation($deliberation_id)
+{
+    // On prend la première note de la délibération (elles ont toutes la même structure d'ECUEs)
+    $note = \App\Models\DeliberationNote::where('deliberation_id', $deliberation_id)->first();
+    $ecues = [];
+
+    if ($note && $note->notes) {
+        $notesData = is_array($note->notes) ? $note->notes : json_decode($note->notes, true);
+        if (isset($notesData['semestres']) && is_array($notesData['semestres'])) {
+            foreach ($notesData['semestres'] as $semestre) {
+                if (isset($semestre['ues']) && is_array($semestre['ues'])) {
+                    foreach ($semestre['ues'] as $ue) {
+                        if (isset($ue['ecues']) && is_array($ue['ecues'])) {
+                            foreach ($ue['ecues'] as $ecueNom => $val) {
+                                if (!in_array($ecueNom, $ecues) && !empty($ecueNom) && $ecueNom !== '-') {
+                                    $ecues[] = $ecueNom;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return response()->json([
+        'success' => true,
+        'ecues' => $ecues,
+    ]);
+}
 
 }

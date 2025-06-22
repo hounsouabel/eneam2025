@@ -31,7 +31,7 @@ class FormulaireController extends Controller
 
             // Récupérer la note liée à la délibération et à l'étudiant
             $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $formulaire->deliberation_id)
-                ->where('matricule_id', $formulaire->etudiant_id)
+                ->where('matricule', $formulaire->matricule)
                 ->first();
 
             $notes = [];
@@ -100,7 +100,7 @@ class FormulaireController extends Controller
         $matieres = array_map('trim', explode(',', $formulaire->matiere));
         $notes = [];
         $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $formulaire->deliberation_id)
-            ->where('matricule_id', $formulaire->etudiant_id)
+            ->where('matricule', $formulaire->matricule)
             ->first();
         $notesData = $delibNote ? json_decode($delibNote->notes, true) : null;
 
@@ -151,7 +151,7 @@ class FormulaireController extends Controller
         if (empty($note_apres)) {
             $matieres = array_map('trim', explode(',', $formulaire->matiere));
             $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $formulaire->deliberation_id)
-                ->where('matricule_id', $formulaire->etudiant_id)
+                ->where('matricule', $formulaire->matricule)
                 ->first();
             $notesData = $delibNote ? json_decode($delibNote->notes, true) : null;
             $note_avant = null;
@@ -214,7 +214,7 @@ class FormulaireController extends Controller
 
             $notes = [];
             $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $formulaire->deliberation_id)
-                ->where('matricule_id', $formulaire->etudiant_id)
+                ->where('matricule', $formulaire->matricule)
                 ->first();
             $notesData = $delibNote ? $delibNote->notes : null;
 
@@ -271,7 +271,7 @@ class FormulaireController extends Controller
         // Notes avant
         $notes_avant = [];
         $delibNote = \App\Models\DeliberationNote::where('deliberation_id', $formulaire->deliberation_id)
-            ->where('matricule_id', $formulaire->etudiant_id)
+            ->where('matricule', $formulaire->matricule)
             ->first();
         $notesData = $delibNote ? json_decode($delibNote->notes, true) : null;
         foreach ($matieres as $matiere) {

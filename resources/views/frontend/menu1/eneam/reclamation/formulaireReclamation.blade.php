@@ -171,19 +171,17 @@
 
     <!-- Modal de succès -->
     <div id="success-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-50">
-        <div class="bg-white p-6 rounded-lg shadow-xl border-gray-200 border w-80 flex flex-col items-center">-->
-        <div class="bg-white p-6 rounded-lg shadow-xl border border-gray-200 w-80 flex flex-col items-center">
+        <div class="bg-white p-6 rounded-lg shadow-xl border-gray-200 border w-80 flex flex-col items-center">
             <!-- Icône de succès -->
             <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
             </div>
-            
             <!-- Titre et message -->
             <h3 class="text-lg font-bold text-gray-800 mb-2">Succès !</h3>
             <p class="text-gray-600 text-center mb-6">Votre réclamation a été enregistrée avec succès.</p>
-            
+            <div id="success-extra-message" class="text-sm text-gray-700 mb-4"></div>
             <!-- Bouton Suivre mes réclamations -->
             <a href="{{ route('suivie-reclamation') }}" id="track-reclamations" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded transition-colors text-center">
                 Suivre mes réclamations
@@ -542,6 +540,26 @@ doc.text(`Page 1/1 - Généré le ${new Date().toLocaleString('fr-FR')}`, 105, 2
                     document.getElementById('confirmation-modal').classList.add('hidden');
                     document.getElementById('back-to-form').style.display = 'none';
                     document.getElementById('download-pdf').style.display = 'none';
+                    document.getElementById('success-modal').classList.remove('hidden');
+                    let showQuittance = false;
+                    const items = document.querySelectorAll('.reclamation-item');
+                    items.forEach(item => {
+                        const motif = item.querySelector('.motif-select').value;
+                        if (motif === "L'effort fourni ne reflète pas la note obtenue") {
+                            showQuittance = true;
+                        }
+                    });
+                    const extraMsg = document.getElementById('success-extra-message');
+                    if (showQuittance) {
+                        extraMsg.innerHTML = `
+                            <span class="font-semibold text-red-600">Important :</span>
+                            Merci de déposer le formulaire de réclamation <b>accompagné de la quittance de paiement</b> (2000 F CFA au Trésor Public sur le compte de l'ENEAM) auprès du service examen.
+                        `;
+                    } else {
+                        extraMsg.innerHTML = `
+                            Merci de déposer le formulaire de réclamation auprès du service examen.
+                        `;
+                    }
                     document.getElementById('success-modal').classList.remove('hidden');
                 } else {
                     alert('Erreur lors de l\'enregistrement.');
