@@ -58,7 +58,7 @@
                         Liste des départements
                     </div>
                     <div class="">
-                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')))
                             <a href="{{ route('departements.create') }}" class="btn btn-secondary">
                                 Créer un département
                             </a>
@@ -76,7 +76,7 @@
                                 <th>Nombre de filières</th>
                                 <th>Nombre de classes</th>
                                 <th>Chef département</th>
-                                @if (Auth::check() && ( Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                                @if (Auth::check() && ( Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -90,7 +90,7 @@
                                     <td>{{ count(getClasseByDepartement($departement->id)) }}</td>
                                     <td>{{ getCD($departement->id) ? getCD($departement->id)->nom : ''}}
                                         {{getCD($departement->id) ? getCD($departement->id)->prenom : ''}}</td>
-                                    @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                                    @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">
@@ -99,11 +99,14 @@
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
                                                 </div>
-                                                <button type="button" class="btn ms-1 rounded-1 btn-sm btn-danger btn-icon"
-                                                    title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                    data-id="{{ $departement->id }}">
-                                                    <i class="ri-delete-bin-2-line"></i>
-                                                </button>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn ms-1 rounded-1 btn-sm btn-danger btn-icon"
+                                                        title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $departement->id }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                @endif
+                                                
                                             </div>
                                         </td>
                                     @endif

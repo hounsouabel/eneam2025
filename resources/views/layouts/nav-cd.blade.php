@@ -6,21 +6,50 @@
         <ul class="navbar-nav" id="navbar-nav">
             <li class="menu-title"><span data-key="t-menu">Menu</span></li>
             <li class="nav-item">
-                <a class="nav-link menu-link ">
+                <a class="nav-link menu-link {{ request()->is('admin') ? 'active' : '' }}" href="{{route('dashboard')}}">
                     <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link menu-link " href="{{ route('cours_.index') }}">
+                <a class="nav-link menu-link" href="#sidebarMultilevel" data-bs-toggle="collapse"
+                    role="button" aria-expanded="{{ (str_contains(request()->path(), 'filiere') or str_contains(request()->path(), 'classe') ) ? 'true' : 'false' }}" aria-controls="sidebarMultilevel">
+                    <i class="ri-stack-line"></i> <span data-key="t-multi-level">Mon département</span>
+                </a>
+
+                <div class="collapse {{ (str_contains(request()->path(), 'filiere') or str_contains(request()->path(), 'classe') ) ? 'show' : '' }} menu-dropdown" id="sidebarMultilevel">
+                    <ul class="nav nav-sm flex-column">
+                        <li class="nav-item ">
+                            <a href="{{ route('filieres.index') }}" class="nav-link {{ str_contains(request()->path(), 'filiere') ? 'active' : '' }}" data-key="t-level-1.1">Filières</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="collapse {{ (str_contains(request()->path(), 'filiere') or str_contains(request()->path(), 'classe') ) ? 'show' : '' }}  menu-dropdown" id="sidebarMultilevel">
+                    <ul class="nav nav-sm flex-column">
+                        <li class="nav-item">
+                            <a href="{{ route('classes.index') }}" class="nav-link {{ str_contains(request()->path(), 'classe') ? 'active' : '' }}" data-key="t-level-1.1">Classes</a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link menu-link {{ request()->is('admin/cours_*') ? 'active' : '' }}" href="{{ route('cours_.index') }}">
                     <i class="mdi mdi-table-edit"></i> <span data-key="t-authentication">Tables de spécifications</span>
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link menu-link " href="{{ route('cours_.transmettre') }}">
-                    <i class="mdi mdi-upload"></i> <span data-key="t-authentication">Transféré les TS</span>
+                <a class="nav-link menu-link {{ request()->is('admin/cours_/transmettre*') ? 'active' : '' }}" href="{{ route('cours_.transmettre') }}">
+                    <i class="mdi mdi-transfer-right"></i> <span data-key="t-authentication">Transféré les TS</span>
                 </a>
             </li>
-
+            <li class="nav-item">
+                <a class="nav-link menu-link {{ request()->is('admin/enseignants*') ? 'active' : '' }}" href="{{route('enseignants.index')}}" role="button" aria-expanded="false"
+                    aria-controls="sidebarDashboards">
+                    <i class="mdi mdi-account-tie"></i> <span>
+                        Enseignants
+                    </span>
+                </a>
+            </li>
         </ul>
     </div>
     <!-- Sidebar -->

@@ -110,7 +110,7 @@
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="identite-tab" data-bs-toggle="tab" data-bs-target="#identite"
                         type="button" role="tab">
-                        <i class="mdi mdi-account me-2"></i>Identité & <br> Contact
+                        <i class="mdi mdi-account me-2"></i>Identité<br> & Contact
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
@@ -128,7 +128,7 @@
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="bancaire-tab" data-bs-toggle="tab" data-bs-target="#bancaire"
                         type="button" role="tab">
-                        <i class="mdi mdi-bank me-2"></i>Informations <br> Bancaires
+                        <i class="mdi mdi-bank me-2"></i>Infos <br> Bancaires
                     </button>
                 </li>
                 {{-- <li class="nav-item" role="presentation">

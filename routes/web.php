@@ -22,6 +22,7 @@ use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
 use App\Http\Controllers\WEB\UserController;
+use App\Models\Cycle;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
@@ -56,6 +57,28 @@ Route::middleware('throttle:5,1')->group(function () {
 Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function () {
 
     Route::get('/', function () {
+        $user = Auth::user();
+        if ($user->hasRole('ROLE_ADMINISTRATEUR')) {
+            return view('app.index');
+        } else if ($user->hasRole('ROLE_MANAGER')) {
+            return view('app.index');
+        } else if ($user->hasRole('ROLE_PERSONNEL') || $user->hasRole('Assistant Personnel')) {
+            $cycles = Cycle::get();
+            $ufr = $user->ufr;
+            return view('app.index', compact('cycles', 'ufr'));
+        } else if ($user->hasRole('ROLE_CD')) {
+            $departement = $user->departement;
+            $cycles = Cycle::get();
+            return view('app.index', compact('departement', 'cycles'));
+        } else if ($user->hasRole('Programmation') || $user->hasRole('Assistant Programmation')) {
+            $ufr = $user->ufr;
+            return view('app.index', compact('ufr'));
+
+        } else if ($user->hasRole('Responsable')) {
+            $classe = $user->classe;
+            return view('app.index', compact('classe'));
+        }
+
         return view('app.index');
     })->name('dashboard');
 
