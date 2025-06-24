@@ -96,8 +96,19 @@
                     @endphp
                     <option value="Note validée" {{ $decisionValues->contains('Note validée') ? 'selected' : '' }}>Note validée</option>
                     <option value="Erreur de saisie corrigée" {{ $decisionValues->contains('Erreur de saisie corrigée') ? 'selected' : '' }}>Erreur de saisie corrigée</option>
+                    <option value="Note modifiée après vérification" {{ $decisionValues->contains('Note modifiée après vérification') ? 'selected' : '' }}>Note modifiée après vérification</option>
+                    <option value="Réclamation acceptée" {{ $decisionValues->contains('Réclamation acceptée') ? 'selected' : '' }}>Réclamation acceptée</option>
+                    <option value="Réclamation partiellement acceptée" {{ $decisionValues->contains('Réclamation partiellement acceptée') ? 'selected' : '' }}>Réclamation partiellement acceptée</option>
                     <option value="Réclamation non fondée" {{ $decisionValues->contains('Réclamation non fondée') ? 'selected' : '' }}>Réclamation non fondée</option>
                     <option value="Absence de pièce justificative" {{ $decisionValues->contains('Absence de pièce justificative') ? 'selected' : '' }}>Absence de pièce justificative</option>
+                    <option value="Erreur non constatée" {{ $decisionValues->contains('Erreur non constatée') ? 'selected' : '' }}>Erreur non constatée</option>
+                    <option value="Demande hors délai" {{ $decisionValues->contains('Demande hors délai') ? 'selected' : '' }}>Demande hors délai</option>
+                    <option value="Dossier incomplet" {{ $decisionValues->contains('Dossier incomplet') ? 'selected' : '' }}>Dossier incomplet</option>
+                    <option value="Absence non justifiée" {{ $decisionValues->contains('Absence non justifiée') ? 'selected' : '' }}>Absence non justifiée</option>
+                    <option value="Erreur matérielle rectifiée" {{ $decisionValues->contains('Erreur matérielle rectifiée') ? 'selected' : '' }}>Erreur matérielle rectifiée</option>
+                    <option value="Erreur d’anonymat corrigée" {{ $decisionValues->contains('Erreur d’anonymat corrigée') ? 'selected' : '' }}>Erreur d’anonymat corrigée</option>
+                    <option value="Erreur de calcul corrigée" {{ $decisionValues->contains('Erreur de calcul corrigée') ? 'selected' : '' }}>Erreur de calcul corrigée</option>
+                    <option value="Aucune modification apportée" {{ $decisionValues->contains('Aucune modification apportée') ? 'selected' : '' }}>Aucune modification apportée</option>
                     <option value="Autres" {{ $decisionValues->contains('Autres') ? 'selected' : '' }}>Autres</option>
                 </select>
                 <input type="text" name="decision_jury_autre" id="decision_jury_autre" class="form-control mt-2"

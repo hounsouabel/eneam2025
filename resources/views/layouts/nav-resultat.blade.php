@@ -102,7 +102,7 @@
                                 <li class="nav-item">
                                     <a class="nav-link menu-link {{ request()->is('*reclamations/formulaires*') ? 'active' : '' }}" href="{{ route('reclamations.formulaires.index') }}">
                                         <i class="mdi mdi-form-select"></i>
-                                        <span data-key="t-nestable-list">Formulaires</span>
+                                        <span data-key="t-nestable-list">Réclamations</span>
                                     </a>
                                 </li>
                             </ul>

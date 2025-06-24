@@ -198,19 +198,21 @@ Route::prefix('/gestionreclamation')->group(function () {
 Route::get('/reclamation/by-code/{code}', function($code) {
     $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
     if ($formulaire) {
-        $matieres = array_map('trim', explode(',', $formulaire->matiere));
-        $types = array_map('trim', explode(',', $formulaire->type_reclamation));
-        $problemes = array_map('trim', explode(',', $formulaire->probleme));
-        $notes_avant = $formulaire->note_avant ? array_map('trim', explode(',', $formulaire->note_avant)) : [];
-        $notes_apres = $formulaire->note_apres ? array_map('trim', explode(',', $formulaire->note_apres)) : [];
-        $decisions = $formulaire->decision_jury ? array_map('trim', explode(';', $formulaire->decision_jury)) : [];
-        $statuts = $formulaire->statut ? array_map('trim', explode(',', $formulaire->statut)) : [];
-        $is_publies = $formulaire->is_publie ? array_map('trim', explode(',', $formulaire->is_publie)) : [];
+        $matieres = array_map('trim', explode(',', (string) $formulaire->matiere));
+        $types = array_map('trim', explode(',', (string) $formulaire->type_reclamation));
+        $problemes = array_map('trim', explode(',', (string) $formulaire->probleme));
+        $notes_avant = $formulaire->note_avant ? array_map('trim', explode(',', (string) $formulaire->note_avant)) : [];
+        $notes_apres = $formulaire->note_apres ? array_map('trim', explode(',', (string) $formulaire->note_apres)) : [];
+        $decisions = $formulaire->decision_jury ? array_map('trim', explode(';', (string) $formulaire->decision_jury)) : [];
+        $statuts = $formulaire->statut ? array_map('trim', explode(',', (string) $formulaire->statut)) : [];
+        $is_publies = $formulaire->is_publie ? array_map('trim', explode(',', (string) $formulaire->is_publie)) : [];
 
         // Harmonise la taille des tableaux
         $count = count($matieres);
-        foreach ([$types, $problemes, $notes_avant, $notes_apres, $decisions, $statuts, $is_publies] as &$arr) {
+        $fields = [&$types, &$problemes, &$notes_avant, &$notes_apres, &$decisions, &$statuts, &$is_publies];
+        foreach ($fields as &$arr) {
             while (count($arr) < $count) $arr[] = '';
+            if (count($arr) > $count) $arr = array_slice($arr, 0, $count);
         }
 
         $reclamations = [];
