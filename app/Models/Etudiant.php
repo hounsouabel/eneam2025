@@ -9,8 +9,12 @@ namespace App\Models;
 use App\Models\GestionMemoires\Stage;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use stdClass;
 
 /**
@@ -34,9 +38,15 @@ use stdClass;
  *
  * @package App\Models
  */
-class Etudiant extends Model
+class Etudiant extends Authenticatable
 {
 	use SoftDeletes;
+	use HasApiTokens, HasFactory, Notifiable;
+
+	protected $guard = 'api';
+
+	protected $appends = ['classe'];
+
 	protected $table = 'etudiants';
 
 	protected $casts = [
@@ -61,11 +71,21 @@ class Etudiant extends Model
 		'date_validation',
 		'created_by',
 		'updated_by',
-		'deleted_by'
+		'deleted_by',
+		'password'
 	];
+
+	protected $hidden = [
+        'password',
+		'remember_token'
+    ];
 
 	public function classe()
 	{
 		return $this->belongsTo(Classe::class);
+	}
+
+	public function getClasseAttribute(){
+		return $this->classe->nom ?? 'N/A';
 	}
 }

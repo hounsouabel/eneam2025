@@ -39,6 +39,8 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::post('/login', action: [UserController::class, 'login'])->name('login');
+Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum');
 
 Route::prefix('/admin')->group(function () {
 
@@ -124,14 +126,14 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
 
     // Cours
-    Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
-    Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
-    Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
-    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
-    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
+    // Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
+    // Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
+    // Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
+    // Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
+    // Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
     // Responsable de classe (sénateur)
-    Route::get('/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('cours_du_jour');
+    Route::get('/cours-du-jour', [ResponsableController::class, 'FcoursDuJour'])->name('cours_du_jour');
     Route::put('/cours/{id}/statut', [ResponsableController::class, 'mettreAJourStatutCours'])->name('mettre_a_jour_statut');
     // Admin
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
