@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 @section('title')
     Programmation des cours
 @endsection
@@ -13,6 +18,21 @@
     <link href="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+    @component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Programmation des cours' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Programmations' }}
+    @endslot
+    @slot('route')
+    {{ route('programmation.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+
     <div class="row">
         <div class="col-lg-12">
             <div class="card">
@@ -23,8 +43,8 @@
                             <thead>
                                 <tr>
                                     {{-- @if(Auth::user()->hasRole('Administrateur'))
-                                        <th>Université</th>
-                                        <th>Ufr</th>
+                                    <th>Université</th>
+                                    <th>Ufr</th>
                                     @endif --}}
                                     <th>Département</th>
                                     <th>Filière</th>
@@ -32,19 +52,19 @@
                                     <th>Semestre impaire</th>
                                     <th>Semestre paire</th>
                                     {{-- @if (Auth::user()->hasRole('Programmation')) --}}
-                                        <th class="" data-sort="action" style="width: 30px;">Actions</th>
+                                    <th class="" data-sort="action" style="width: 30px;">Actions</th>
                                     {{-- @else --}}
-                                        {{-- <th class="" data-sort="action" style="width: 15px;">Actions</th> --}}
+                                    {{-- <th class="" data-sort="action" style="width: 15px;">Actions</th> --}}
                                     {{-- @endif --}}
-                                    <th class="" data-sort="action" style="width: 15px;">Actions</th>
+                                    {{-- <th class="" data-sort="action" style="width: 15px;">Actions</th> --}}
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($classes as $classe)
                                     <tr>
                                         {{-- @if(Auth::user()->hasRole('Administrateur')) --}}
-                                            {{-- <td>{{ $classe->filiere->departement->ufr->universite->code }}</td>
-                                            <td>{{ $classe->filiere->departement->ufr->code }}</td> --}}
+                                        {{-- <td>{{ $classe->filiere->departement->ufr->universite->code }}</td>
+                                        <td>{{ $classe->filiere->departement->ufr->code }}</td> --}}
                                         {{-- @endif --}}
                                         <td>{{ $classe->filiere->departement->nom }}</td>
                                         <td>{{ $classe->filiere->nom }}</td>
@@ -53,18 +73,18 @@
                                         <td></td>
                                         <td>
                                             <div class="d-flex">
-                                                <a href="{{ route('programmation.show', ['classe' => $classe->id]) }}"
+                                                <a href="{{ route('programmation.show', ['classe' => encryptid($classe->id)]) }}"
                                                     type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                                     title="Voir la programmation"
                                                     class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"><i
                                                         class="ri-eye-line"></i></a>
                                                 {{-- @if (Auth::user()->hasRole('Programmation')) --}}
-                                                    <a href="{{ route('programmation.edit', ['classe' => $classe->id]) }}"
-                                                        type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                                        title="Programmer"
-                                                        class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"><i
-                                                            class="ri-edit-line"></i>
-                                                    </a>
+                                                <a href="{{ route('programmation.edit', ['classe' => encryptid($classe->id)]) }}"
+                                                    type="button" data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                                    title="Programmer"
+                                                    class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"><i
+                                                        class="ri-edit-line"></i>
+                                                </a>
                                                 {{-- @endif --}}
 
 

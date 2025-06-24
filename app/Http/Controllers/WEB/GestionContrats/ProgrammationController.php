@@ -15,6 +15,7 @@ use App\Models\Ecue;
 use App\Models\Cours;
 use App\Models\Classe;
 use Barryvdh\DomPDF\PDF;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
 use App\Models\Programmation;
@@ -32,26 +33,36 @@ class ProgrammationController extends Controller
 {
     public function index(Request $request): View
     {
-        /* $user = Auth::user(); */
-        $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
-        if ($user->hasRole('Administrateur')) {
+        $user = Auth::user();
+        /* $user = User::first(); */ // Pour les tests, utilisez un utilisateur fixe
+        if ($user->hasRole('ROLE_ADMINISTRATEUR') || $user->hasRole('ROLE_PROGRAMMATION') ) {
             $classes = Classe::get();
         } else if ($user->hasRole('Ufr')) {
             $classes = Classe::with('filiere.departement.ufr')->whereHas('filiere.departement', function ($query) use ($user) {
                 $query->where('ufr_id', $user->ufr_id);
             })->get();
         } else {
-            $classes = null;
+            /* $classes = null; */
+            $classes = Classe::get();
         }
         return view('app.programmation.index', compact('classes'));
     }
-    public function show(Classe $classe): View
+    public function show(string $classe): View
     {
+        $classe_id = decryptid($classe);
+        if (!$classe_id) {
+            return view('app.index');
+        }
+        $classe = Classe::findOrFail($classe_id);
         return view('app.programmation.show', compact('classe'));
     }
 
-    public function programmer($id): View
+    public function programmer(string $id): View
     {
+        $id = decryptid($id);
+        if (!$id) {
+            return view('app.index');
+        }
         $cours = Programmation::find($id);
         $ue = Programmation::findOrFail($id);
 
@@ -66,12 +77,38 @@ class ProgrammationController extends Controller
 
     public function update(ProgrammationUpdateRequest $request): RedirectResponse
     {
+        /* dd($request); */
         $cours = Programmation::find($request->cours);
         if (!$cours) {
             /* notyf()->addError("Cours introuvable."); */
-            return back();
+            return back()->with('error', 'Cours introuvable.');
         }
-        /* dd($request); */
+        $validator = Validator::make($request->all(), []);
+        // Vérification des validations pour les dates
+        foreach ($request->enseignant as $ecueId => $enseignantId) {
+            // Vérifier les dates avant de continuer
+            $dateDebutStr = $request->date_debut[$ecueId] ?? null;
+            $dateFinStr = $request->date_fin[$ecueId] ?? null;
+    
+            if ($dateDebutStr && $dateFinStr) {
+                try {
+                    $dateDebut = Carbon::createFromFormat('d/m/Y', $dateDebutStr);
+                    $dateFin = Carbon::createFromFormat('d/m/Y', $dateFinStr);
+    
+                    if ($dateFin->lessThanOrEqualTo($dateDebut)) {
+                        $ecueNom = rechercherEcue($ecueId)->nom ?? "ECUE inconnu";
+                        /* return back()->with('error', "La date de fin doit être postérieure à la date de début pour l'ECUE ID : $ecueNom."); */
+                        $validator->errors()->add("date_fin.$ecueId", "La date de fin doit être postérieure à la date de début.");
+                    }
+                } catch (\Exception $e) {
+                    return back()->with('error', "Format de date invalide pour l'ECUE ID : $ecueId.");
+                }
+            }
+        }
+        if ($validator->errors()->any()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
         foreach ($request->enseignant as $ecueId => $enseignantId) {
             $coursProgrammation = Programmation::find($ecueId);
             $coursProgrammation->montant = $coursProgrammation->classe->cycle->montant;
@@ -99,22 +136,60 @@ class ProgrammationController extends Controller
         $cours->save();
 
         /* notyf()->addSuccess('Cours programmé avec succès.'); */
-        return redirect()->route('programmation.edit', ['classe' => $cours->classe->id])->with('success', 'Cours programmé avec succès.');
+        return redirect()->route('programmation.edit', ['classe' => encryptid($cours->classe->id)])->with('success', 'Cours programmé avec succès.');
 
     }
 
-    public function edit(Classe $classe): View
+    public function edit(string $classe): View
     {
+        $classe_id = decryptid($classe);
+        if (!$classe_id) {
+            return view('app.index');
+        }
+        $classe = Classe::findOrFail($classe_id);
         return view('app.programmation.edit', compact('classe'));
     }
 
     public function evaluations(): View
     {
         $cycles = Cycle::get();
+
+        // Valeurs par défaut
+        $cycle = 1;
+        $annee = 1;
+        $niveau = $cycle + $annee;
+        $dateProgrammation = Carbon::today();
+
+        // Récupération des programmations pour aujourd'hui, cycle 1, année 1
         $programmations = Programmation::with([
             'classe.filiere.departement',
             '_ecue',
-        ])->whereNotNull('date_composition')->get();
+        ])
+            ->whereHas('classe', function ($query) use ($niveau) {
+                $query->where('niveau', '=', $niveau);
+            })
+            ->whereDate('date_composition', '=', $dateProgrammation->toDateString())
+            ->get();
+
+        // Libellé du cycle
+        $cyclesLibelles = [
+            1 => 'Licence 1',
+            2 => 'Licence 2',
+            3 => 'Licence 3',
+            4 => 'Master 1',
+            5 => 'Master 2',
+            6 => 'Doctorat 1',
+            7 => 'Doctorat 2',
+            8 => 'Doctorat 3'
+        ];
+        $cycleLibelle = $cyclesLibelles[$niveau] ?? 'Cycle Inconnu';
+
+        // Stocker en session
+        session([
+            'programmations' => $programmations,
+            'cycle' => $cycleLibelle,
+        ]);
+
         return view('app.programmation.evaluations', compact('cycles', 'programmations'));
     }
 
@@ -168,16 +243,16 @@ class ProgrammationController extends Controller
     public function generatePdf()
     {
         $programmations = session('programmations');
-    $cycle = session('cycle');
+        $cycle = session('cycle');
 
-    // Vérification au cas où la session serait vide
-    if (!$programmations) {
-        return redirect()->back()->with('error', 'Aucune donnée de programmation trouvée.');
-    }
+        // Vérification au cas où la session serait vide
+        if (!$programmations) {
+            return redirect()->back()->with('error', 'Aucune donnée de programmation trouvée.');
+        }
 
-    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('app.programmation.pdfProgrammation', compact('programmations', 'cycle'));
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('app.programmation.pdfProgrammation', compact('programmations', 'cycle'));
 
-    return $pdf->stream('programmation.pdf');
+        return $pdf->stream('programmation.pdf');
     }
 
     public function export()
@@ -202,3 +277,49 @@ class ProgrammationController extends Controller
         return \view('exports.programmation_annuelle', compact('programmations'));
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -26,6 +26,8 @@ class AccesEtudiant
             return false;
         }
 
+        session(['expires_at' => now()->addMinutes(30)]);
+
         return true;
     }
 

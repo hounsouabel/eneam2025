@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('css')
     <link href="{{ URL::asset('build/css/select2.min.css') }}" rel="stylesheet" type="text/css" />
@@ -38,7 +43,7 @@
                     <div class="col-12">
                         <div class="d-flex align-items-lg-center flex-lg-row flex-column">
                             <div class="flex-grow-1">
-                                <select class="select2-classe" name="source_classe" required>
+                                <select style="padding-left: 10px;" class="select2-classe" name="source_classe" required>
                                     <option value="">Selectionner une classe</option>
                                     @foreach ($classes as $c)
                                         @if($c->id != $classe->id)

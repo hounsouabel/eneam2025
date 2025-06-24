@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('css')
     {{--
@@ -33,7 +38,7 @@
     @endslot
     @endcomponent
 
-    <form action="{{ route('cours_.copier') }}" method="post">
+    <form action="{{ route('cours_.copier') }}" method="POST">
         @csrf
         <input type="hidden" name="classe" value="{{ $classe->id }}" />
         <div class="border card rounded-0">
@@ -43,7 +48,7 @@
                     <div class="col-12">
                         <div class="d-flex align-items-lg-center flex-lg-row flex-column">
                             <div class="flex-grow-1">
-                                <select class="select2-classe" style="height: 43px; font-size: small;" name="source_classe"
+                                <select style="height: 40px; padding-left: 10px; font-size: small;" class="select2-classe" style="height: 43px; font-size: small;" name="source_classe"
                                     required>
                                     <option value="">Selectionner une classe</option>
                                     @foreach ($classes as $c)
@@ -151,7 +156,7 @@
                                                         x-model="ecue.enseignant">
                                                         <option value="">Sélectionner un enseignant</option>
                                                         @foreach (getEnseignantsByUfr(getUfr()->id) as $ens)
-                                                            <option value="{{ $ens->id }}">{{ $ens->nom }} {{ $ens->prenoms }}
+                                                            <option value="{{ $ens->id }}">{{ $ens->nom }} {{ $ens->prenom }}
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -233,6 +238,7 @@
 @section('script')
     <!-- Alpine.js -->
     <script defer src="{{URL::asset('build/js/pages/alpine.min.js')}}"></script>
+    {{-- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script> --}}
 
 
     {{-- Gestion de modal --}}
@@ -263,8 +269,6 @@
             }
         }
     </script>
-
-
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

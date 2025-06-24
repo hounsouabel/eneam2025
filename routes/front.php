@@ -1,7 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\DashbordController;
-use App\Http\Controllers\Admin\InfosAccueil\SlideController;
 use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\Front\ActeAcademiqueController;
 use App\Http\Controllers\Front\ActualiteController;
@@ -20,6 +18,7 @@ use App\Http\Controllers\Front\DepartementController;
 use App\Http\Controllers\Front\DepotController;
 use App\Http\Controllers\Front\DistinctionController;
 use App\Http\Controllers\Front\EnseignantController;
+use App\Http\Controllers\Front\EvaluationController;
 use App\Http\Controllers\Front\FonctionnementController;
 use App\Http\Controllers\Front\HistoriqueController;
 use App\Http\Controllers\Front\InfirmerieController;
@@ -29,34 +28,48 @@ use App\Http\Controllers\Front\PartenaireController;
 use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
+use App\Http\Controllers\Front\DeliberationController;
 use App\Http\Controllers\WEB\EtudiantController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
 
 // Routes Front
 
-    // ACCUEIL
-Route::get('/', [AccueilController::class,'index'])->name('welcome');
-Route::get('/dépots/memoires', [DepotController::class,'index'])->name('depot-memoire')
-//->middleware('etudiant.acces')
-;
-Route::get('/dépots/memoires/licence', [DepotController::class,'licence'])->name('form-licence');
-Route::get('/dépots/memoires/master', [DepotController::class,'master'])->name('form-master');
-Route::get('/choix/maitres-memoires/licence', [DepotController::class,'maitre_memoire_licence'])->name('form-choix');
+// Page d'accès (pré-délibération)
+Route::get('/deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
+Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
+Route::post('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat.post');
+Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultats');
+
+// Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
+
+// ACCUEIL
+Route::get('/', [AccueilController::class, 'index'])->name('welcome');
+Route::get('/dépots/memoires', [DepotController::class, 'index'])->name('depot-memoire')->middleware('etudiant.acces');
+Route::get('/dépots/memoires/licence', [DepotController::class, 'licence'])->name('form-licence');
+Route::get('/dépots/memoires/master', [DepotController::class, 'master'])->name('form-master');
+Route::get('/choix/maitres-memoires/licence', [DepotController::class, 'master'])->name('form-choix');
 Route::post('/dépots/memoires/licence', [EtudiantController::class, 'depotMemoireLicence'])->name('upload-licence');
 Route::post('/dépots/memoires/master', [EtudiantController::class, 'depotMemoireMaster'])->name('upload-master');
 
-Route::get('/dépots/plaintes', [DepotController::class,'plainte'])->name('depot-plainte');
-Route::get('/consultations/resultats', [ConsultationController::class,'index'])->name('consultation');
-Route::get('/actualités', [ActualiteController::class,'index'])->name('actualite');
-Route::get('/actualités/{id}', [ActualiteController::class,'read'])->name('lire-article');
-Route::get('/actes-academiques', [ActeAcademiqueController::class,'index'])->name('acte-academique');
-Route::get('/bourses-d\'études', [LMDController::class,'bourse'])->name('bourse');
+Route::middleware('etudiant.acces')->group(function () {
+    Route::get('/evaluations', [EvaluationController::class, 'index'])->name('front-evaluations');
+    Route::get('/evaluations/remplies', [EvaluationController::class, 'showSubmittedFormulaire'])->name('show-submitted-formulaire');
+    Route::get('/evaluations/{courId}', [EvaluationController::class, 'showFormulaire'])
+        ->where('courId', '[0-9]+')
+        ->name('show-formulaire');
+    Route::post('/soumission', [EvaluationController::class, 'createSoumission'])->name('create-soumission');
+});
+
+Route::get('/dépots/plaintes', [DepotController::class, 'plainte'])->name('depot-plainte');
+Route::get('/consultations/resultats', [ConsultationController::class, 'index'])->name('consultation');
+Route::get('/actualités', [ActualiteController::class, 'index'])->name('actualite');
+Route::get('/actualités/{id}', [ActualiteController::class, 'read'])->name('lire-article');
+Route::get('/actes-academiques', [ActeAcademiqueController::class, 'index'])->name('acte-academique');
+Route::get('/bourses-d\'études', [LMDController::class, 'bourse'])->name('bourse');
 
 // ENEAM
 Route::get('/historique', [HistoriqueController::class,'index'])->name('historique');
-Route::get('/missions et vocation', [MissionController::class,'index'])->name('mission');
+Route::get('/missions et vocation', action: [MissionController::class,'index'])->name('mission');
 Route::get('/fonctionnement', [FonctionnementController::class,'index'])->name('fonctionnement');
 Route::get('/service', [ServiceController::class,'index'])->name('service');
 Route::get('/administration', [AdministrationController::class,'index'])->name('administration');
@@ -81,21 +94,21 @@ Route::get('/recherches/publications', [RechercheController::class,'publications
 Route::get('/recherches/doctorants', [RechercheController::class,'doctorants'])->name('doctorant');
 
 // ETUDIANTS
-Route::get('/etudiants/bue', [BueController::class,'index'])->name('bue');
-Route::get('/etudiants/bcs', [BcsController::class,'index'])->name('bcs');
-Route::get('/etudiants/clubs', [ClubController::class,'index'])->name('club');
-Route::get('/etudiants/cous-uac', [CousUacController::class,'index'])->name('cous-uac');
-Route::get('/etudiants/infirmerie', [InfirmerieController::class,'index'])->name('infirmerie');
+Route::get('/etudiants/bue', [BueController::class, 'index'])->name('bue');
+Route::get('/etudiants/bcs', [BcsController::class, 'index'])->name('bcs');
+Route::get('/etudiants/clubs', [ClubController::class, 'index'])->name('club');
+Route::get('/etudiants/cous-uac', [CousUacController::class, 'index'])->name('cous-uac');
+Route::get('/etudiants/infirmerie', [InfirmerieController::class, 'index'])->name('infirmerie');
 
 Route::get('/1', function () {
     return view('frontend.accueil.index');
 });
-    // Accueil
+// Accueil
 // Route::get('/', function () {
 //     return view('frontend.accueil.index');
 // })->name('welcome');
 
-    // ENEAM
+// ENEAM
 // Route::get('/historique', function () {
 //     return view('frontend.eneam.historique');
 // })->name('historique');
@@ -131,7 +144,7 @@ Route::get('/attributions', function () {
 //     return view('frontend.eneam.contact');
 // })->name('contact');
 
-    // Formations
+// Formations
 // Route::get('/LMD', function () {
 //     return view('frontend.formations.lmd');
 // })->name('lmd');
@@ -152,7 +165,7 @@ Route::get('/départements/planification', function () {
     return view('frontend.menu1.formations.planification');
 })->name('planification');
 
-    // Recherches
+// Recherches
 // Route::get('/cream', function () {
 //     return view('frontend.recherches.cream');
 // })->name('cream');
@@ -199,4 +212,13 @@ Route::get('/test', function () {
 // });
 Route::get('/admin2', function () {
     return view('admin.index');
+});
+
+// Routes de délibération (frontend)
+Route::prefix('deliberation')->name('deliberation.')->group(function () {
+    Route::get('/', [DeliberationController::class, 'index'])->name('index');
+    Route::post('/', [DeliberationController::class, 'search'])->name('search');
+    Route::get('/code', [DeliberationController::class, 'code'])->name('code');
+    Route::post('/resultats', [DeliberationController::class, 'resultats'])->name('resultats');
+    Route::get('/resultats', [DeliberationController::class, 'resultats'])->name('resultats');
 });

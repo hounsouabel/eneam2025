@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory; // Assurez-vous que HasFactory est importé si vous l'utilisez
 
 /**
  * Class Deliberation
@@ -20,7 +21,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $document
  * @property Carbon $date
  * @property bool $isfinal
- * @property int $semestre
+ * @property string|null $departement // Ajouté
+ * @property string|null $option    // Ajouté
+ * @property string|null $niveau    // Ajouté
  * @property int $annee_id
  * @property int $classe_id
  * @property int|null $created_by
@@ -32,25 +35,24 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @property Annee $annee
  * @property Classe $class
- * @property Collection|Formulaire[] $formulaires
+ * @property Collection|DeliberationUe[] $deliberationUes // Corrigé
  * @property Collection|Resultat[] $resultats
  *
  * @package App\Models
  */
 class Deliberation extends Model
 {
-	use SoftDeletes;
+	use SoftDeletes, HasFactory; // Ajout de HasFactory si utilisé
 	protected $table = 'deliberations';
 
 	protected $casts = [
 		'date' => 'datetime',
 		'isfinal' => 'bool',
-		'semestre' => 'int',
 		'annee_id' => 'int',
 		'classe_id' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
-		'deleted_by' => 'int'
+		'deleted_by' => 'int',
 	];
 
 	protected $fillable = [
@@ -59,12 +61,14 @@ class Deliberation extends Model
 		'document',
 		'date',
 		'isfinal',
-		'semestre',
 		'annee_id',
 		'classe_id',
+		'departement', // Ajouté
+		'option',      // Ajouté
+		'niveau',      // Ajouté
 		'created_by',
 		'updated_by',
-		'deleted_by'
+		'deleted_by',
 	];
 
 	public function annee()
@@ -77,13 +81,32 @@ class Deliberation extends Model
 		return $this->belongsTo(Classe::class, 'classe_id');
 	}
 
-	public function formulaires()
-	{
-		return $this->hasMany(Formulaire::class);
-	}
-
 	public function resultats()
 	{
 		return $this->hasMany(Resultat::class);
+	}
+
+	/**
+	 * Les UEs spécifiques à cette délibération.
+	 */
+	public function deliberationUes()
+	{
+		return $this->hasMany(DeliberationUe::class);
+	}
+
+	// Si vous avez des relations pour created_by, updated_by, deleted_by vers le modèle User
+	public function createdByUser()
+	{
+		return $this->belongsTo(User::class, 'created_by');
+	}
+
+	public function updatedByUser()
+	{
+		return $this->belongsTo(User::class, 'updated_by');
+	}
+
+	public function deletedByUser()
+	{
+		return $this->belongsTo(User::class, 'deleted_by');
 	}
 }

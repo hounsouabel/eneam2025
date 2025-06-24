@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 @section('title')
     Programmation des évaluations
 @endsection
@@ -13,6 +18,21 @@
     <link rel="stylesheet" href="{{ URL::asset('build/css/flatpickr.min.css') }}">
 @endsection
 @section('content')
+    @component('components.breadcrumb')
+    @slot('title')
+    {{ $titlepage ?? 'Programmation des évaluations' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Programmations' }}
+    @endslot
+    @slot('route')
+    {{ route('programmation.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
+    @endcomponent
+
     <div class="row">
         <div class="col-lg-12">
             <div class="card">
@@ -93,7 +113,7 @@
                                     </tr>
                                 @endforeach
                             </tbody>
-                            
+
                         </table>
                     </div>
                 </div>

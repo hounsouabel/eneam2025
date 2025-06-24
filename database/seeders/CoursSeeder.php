@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Cour;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -933,6 +934,8 @@ class CoursSeeder extends Seeder
 
 
         ];
+
+        $enseignantIds = User::role('ROLE_ENSEIGNANT')->pluck('id');
         foreach ($cours as $cour) {
 
             Cour::create([
@@ -941,7 +944,7 @@ class CoursSeeder extends Seeder
                 'ue_id' => $cour['ue_id'],
                 'credit' => $cour['credit'],
                 'ecue' => $cour['ecue'],
-                //'enseignant' => $cour['enseignant'],
+                'enseignant' => $enseignantIds->random(),
                 'heure_theorique' => $cour['heure_theorique'],
             ]);
         }

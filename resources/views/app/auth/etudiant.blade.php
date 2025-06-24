@@ -169,6 +169,10 @@
                     questionForm.classList.remove('hidden');
                     document.getElementById('question-label').textContent = data.question;
                     updateStepIndicator(2);
+
+                    setTimeout(() => {
+                        document.getElementById('answer').focus();
+                    }, 100);
                 })
                 .catch(async error => {
                     const data = await error.json();

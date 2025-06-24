@@ -6,7 +6,7 @@
             </div> --}}
             <div class="hidden w-full lg:block  bg-bleu text-white font-bold text-base  justify-center items-center">
                 <div class="py-6 pl-2">
-                    <a href="{{ route('welcome') }}" class="mb-1">Ecole Nationale D'EconomieAppliquée et de
+                    <a href="{{ route('welcome') }}" class="mb-1">Ecole Nationale D'Economie Appliquée et de
                         Management</a> <br>
                     <a href="{{ route('welcome') }}" class="">The Benin School of Applied Economics and
                         Management</a>
@@ -200,6 +200,14 @@
                                     </li>
                                     <li class="mb-4">
                                         <a href="{{ route('consultation') }}" class="hover:text-bleu">Réclamations</a>
+                                        <hr class="my-2">
+                                    </li>
+                                    <li class="mb-4">
+                                        <a href="{{ route('deliberation.index') }}" class="hover:text-bleu">Délibérations</a>
+                                        <hr class="my-2">
+                                    </li>
+                                    <li class="mb-4">
+                                        <a href="{{ route('front-evaluations') }}" class="hover:text-bleu">Formulaires d'évalutaion d'enseignement</a>
                                         <hr class="my-2">
                                     </li>
                                     {{-- <li class="mb-4">
