@@ -27,7 +27,7 @@
         <header id="page-topbar" style="border-bottom: 10px solid white">
             <div class="layout-width">
                 <div class="navbar-header" style="background : #f3f3f9;">
-                    <div class="d-flex">
+                    <div class="d-flex align-items-center ">
                         <!-- LOGO -->
                         <div class="navbar-brand-box horizontal-logo">
                             <a href="index.html" class="logo logo-dark">
@@ -74,7 +74,7 @@
                                     id="search-close-options"></span>
                             </div>
 
-                            <div class="d-flex ">
+                            <div class="d-flex">
 
                                 <div class="dropdown  header-item topbar-user">
 

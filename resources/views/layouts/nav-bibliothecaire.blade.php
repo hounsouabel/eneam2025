@@ -7,7 +7,7 @@
             <li class="menu-title"><span data-key="t-menu">Menu</span></li>
             <li class="nav-item">
                 <a class="nav-link menu-link " href={{route('memoires.index')}}>
-                    <i class="mdi mdi-book-education-outline"></i> <span data-key="t-dashboards">Mémoires</span>
+                    <i class="mdi mdi-book-open-page-variant-outline"></i> <span data-key="t-dashboards">Mémoires</span>
                 </a>
             </li>
             {{-- @if(Auth::user()->hasRole('ROLE_PRODUCTION')) --}}

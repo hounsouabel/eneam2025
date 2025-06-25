@@ -39,8 +39,8 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::post('/login', action: [UserController::class, 'login'])->name('login');
-Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum');
+Route::post('/login', action: [UserController::class, 'login'])->name('login'); // mk 
+Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum'); // mk 
 
 Route::prefix('/admin')->group(function () {
 
@@ -133,7 +133,7 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     // Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
     // Responsable de classe (sénateur)
-    Route::get('/cours-du-jour', [ResponsableController::class, 'FcoursDuJour'])->name('cours_du_jour');
+    Route::get('/cours-du-jour', [ResponsableController::class, 'CoursDuJour'])->name('cours_du_jour'); // mk
     Route::put('/cours/{id}/statut', [ResponsableController::class, 'mettreAJourStatutCours'])->name('mettre_a_jour_statut');
     // Admin
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
@@ -145,7 +145,7 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     // Impression liste des présences 
     Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
     // Routes pour Cours
-    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
+    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index'); // mk 
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
     Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
     Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');

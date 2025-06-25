@@ -211,7 +211,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
         'update' => 'admin.etudiants.update',
         'destroy' => 'admin.etudiants.destroy',
     ]);
-
+    
 });
 
 //Route::get('/login', function () {
