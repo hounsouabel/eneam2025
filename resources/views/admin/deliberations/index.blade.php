@@ -43,9 +43,14 @@
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des délibérations</h4>
-                        <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
-                            <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
-                        </a>
+                        <div class="btn-group">
+                            <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
+                                <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
+                            </a>
+                            <a href="{{ route('deliberations.import-multiple') }}" class="btn btn-success">
+                                <i class="ri-upload-cloud-2-line align-middle me-1"></i> Import multiple
+                            </a>
+                        </div>
                     </div>
                 </div>
 
