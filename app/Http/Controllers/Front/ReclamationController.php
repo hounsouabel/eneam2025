@@ -29,28 +29,43 @@ class ReclamationController extends Controller
         return view('frontend.menu1.eneam.reclamation.matricule');
     }
 
-    public function postMatricule(Request $request)
-    {
-        $request->validate([
-            'matricule' => 'required',
+public function postMatricule(Request $request)
+{
+    $request->validate([
+        'matricule' => 'required',
+    ]);
+
+    $etudiant = Etudiant::where('matricule', $request->matricule)->first();
+    if ($etudiant && $etudiant->email) {
+        $code_attendu = rand(100000, 999999);
+        Mail::to($etudiant->email)
+            ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
+
+        session([
+            'reclam_code' => false,
+            'reclam_code_attendu' => $code_attendu,
+            'reclam_matricule' => $request->matricule,
         ]);
 
-        $etudiant = Etudiant::where('matricule', $request->matricule)->first();
-        if ($etudiant && $etudiant->email) {
-            $code_attendu = rand(100000, 999999);
-            Mail::to($etudiant->email)
-                ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
-
-            session([
-                'reclam_code' => false,
-                'reclam_code_attendu' => $code_attendu,
-                'reclam_matricule' => $request->matricule,
+        // Si AJAX, retourne JSON
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'email' => $etudiant->email,
             ]);
-            return view('frontend.menu1.eneam.reclamation.code', compact('etudiant'));
-        } else {
-            return redirect()->route('reclamation.matricule')->with('error', 'Matricule ou email non trouvé.');
         }
+
+        // Sinon, retourne la vue classique
+        return view('frontend.menu1.eneam.reclamation.code', compact('etudiant'));
+    } else {
+        if ($request->ajax()) {
+            return response()->json([
+                'error' => 'Matricule ou email non trouvé.'
+            ], 422);
+        }
+        return redirect()->route('reclamation.matricule')->with('error', 'Matricule ou email non trouvé.');
     }
+}
 
     public function showCodeForm()
     {
@@ -59,20 +74,30 @@ class ReclamationController extends Controller
         return view('frontend.menu1.eneam.reclamation.code', compact('etudiant'));
     }
 
-    public function verifyCode(Request $request)
-    {
-        $session = $request->session();
-        $code = $request->code;
+public function verifyCode(Request $request)
+{
+    $session = $request->session();
+    $code = $request->code;
 
-        if ($session->get('reclam_code') === true || $code == $session->get('reclam_code_attendu')) {
-            if ($session->get('reclam_code') !== true) {
-                $session->put('reclam_code', true);
-            }
-            return redirect()->route('form-reclamation');
-        } else {
-            return redirect()->route('reclamation.code')->with('error', 'Code de vérification erroné. Veuillez réessayer.');
+    if ($session->get('reclam_code') === true || $code == $session->get('reclam_code_attendu')) {
+        if ($session->get('reclam_code') !== true) {
+            $session->put('reclam_code', true);
         }
+        if ($request->ajax()) {
+            return response()->json([
+                'redirect' => route('form-reclamation')
+            ]);
+        }
+        return redirect()->route('form-reclamation');
+    } else {
+        if ($request->ajax()) {
+            return response()->json([
+                'error' => 'Code de vérification erroné. Veuillez réessayer.'
+            ], 422);
+        }
+        return redirect()->route('reclamation.code')->with('error', 'Code de vérification erroné. Veuillez réessayer.');
     }
+}
 
     public function showFormulaire(Request $request)
     {

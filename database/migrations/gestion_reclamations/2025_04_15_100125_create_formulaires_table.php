@@ -27,9 +27,8 @@ return new class extends Migration
             $table->string('semestre_concerne')->nullable();
             $table->string('annee')->nullable();
             $table->string('classe')->nullable();
-            $table->enum('statut', ['En cours de révision', 'Traitée'])
-                ->default('En cours de révision')->nullable();
-            $table->boolean('is_publie')->default(false)->nullable();
+            $table->string('statut', 255)->nullable()->default('En cours de révision');
+            $table->string('is_publie', 255)->nullable()->default('0');
             $table->string('code_suivi', 20)->nullable()->unique();
             $table->unsignedBigInteger('etudiant_id')->nullable(); // Clé étrangère vers la table users
             $table->unsignedBigInteger('user_id')->nullable(); // Clé étrangère vers la table users

@@ -226,7 +226,6 @@
                     </ul>
                 </li>
 
-
             </ul>
 
         </header>
@@ -344,7 +343,6 @@
                                                     data-key="t-sweet-alerts">Banques</a>
                                             </li>
                                         @endif
-
                                     </ul>
                                 </div>
                             </li>
@@ -364,6 +362,98 @@
                                             data-key="t-advance-ui">Gestion des utilisateurs</span>
                                     </a>
                                 </li> --}}
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
+                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
+                            <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
+                                        <i class="mdi mdi-form-select"></i>
+                                        <span data-key="t-nestable-list">Formulaires</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarPresences" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarPresences">
+                            <i class="ri-group-line"></i> <span data-key="t-presences">Gestion de suivi des présences</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarPresences">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('presences.index') }}" class="nav-link" data-key="t-liste-presences">
+                                        Liste des présences
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('qrCode.form') }}" class="nav-link" data-key="t-liste-presences">
+                                        Générer Qr Code
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('sessions.index') }}" class="nav-link" data-key="t-liste-presences">
+                                        Sessions QR Code
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarEvaluationEnseignement">
+                            <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des enseignements</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarEvaluationEnseignement">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('evaluations.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Evaluations</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarGestionDeliberation">
+                            <i class="mdi mdi-television-guide"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarGestionDeliberation">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('deliberations.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Délibérations</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link menu-link" href="#sidebarUtiliateur" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="sidebarUtiliateur">
+                            <i class="mdi mdi-account-outline"></i> <span data-key="t-advance-ui">Utilisateurs </span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="sidebarUtiliateur">
+                            <ul class="nav nav-sm flex-column">
+                                <li class="nav-item">
+                                    <a href="{{ route('users.index') }}" class="nav-link"
+                                       data-key="t-sweet-alerts">Liste utilisateurs</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('roles.index') }}" class="nav-link"
+                                       data-key="t-nestable-list">Roles</a>
+                                </li>
                                 
                             @endif
 
@@ -431,7 +521,6 @@
                                     </div>
                                     {{-- @endif --}}
                                 </li>
-
                     <li class="nav-item">
                         <a class="nav-link menu-link {{ request()->is('*reclamations*') ? 'active' : '' }}" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
                             aria-expanded="{{ request()->is('*reclamations*') ? 'true' : 'false' }}" aria-controls="sidebarGestionReclamations">
@@ -593,14 +682,11 @@
 
     </div>
     <!-- END layout-wrapper -->
-
-
-<!--start back-to-top-->
-<button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
-    <i class="ri-arrow-up-line"></i>
-</button>
-<!--end back-to-top-->
-
+    <!--start back-to-top-->
+    <button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
+        <i class="ri-arrow-up-line"></i>
+    </button>
+    <!--end back-to-top-->
 <style>
     #scrollbar {
         max-height: 90vh;   /* Ajuste selon la hauteur souhaitée */
@@ -608,9 +694,8 @@
         overflow-x: hidden;
     }
 </style>
-
-    <!-- JAVASCRIPT -->
-    <div id="removeNotificationModal"></div>
+<div id="removeNotificationModal"></div>
+=======
 
 
     @include('layouts.vendor-scripts')

@@ -5,6 +5,7 @@
 
     <meta charset="utf-8" />
     <title> {{ config('app.name')  }} | @yield('title')</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta content="Industrie Béninoises de Granite et Services (IBGS)" name="description" />
     <meta content="IBGS" name="author" />
@@ -270,10 +271,11 @@
                             </li>
                         @endif
                         <li class="nav-item">
-                            <a class="nav-link menu-link " href="">
-                                <i class="mdi mdi-layers"></i> <span data-key="t-authentication">Demande d'achat</span>
-                            </a>
-                        </li>
+                <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
+                    <i class="mdi mdi-form-select"></i>
+                    <span data-key="t-nestable-list">Formulaires</span>
+                </a>
+            </li>
 
                     </ul>
                 </div>
