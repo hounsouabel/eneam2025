@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des mémoires
@@ -89,62 +94,19 @@
                         style="width:100%">
                         <thead>
                             <tr>
-                                <th width="120px">Thème</th>
-                                <th width="120px">Binôme</th>
-                                <th width="120px">Encadreur</th>
-                                <th width="120px">Jury</th>
-                                <th width="30px">Note</th>
-                                {{-- <th>Mots-clés</th> --}}
-                                <th width="100px">Statut</th>
-                                <th width="12%">Actions</th>
+                                <th>Statut </th>
+                                <th width=250px >Fichier</th>
+                                <th>Taille Fichier </th>
+                                <th>Auteur(s) </th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($memoires as $memoire)
                                 <tr>
-                                    <td>{{ $memoire->theme }}</td>
-                                    <td>
-                                        @if($memoire->binome)
-                                            <span class="text-bold text-muted "> 👤 {{ $memoire->binome->etudiant1->nom }}
-                                                {{ $memoire->binome->etudiant1->prenom }}</span> <br>
-                                            <span class="text-bold text-muted "> 👤 {{ $memoire->binome->etudiant2->nom }}
-                                                {{ $memoire->binome->etudiant2->prenom }}</span>
-                                        @else
-                                            N/A
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($memoire->binome)
-                                            <span class="text-bold text-muted ">
-                                                {{ $memoire->binome->maitre_memoire_attribue->nom ?? 'N/A'}}
-                                                {{ $memoire->binome->maitre_memoire_attribue->prenom ?? ""}}</span>
-                                        @else
-                                            N/A
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($memoire->jury)
-                                            <span class="badge text-primary px-3 py-3 fs-14">{{ $memoire->jury }}</span>
-                                        @else
-                                            <span class="text-muted">N/A</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center">
-                                        @if($memoire->note_finale)
-                                            <span class="badge text-primary px-3 py-3 fs-14">{{ $memoire->note_finale }}</span>
-                                        @else
-                                            <span class="text-muted">N/A</span>
-                                        @endif
-                                    </td>
-                                    {{-- <td>
-                                        @foreach(explode(',', $memoire->mots_cles) as $mot)
-                                        <span class="badge bg-primary fs-12">{{ trim($mot) }}</span>
-                                        @endforeach
-                                    </td> --}}
-
-                                    <td class="mx-auto">
+                                    <td style="text-align: center"> 
                                         @php
-                                            $badgeClass = [
+                                                  $badgeClass = [
                                                 'En cours' => 'badge-en-cours',
                                                 'Soumis' => 'badge-soumis',
                                                 'Soutenu' => 'badge-soutenu',
@@ -157,17 +119,15 @@
                                             {{ $memoire->statut }}
                                         </span>
                                     </td>
+                                    <td> {{ $memoire->theme ?? 'Indisponible' }}</td>
+                                    <td> {{ $memoire->fichier->chemin ?? 'Indisponible' }}</td>
+                                    <td> {{ $memoire->binome->etudiant1 ? $memoire->binome->etudiant1->nom .' '. $memoire->binome->etudiant1->prenoms : 'Indisponible' }}
+                                        {{-- @if ($memoire->binome->etudiant2)
+                                            <br>
+                                        @endif --}}
+                                        {{ $memoire->binome->etudiant2 ? '& '. $memoire->binome->etudiant2->nom .' '. $memoire->binome->etudiant2->prenom : '' }}
+                                    </td>
 
-                                    {{-- <td>
-                                        @if($memoire->fichier)
-                                        <a href="{{ route('fichiers.download', $memoire->fichier->id) }}"
-                                            class="btn btn-sm btn-outline-primary">
-                                            <i class="ri-download-line"></i> Télécharger
-                                        </a>
-                                        @else
-                                        <span class="text-muted">Aucun fichier</span>
-                                        @endif
-                                    </td> --}}
                                     <td>
                                         <div class="d-flex gap-2">
                                             {{-- <a href="{{ route('memoires.show', $memoire->id) }}"

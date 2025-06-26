@@ -26,7 +26,7 @@
             Administration
         @endslot
         @slot('route')
-            {{ route('etudiants.index') }}
+            {{ route(name: 'admin.etudiants.index') }}
         @endslot
         @slot('subtitle')
             Liste des Étudiants
@@ -39,7 +39,7 @@
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des Étudiants</h4>
-                        <a href="{{ route('etudiants.import') }}" class="btn btn-primary">
+                        <a href="{{ route('admin.etudiants.import') }}" class="btn btn-primary">
                             <i class="ri-add-line align-middle me-1"></i> Importer des Étudiants
                         </a>
                     </div>
@@ -84,9 +84,9 @@
                                         <td>{{ $etudiant->date_naissance ? $etudiant->date_naissance->format('d/m/Y') : 'N/A' }}</td>
                                         <td>{{ $etudiant->telephone ?? 'N/A' }}</td>                                        <td>
                                             <div class="d-flex justify-content-center">
-                                                <a href="{{ route('etudiants.show', $etudiant->id) }}" class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir"><i class="ri-eye-line"></i></a>
-                                                <a href="{{ route('etudiants.edit', $etudiant->id) }}" class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier"><i class="ri-edit-line"></i></a>
-                                                <form action="{{ route('etudiants.destroy', $etudiant->id) }}" method="POST" class="d-inline delete-form">
+                                                <a href="{{ route('admin.etudiants.show', $etudiant->id) }}" class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir"><i class="ri-eye-line"></i></a>
+                                                <a href="{{ route('admin.etudiants.edit', $etudiant->id) }}" class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier"><i class="ri-edit-line"></i></a>
+                                                <form action="{{ route('admin.etudiants.destroy', $etudiant->id) }}" method="POST" class="d-inline delete-form">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer"><i class="ri-delete-bin-line"></i></button>

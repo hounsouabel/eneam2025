@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AccessLog;
 use App\Models\Defense;
 use App\Models\Document;
+use App\Models\Etudiant;
 use App\Models\Fichier;
 use App\Models\GestionMemoires\Binome;
 use App\Models\GestionMemoires\Entreprise;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class EtudiantController extends Controller
@@ -138,26 +140,7 @@ class EtudiantController extends Controller
     //     return view('etudiant.dashboard', compact('etudiant', 'defense', 'documents', 'thesisAssignment'));
     // }
 
-    /**
-     * Gère l'upload de documents par l'étudiant.
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    // public function uploadDocument(Request $request)
-    // {
-    //     $request->validate(['file' => 'required|file|mimes:pdf|max:10240']);
-    //     $etudiant = User::findOrFail(session('etudiant_id'));
-
-    //     $file = $request->file('file')->store('documents');
-    //     Document::create([
-    //         'student_id' => $etudiant->id,
-    //         'file_path' => $file,
-    //         'type' => $request->input('type', 'memoire') // Valeur par défaut
-    //     ]);
-
-    //     return back()->with('success', 'Document soumis');
-    // }
-
+   
 
     /**
      * Summary of depotMemoireLicence
@@ -172,13 +155,13 @@ class EtudiantController extends Controller
                 'required',
                 'string',
                 'max:255',
-                Rule::exists('users', 'matricule'),
+                Rule::exists('etudiants', 'matricule'),
             ],
             'matricule_etudiant2' => [
                 'nullable',
                 'string',
                 'max:255',
-                Rule::exists('users', 'matricule'),
+                Rule::exists('etudiants', 'matricule'),
             ],
             'maitre_stage' => 'required|string|max:255',
             'contact_maitre_stage' => 'required|string|max:255',
@@ -197,22 +180,22 @@ class EtudiantController extends Controller
             'date_fin.after_or_equal' => 'La date de fin doit être postérieure ou égale à la date de début.',
         ]);
 
-        // Récupérer les utilisateurs correspondants
-        $etudiant1 = User::where('matricule', $request->matricule_etudiant1)->first();
-        $etudiant2 = $request->matricule_etudiant2 ? User::where('matricule', $request-> matricule_etudiant2)->first() : null;
+        // // Récupérer les utilisateurs correspondants
+        $etudiant1 = Etudiant::where('matricule', $request->matricule_etudiant1)->first();
+        $etudiant2 = $request->matricule_etudiant2 ? Etudiant::where('matricule', $request-> matricule_etudiant2)->first() : null;
 
-        // Vérifier le rôle des utilisateurs
-        if (!$etudiant1 || !$etudiant1->hasRole('Etudiant')) {
-            return back()->withErrors([
-                'matricule_etudiant1' => 'Le matricule de l\'étudiant 1 est invalide ou n\'appartient pas à un étudiant.',
-            ])->withInput();
-        }
+        // // Vérifier le rôle des utilisateurs
+        // if (!$etudiant1 || !$etudiant1->hasRole('Etudiant')) {
+        //     return back()->withErrors([
+        //         'matricule_etudiant1' => 'Le matricule de l\'étudiant 1 est invalide ou n\'appartient pas à un étudiant.',
+        //     ])->withInput();
+        // }
 
-        if ($request->matricule_etudiant2 && (!$etudiant2 || !$etudiant2->hasRole('Etudiant'))) {
-            return back()->withErrors([
-                'matricule_etudiant2' => 'Le matricule de l\'étudiant 2 est invalide ou n\'appartient pas à un étudiant.',
-            ])->withInput();
-        }
+        // if ($request->matricule_etudiant2 && (!$etudiant2 || !$etudiant2->hasRole('Etudiant'))) {
+        //     return back()->withErrors([
+        //         'matricule_etudiant2' => 'Le matricule de l\'étudiant 2 est invalide ou n\'appartient pas à un étudiant.',
+        //     ])->withInput();
+        // }
 
         // Vérifier que les deux étudiants sont en binôme
         $binome = Binome::where('etudiant1_id', $etudiant1->id)
@@ -268,12 +251,13 @@ class EtudiantController extends Controller
                     'date_fin' => $request->date_fin,
                     'etudiant_id' => $etudiant1->id,
                     'entreprise_id' => $entreprise->id,
-                    'annee_id' => null, // Set to null or a default value
+                    'annee_id' => getAnnee()->id,
                     'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
                 ]);
 
                 // Store the file
-                $path = $request->file('fichier')->store('memoires', 'public');
+                $request->file('fichier')->getSize();
+                $path = $request->file('fichier')->store('memoires', 'local');
 
                 // Create fichier record
                 $fichier = Fichier::create([
@@ -311,5 +295,20 @@ class EtudiantController extends Controller
                 'general' => 'Une erreur est survenue lors de la soumission. Veuillez réessayer ou contacter l\'administrateur.',
             ])->withInput();
         }
+    }
+
+    public function downloadMemoire($id) {
+
+        $memoire = Memoire::with('fichier')->findOrFail($id);
+        if ($memoire->statut !== 'Publié') {
+            abort(403, 'Accès non autorisé.');
+        }
+
+        $fichier = $memoire->fichier;
+        if (!$fichier || !Storage::disk('local')->exists($fichier->chemin)){
+            abort(404, message: 'Fichier de mémoire introuvable.');
+        }
+
+        return Storage::download($fichier->chemin, $memoire->theme);
     }
 }

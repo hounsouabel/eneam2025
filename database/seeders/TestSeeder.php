@@ -224,21 +224,6 @@ class TestSeeder extends Seeder
             }
         }
 
-        // Seed memoires (one per binome)
-        foreach ($binomes as $binome) {
-            $statut = $faker->randomElement(['En cours', 'Soumis', 'Soutenu', 'En correction', 'Validé', 'Publié']);
-            Memoire::create([
-                'theme' => $faker->sentence(6, true), // Génère un titre de 6 mots
-                'resume' => $faker->paragraph(3), // Génère un résumé de 3 phrases
-                'mots_cles' => implode(', ', $faker->words(5)), // 5 mots-clés séparés par des virgules
-                'statut' => $statut,
-                'note_finale' => in_array($statut, ['Soutenu', 'Validé']) ? $faker->randomFloat(2, 10, 20) : null,
-                'binome_id' => $binome->id,
-                'fichier_id' => null, // Pas de fichier pour simplifier
-                'created_by' => $faker->randomElement($teachers)->id,
-                'updated_by' => $faker->randomElement($teachers)->id,
-                'deleted_by' => null,
-            ]);
-        }
+        
     }
 }

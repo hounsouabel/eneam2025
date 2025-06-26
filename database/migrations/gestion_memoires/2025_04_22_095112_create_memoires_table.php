@@ -13,11 +13,14 @@ return new class extends Migration
     {
         Schema::create('memoires', function (Blueprint $table) {
             $table->id();
+            $table->string('auteur')->nullable();
+            $table->string(column: 'encadreur')->nullable();
+            
             $table->string('theme');
             $table->text('resume');
             $table->string('mots_cles');
             $table->enum('statut',['En cours','Soumis', 'Soutenu','En correction','Validé', 'Publié'])->default('Soumis');
-            $table->decimal('note_finale','4','2')->nullable();
+            //$table->decimal('note_finale','4','2')->nullable();
             
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -26,6 +29,7 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->foreignId('binome_id')
+                ->nullable()
                 ->constrained('binomes')
                 ->onUpdate('restrict')
                 ->onDelete('restrict');

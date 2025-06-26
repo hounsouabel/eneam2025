@@ -6,6 +6,7 @@
 
 namespace App\Models;
 
+use App\Models\GestionMemoires\Binome;
 use App\Models\GestionMemoires\Stage;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
@@ -67,5 +68,10 @@ class Etudiant extends Model
 	public function classe()
 	{
 		return $this->belongsTo(Classe::class);
+	}
+
+	public function binome()
+	{
+		return $this->hasOne(Binome::class);
 	}
 }

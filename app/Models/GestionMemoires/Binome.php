@@ -6,6 +6,7 @@
 
 namespace App\Models\GestionMemoires;
 
+use App\Models\Etudiant;
 use App\Models\GestionMemoires\Memoire;
 use App\Models\GestionMemoires\Projet;
 use App\Models\GestionMemoires\Soutenance;
@@ -77,7 +78,7 @@ class Binome extends Model
 
 	public function etudiant1()
 	{
-		return $this->belongsTo(User::class, 'etudiant1_id');
+		return $this->belongsTo(Etudiant::class, 'etudiant1_id');
 	}
 
 	public function etudiant2()

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\WEB;
 
 use App\Http\Controllers\Controller;
 use App\Models\GestionMemoires\Memoire;
+use App\Models\GestionMemoires\Binome;
+
 use Illuminate\Http\Request;
 
 class MemoireController extends Controller
@@ -11,11 +13,21 @@ class MemoireController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $memoires = Memoire::with('binome')->paginate();
+        $routeName = $request->route()->getName();
+
+        $memoires = collect();
         $titlepage = "Gestion des mémoires";
         $title = "Mémoires";
+
+        if($routeName === "memoires.index") {
+            $memoires = Memoire::with('binome','fichier')->get();
+        } elseif ($routeName === "memoires.soutenus") {
+             $memoires = Memoire::with('binome','fichier')
+                        ->where('statut', 'Soutenu')
+                        ->get();
+        }
 
         return view('app.memoires.index', compact('memoires', 'titlepage', 'title'));
     
@@ -26,7 +38,11 @@ class MemoireController extends Controller
      */
     public function create()
     {
-        //
+        $binomes = Binome::get();
+        $titlepage = "Ajouter un mémoires";
+        $title = "Mémoires";
+
+        return view('app.memoires.create', compact( 'binomes','titlepage', 'title'));
     }
 
     /**

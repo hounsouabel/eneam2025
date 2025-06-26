@@ -6,7 +6,6 @@
 
 namespace App\Models;
 
-use App\Models\GestionMemoires\Memoire;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -16,8 +15,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Class Fichier
  * 
  * @property int $id
- * @property string $type_document
+ * @property string $nom_original
+ * @property string $nom_en_stockage
+ * @property string|null $type_document
  * @property string $chemin
+ * @property string $mime_type
+ * @property int|null $size
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property int|null $deleted_by
@@ -35,30 +38,25 @@ class Fichier extends Model
 	protected $table = 'fichiers';
 
 	protected $casts = [
+		'size' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
 	];
 
 	protected $fillable = [
+		'nom_original',
+		'nom_en_stockage',
 		'type_document',
 		'chemin',
+		'mime_type',
+		'size',
 		'created_by',
 		'updated_by',
 		'deleted_by'
 	];
 
-	public function creator()
-	{
-		return $this->hasMany(Memoire::class);
-	}
-
-	public function updater()
-	{
-		return $this->hasMany(Memoire::class);
-	}
-
-	public function deleter()
+	public function memoires()
 	{
 		return $this->hasMany(Memoire::class);
 	}
