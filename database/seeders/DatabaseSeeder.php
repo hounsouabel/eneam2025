@@ -21,11 +21,11 @@ class DatabaseSeeder extends Seeder
             $this->call(AnneeSeeder::class);
             $this->call(UniversiteSeeder::class);
             $this->call(UfrSeeder::class);
-            $this->call(RoleSeeder::class);
-            $this->call(CycleSeeder::class);
             $this->call(DepartementSeeder::class);
+            $this->call(CycleSeeder::class);
             $this->call(FiliereSeeder::class);
             $this->call(ClasseSeeder::class);
+            $this->call(RoleSeeder::class);
             $this->call(UserSeeder::class);
             $this->call(UeSeeder::class);
             $this->call(EcueSeeder::class);
@@ -47,5 +47,10 @@ class DatabaseSeeder extends Seeder
             $this->command->info('Tous les seeders ont été exécutés avec succès.');
 
        
+            //etudiants
+            $this->call([
+                EtudiantSeeder::class,
+            ]);
+
     }
 }

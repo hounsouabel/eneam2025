@@ -24,22 +24,22 @@ class RoleSeeder extends Seeder
                 'display_name' => 'Administrateur',
                 'guard_name' => 'web',
             ],
-            
+
             [
                 'name' => 'ROLE_MANAGER',
                 'display_name' => 'Manager',
                 'guard_name' => 'web',
             ],
-            [
+            /* [
                 'name' => 'ROLE_RESPONSABLE',
                 'display_name' => 'Responsable',
                 'guard_name' => 'web',
-            ],
-            [
+            ], */
+            /* [
                 'name' => 'ROLE_ETUDIANT',
                 'display_name' => 'Étudiant',
                 'guard_name' => 'web',
-            ],
+            ], */
             [
                 'name' => 'ROLE_CD',
                 'display_name' => 'Chef de Département',
@@ -105,30 +105,6 @@ class RoleSeeder extends Seeder
                 'display_name' => 'Résulat',
                 'guard_name' => 'web',
             ],
-            // [
-            //     'name' => 'Comptabilité',
-            //     'display_name' => 'Service Comptabilité',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Programmation',
-            //     'display_name' => '',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Assistant Programmation',
-            //     'display_name' => '',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Personnel',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Assistant Personnel',
-            //     'guard_name' => 'web',
-            // ],
-           
             
             // [
             //     'name' => 'Maitre Memoire',
@@ -152,17 +128,30 @@ class RoleSeeder extends Seeder
                 'guard_name' => $role['guard_name'],
             ]);
 
-            $user = User::create([
-                'nom' => 'User',
-            'prenom' =>  $role['display_name'],
-            'email' => 'user'. str_replace('ROLE_', '', strtolower($role['display_name'])) .'@uac.bj',
-            'ufr_id' => 1,
-            'password' => Hash::make('Eneam@2025'),
-            'email_verified_at'=>'2022-01-02 17:04:58',
-            'avatar' => 'avatar-1.jpg',
-            'created_at' => now()
-            ]);
-
+            if ( ($role['name'] == 'ROLE_CD') )  {
+                $user = User::create([
+                    'nom' => 'User',
+                    'prenom' => $role['display_name'],
+                    'email' => 'user' . strtolower(str_replace(['ROLE_', '_', ' '], '', $role['name'])) . '@uac.bj',
+                    'ufr_id' => 1,
+                    'departement_id' => 1,
+                    'password' => Hash::make('Eneam@2025'),
+                    'email_verified_at' => '2022-01-02 17:04:58',
+                    'avatar' => '',
+                    'created_at' => now(),
+                ]);
+            } else {
+                $user = User::create([
+                    'nom' => 'User',
+                    'prenom' => $role['display_name'],
+                    'email' => 'user' . strtolower(str_replace(['ROLE_', '_', ' '], '', $role['name'])) . '@uac.bj',
+                    'ufr_id' => 1,
+                    'password' => Hash::make('Eneam@2025'),
+                    'email_verified_at' => '2022-01-02 17:04:58',
+                    'avatar' => '',
+                    'created_at' => now()
+                ]);
+            }
             $user->assignRole($currentRole->name);
         }
     }

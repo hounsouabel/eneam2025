@@ -136,6 +136,7 @@
                                         }
                                         $nom_complet = $nom_complet ?: 'Utilisateur';
                                         $nom_encoded = urlencode($nom_complet);
+
                                     @endphp
                                     <img class="rounded-circle header-profile-user"
                                         src="{{ Auth::check() && Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=40" }}"
@@ -145,9 +146,10 @@
                                             class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
                                         @auth
                                             <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
-                                                {{ Auth::user()->getRoleNames()->first() ?? 'Aucun rôle' }}
+                                                {{ Auth::user() && Auth::user()->roles->first() ? Auth::user()->roles->first()->display_name : 'Aucun rôle' }}
                                             </span>
-                                        @endauth </span>
+                                        @endauth
+                                    </span>
                                 </span>
                             </button>
                             <div class="dropdown-menu dropdown-menu-end">
@@ -200,14 +202,14 @@
                 </li>
                 <li>
                     <a href="#" class="nav-link menu-link {{ (request()->is('*courriers*')) ? 'activeshow' : '' }}">
-                        <i class="mdi  mdi-email-outline"></i>
+                        <i class="mdi mdi-clipboard-text-outline"></i>
                         <span data-key="t-dashboards">Gestion des contrats</span>
                     </a>
                     <ul class="dropdownhorizontal">
-                        <li><a href="">Tables de spécification</a></li>
-                        <li><a href="">Transféré les TS</a></li>
-                        <li><a href="">Programmation des cours</a></li>
-                        <li><a href="">Contrats</a></li>
+                        <li><a href="{{ route('cours_.index') }}">Tables de spécification</a></li>
+                        <li><a href="{{ route('cours_.transmettre') }}">Transféré les TS</a></li>
+                        <li><a href="{{ route('programmation.index') }}">Programmation des cours</a></li>
+                        <li><a href="{{ route('contrats.index') }}">Contrats</a></li>
                     </ul>
                 </li>
                 <li>
@@ -262,80 +264,94 @@
                     <ul class="navbar-nav" id="navbar-nav">
                         <li class="menu-title"><span data-key="t-menu">Menu</span></li>
                         <li class="nav-item">
-                            <a class="nav-link menu-link @if (Route::is('dashboard')) active @endif" href="">
-                                <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
+                            <a class="nav-link menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+                                href="{{ route('dashboard') }}">
+                                <i class="ri-dashboard-2-line"></i> <span data-key="t-dashboards">Tableau de bord</span>
                             </a>
-                        </li>
+                        </li> <!-- end Dashboard Menu -->
 
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="{{route('annees.index')}}" data-bs-toggle=""
-                                role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                            <a class="nav-link {{ (str_contains(request()->path(), 'annees')) ? 'active' : '' }} menu-link"
+                                href="{{route('annees.index')}}" data-bs-toggle="" role="button" aria-expanded="false"
+                                aria-controls="sidebarReclamation">
                                 <i class="mdi mdi-calendar-month"></i><span data-key="t-advance-ui">Année
                                     Académique</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="{{route('enseignants.index')}}" data-bs-toggle=""
-                                role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                            <a class="nav-link menu-link {{ (str_contains(request()->path(), 'evaluations')) ? 'active' : '' }}"
+                                href="{{route('evaluations.index')}}" data-bs-toggle="" role="button"
+                                aria-expanded="false" aria-controls="sidebarReclamation">
                                 <i class="mdi mdi-account-tie"></i> <!-- Personne avec cravate --> <span
                                     data-key="t-advance-ui">Evaluations des cours</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="{{route('users.index')}}" data-bs-toggle=""
-                                role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                            <a class="nav-link menu-link {{ (str_contains(request()->path(), 'users_')) ? 'active' : '' }}"
+                                href="{{route('users_.index')}}" data-bs-toggle="" role="button" aria-expanded="false"
+                                aria-controls="sidebarReclamation">
                                 <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
                                     data-key="t-advance-ui">Utilisateurs</span>
                             </a>
                         </li>
 
-                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                        @if (Auth::check() && Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::check() && Auth::user()->hasRole('ROLE_MANAGER') || Auth::check() && Auth::user()->hasRole('ROLE_CD') || Auth::check() && Auth::user()->hasRole('ROLE_PERSONNEL'))
                             <li class="nav-item">
                                 <a class="nav-link menu-link" href="#sidebarPersonnel" data-bs-toggle="collapse"
-                                    role="button" aria-expanded="false" aria-controls="sidebarPersonnel">
+                                    role="button"
+                                    aria-expanded="{{ (str_contains(request()->path(), 'enseignants') or str_contains(request()->path(), 'departements') or str_contains(request()->path(), 'filieres') or str_contains(request()->path(), 'cycles') or str_contains(request()->path(), 'classes') or str_contains(request()->path(), 'salles') or str_contains(request()->path(), 'banques')) ? 'true' : 'false' }}"
+                                    aria-controls="sidebarPersonnel">
                                     <i class="mdi mdi-school"></i> <span data-key="t-advance-ui"> Paramètres de base</span>
                                 </a>
-                                <div class="collapse menu-dropdown" id="sidebarPersonnel">
+                                <div class="collapse {{ (str_contains(request()->path(), 'enseignants') or str_contains(request()->path(), 'departements') or str_contains(request()->path(), 'filieres') or str_contains(request()->path(), 'cycles') or str_contains(request()->path(), 'classes') or str_contains(request()->path(), 'salles') or str_contains(request()->path(), 'banques')) ? 'show' : '' }} menu-dropdown"
+                                    id="sidebarPersonnel">
                                     <ul class="nav nav-sm flex-column">
-                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
+                                        @if (Auth::check() && Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::check() && Auth::user()->hasRole('ROLE_MANAGER'))
                                             <li class="nav-item">
-                                                <a href="{{route('enseignants.index')}}" class="nav-link"
+                                                <a href="{{route('enseignants.index')}}"
+                                                    class="nav-link {{ str_contains(request()->path(), 'enseignants') ? 'active' : '' }}"
                                                     data-key="t-sweet-alerts">Enseignants</a>
                                             </li>
                                         @endif
-                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                                        @if (Auth::check() && Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::check() && Auth::user()->hasRole('ROLE_MANAGER') || Auth::check() && Auth::user()->hasRole('ROLE_PERSONNEL'))
                                             <li class="nav-item">
-                                                <a href="{{ route('departements.index') }}" class="nav-link"
+                                                <a href="{{ route('departements.index') }}"
+                                                    class="nav-link {{ (str_contains(request()->path(), 'departements')) ? 'active' : '' }}"
                                                     data-key="t-nestable-list">Départements</a>
                                             </li>
                                         @endif
-                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                                        @if (Auth::check() && Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::check() && Auth::user()->hasRole('ROLE_MANAGER') || Auth::check() && Auth::user()->hasRole('ROLE_CD') || Auth::check() && Auth::user()->hasRole('ROLE_PERSONNEL'))
                                             <li class="nav-item">
-                                                <a href="{{ route('filieres.index') }}" class="nav-link"
+                                                <a href="{{ route('filieres.index') }}"
+                                                    class="nav-link {{ (str_contains(request()->path(), 'filieres')) ? 'active' : '' }}"
                                                     data-key="t-sweet-alerts">Filières</a>
                                             </li>
                                         @endif
-                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
+                                        @if (Auth::check() && Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::check() && Auth::user()->hasRole('ROLE_MANAGER'))
                                             <li class="nav-item">
-                                                <a href="{{route('cycles.index')}}" class="nav-link"
+                                                <a href="{{route('cycles.index')}}"
+                                                    class="nav-link {{ (str_contains(request()->path(), 'cycles')) ? 'active' : '' }}"
                                                     data-key="t-sweet-alerts">Cycles</a>
                                             </li>
                                         @endif
-                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel'))
+                                        @if (Auth::check() && Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::check() && Auth::user()->hasRole('ROLE_MANAGER') || Auth::check() && Auth::user()->hasRole('ROLE_CD') || Auth::check() && Auth::user()->hasRole('ROLE_PERSONNEL'))
                                             <li class="nav-item">
-                                                <a href="{{ route('classes.index') }}" class="nav-link"
+                                                <a href="{{ route('classes.index') }}"
+                                                    class="nav-link {{ (str_contains(request()->path(), 'classes')) ? 'active' : '' }}"
                                                     data-key="t-sweet-alerts">Classes</a>
                                             </li>
                                         @endif
-                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
+                                        @if (Auth::check() && Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::check() && Auth::user()->hasRole('ROLE_MANAGER'))
                                             <li class="nav-item">
-                                                <a href="{{route('salles.index')}}" class="nav-link"
+                                                <a href="{{route('salles.index')}}"
+                                                    class="nav-link {{ (str_contains(request()->path(), 'salles')) ? 'active' : '' }}"
                                                     data-key="t-sweet-alerts">Salles</a>
                                             </li>
                                         @endif
-                                        @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager'))
+                                        @if (Auth::check() && Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::check() && Auth::user()->hasRole('ROLE_MANAGER'))
                                             <li class="nav-item">
-                                                <a href="{{route('banques.index')}}" class="nav-link"
+                                                <a href="{{route('banques.index')}}"
+                                                    class="nav-link {{ (str_contains(request()->path(), 'banques')) ? 'active' : '' }}"
                                                     data-key="t-sweet-alerts">Banques</a>
                                             </li>
                                         @endif
@@ -346,104 +362,122 @@
                         @endif
 
 
-                        {{-- @if (Auth::check() && Auth::user()->hasRole('Administrateur') || Auth::check() && Auth::user()->hasRole('Manager') || Auth::check() && Auth::user()->hasRole('Chef de Département') || Auth::check() && Auth::user()->hasRole('Personnel')) --}}
-                            @if (Auth::check() && Auth::user()->hasRole('Administrateur'))
-                                
-                            @endif
-                            
-                            @if (Auth::check() && !Auth::user()->hasRole('Chef de Département') && !Auth::user()->hasRole('Personnel'))
-                                {{-- <li class="nav-item">
-                                    <a class="nav-link menu-link" href="{{route('users_.index')}}" data-bs-toggle=""
-                                        role="button" aria-expanded="false" aria-controls="sidebarReclamation">
-                                        <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
-                                            data-key="t-advance-ui">Gestion des utilisateurs</span>
-                                    </a>
-                                </li> --}}
-                                
-                            @endif
+                        @if (Auth::check() && Auth::user()->hasRole('Administrateur'))
 
-                        {{-- @endif --}}
+                        @endif
+
+                        @if (Auth::check() && !Auth::user()->hasRole('Chef de Département') && !Auth::user()->hasRole('Personnel'))
+                            {{-- <li class="nav-item">
+                                <a class="nav-link menu-link" href="{{route('users_.index')}}" data-bs-toggle=""
+                                    role="button" aria-expanded="false" aria-controls="sidebarReclamation">
+                                    <i class="mdi mdi-account-group"></i> <!-- Personne avec cravate --> <span
+                                        data-key="t-advance-ui">Gestion des utilisateurs</span>
+                                </a>
+                            </li> --}}
+
+                        @endif
 
                         <li class="nav-item">
-                                    {{-- @if (Auth::check() && !Auth::user()->hasRole('Administrateur') && !Auth::user()->hasRole('Manager')) --}}
-                                    <a class="nav-link menu-link" href="#sidebarGestionContrats" data-bs-toggle="collapse"
-                                        role="button" aria-expanded="false" aria-controls="sidebarGestionContrats">
-                                        <i class="mdi mdi-clipboard-text-outline"></i>
-                                        <span data-key="t-advance-ui">Gestion des contrats</span>
-                                    </a>
+                            <a class="nav-link menu-link" href="#sidebarGestionContrats" data-bs-toggle="collapse"
+                                role="button"
+                                aria-expanded="{{ (str_contains(request()->path(), 'cours_') or str_contains(request()->path(), 'transmettre') or str_contains(request()->path(), 'programmation') or str_contains(request()->path(), 'evaluations') or str_contains(request()->path(), 'contrats') or str_contains(request()->path(), 'contrats/show') or str_contains(request()->path(), 'cahier') or str_contains(request()->path(), 'cahier-show/*') or str_contains(request()->path(), 'responsable') or str_contains(request()->path(), 'lettres-mission')) ? 'true' : 'false' }}"
+                                aria-controls="sidebarGestionContrats">
+                                <i class="mdi mdi-clipboard-text-outline"></i>
+                                <span data-key="t-advance-ui">Gestion des contrats</span>
+                            </a>
 
-                                    <div class="collapse menu-dropdown" id="sidebarGestionContrats">
-                                        <ul class="nav nav-sm flex-column">
+                            <div class="collapse {{ (str_contains(request()->path(), 'cours_') or str_contains(request()->path(), 'transmettre') or str_contains(request()->path(), 'programmation') or str_contains(request()->path(), 'evaluations') or str_contains(request()->path(), 'contrats') or str_contains(request()->path(), 'contrats/show') or str_contains(request()->path(), 'cahier') or str_contains(request()->path(), 'cahier-show/*') or str_contains(request()->path(), 'responsable') or str_contains(request()->path(), 'lettres-mission')) ? 'show' : '' }} menu-dropdown"
+                                id="sidebarGestionContrats">
+                                <ul class="nav nav-sm flex-column">
 
-                                            {{-- Pour Chef de Département --}}
-                                            {{-- @if (Auth::check() && Auth::user()->hasRole('Chef de Département')) --}}
-                                            <li class="nav-item">
-                                                <a href="{{ route('cours_.index') }}" class="nav-link" data-key="t-nestable-list">Table de spécification</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a href="{{ route('cours_.transmettre') }}" class="nav-link" data-key="t-nestable-list">Transféré les TS</a>
-                                            </li>
-                                            {{-- @endif --}}
+                                    {{-- Pour Chef de Département --}}
+                                    <li class="nav-item">
+                                        <a href="{{ route('cours_.index') }}"
+                                            class="nav-link {{ Route::is('cours_.index') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">Table de spécification</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="{{ route('cours_.transmettre') }}"
+                                            class="nav-link {{ Route::is('cours_.transmettre') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">Transféré les TS</a>
+                                    </li>
 
-                                            {{-- Pour Programmation --}}
-                                            {{-- @if (Auth::check() && Auth::user()->hasRole('Programmation') || Auth::check() && Auth::user()->hasRole('Assistant Programmation')) --}}
-                                            <li class="nav-item">
-                                                <a href="{{ route('programmation.index') }}" class="nav-link" data-key="t-nestable-list">Programmations</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a href="{{ route('programmation.evaluations') }}" class="nav-link" data-key="t-nestable-list">Evaluations</a>
-                                            </li>
-                                            {{-- @endif --}}
 
-                                            {{-- Pour Personnel --}}
-                                            {{-- @if (Auth::check() && Auth::user()->hasRole('Personnel') || Auth::check() && Auth::user()->hasRole('Assistant Personnel')) --}}
-                                            <li class="nav-item">
-                                                <a href="{{ route('contrats.index') }}" class="nav-link" data-key="t-nestable-list">Contrats</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a href="{{ route('contrats.show') }}" class="nav-link" data-key="t-nestable-list">Imprimer des contrats</a>
-                                            </li>
-                                            {{-- @endif --}}
+                                    {{-- Pour Programmation --}}
+                                    <li class="nav-item">
+                                        <a href="{{ route('programmation.index') }}"
+                                            class="nav-link {{ Route::is('programmation.index') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">Programmations</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="{{ route('programmation.evaluations') }}"
+                                            class="nav-link {{ Route::is('programmation.evaluations') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">Évaluations</a>
+                                    </li>
 
-                                            {{-- Cahier et Nos cours (affiché uniquement si l'utilisateur a une classe) --}}
-                                            <li class="nav-item">
-                                                <a href="{{ route('cahier') }}" class="nav-link" data-key="t-nestable-list">Cahiers</a>
-                                            </li>
+                                    {{-- Pour Personnel --}}
+                                    <li class="nav-item">
+                                        <a href="{{ route('contrats.index') }}"
+                                            class="nav-link {{ Route::is('contrats.index') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">Contrats</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="{{ route('contrats.show') }}"
+                                            class="nav-link {{ Route::is('contrats.show') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">Imprimer des contrats</a>
+                                    </li>
 
-                                            @php
-                                                $user = Auth::user();
-                                            @endphp
+                                    {{-- Cahier et Nos cours (affiché uniquement si l'utilisateur a une classe) --}}
 
-                                            @if ($user && $user->classe)
-                                                <li class="nav-item">
-                                                    <a href="{{ route('cahier.show', ['class_id' => encryptid($user->classe->id)]) }}"
-                                                    class="nav-link" data-key="t-nestable-list">
-                                                        Nos cours
-                                                    </a>
-                                                </li>
-                                            @endif
+                                    <li class="nav-item">
+                                        <a href="{{ route('cahier') }}"
+                                            class="nav-link {{ Route::is('cahier') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">Cahiers</a>
+                                    </li>
 
-                                        </ul>
-                                    </div>
-                                    {{-- @endif --}}
-                                </li>
+                                    <li class="nav-item">
+                                        <a href="{{ route('cahier.show') }}"
+                                            class="nav-link {{ Route::is('cahier.show') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">
+                                            Nos cours
+                                        </a>
+                                    </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
-                            aria-expanded="false" aria-controls="sidebarGestionReclamations">
-                            <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
-                        </a>
-                        <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
-                            <ul class="nav nav-sm flex-column">
-                                <li class="nav-item">
-                                    <a class="nav-link menu-link" href="">
-                                        <i class="mdi mdi-form-select"></i>
-                                        <span data-key="t-nestable-list">Formulaires</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
+                                    <li class="nav-item">
+                                        <a href="{{ route('responsable.index') }}"
+                                            class="nav-link {{ Route::is('responsable*') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">
+                                            Nommer un responsable
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="{{ route('lettres-mission.index') }}"
+                                            class="nav-link {{ Route::is('lettres-mission.*') ? 'active' : '' }}"
+                                            data-key="t-nestable-list">
+                                            Lettre de mission
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="#sidebarGestionReclamations" data-bs-toggle="collapse"
+                                role="button" aria-expanded="false" aria-controls="sidebarGestionReclamations">
+                                <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion
+                                    des réclamations</span>
+                            </a>
+                            <div class="collapse menu-dropdown" id="sidebarGestionReclamations">
+                                <ul class="nav nav-sm flex-column">
+                                    <li class="nav-item">
+                                        <a class="nav-link menu-link" href="">
+                                            <i class="mdi mdi-form-select"></i>
+                                            <span data-key="t-nestable-list">Formulaires</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
 
                         <li class="nav-item">
                             <a class="nav-link menu-link" href="#sidebarPresences" data-bs-toggle="collapse"
@@ -451,16 +485,19 @@
                                 <i class="ri-group-line"></i> <span data-key="t-presences">Gestion de suivi des
                                     présences</span>
                             </a>
-                            <div class="collapse menu-dropdown" id="sidebarPresences">
+                            <div class="collapse menu-dropdown {{ request()->is('presences*') || request()->is('qrCode*') || request()->is('sessions*') ? 'show' : '' }}"
+                                id="sidebarPresences">
                                 <ul class="nav nav-sm flex-column">
                                     <li class="nav-item">
-                                        <a href="{{ route('presences.index') }}" class="nav-link"
+                                        <a href="{{ route('presences.index') }}"
+                                            class="nav-link {{ request()->routeIs('presences.index') ? 'active' : '' }}"
                                             data-key="t-liste-presences">
                                             Liste des présences
                                         </a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="{{ route('qrCode.form') }}" class="nav-link"
+                                        <a href="{{ route('qrCode.form') }}"
+                                            class="nav-link {{ request()->routeIs('qrCode.form') ? 'active' : '' }}"
                                             data-key="t-liste-presences">
                                             Générer Qr Code
                                         </a>
@@ -470,16 +507,19 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="#sidebarEvaluationEnseignement"
-                                data-bs-toggle="collapse" role="button" aria-expanded="false"
+                            <a class="nav-link menu-link {{ request()->is('*evaluations*') ? 'active' : '' }}"
+                                href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
+                                aria-expanded="{{ request()->is('*evaluations*') ? 'true' : 'false' }}"
                                 aria-controls="sidebarEvaluationEnseignement">
                                 <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des
                                     enseignements</span>
                             </a>
-                            <div class="collapse menu-dropdown" id="sidebarEvaluationEnseignement">
+                            <div class="collapse menu-dropdown {{ request()->is('*evaluations*') ? 'show' : '' }}"
+                                id="sidebarEvaluationEnseignement">
                                 <ul class="nav nav-sm flex-column">
                                     <li class="nav-item">
-                                        <a href="{{ route('evaluations.index') }}" class="nav-link"
+                                        <a href="{{ route('evaluations.index') }}"
+                                            class="nav-link {{ request()->routeIs('evaluations.index') ? 'active' : '' }}"
                                             data-key="t-nestable-list">Evaluations</a>
                                     </li>
                                 </ul>
@@ -487,15 +527,19 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="#sidebarGestionDeliberation" data-bs-toggle="collapse"
-                                role="button" aria-expanded="false" aria-controls="sidebarGestionDeliberation">
+                            <a class="nav-link menu-link {{ request()->is('*deliberations*') ? 'active' : '' }}"
+                                href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
+                                aria-expanded="{{ request()->is('*deliberations*') ? 'true' : 'false' }}"
+                                aria-controls="sidebarGestionDeliberation">
                                 <i class="mdi mdi-television-guide"></i> <span data-key="t-advance-ui">Gestion des
                                     délibérations</span>
                             </a>
-                            <div class="collapse menu-dropdown" id="sidebarGestionDeliberation">
+                            <div class="collapse menu-dropdown {{ request()->is('*deliberations*') ? 'show' : '' }}"
+                                id="sidebarGestionDeliberation">
                                 <ul class="nav nav-sm flex-column">
                                     <li class="nav-item">
-                                        <a href="{{ route('deliberations.index') }}" class="nav-link"
+                                        <a href="{{ route('deliberations.index') }}"
+                                            class="nav-link {{ request()->routeIs('deliberations.index') ? 'active' : '' }}"
                                             data-key="t-nestable-list">Délibérations</a>
                                     </li>
                                 </ul>
@@ -503,23 +547,26 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link menu-link" href="#sidebarUtiliateur" data-bs-toggle="collapse"
-                                role="button" aria-expanded="false" aria-controls="sidebarUtiliateur">
+                            <a class="nav-link menu-link {{ request()->is('*users*') || request()->is('*roles*') ? 'active' : '' }}"
+                                href="#sidebarUtiliateur" data-bs-toggle="collapse" role="button"
+                                aria-expanded="{{ request()->is('*users*') || request()->is('*roles*') ? 'true' : 'false' }}"
+                                aria-controls="sidebarUtiliateur">
                                 <i class="mdi mdi-account-outline"></i> <span data-key="t-advance-ui">Utilisateurs
                                 </span>
                             </a>
-                            <div class="collapse menu-dropdown" id="sidebarUtiliateur">
+                            <div class="collapse menu-dropdown {{ request()->is('*users*') || request()->is('*roles*') ? 'show' : '' }}"
+                                id="sidebarUtiliateur">
                                 <ul class="nav nav-sm flex-column">
                                     <li class="nav-item">
-                                        <a href="{{ route('users.index') }}" class="nav-link"
+                                        <a href="{{ route('users.index') }}"
+                                            class="nav-link {{ request()->is('*users*') ? 'active' : '' }}"
                                             data-key="t-sweet-alerts">Liste utilisateurs</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="{{ route('roles.index') }}" class="nav-link"
+                                        <a href="{{ route('roles.index') }}"
+                                            class="nav-link {{ request()->is('*roles*') ? 'active' : '' }}"
                                             data-key="t-nestable-list">Roles</a>
                                     </li>
-
-
                                 </ul>
                             </div>
                         </li>
@@ -587,19 +634,29 @@
     <!-- END layout-wrapper -->
 
 
-<!--start back-to-top-->
-<button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
-    <i class="ri-arrow-up-line"></i>
-</button>
-<!--end back-to-top-->
+    <!--start back-to-top-->
+    <button onclick="topFunction()" class="btn btn-danger btn-icon" id="back-to-top">
+        <i class="ri-arrow-up-line"></i>
+    </button>
+    <!--end back-to-top-->
 
-<style>
-    #scrollbar {
-        max-height: 90vh;   /* Ajuste selon la hauteur souhaitée */
-        overflow-y: auto;
-        overflow-x: hidden;
-    }
-</style>
+    <style>
+        #scrollbar {
+            max-height: 90vh;
+            /* Ajuste selon la hauteur souhaitée */
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+    </style>
+
+    <style>
+        #scrollbar {
+            max-height: 90vh;
+            /* Ajuste selon la hauteur souhaitée */
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+    </style>
 
     <!-- JAVASCRIPT -->
     <div id="removeNotificationModal"></div>

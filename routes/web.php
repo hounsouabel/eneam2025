@@ -10,6 +10,8 @@ use App\Http\Controllers\WEB\CycleController;
 use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
 use App\Http\Controllers\WEB\GestionContrats\EnseignantController;
+use App\Http\Controllers\WEB\GestionContrats\LettreMissionController;
+use App\Http\Controllers\WEB\GestionContrats\ResponsableController;
 use App\Http\Controllers\WEB\RoleController;
 use App\Http\Controllers\WEB\GestionContrats\ContratController;
 use App\Http\Controllers\WEB\GestionContrats\ProgrammationController;
@@ -25,13 +27,15 @@ use App\Http\Controllers\GestionDeliberation\DeliberationController;
 
 
 use App\Http\Controllers\WEB\UserController;
+use App\Models\Cycle;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\AuthController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\WEB\EtudiantController as WebEtuidantController;
-
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AppController;
 
 require __DIR__ . '/front.php';
 
@@ -65,35 +69,84 @@ Route::middleware('throttle:5,1')->group(function () {
 Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function () {
 
     Route::get('/', function () {
+        $user = Auth::user();
+        if ($user->hasRole('ROLE_ADMINISTRATEUR')) {
+            $ufr = $user->ufr;
+            $cycles = Cycle::get();
+            return view('app.index', compact('ufr', 'cycles'));
+        } else if ($user->hasRole('ROLE_MANAGER')) {
+            $ufr = $user->ufr;
+            $cycles = Cycle::get();
+            return view('app.index', compact('ufr', 'cycles'));
+        } else if ($user->hasRole('ROLE_PERSONNEL') || $user->hasRole('ROLE_ASSISTANT_PERSONNEL')) {
+            $cycles = Cycle::get();
+            $ufr = $user->ufr;
+            return view('admin.dashboards.dashboard-personnel', compact('cycles', 'ufr'));
+        } else if ($user->hasRole('ROLE_CD')) {
+            $departement = $user->departement;
+            $cycles = Cycle::get();
+            $ufr = $user->ufr;
+            return view('admin.dashboards.dashboard-cd', compact('departement', 'cycles', 'ufr'));
+        } else if ($user->hasRole('ROLE_PROGRAMMATION') || $user->hasRole('ROLE_ASSISTANT_PROGRAMMATION')) {
+            $ufr = $user->ufr;
+            return view('admin.dashboards.dashboard-programmation', compact('ufr'));
+
+        } else if ($user->hasRole('Responsable')) {
+            $classe = $user->classe;
+            return view('app.index', compact('classe'));
+        }
+
         return view('app.index');
     })->name('dashboard');
 
     Route::get('/cahier/create/{ecue}/{programmation_id}', [CahierController::class, 'cahierCreate'])->name('cahier.create')->where('programmation_id', '.*');
     Route::get('/cahier/edit/{cahier_id}', [CahierController::class, 'cahierEdit'])->name('cahier.edit')->where('cahier_id', '.*');
+    Route::get('/cahier/show/{cahier_id}', [CahierController::class, 'cahierShow'])->name('cahier.showw')->where('cahier_id', '.*');
     Route::get('/cahier/destroy/{cahier_id}', [CahierController::class, 'cahierDestroy'])->name('cahier.destroy')->where('cahier_id', '.*');
     Route::post('/cahier/update/{cahier_id}', [CahierController::class, 'cahierUpdate'])->name('cahier.update')->where('cahier_id', '.*');
-    Route::get('/cahier-show/{class_id}', [CahierController::class, 'show'])->name('cahier.show')->where('class_id', '.*');
-    Route::get('/cahier/{ecue?}/{classe?}/{programmation_id?}', [CahierController::class, 'cahier'])->name('cahier')->where('programmation_id', '.*');
-    Route::post('/cahier/store', [CahierController::class, 'cahierStore'])->name('cahier.store');
-    Route::post('/cahier/terminer_cours', [CahierController::class, 'terminerCours'])->name('cahier.terminer_cours');
+    // Routes pour nos cours
+    Route::get('/cahier-show', [CahierController::class, 'show'])->name('cahier.show');
+    Route::get('/cahier-show/{class_id}', [CahierController::class, 'show'])->name('cahier.show.classe')->where('class_id', '.*');
+        
 
-    Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index')->middleware('auth');
+    // Routes pour le cahier
+    Route::get('/cahier', [CahierController::class, 'cahier'])->name('cahier');
+    Route::get('/cahier/{classe}', [CahierController::class, 'cahier'])->name('cahier.classe');
+    Route::get('/cahier/{classe}/{ecue}/{programmation_id}', [CahierController::class, 'cahier'])->name('cahier.cours')->where('programmation_id', '.*');
+
+    Route::post('/cahier/store', [CahierController::class, 'cahierStore'])->name('cahier.store');
+    Route::post('/cahier/terminer_cours', [CahierController::class, 'terminerCoursPost'])->name('cahier.terminer_cours');
+
+    //Route Cours
     Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
     Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit')->where('classe', '.*');
     Route::get('/cours_/create', [Cours_Controller::class, 'create'])->name('cours_.create');
     Route::post('/cours_/store', [Cours_Controller::class, 'store'])->name('cours_.store');
     Route::post('/cours_/copier', [Cours_Controller::class, 'copier'])->name('cours_.copier');
-    Route::get('/cours_/transmettre', [Cours_Controller::class, 'transmettre'])->name('cours_.transmettre');
-    Route::get('/cours_/post_transmettre', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre');
+    // Par ces lignes :
+Route::get('/cours_/transmettre', [Cours_Controller::class, 'transmettre'])->name('cours_.transmettre');
+Route::get('/cours_/transmettre/{departement_id}', [Cours_Controller::class, 'transmettre'])->name('cours_.transmettre.departement')->where('departement_id', '.*');
+    // Par ces lignes :
+Route::get('/cours_/post_transmettre', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre');
+Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre.departement')->where('departement_id', '.*');
+    // Routes TS :
+    Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index')->middleware('auth');
+    Route::get('/cours_/{departement_id}', [Cours_Controller::class, 'index'])->name('cours_.departement')->middleware('auth')->where('departement_id', '.*');
+    
+    
 
-    Route::get('/programmation', [ProgrammationController::class, 'index'])->name('programmation.index');
-    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show')->where('classe', '.*');
-    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit')->where('classe', '.*');
+    // Route programmation :
     Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer')->where('cours', '.*');
     Route::post('/programmation/update', [ProgrammationController::class, 'update'])->name('programmation.update');
     Route::get('/programmation/evaluations', [ProgrammationController::class, 'evaluations'])->name('programmation.evaluations');
     Route::post('/programmation/evaluations', [ProgrammationController::class, 'post_evaluations'])->name('programmation.post-evaluations');
     Route::get('/programmation/pdfProgrammation', [ProgrammationController::class, 'generatePDF'])->name('programmation.post-pdf');
+    Route::get('/programmation/{classe}/show', [ProgrammationController::class, 'show'])->name('programmation.show')->where('classe', '.*');
+    Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit')->where('classe', '.*');
+    Route::get('/programmation', [ProgrammationController::class, 'index'])->name('programmation.index');
+    Route::get('/programmation/{departement_id}', [ProgrammationController::class, 'index'])->name('programmation.departement')->where('departement_id', '.*');
+    
+    
 
     Route::get('/contrats', [ContratController::class, 'index'])->name('contrats.index');
     Route::get('/contrats/create/{enseignant_id?}', [ContratController::class, 'create'])->name('contrats.create')->where('enseignant_id', '.*');
@@ -113,7 +166,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
 
     // Index - liste des enseignants
     Route::get('/enseignants', [EnseignantController::class, 'index'])->name('enseignants.index');
-    Route::get('/enseignants/create/{npi}', [EnseignantController::class, 'create'])->name('enseignants.create');
+    Route::get('/enseignants/create/{npi}/{departement_id?}', [EnseignantController::class, 'create'])->name('enseignants.create');
     Route::post('/enseignants', [EnseignantController::class, 'store'])->name('enseignants.store');
     Route::get('/enseignants/{enseignant}/edit', [EnseignantController::class, 'edit'])->name('enseignants.edit')->where('enseignant', '.*');
     Route::get('/enseignants/{enseignant}', [EnseignantController::class, 'show'])->name('enseignants.show')->where('enseignant', '.*');
@@ -124,6 +177,18 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::post('find-enseignant-by-npi', [EnseignantController::class, 'findByNpi'])->name('find-by-npi');
     Route::post('/enseignants/delete-multiple', [EnseignantController::class, 'deleteMultiple'])->name('enseignants.delete-multiple');
 
+    // Routes pour la gestion des responsables de classe
+    // Gestion des responsables
+    Route::get('/responsable', [ResponsableController::class, 'index'])->name('responsable.index');
+    Route::get('/responsable/classe/{classe}', [ResponsableController::class, 'showEtudiants'])->name('responsable.etudiants')->where('classe', '.*');;
+    Route::post('/responsable/nommer/{etudiant}', [ResponsableController::class, 'nommerResponsable'])->name('responsable.nommer');
+    Route::delete('/responsable/retirer/{etudiant}', [ResponsableController::class, 'retirerResponsable'])->name('responsable.retirer');
+
+    //Lettre de mission
+    Route::group(['prefix' => 'lettres-mission', 'as' => 'lettres-mission.'], function () {
+        Route::get('/', [LettreMissionController::class, 'index'])->name('index');
+        Route::get('/generer/{enseignant_id}', [LettreMissionController::class, 'generer'])->name('generer')->where('enseignant_id', '.*');
+    });
     Route::resources([
         'banques' => BanqueController::class,
     ]);
@@ -137,8 +202,6 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
         'departements' => DepartementController::class,
     ]);
 
-    
-    
     Route::resources([
         'salles' => SalleController::class,
     ]);
@@ -172,9 +235,18 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
         'users' => UserController::class,
     ]);
 
-    Route::resources([
+    /* Route::resources([
         'users_' => \App\Http\Controllers\WEB\GestionContrats\UserController::class,
-    ]);
+    ]); */
+    // Par ces routes individuelles avec ID encrypté :
+    Route::get('/users_', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'index'])->name('users_.index');
+    Route::get('/users_/create', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'create'])->name('users_.create');
+    Route::post('/users_', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'store'])->name('users_.store');
+    Route::get('/users_/{users_}/show', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'show'])->name('users_.show')->where('users_', '.*');
+    Route::get('/users_/{users_}/edit', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'edit'])->name('users_.edit')->where('users_', '.*');
+    Route::put('/users_/{users_}', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'update'])->name('users_.update');
+    Route::delete('/users_/{users_}', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'destroy'])->name('users_.destroy');
+
     Route::post('/admin/users_/delete-multiple', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'deleteMultiple'])->name('users_.delete-multiple');
 
     Route::resources([
@@ -195,6 +267,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::get('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminIndex'])->name('deliberations.index');
     Route::get('deliberations/create', [App\Http\Controllers\Front\DeliberationController::class, 'adminCreate'])->name('deliberations.create');
     Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');
+    Route::get('deliberations/check-finale/{classe}', [App\Http\Controllers\Front\DeliberationController::class, 'checkDeliberationFinale'])->name('deliberations.check-finale');
     Route::get('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminShow'])->name('deliberations.show');
     Route::get('deliberations/{deliberation}/edit', [App\Http\Controllers\Front\DeliberationController::class, 'adminEdit'])->name('deliberations.edit');
     Route::put('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminUpdate'])->name('deliberations.update');
@@ -235,5 +308,5 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
 });
 
 //Route::get('/login', function () {
- //   return view('welcome');
+//   return view('welcome');
 //})->name('login');

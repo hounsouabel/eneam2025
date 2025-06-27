@@ -6,8 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\AccessLog;
 use App\Models\Defense;
 use App\Models\Document;
+use App\Models\Etudiant;
 use App\Models\Fichier;
 use App\Models\GestionMemoires\Binome;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\CodeVerificationEtudiant;
 use App\Models\GestionMemoires\Memoire;
 use App\Models\ThesisAssignment;
 use App\Models\User;
@@ -26,6 +29,12 @@ class EtudiantController extends Controller
      */
     public function showAccessPage()
     {
+        session([
+            'code' => false,
+            'code_attendu' => null,
+            'matricule' => null,
+        ]);
+
         return view('app.auth.etudiant');
     }
 
@@ -39,12 +48,25 @@ class EtudiantController extends Controller
         $request->validate([
             'matricule' => ['required', 'string'],
         ]);
-        $etudiant = User::
-            // role('etudiant')->
-            where('matricule', $request->matricule)->first();
+
+        $etudiant = Etudiant::where('matricule', $request->matricule)->first();
+
 
         if (! $etudiant) {
             return response()->json(['error' => 'Matricule invalide'], 400);
+        }
+
+        if ($etudiant->email) {
+            $code_attendu = rand(100000, 999999);
+
+            Mail::to($etudiant->email)
+                ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
+
+            session([
+                'code' => false,
+                'code_attendu' => $code_attendu,
+                'matricule' => $request->matricule,
+            ]);
         }
 
         // Stocker matricule en session pour la vérification ultérieure
@@ -70,8 +92,10 @@ class EtudiantController extends Controller
     {
         try {
             $request->validate([
-                'answer' => ['required', 'string'],
+                'answer' => ['required'],
             ]);
+            $session = $request->session();
+
 
             $answer = $request->answer;
             $matricule = session('temp_matricule');
@@ -80,9 +104,16 @@ class EtudiantController extends Controller
                 return response()->json(['error' => 'Session expirée. Veuillez recommencer.'], 400);
             }
 
-            $etudiant = User
-                // role('etudiant')->
-                ::where('matricule', $matricule)->first();
+
+            $etudiant = Etudiant::where('matricule', $matricule)->first();
+
+            if ($session->get('code') === true || ($answer && $answer == $session->get('code_attendu'))) {
+                // Journaliser pour déboguer
+                Log::info("Traitement de la requête resultats - Session code: " . ($session->get('code') ? 'true' : 'false') . 
+                        ", Code reçu: " . ($answer ? $answer : 'non fourni') . 
+                        ", Code attendu: " . ($session->get('code_attendu') ? $session->get('code_attendu') : 'non défini'));
+            
+            }
 
             if (! $etudiant) {
                 return response()->json(['error' => 'Identifiants invalides. Veuillez réessayer!'], 400);

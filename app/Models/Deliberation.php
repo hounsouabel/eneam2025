@@ -66,15 +66,50 @@ class Deliberation extends Model
 		return $this->belongsTo(Annee::class);
 	}
 
-	public function classes()
-	{
-		return $this->belongsToMany(Classe::class, 'classe_deliberations', 'deliberation_id', 'classe_id')
-					->withPivot('id', 'document')
-					->withTimestamps();
-	}
+	/**
+     * Relation many-to-many avec les classes via la table pivot classe_deliberations
+     */
+    public function classes()
+    {
+        return $this->belongsToMany(Classe::class, 'classe_deliberations', 'deliberation_id', 'classe_id')
+                    ->withPivot('document')
+                    ->withTimestamps();
+    }
 
 	public function deliberation_notes()
 	{
 		return $this->hasMany(DeliberationNote::class);
+	}
+
+	/**
+	 * Relation avec l'utilisateur qui a créé la délibération
+	 */
+	public function user()
+	{
+		return $this->belongsTo(\App\Models\User::class, 'created_by');
+	}
+
+	/**
+	 * Relation avec l'utilisateur qui a créé la délibération (alias)
+	 */
+	public function creator()
+	{
+		return $this->belongsTo(\App\Models\User::class, 'created_by');
+	}
+
+	/**
+	 * Relation avec l'utilisateur qui a modifié la délibération
+	 */
+	public function updater()
+	{
+		return $this->belongsTo(\App\Models\User::class, 'updated_by');
+	}
+
+	/**
+	 * Relation avec l'utilisateur qui a supprimé la délibération
+	 */
+	public function deleter()
+	{
+		return $this->belongsTo(\App\Models\User::class, 'deleted_by');
 	}
 }

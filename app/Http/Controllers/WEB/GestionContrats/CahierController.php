@@ -16,45 +16,81 @@ use Illuminate\View\View;
 
 class CahierController extends Controller
 {
-    public function cahier(Ecue $ecue = null, Classe $classe = null, $programmation_id = null): View
+    public function cahier($classe = null, $ecue = null, $programmation_id = null): View
     {
-        /* $user=Auth::user(); */
-        $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
-        /* if($user->hasRole('Responsable')){ */
-        $classe = $user->classe;
-        /* } */
-        $ecues = getEcueByClasse($classe->id);
-        // Aplatir la collection
-        $ecues = $ecues->flatten();
+        $user = Auth::user();
+        $ufr = $user->ufr;
+
+        // Si $classe est un ID, récupérer l'objet Classe
+        if ($classe && !($classe instanceof Classe)) {
+            $classe = Classe::find($classe);
+        }
+
+        // Si $ecue est un ID, récupérer l'objet Ecue
+        if ($ecue && !($ecue instanceof Ecue)) {
+            $ecue = Ecue::find($ecue);
+        }
+
+        // Récupérer toutes les classes selon le rôle de l'utilisateur
+        if ($user->hasRole('ROLE_ADMINISTRATEUR') || $user->hasRole('ROLE_MANAGER') || $user->hasRole('ROLE_PROGRAMMATION') || $user->hasRole('ROLE_ASSISTANT_PROGRAMMATION')) {
+            $classes = Classe::with(['filiere.departement'])
+                ->whereHas('filiere.departement', function ($query) use ($ufr) {
+                    $query->where('ufr_id', $ufr->id);
+                })
+                ->orderBy('nom')
+                ->get();
+        } elseif ($user->hasRole('ROLE_CD')) {
+            $classes = Classe::with(['filiere.departement'])
+                ->whereHas('filiere.departement', function ($query) use ($user) {
+                    $query->where('id', $user->departement_id);
+                })
+                ->orderBy('nom')
+                ->get();
+        } else {
+            $classes = collect();
+        }
+
+        $ecues = collect();
         $cahiers = [];
         $cours = null;
         $enseignant = null;
         $masse = null;
-        if ($ecue && $programmation_id) {
-            $cours = Programmation::find(decryptid($programmation_id));
 
-            if ($cours && $cours->ecue == $ecue->id) {
-                $enseignant = User::find($cours->enseignant);
-                $masse = $cours->heure_theorique;
+        // Si une classe est sélectionnée, récupérer ses cours
+        if ($classe) {
+            $ecues = getEcueByClasse($classe->id);
+            // Aplatir la collection
+            $ecues = $ecues->flatten();
 
-                $params = [
-                    'programmation_id' => $cours->id,
-                    'ecue_id' => $ecue->id
-                ];
-                $cahiers = Cahier::where($params)->orderBy('date', 'asc')->get();
-                // Ajouter le cumul à chaque élément
-                $cumul = 0;
-                $cahiers = $cahiers->map(function ($cahier) use (&$cumul) {
-                    $cumul += $cahier->duree;
-                    $cahier->cumul = $cumul;
-                    return $cahier;
-                });
+            // Si un cours spécifique est sélectionné
+            if ($ecue && $programmation_id) {
+                $cours = Programmation::find(decryptid($programmation_id));
 
-                // Inverser l'ordre pour afficher les plus récents en premier
-                $cahiers = $cahiers->reverse()->values(); // values() pour réindexer
+                if ($cours && $cours->ecue == $ecue->id) {
+                    $enseignant = User::find($cours->enseignant);
+                    $masse = $cours->heure_theorique;
+
+                    $params = [
+                        'programmation_id' => $cours->id,
+                        'ecue_id' => $ecue->id
+                    ];
+                    $cahiers = Cahier::where($params)->orderBy('date', 'asc')->get();
+
+                    // Ajouter le cumul à chaque élément
+                    $cumul = 0;
+                    $cahiers = $cahiers->map(function ($cahier) use (&$cumul) {
+                        $cumul += $cahier->duree;
+                        $cahier->cumul = $cumul;
+                        return $cahier;
+                    });
+
+                    // Inverser l'ordre pour afficher les plus récents en premier
+                    $cahiers = $cahiers->reverse()->values();
+                }
             }
         }
-        return view('app.cahiers.cahier', compact('ecues', 'classe', 'cahiers', 'enseignant', 'cours', 'masse', 'ecue'));
+
+        return view('app.cahiers.cahier', compact('classes', 'ecues', 'classe', 'cahiers', 'enseignant', 'cours', 'masse', 'ecue'));
     }
 
     public function cahierCreate(Ecue $ecue, $programmation_id): View
@@ -63,11 +99,39 @@ class CahierController extends Controller
         return view('app.cahiers.cahier_create', compact('ecue', 'programmation'));
     }
 
-    public function show($class_id): View
+    public function show($class_id = null): View
     {
-        $class_id = decryptid($class_id);
-        $class = Classe::findOrFail($class_id);
-        return view('app.cahiers.cahier_show', compact('class'));
+        $user = Auth::user();
+        $ufr = $user->ufr;
+
+        // Récupérer toutes les classes selon le rôle de l'utilisateur
+        if ($user->hasRole('ROLE_ADMINISTRATEUR') || $user->hasRole('ROLE_MANAGER') || $user->hasRole('ROLE_PROGRAMMATION') || Auth::user()->hasRole('ROLE_ASSISTANT_PROGRAMMATION')) {
+            $classes = Classe::with(['filiere.departement'])
+                ->whereHas('filiere.departement', function ($query) use ($ufr) {
+                    $query->where('ufr_id', $ufr->id);
+                })
+                ->orderBy('nom')
+                ->get();
+        } elseif ($user->hasRole('ROLE_CD')) {
+            $classes = Classe::with(['filiere.departement'])
+                ->whereHas('filiere.departement', function ($query) use ($user) {
+                    $query->where('id', $user->departement_id);
+                })
+                ->orderBy('nom')
+                ->get();
+        } else {
+            $classes = collect();
+        }
+
+        $class = null;
+
+        // Si une classe est sélectionnée
+        if ($class_id) {
+            $class_id = decryptid($class_id);
+            $class = Classe::findOrFail($class_id);
+        }
+
+        return view('app.cahiers.cahier_show', compact('class', 'classes'));
     }
 
     public function cahierStore(Request $request): RedirectResponse
@@ -102,7 +166,7 @@ class CahierController extends Controller
         return redirect()->route('cahier', ['ecue' => $ecue, 'classe' => $classe, 'programmation_id' => $programmation_id])->with('success', 'Création effectuée avec succès !');
     }
 
-    public function terminerCours(Request $request)
+    public function terminerCoursPost(Request $request)
     {
         $programmation_id = $request->programmation_id;
         $ecue_id = $request->ecue_id;
@@ -120,6 +184,12 @@ class CahierController extends Controller
     {
         $cahier = Cahier::find(decryptid($cahier_id));
         return view('app.cahiers.cahier_edit', compact('cahier'));
+    }
+
+    public function cahierShow($cahier_id): View
+    {
+        $cahier = Cahier::find(decryptid($cahier_id));
+        return view('app.cahiers.cahier_SHOWW', compact('cahier'));
     }
 
     public function cahierUpdate(Request $request, $cahier_id): RedirectResponse

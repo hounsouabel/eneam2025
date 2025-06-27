@@ -252,7 +252,7 @@
                                                 <td>{{ $user->email }}</td>
                                                 <td>{{ $user->telephone }}</td>
                                                 <td>{{ $user->sexe }}</td>
-                                                <td>{{$user->roles->pluck('name')->implode(', ');}}</td>
+                                                <td>{{$user->roles->pluck('display_name')->implode(', ');}}</td>
                                     <td>
                                         <div class="btn-group rounded-0" role="group">
                                             <div style="margin-right: 5px;">

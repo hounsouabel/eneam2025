@@ -42,6 +42,7 @@ class Etudiant extends Model
 	protected $casts = [
 		'date_naissance' => 'date',
 		'date_verification' => 'date',
+		'is_responsable' => 'boolean',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -60,6 +61,7 @@ class Etudiant extends Model
 		'telephone',
 		'nationalite',
 		'annee_etude',
+		'is_responsable',
 		'date_validation',
 		'created_by',
 		'updated_by',
@@ -70,4 +72,5 @@ class Etudiant extends Model
 	{
 		return $this->belongsTo(Classe::class);
 	}
+	
 }

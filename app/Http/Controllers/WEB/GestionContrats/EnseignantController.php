@@ -31,8 +31,8 @@ class EnseignantController extends Controller
         $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
 
         $enseignants = getEnseignantsByUfr($user->ufr_id);
-        if ($user->hasRole('Administrateur')) {
-            $enseignants = User::role('Enseignant')
+        if ($user->hasRole('ROLE_ADMINISTRATEUR')) {
+            $enseignants = User::role('ROLE_ENSEIGNANT')
                 ->get();
         }
 
@@ -43,15 +43,21 @@ class EnseignantController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request, $npi): View
+    public function create(Request $request, $npi, $departement_id = null): View
     {
         $banques = Banque::get();
         $grades = Grade::get();
         $status = Status::get();
 
+        // Récupérer le département si l'ID est fourni
+        $departement = null;
+        if ($departement_id) {
+            $departement = \App\Models\Departement::find($departement_id);
+        }
+
         return view(
             'app.enseignants.create',
-            compact('banques', 'grades', 'status', 'npi')
+            compact('banques', 'grades', 'status', 'npi', 'departement', 'departement_id')
         );
     }
 
@@ -60,16 +66,22 @@ class EnseignantController extends Controller
      */
     public function store(StoreEnseignantRequest $request): RedirectResponse
     {
-        
+
         // $this->authorize('create', Enseignant::class);
         $validated = $request->validated();
         $validated['date_prise_service'] = \Carbon\Carbon::createFromFormat('d/m/Y', $validated['date_prise_service'])->format('Y-m-d');
         $validated['date_naissance'] = \Carbon\Carbon::createFromFormat('d/m/Y', $validated['date_naissance'])->format('Y-m-d');
-        $validated['password'] = Hash::make($validated['password']); // Hash du mot de passe
+        /* $validated['password'] = Hash::make($validated['password']); */ // Hash du mot de passe
         $validated['ufr_id'] = 1;
+
+        // Ajouter le département s'il est fourni
+        if ($request->departement_id) {
+            $validated['departement_id'] = $request->departement_id;
+        }
+
         $enseignant = User::create($validated);
         $user = Auth::user();
-        if ($user->hasRole('Manager') || $user->hasRole('Administrateur')) {
+        if ($user->hasRole('ROLE_MANAGER') || $user->hasRole('ROLE_ADMINISTRATEUR')) {
             Exercer::create([
                 'user_id' => $enseignant->id,
                 'ufr_id' => $user->ufr_id,
@@ -78,7 +90,12 @@ class EnseignantController extends Controller
                 'updated_by' => $validated['updated_by'] ?? null,
             ]);
         }
-        $enseignant->assignRole('Enseignant');
+        $enseignant->assignRole('ROLE_ENSEIGNANT');
+
+        // Si un département est spécifié, assigner aussi le rôle de chef de département
+        if ($request->departement_id) {
+            $enseignant->assignRole('ROLE_CD');
+        }
         /* notyf()->addSuccess('Enseignant crée avec success.'); */
         return redirect()->route('enseignants.index')->with('success', 'Enseignant créé avec succès.');
     }
@@ -103,7 +120,7 @@ class EnseignantController extends Controller
      */
     public function edit(Request $request, string $enseignant): View
     {
-        $enseignant = decryptid($enseignant);   
+        $enseignant = decryptid($enseignant);
         if (!$enseignant) {
             return view('app.index');
         }
@@ -123,7 +140,7 @@ class EnseignantController extends Controller
      */
     public function update(Request $request, $id)
     {
-        
+
         // $this->authorize('update', $enseignant);
         $validator = Validator::make($request->all(), [
             'nom' => ['required', 'max:191', 'string'],
@@ -158,7 +175,7 @@ class EnseignantController extends Controller
             'diplome_actuel' => ['required', 'max:191', 'string'],
             'specialite_diplome_actuel' => ['required', 'max:191', 'string'],
         ]);
-        
+
         if ($validator->fails()) {
             return redirect()->back()
                 ->withErrors($validator)
@@ -199,20 +216,20 @@ class EnseignantController extends Controller
             // Récupérer les IDs depuis le JSON
             $idsJson = $request->input('ids');
             $ids = json_decode($idsJson, true);
-            
+
             if (empty($ids)) {
                 return redirect()
                     ->route('enseignants.index')
                     ->with('error', 'Aucun enseignant sélectionné.');
             }
-            
+
             // Supprimer les enseignants sélectionnés
             $deletedCount = User::whereIn('id', $ids)->delete();
-            
+
             return redirect()
                 ->route('enseignants.index')
                 ->with('success', $deletedCount . ' enseignant(s) supprimé(s) avec succès.');
-            
+
         } catch (\Exception $e) {
             return redirect()
                 ->route('enseignants.index')
@@ -231,6 +248,11 @@ class EnseignantController extends Controller
         if ($enseignant) {
             return redirect()->route('enseignants.edit', encryptid($enseignant->id));
         } else {
+            //Passer l'ID du département s'il existe
+            $departementId = $request->departement_id ? $request->departement_id : null;
+            if ($departementId) {
+                return redirect()->route('enseignants.create', ['npi' => $request->npi, 'departement_id' => $departementId]);
+            }
             return redirect()->route('enseignants.create', $request->npi);
         }
     }

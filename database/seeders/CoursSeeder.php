@@ -935,7 +935,7 @@ class CoursSeeder extends Seeder
 
         ];
 
-        $enseignantIds = User::role('enseignant')->pluck('id');
+        $enseignantIds = User::role('ROLE_ENSEIGNANT')->pluck('id');
         foreach ($cours as $cour) {
 
             Cour::create([

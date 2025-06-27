@@ -97,6 +97,11 @@ class Cour extends Model
 		return $this->belongsTo(Ue::class);
 	}
 
+	public function classe()
+	{
+		return $this->belongsTo(Classe::class, 'classe_id');
+	}
+
 	public function evaluations()
 	{
 		return $this->hasMany(Evaluation::class);

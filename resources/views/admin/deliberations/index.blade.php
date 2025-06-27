@@ -78,7 +78,14 @@
                                 @forelse ($deliberations as $deliberation)
                                     <tr>
                                         <td>{{ $deliberation->id }}</td>
-                                        <td>{{ $deliberation->nom }}</td>
+                                        <td>
+                                            @if (str_contains($deliberation->nom, 'Délibération Finale'))
+                                                <span class="badge bg-danger">{{ $deliberation->nom }}</span>
+                                                <small class="text-muted d-block">DÉFINITIVE</small>
+                                            @else
+                                                {{ $deliberation->nom }}
+                                            @endif
+                                        </td>
                                         <td>{{ $deliberation->classes->first() ? $deliberation->classes->first()->nom : 'N/A' }}</td>
                                         <td>
                                             @if($deliberation->debut_reclamation && $deliberation->fin_reclamation)
@@ -111,8 +118,7 @@
                                                     class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
                                                     <i class="ri-edit-line"></i>
-                                                </a> -->
-                                                @if (!$deliberation->isPublier)
+                                                </a> -->                                                @if (!$deliberation->isPublier)
                                                     <form action="{{ route('deliberations.publish', $deliberation) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         @method('PUT')
@@ -123,15 +129,24 @@
                                                         </button>
                                                     </form>
                                                 @endif
-                                                <form action="{{ route('deliberations.destroy', $deliberation) }}" method="POST" class="d-inline delete-form">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                        class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
-                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
+                                                @if (!str_contains($deliberation->nom, 'Délibération Finale'))
+                                                    <form action="{{ route('deliberations.destroy', $deliberation) }}" method="POST" class="d-inline delete-form">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
+                                                            data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
+                                                            <i class="ri-delete-bin-line"></i>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <button type="button"
+                                                        class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Délibération finale - Suppression interdite"
+                                                        disabled>
                                                         <i class="ri-delete-bin-line"></i>
                                                     </button>
-                                                </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>

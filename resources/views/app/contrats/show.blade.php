@@ -1,7 +1,7 @@
 @php
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-    ? $layout = 'layouts.master'
-    : $layout = 'layouts.master-other'
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
 @endphp
 @extends($layout)
 @section('title')
@@ -70,6 +70,27 @@
         </div>
     </form>
 
+    <!-- Modal de confirmation -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    Voulez-vous vraiment supprimer ce contrat ?
+                    <p class="text-danger">Toutes les données liées à ce contrat seront définitivement perdues.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <a href="#" id="deleteLink" class="btn btn-danger">Supprimer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     @if($enseignant === null)
         <div class="alert alert-primary alert-dismissible alert-additional fade show mb-3" role="alert">
             <div class="alert-body">
@@ -115,8 +136,7 @@
                                 @if (contratAUnFichier($contrat->id))
                                     <div style="margin-left: 10px" class="d-flex align-items-center">
                                         <h6 class="mb-0">
-                                            <a href="{{ route('contrats.telecharger', ['contrat_id' => encryptid($contrat->id)]) }}">Télécharger
-                                                le fichier non signé.</a>
+                                            <a class="text-muted"  href="{{ route('contrats.telecharger', ['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-download"></i> Fichier non signé.</a>
                                         </h6>
                                     </div>
                                 @endif
@@ -151,9 +171,10 @@
                                             <a class="dropdown-item"
                                                 href="{{ route('contrats.sauvegarder', ['contrat_id' => encryptid($contrat->id)]) }}"><i
                                                     class="mdi mdi-content-save"></i> Sauvegarder</a>
-                                            <a class="dropdown-item delete-contrat"
-                                                href="{{ route('contrats.destroy', ['contrat_id' => encryptid($contrat->id)]) }}"><i
-                                                    class="mdi mdi-trash-can-outline"></i> Supprimer</a>
+                                            <a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                                data-bs-target="#confirmDeleteModal" data-id="{{ encryptid($contrat->id) }}">
+                                                <i class="mdi mdi-trash-can-outline"></i> Supprimer
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
@@ -199,6 +220,8 @@
                             </div><!-- end card body -->
                         </div><!-- end card -->
                     </div><!-- end col -->
+
+
                 </div>
             @endif
 
@@ -239,6 +262,7 @@
 
 
 
+
 @endsection
 @section('script')
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"
@@ -264,7 +288,7 @@
     </script>
 
     <script>
-        $(".delete-contrat").on("click", function (e) {
+        /* $(".delete-contrat").on("click", function (e) {
             e.preventDefault();
             Swal.fire({
                 title: "Voulez-vous vraiment supprimer cet contrat ?",
@@ -281,6 +305,17 @@
                 if (result.isConfirmed) {
                     window.location.href = $(this).attr('href');
                 }
+            });
+        }); */
+
+        $(document).ready(function () {
+            $('#confirmDeleteModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget); // Button qui a déclenché le modal
+                var id = button.data('id'); // Récupérer l'id depuis data-id
+
+                // Modifier le lien pour pointer vers la bonne route
+                var deleteLink = $('#deleteLink');
+                deleteLink.attr('href', '{{ route("contrats.destroy", ["contrat_id" => ":id"]) }}'.replace(':id', id));
             });
         });
     </script>
