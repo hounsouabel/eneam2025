@@ -42,11 +42,13 @@ class Etudiant extends Model
 	protected $casts = [
 		'date_naissance' => 'date',
 		'date_verification' => 'date',
+		'is_responsable' => 'boolean',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
 	];
 
+	// autoriser le remplissage en masse de ces colonnes
 	protected $fillable = [
 		'classe_id',
 		'matricule',
@@ -54,10 +56,12 @@ class Etudiant extends Model
 		'prenoms',
 		'email',
 		'date_naissance',
+		'lieu_naissance',
 		'sexe',
-		'nationalite',
 		'telephone',
+		'nationalite',
 		'annee_etude',
+		'is_responsable',
 		'date_validation',
 		'created_by',
 		'updated_by',
@@ -68,4 +72,5 @@ class Etudiant extends Model
 	{
 		return $this->belongsTo(Classe::class);
 	}
+	
 }

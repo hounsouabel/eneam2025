@@ -63,7 +63,7 @@
                         <div data-toggle="tooltip" data-placement="top"
                             class="d-flex  text-left justify-items-start align-items-center">
                             <h3 class="mb-0 " style="font-weight: bold; font-size: 20px; text-transform: uppercase">
-                                ECOLE NATIONALE D'ÉCONOMIE APPLIQUÉE ET DE MANAGEMENT
+                                ÉCOLE NATIONALE D'ÉCONOMIE APPLIQUÉE ET DE MANAGEMENT
                             </h3>
                         </div>
                         <form class="app-search d-none d-md-block">
@@ -133,6 +133,7 @@
                                     </div>
                                 </div>
                             </div>
+                        </form>
                     </div>
                 </div>
         </header>
@@ -168,8 +169,11 @@
             @if (Auth::user()->hasRole('ROLE_CD'))
                 @include('layouts.nav-cd')
             @endif
-            @if (Auth::user()->hasRole('ROLE_PERSONNEL'))
+            @if (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ASSISTANT_PERSONNEL'))
                 @include('layouts.nav-personnel')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_PROGRAMMATION') || Auth::user()->hasRole('ROLE_ASSISTANT_PROGRAMMATION'))
+                @include('layouts.nav-programmation')
             @endif
             @if (Auth::user()->hasRole('ROLE_INSCRIPTION'))
                 @include('layouts.nav-inscription')
@@ -179,9 +183,6 @@
             @endif
             @if (Auth::user()->hasRole('ROLE_EVALUATION'))
                 @include('layouts.nav-evaluation')
-            @endif
-            @if (Auth::user()->hasRole('ROLE_   PROGRAMATION'))
-                @include('layouts.nav-programmation')
             @endif
             @if (Auth::user()->hasRole('ROLE_SECRETAIRE_DES_DEPARTEMENTS'))
                 @include('layouts.nav-resultat')
@@ -209,7 +210,7 @@
 
                 </div>
                 <!-- container-fluid -->
-            </div> 
+            </div>
             <!-- End Page-content -->
 
             <footer class="footer">
@@ -285,6 +286,7 @@
     </form>
 
     <script>
+        
         document.addEventListener('DOMContentLoaded', function () {
             console.log('DOM chargé');
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\WEB\GestionContrats;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cour;
+use App\Models\Departement;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Models\Classe;
@@ -20,23 +21,52 @@ use App\Models\Ue;
 
 class Cours_Controller extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, $departement_id = null): View
     {
         $user = Auth::user();
-        $departement = $user->departement;
+        $ufr = $user->ufr;
 
-        /* // Pour les tests, utilisez un ID de département fixe
-        $departement = DB::table('departements')->first();  */// Prend le premier département
+        // Récupérer tous les départements selon le rôle de l'utilisateur
+        if ($user->hasRole('ROLE_ADMINISTRATEUR') || $user->hasRole('ROLE_MANAGER')) {
+            // Admin/Manager : tous les départements de l'UFR
+            $departements = Departement::with('ufr')
+                ->where('ufr_id', $ufr->id)
+                ->orderBy('nom')
+                ->get();
+        } elseif ($user->hasRole('ROLE_CD')) {
+            // Chef de département : uniquement son département
+            $departements = collect([$user->departement]);
+            $departement_id = $user->departement->id; // Forcer son département
+        } else {
+            $departements = collect();
+        }
 
-        $classes = Classe::with('filiere')->whereHas('filiere', function ($query) use ($departement) {
-            $query->where('departement_id', $departement->id);
-        })->get();
+        $departement = null;
+        $classes = collect();
+
+        // Si un département est sélectionné
+        if ($departement_id) {
+            if (is_string($departement_id)) {
+                $departement_id = decryptid($departement_id);
+            }
+            $departement = Departement::find($departement_id);
+
+            if ($departement) {
+                $classes = Classe::with('filiere')
+                    ->whereHas('filiere', function ($query) use ($departement) {
+                        $query->where('departement_id', $departement->id);
+                    })
+                    ->orderBy('nom')
+                    ->get();
+            }
+        }
 
         $titlepage = "Table de spécification";
         $title = "Cours";
 
-        return view('app.cours_.index', compact('classes', 'departement', 'titlepage', 'title'));
+        return view('app.cours_.index', compact('classes', 'departements', 'departement', 'titlepage', 'title'));
     }
+
     public function show(string $classe): View
     {
         $classe_id = decryptid($classe);
@@ -51,7 +81,7 @@ class Cours_Controller extends Controller
     {
         $classe = Classe::find($request->classe);
         $source = $request->source_classe;
-        
+
         if ($classe && $source) {
             // Supprimer les anciens cours de la classe cible
             Cour::where('classe_id', $classe->id)->delete();

@@ -226,7 +226,7 @@
         <div class="offcanvas-footer text-center">
             <div>
                 <img src="{{ asset('assets/images/frontend/logo1.png') }}" width="100"
-                    alt="Industrie Béninoise de Granite et Services" class="offcanvas-logo mb-2">
+                    alt="Plateforme d'administration numérique des services de l'ENEAM" class="offcanvas-logo mb-2">
             </div>
             <div>
                 <span class="d-block small mb-3 opacity-50">© IBGS <script> document.write(new Date().getFullYear()) </script> - Tous droits réservés</span>

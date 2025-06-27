@@ -105,41 +105,7 @@ class RoleSeeder extends Seeder
                 'display_name' => 'Résulat',
                 'guard_name' => 'web',
             ],
-            // [
-            //     'name' => 'Comptabilité',
-            //     'display_name' => 'Service Comptabilité',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Programmation',
-            //     'display_name' => '',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Assistant Programmation',
-            //     'display_name' => '',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Personnel',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Assistant Personnel',
-            //     'guard_name' => 'web',
-            // ],
-
-
-            // [
-            //     'name' => 'Maitre Memoire',
-            //     'guard_name' => 'web',
-            // ],
-            // [
-            //     'name' => 'Enseignant',
-            //     'guard_name' => 'web',
-            // ],
-
-
+            
         ];
 
         foreach ($roles as $role) {

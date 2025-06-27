@@ -105,7 +105,7 @@
                                     <a href="{{ route('admin.etudiants.index') }}" class="btn btn-light">
                                         <i class="ri-arrow-left-line align-bottom me-1"></i> Retour à la liste
                                     </a>
-                                    <button type="submit" class="btn btn-primary">
+                                    <button type="submit" class="btn btn-primary" id="import-button" disabled>
                                         <i class="ri-upload-cloud-2-line align-bottom me-1"></i> Importer
                                     </button>
                                 </div>
@@ -118,21 +118,31 @@
     </div>
 @endsection
 
-@section('script')
+@section('scripts')
     <script src="{{ URL::asset('assets/libs/dropzone/dropzone.min.js') }}"></script>
     <script>
-        // Script pour afficher le nom du fichier sélectionné dans l'input de type file (Bootstrap 5)
+        // Script pour valider le formulaire avant soumission
         document.addEventListener('DOMContentLoaded', function () {
-            var fileInput = document.getElementById('fichier_etudiants');
-            if (fileInput) {
-                fileInput.addEventListener('change', function () {
-                    var fileName = this.files[0] ? this.files[0].name : "Choisir un fichier";
-                    var nextSibling = this.nextElementSibling;
-                    if (nextSibling && nextSibling.classList.contains('custom-file-label')) {
-                        nextSibling.innerText = fileName;
-                    }
-                });
+            const fileInput = document.getElementById('fichier_etudiants');
+            const classSelect = document.getElementById('classe_id');
+            const importButton = document.getElementById('import-button');
+
+            function validateForm() {
+                const isClassSelected = classSelect.value !== '';
+                const isFileSelected = fileInput.files.length > 0;
+                // Le bouton est activé seulement si une classe ET un fichier sont sélectionnés
+                importButton.disabled = !(isClassSelected && isFileSelected);
+            }
+
+            if (fileInput && classSelect && importButton) {
+                // Écouter les changements sur les deux champs
+                fileInput.addEventListener('change', validateForm);
+                classSelect.addEventListener('change', validateForm);
+
+                // Valider le formulaire au chargement initial de la page
+                validateForm();
             }
         });
     </script>
 @endsection
+
