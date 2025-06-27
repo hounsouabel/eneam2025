@@ -2,6 +2,11 @@
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
     ? $layout = 'layouts.master'
     : $layout = 'layouts.master-other'
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
+        $layout = 'layouts.master-other';
+    }
 @endphp
 @extends($layout)
 @section('title')
@@ -40,9 +45,14 @@
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des délibérations</h4>
-                        <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
-                            <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
-                        </a>
+                        <div class="btn-group">
+                            <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
+                                <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
+                            </a>
+                            <a href="{{ route('deliberations.import-multiple') }}" class="btn btn-success">
+                                <i class="ri-upload-cloud-2-line align-middle me-1"></i> Import multiple
+                            </a>
+                        </div>
                     </div>
                 </div>
 

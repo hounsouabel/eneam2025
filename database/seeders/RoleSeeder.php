@@ -103,6 +103,11 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'ROLE_RESULTAT',
                 'display_name' => 'Résulat',
+                'name' => 'Enseignant',
+                'guard_name' => 'web',
+            ],
+             [
+                'name' => 'ROLE_DELIBERATION',
                 'guard_name' => 'web',
             ],
             

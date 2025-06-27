@@ -102,7 +102,7 @@
                                 <li class="nav-item">
                                     <a class="nav-link menu-link {{ request()->is('*reclamations/formulaires*') ? 'active' : '' }}" href="{{ route('reclamations.formulaires.index') }}">
                                         <i class="mdi mdi-form-select"></i>
-                                        <span data-key="t-nestable-list">Formulaires</span>
+                                        <span data-key="t-nestable-list">Réclamations</span>
                                     </a>
                                 </li>
                             </ul>
@@ -119,7 +119,15 @@
                             <ul class="nav nav-sm flex-column">
                                 <li class="nav-item">
                                     <a href="{{ route('deliberations.index') }}" class="nav-link {{ request()->routeIs('deliberations.index') ? 'active' : '' }}"
-                                        data-key="t-nestable-list"><i class="mdi mdi-gavel"></i> Délibérations</a>
+                                        data-key="t-nestable-list"><i class="mdi mdi-gavel"></i> Liste des délibérations</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('deliberations.create') }}" class="nav-link {{ request()->routeIs('deliberations.create') ? 'active' : '' }}"
+                                        data-key="t-nestable-list"><i class="mdi mdi-plus-circle"></i> Nouvelle délibération</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('deliberations.import-multiple') }}" class="nav-link {{ request()->routeIs('deliberations.import-multiple') ? 'active' : '' }}"
+                                        data-key="t-nestable-list"><i class="mdi mdi-upload-multiple"></i> Import multiple</a>
                                 </li>
                             </ul>
                         </div>

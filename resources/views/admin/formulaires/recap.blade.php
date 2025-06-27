@@ -1,5 +1,12 @@
-{{-- filepath: c:\xampp\htdocs\eneam2025\resources\views\admin\formulaires\recap.blade.php --}}
-@extends('layouts.master')
+@php
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
+        $layout = 'layouts.master-other';
+    }
+@endphp
+
+@extends($layout)
 
 @section('title', 'Récapitulatif du traitement')
 

@@ -201,7 +201,12 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::resources([
         'departements' => DepartementController::class,
     ]);
+    Route::get('etudiants/import', [EtudiantsController::class, 'import'])->name('admin.etudiants.import');
+    Route::post('etudiants/import', [EtudiantsController::class, 'postImport'])->name('admin.etudiants.import.post');
 
+    Route::resources([
+        'etudiants' => EtudiantsController::class,
+    ]);
     Route::resources([
         'salles' => SalleController::class,
     ]);
@@ -266,6 +271,9 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
 
     Route::get('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminIndex'])->name('deliberations.index');
     Route::get('deliberations/create', [App\Http\Controllers\Front\DeliberationController::class, 'adminCreate'])->name('deliberations.create');
+    Route::get('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminImportMultiple'])->name('deliberations.import-multiple');
+    Route::post('deliberations/analyze-files', [App\Http\Controllers\Front\DeliberationController::class, 'analyzeFiles'])->name('deliberations.analyze-files');
+    Route::post('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminStoreMultiple'])->name('deliberations.store-multiple');
     Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');
     Route::get('deliberations/check-finale/{classe}', [App\Http\Controllers\Front\DeliberationController::class, 'checkDeliberationFinale'])->name('deliberations.check-finale');
     Route::get('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminShow'])->name('deliberations.show');
@@ -292,18 +300,17 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     ]);
 
 
+    // Routes pour la gestion des formulaires de réclamation
     Route::prefix('reclamations')->name('reclamations.')->group(function () {
-    Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
-    Route::get('/formulaires/{formulaire}', [FormulaireController::class, 'show'])->name('formulaires.show');
-    Route::delete('/formulaires/{formulaire}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
-    Route::post('/formulaires/{id}/publish/{index}', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'publish'])->name('formulaires.publish');
-    Route::get('/formulaires/rapport/{classe}', [FormulaireController::class, 'downloadClasse'])->name('formulaires.downloadClasse');
-    Route::get('/formulaires/{formulaire}/recap', [FormulaireController::class, 'recap'])
-    ->name('formulaires.recap');
-    Route::post('/formulaires/publish-all/{classe}', [App\Http\Controllers\Admin\FormulaireController::class, 'publishAll'])
-    ->name('formulaires.publishAll');
-    Route::post('/formulaires/{formulaire}/traiter', [FormulaireController::class, 'traiter'])->name('formulaires.traiter');
-});
+        Route::get('/formulaires', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'index'])->name('formulaires.index');
+        Route::get('/formulaires/{formulaire}', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'show'])->name('formulaires.show');
+        Route::delete('/formulaires/{formulaire}', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'destroy'])->name('formulaires.destroy');
+        Route::post('/formulaires/{id}/publish/{index}', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'publish'])->name('formulaires.publish');
+        Route::get('/formulaires/rapport/{classe}', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'downloadClasse'])->name('formulaires.downloadClasse');
+        Route::get('/formulaires/{formulaire}/recap', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'recap'])->name('formulaires.recap');
+        Route::post('/formulaires/publish-all/{classe}', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'publishAll'])->name('formulaires.publishAll');
+        Route::post('/formulaires/{formulaire}/traiter', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'traiter'])->name('formulaires.traiter');
+    });
 
 });
 

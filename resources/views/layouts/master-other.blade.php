@@ -135,6 +135,55 @@
                             </div>
                         </form>
                     </div>
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="dropdown ms-sm-3 header-item topbar-user">
+                            <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="d-flex align-items-center">
+                                    @php
+                                        $nom_complet = '';
+                                        if (Auth::check()) {
+                                            $user = Auth::user();
+                                            $nom_complet = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
+                                        }
+                                        $nom_complet = $nom_complet ?: 'IBGS';
+                                        $nom_encoded = urlencode($nom_complet);
+                                    @endphp
+                                    <img class="rounded-circle header-profile-user"
+                                        src="{{ Auth::check() && Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=40" }}"
+                                        alt="Avatar de {{ $nom_complet }}">
+                                    <span class="text-start ms-xl-2">
+                                        <span
+                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "IBGS" }}</span>
+                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
+                                            @if(Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION'))
+                                                Service Déliberation
+                                            @else
+                                                {{ Auth::user() ? (Auth::user()->getRoleNames()->first() ?? 'Utilisateur') : 'Utilisateur' }}
+                                            @endif
+                                        </span>
+                                    </span>
+                                </span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <!-- item-->
+                                <h6 class="dropdown-header">Bienvenue
+                                    {{ Auth::user() ? Auth::user()->prenom : 'IBGS'}}!</h6>
+                                <a class="dropdown-item" href="pages-profile.html"><i
+                                        class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i> <span
+                                        class="align-middle">Profile</span></a>
+                                <div class="dropdown-divider"></div>
+                                <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    <a class="dropdown-item" href="#" onclick="event.preventDefault(); this.closest('form').submit();"><i
+                                            class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i> <span
+                                            class="align-middle" data-key="t-logout">Déconnexion</span></a>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 </div>
         </header>
         <hr>
@@ -187,6 +236,132 @@
             @if (Auth::user()->hasRole('ROLE_SECRETAIRE_DES_DEPARTEMENTS'))
                 @include('layouts.nav-resultat')
             @endif
+
+            @if(Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION'))
+
+                @include('layouts.nav-resultat')
+
+            @endif
+            <!--    <div id="scrollbar">
+            
+                <div class="container-fluid">
+            
+                    <div id="two-column-menu">
+                    </div>
+                    <ul class="navbar-nav" id="navbar-nav">
+                        <li class="menu-title"><span data-key="t-menu">Menu</span></li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link ">
+                                <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
+                            </a>
+                        </li>
+                        @if(Auth::user()->hasRole('ROLE_PRODUCTION'))
+                            <li class="nav-item">
+                                <a class="nav-link menu-link {{ (request()->is('*presence*')) ? 'active' : ''  }}" href="{{ route('presence.index')  }}">
+                                    <i class="mdi mdi-clock-outline"></i> <span data-key="t-authentication">Gestion des présences</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link {{ (request()->is('*productions*')) ? 'active' : ''  }}" href="{{ route('productions.index')  }}">
+                                    <i class="ri-dashboard-2-line"></i> <span data-key="t-authentication">Production</span>
+                                </a>
+                            </li>
+                            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link {{ (request()->is('*livraison*')) ? 'active' : ''  }}" href="{{ route('livraisons.index')  }}">
+                                    <i class="mdi mdi-truck-minus"></i> <span data-key="t-authentication">Livraison</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*materiel*')) active @endif" href="{{ route('materiel.index') }}" >
+                                    <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
+                                </a>
+                            </li>
+
+                        @endif
+                        @if(Auth::user()->hasRole('ROLE_COMMERCIAL'))
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*clients*')) active @endif" href="{{ route('clients.index') }}" >
+                                    <i class="mdi mdi-person"></i> Clients
+                                </a>
+                            </li>
+            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*produits*')) active @endif" href="{{ route('produits.index') }}" >
+                                    <i class="bx bxs-dashboard"></i> Produits
+                                </a>
+                            </li>
+            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*produits*')) active @endif" href="{{ route('commandes.index') }}" >
+                                    <i class="mdi mdi-cart-outline"></i> Commandes
+                                </a>
+                            </li>
+                            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*produits*')) active @endif" href="{{ route('admin.livraison') }}" >
+                                    <i class="mdi mdi-truck-minus"></i> Livraison
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*fournisseurs*')) active @endif" href="{{ route('fournisseurs.index') }}" >
+                                    <i class="mdi mdi-book-settings-outline"></i> Fournisseurs
+                                </a>
+                            </li>
+                        @endif
+                        @if(Auth::user()->hasRole('ROLE_ACHAT'))    
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*materiels*')) active @endif" href="{{ route('materiel.index') }}" >
+                                    <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
+                                </a>
+                            </li>
+            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*achats*')) active @endif" href="{{ route('achats.index') }}" >
+                                    <i class="mdi mdi-dolly"></i> Achats
+                                </a>
+                            </li>
+                        @endif
+                        @if(Auth::user()->hasRole('ROLE_ASSISTANT'))   
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*courriers/arrivee*')) active @endif" href="{{ route('courriers.index', 'arrivee')}}" >
+                                    <i class="mdi mdi-email-open-outline"></i> Courriers arrivées
+                                </a>
+                            </li> 
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*courriers/depart*')) active @endif" href="{{ route('courriers.index', 'depart')}}" >
+                                    <i class="mdi  mdi-email-outline"></i> Courriers départs
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*clients*')) active @endif" href="{{ route('clients.index') }}" >
+                                    <i class="ri-customer-service-line"></i> Clients
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*fournisseurs*')) active @endif" href="{{ route('fournisseurs.index') }}" >
+                                    <i class="mdi mdi-book-settings-outline"></i> Fournisseurs
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*materiel*')) active @endif" href="{{ route('materiel.index') }}" >
+                                    <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
+                                </a>
+                            </li>
+                        @endif
+                        <li class="nav-item">
+                <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
+                    <i class="mdi mdi-form-select"></i>
+                    <span data-key="t-nestable-list">Formulaires</span>
+                </a>
+            </li>
+
+                    </ul>
+                </div>
+                
+            </div> -->
         </div>
         <!-- Left Sidebar End -->
         <!-- Vertical Overlay-->

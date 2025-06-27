@@ -150,7 +150,9 @@
 
         <div class="footer">
             <p>Ce message a été envoyé automatiquement. Merci de ne pas répondre à cet email.</p>
-            <p>&copy; {{ date('Y') }} ENEAM - École Nationale d'Économie Appliquée et de Management</p>
+            <p>&copy;
+                
+            {{ date('Y') }} ENEAM - École Nationale d'Économie Appliquée et de Management</p>
         </div>
     </div>
 </body>
