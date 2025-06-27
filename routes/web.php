@@ -186,6 +186,9 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     // Routes pour les sessions QR Code    // Routes pour la gestion des délibérations
     Route::get('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminIndex'])->name('deliberations.index');
     Route::get('deliberations/create', [App\Http\Controllers\Front\DeliberationController::class, 'adminCreate'])->name('deliberations.create');
+    Route::get('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminImportMultiple'])->name('deliberations.import-multiple');
+    Route::post('deliberations/analyze-files', [App\Http\Controllers\Front\DeliberationController::class, 'analyzeFiles'])->name('deliberations.analyze-files');
+    Route::post('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminStoreMultiple'])->name('deliberations.store-multiple');
     Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');
     Route::get('deliberations/check-finale/{classe}', [App\Http\Controllers\Front\DeliberationController::class, 'checkDeliberationFinale'])->name('deliberations.check-finale');
     Route::get('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminShow'])->name('deliberations.show');

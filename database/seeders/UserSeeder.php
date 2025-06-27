@@ -130,6 +130,6 @@ class UserSeeder extends Seeder
             'created_at' => now(),
         ]);
 
-        $etudiant->assignRole('Deliberation');
+        $etudiant->assignRole('ROLE_DELIBERATION');
     }
 }
