@@ -116,7 +116,7 @@ class RoleSeeder extends Seeder
                 'guard_name' => $role['guard_name'],
             ]);
 
-            if ( ($role['name'] == 'ROLE_CD') || $role['name']=='ROLE_ADMINISTRATEUR' || $role['name']=='ROLE_MANAGER')  {
+            if ( ($role['name'] == 'ROLE_CD') )  {
                 $user = User::create([
                     'nom' => 'User',
                     'prenom' => $role['display_name'],
@@ -127,7 +127,6 @@ class RoleSeeder extends Seeder
                     'email_verified_at' => '2022-01-02 17:04:58',
                     'avatar' => '',
                     'created_at' => now(),
-                    'classe_id'=> 1
                 ]);
             } else {
                 $user = User::create([

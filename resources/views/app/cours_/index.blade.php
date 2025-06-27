@@ -148,7 +148,6 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    
                                                     {{ $classe->filiere->nom }}
                                                 </div>
                                             </td>

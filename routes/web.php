@@ -116,8 +116,12 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::get('/cours_/create', [Cours_Controller::class, 'create'])->name('cours_.create');
     Route::post('/cours_/store', [Cours_Controller::class, 'store'])->name('cours_.store');
     Route::post('/cours_/copier', [Cours_Controller::class, 'copier'])->name('cours_.copier');
-    Route::get('/cours_/transmettre', [Cours_Controller::class, 'transmettre'])->name('cours_.transmettre');
-    Route::get('/cours_/post_transmettre', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre');
+    // Par ces lignes :
+Route::get('/cours_/transmettre', [Cours_Controller::class, 'transmettre'])->name('cours_.transmettre');
+Route::get('/cours_/transmettre/{departement_id}', [Cours_Controller::class, 'transmettre'])->name('cours_.transmettre.departement')->where('departement_id', '.*');
+    // Par ces lignes :
+Route::get('/cours_/post_transmettre', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre');
+Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class, 'post_transmettre'])->name('cours_.post_transmettre.departement')->where('departement_id', '.*');
     // Routes TS :
     Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index')->middleware('auth');
     Route::get('/cours_/{departement_id}', [Cours_Controller::class, 'index'])->name('cours_.departement')->middleware('auth')->where('departement_id', '.*');
