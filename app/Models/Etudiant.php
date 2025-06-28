@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\EvaluationEnseignements\Soumission;
 use stdClass;
 
 /**
@@ -78,7 +79,7 @@ class Etudiant extends Model
 	 */
 	public function soumissions()
 	{
-		return $this->hasMany(\App\Models\EvaluationEnseignements\Soumission::class, 'etudiant_id');
+		return $this->hasMany(Soumission::class, 'etudiant_id');
 	}
 	
 }

@@ -1,8 +1,8 @@
 @php
-    $layout = 'layouts.master';
+    $layout = 'layouts.master-other';
 
-    if (Auth::check() && Auth::user()->hasRole('Evaluation')) {
-        $layout = 'layouts.master-other';
+    if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')) {
+        $layout = 'layouts.master';
     }
 @endphp
 
@@ -27,6 +27,27 @@
             display: inline-block;
             padding: 0;
             background: none;
+        }
+
+        .category-order-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .category-order-btn {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .category-order-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
         }
     </style>
 @endsection
@@ -59,21 +80,37 @@
                             <div class="card-body">
                                 <div id="categories-container">
                                     @if (count($categories) > 0)
-                                        @foreach ($categories as $categoryName => $categoryQuestions)
+                                        @foreach ($allCategories as $categoryName)
                                             <div class="category-section mb-5 bg-light p-2"
                                                 data-category="{{ $categoryName }}">
                                                 <div
                                                     class="category-header d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded">
                                                     <div class="d-flex align-items-center gap-2">
-                                                        <!-- Changed from h6 to input field -->
                                                         <textarea class="form-control form-control-sm border-0 bg-light category-name-input fw-bold"
                                                             style="font-size: 1rem; resize: none; white-space: pre-wrap; word-break: break-word; transition: min-height 0.2s ease; min-width: 400px; "
                                                             autocorrect="off" spellcheck="false" placeholder="Nom de la catégorie" oninput="autoResizeTextarea(this)"
-                                                            rows="1">{{ $categoryName }}</textarea>
-                                                        <span class="badge bg-secondary">{{ count($categoryQuestions) }}
+                                                            rows="1" data-full-name="{{ $categoryName }}">{{ preg_replace('/^\d+\.\s*/', '', $categoryName) }}</textarea>
+                                                        <span
+                                                            class="badge bg-secondary category-count">{{ count($categories[$categoryName]) }}
                                                             question(s)</span>
                                                     </div>
-                                                    <div class="d-flex gap-2">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        {{-- Category order controls --}}
+                                                        <div class="category-order-controls"
+                                                            style="display: flex; flex-direction: column; gap: 2px;">
+                                                            <button type="button"
+                                                                class="btn btn-sm btn-outline-secondary move-category-up"
+                                                                style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px;"
+                                                                title="Déplacer vers le haut">
+                                                                <i class="mdi mdi-arrow-up-bold"></i>
+                                                            </button>
+                                                            <button type="button"
+                                                                class="btn btn-sm btn-outline-secondary move-category-down"
+                                                                style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px;"
+                                                                title="Déplacer vers le bas">
+                                                                <i class="mdi mdi-arrow-down-bold"></i>
+                                                            </button>
+                                                        </div>
                                                         <button type="button"
                                                             class="btn btn-sm btn-outline-danger remove-category"
                                                             data-category="{{ $categoryName }}">
@@ -85,7 +122,7 @@
 
                                                 <div class="questions-container sortable-questions"
                                                     data-category="{{ $categoryName }}">
-                                                    @foreach ($categoryQuestions as $index => $defaut)
+                                                    @foreach ($categories[$categoryName] as $index => $defaut)
                                                         <div class="question-card mb-4 card border shadow-sm position-relative"
                                                             data-question-id="{{ $defaut->question->id }}"
                                                             data-category="{{ $categoryName }}">
@@ -244,45 +281,19 @@
 
     <!-- Question Template -->
     <div id="question-template" style="display: none;">
-        @include('admin.evaluations.partials.question-template')
+        @include('admin.evaluations.partials.question-template', ['allChoices' => $allChoices])
     </div>
 
     <!-- Category Template -->
     <div id="category-template" style="display: none;">
-        <div class="category-section mb-5" data-category="__CATEGORY_NAME__">
-            <div class="category-header d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded">
-                <div class="d-flex align-items-center gap-2">
-                    <textarea class="form-control form-control-sm border-0 bg-light category-name-input fw-bold"
-                        style="font-size: 1rem; resize: none; white-space: pre-wrap; word-break: break-word; transition: min-height 0.2s ease; min-width: 400px; "
-                        autocorrect="off" spellcheck="false" placeholder="Nom de la catégorie" oninput="autoResizeTextarea(this)"
-                        rows="1">__CATEGORY_NAME__</textarea>
-                    <span class="badge bg-secondary category-count">0 question(s)</span>
-                </div>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-danger remove-category"
-                        data-category="__CATEGORY_NAME__">
-                        <i class="mdi mdi-trash-can-outline me-1"></i>Supprimer catégorie
-                    </button>
-                </div>
-            </div>
-
-            <div class="questions-container sortable-questions" data-category="__CATEGORY_NAME__">
-                <!-- Questions will be added here -->
-            </div>
-
-            <div class="d-flex justify-content-center mt-3">
-                <button type="button" class="btn btn-sm btn-primary add-question-to-category"
-                    data-category="__CATEGORY_NAME__">
-                    <i class="mdi mdi-plus me-1"></i>Ajouter une question
-                </button>
-            </div>
-        </div>
+        @include('admin.evaluations.partials.category-template')
     </div>
 @endsection
 
 @section('script')
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script>
+        // Fonction pour ajuster la hauteur des inputs
         function autoResizeTextarea(textarea) {
             textarea.style.height = 'auto';
             textarea.style.height = textarea.scrollHeight + 'px';
@@ -295,9 +306,183 @@
         });
     </script>
     <script>
+        // Helper function to extract category name without number
+        function getCategoryDisplayName(fullCategoryName) {
+            return fullCategoryName.replace(/^\d+\.\s*/, '').trim();
+        }
+
+        // Helper function to extract category number
+        function getCategoryNumber(fullCategoryName) {
+            const match = fullCategoryName.match(/^(\d+)\./);
+            return match ? parseInt(match[1]) : 0;
+        }
+
+        // Helper function to create full category name with number
+        function createFullCategoryName(number, displayName) {
+            return `${number}. ${displayName}`;
+        }
+
+        function updateCategoryNumbers() {
+            $('.category-section').each(function(index) {
+                const $section = $(this);
+                const currentFullName = $section.find('.category-name-input').data('full-name');
+                const displayName = getCategoryDisplayName(currentFullName);
+                const newNumber = index + 1;
+                const newFullName = `${newNumber}. ${displayName}`;
+
+                // Update data attributes
+                $section.find('.category-name-input')
+                    .data('full-name', newFullName);
+
+                // Update DOM attributes
+                $section.attr('data-category', newFullName);
+                updateCategorySectionAttributes($section, newFullName);
+            });
+        }
+
+        // Function to update category display names throughout the interface
+        function updateCategoryDisplayNames() {
+            $('.category-name-input').each(function() {
+                const $input = $(this);
+                const fullName = $input.val();
+                const displayName = getCategoryDisplayName(fullName);
+
+                // Store the full name in a data attribute
+                $input.data('full-name', fullName);
+                // Show only the display name to the user
+                $input.val(displayName);
+            });
+        }
+
+        function reorderCategories() {
+            const $container = $('#categories-container');
+            const $categories = $container.find('.category-section').toArray();
+
+            // Sort categories by their number
+            $categories.sort((a, b) => {
+                const aName = $(a).find('.category-name-input').data('full-name') || $(a).find(
+                    '.category-name-input').val();
+                const bName = $(b).find('.category-name-input').data('full-name') || $(b).find(
+                    '.category-name-input').val();
+                return getCategoryNumber(aName) - getCategoryNumber(bName);
+            });
+
+            // Reorder DOM elements
+            $categories.forEach(category => {
+                $container.append(category);
+            });
+
+            // Update button states
+            updateCategoryOrderButtons();
+        }
+        // Function to update category order button states
+        function updateCategoryOrderButtons() {
+            $('.category-section').each(function(index, element) {
+                const $section = $(element);
+                const $moveUpBtn = $section.find('.move-category-up');
+                const $moveDownBtn = $section.find('.move-category-down');
+                const totalCategories = $('.category-section').length;
+
+                // Disable move up for first category
+                $moveUpBtn.prop('disabled', index === 0);
+
+                // Disable move down for last category
+                $moveDownBtn.prop('disabled', index === totalCategories - 1);
+            });
+        }
+
+        // Function to move category down
+        function moveCategoryDown($categorySection) {
+            const $nextSection = $categorySection.next('.category-section');
+            if ($nextSection.length) {
+                $categorySection.insertAfter($nextSection);
+                updateCategoryNumbers();
+                updateCategoryOrderButtons();
+            }
+        }
+
+        // Function to move category up
+        function moveCategoryUp($categorySection) {
+            const $prevSection = $categorySection.prev('.category-section');
+            if ($prevSection.length) {
+                $categorySection.insertBefore($prevSection);
+                updateCategoryNumbers();
+                updateCategoryOrderButtons();
+            }
+        }
+
+        // Function to update all attributes in a category section
+        function updateCategorySectionAttributes($section, newFullName) {
+            const displayName = getCategoryDisplayName(newFullName);
+
+            // Update all relevant attributes
+            $section.attr('data-category', newFullName);
+            $section.find('.questions-container').attr('data-category', newFullName);
+            $section.find('.add-question-to-category').attr('data-category', newFullName);
+            $section.find('.remove-category').attr('data-category', newFullName);
+
+            // Update questions in this category
+            $section.find('.question-card').each(function() {
+                $(this).attr('data-category', newFullName);
+                $(this).find('input[name*="[categorie]"]').val(newFullName);
+            });
+
+            // Update input display
+            $section.find('.category-name-input').val(displayName);
+        }
+
+        // Event handlers for category reordering
+        $(document).on('click', '.move-category-up', function() {
+            const $categorySection = $(this).closest('.category-section');
+            moveCategoryUp($categorySection);
+        });
+
+        $(document).on('click', '.move-category-down', function() {
+            const $categorySection = $(this).closest('.category-section');
+            moveCategoryDown($categorySection);
+        });
+
+        function initializeCategoryDisplay() {
+            // Set initial numbers and data attributes
+            $('.category-section').each(function(index) {
+                const $section = $(this);
+                const currentName = $section.attr('data-category');
+                const currentNumber = getCategoryNumber(currentName) || index + 1;
+                const displayName = getCategoryDisplayName(currentName);
+                const fullName = `${currentNumber}. ${displayName}`;
+
+                $section.find('.category-name-input')
+                    .data('full-name', fullName)
+                    .val(displayName);
+
+                $section.attr('data-category', fullName);
+            });
+
+            updateCategoryNumbers();
+            updateCategoryOrderButtons();
+        }
+
+        $(document).on('submit', '#salle-form', function() {
+            // Before submitting, restore the full category names in the inputs
+            $('.category-name-input').each(function() {
+                const $input = $(this);
+                const displayName = $input.val().trim();
+                const fullName = $input.data('full-name');
+                const number = getCategoryNumber(fullName);
+
+                $input.val(`${number}. ${displayName}`);
+            });
+        });
+
+        $(document).ready(function() {
+            initializeCategoryDisplay();
+        });
+    </script>
+    <script>
         $(document).ready(function() {
             let questionIdCounter = {{ $defauts->max('question.id') ?? 0 }} + 1;
             let allCategories = @json($allCategories->toArray());
+            let allChoices = @json($allChoices ?? []);
 
             // Initialize Sortable for each category
             function initializeSortable() {
@@ -308,8 +493,8 @@
                         ghostClass: 'opacity-50',
                         group: {
                             name: 'questions',
-                            pull: false, // Don't allow pulling from this list
-                            put: false // Don't allow putting into this list from other categories
+                            pull: false,
+                            put: false
                         },
                         onUpdate: function(evt) {
                             updateQuestionIndexesInCategory(evt.to);
@@ -317,6 +502,82 @@
                     });
                 });
             }
+
+            // Function to populate choices for checkbox questions
+            function populateCheckboxChoices($questionCard, questionId) {
+                const $choicesContainer = $questionCard.find('.choices-container');
+                let $choicesDiv = $choicesContainer.find('.d-flex.flex-column.gap-2');
+
+                // If the choices div doesn't exist, create it
+                if ($choicesDiv.length === 0) {
+                    const choicesDivHtml = '<div class="d-flex flex-column gap-2"></div>';
+                    $choicesContainer.prepend(choicesDivHtml);
+                    $choicesDiv = $choicesContainer.find('.d-flex.flex-column.gap-2');
+                }
+
+                // Clear existing choices first
+                $choicesDiv.empty();
+
+                // Only populate if we have allChoices
+                if (allChoices && allChoices.length > 0) {
+                    allChoices.forEach(function(choice, index) {
+                        const choiceHtml = `
+                <div class="choice-entry d-flex align-items-center gap-2">
+                    <span class="text-muted">
+                        <i class="mdi mdi-circle-small align-middle"></i>
+                    </span>
+                    <input type="hidden"
+                           name="questions[${questionId}][choices][${index}][id]"
+                           value="${choice.id || ''}">
+                    <input type="text"
+                           name="questions[${questionId}][choices][${index}][valeur]"
+                           value="${choice.valeur || choice.label || choice.name || choice}"
+                           class="form-control w-auto form-control-sm"
+                           style="max-width: 50ch; min-width: 35ch; width: auto !important;"
+                           placeholder="Option ${index + 1}">
+                    <button type="button" class="btn btn-sm btn-link text-danger remove-choice">
+                        <i class="mdi mdi-close-thick"></i>
+                    </button>
+                </div>`;
+                        $choicesDiv.append(choiceHtml);
+                    });
+                }
+            }
+
+            // Updated question type change handler
+            $(document).on('change', '.question-type-select', function() {
+                const $select = $(this);
+                const $questionCard = $select.closest('.question-card');
+                const $choicesContainer = $questionCard.find('.choices-container');
+                const typeId = $select.val();
+
+                // Get question ID for naming - handle both existing and new questions
+                let questionId = $questionCard.find('input[name*="[id]"]').val();
+                if (!questionId) {
+                    // For new questions, extract from the name attribute
+                    const nameMatch = $questionCard.find('textarea[name*="[intitule]"]').attr('name');
+                    if (nameMatch) {
+                        questionId = nameMatch.match(/questions\[([^\]]+)\]/)[1];
+                    }
+                }
+
+                // console.log('Type changed to:', typeId, 'for question:', questionId); // Debug log
+
+                if (typeId == 2) { // Checkbox type
+                    $choicesContainer.show();
+
+                    // Always populate choices when switching to checkbox type
+                    if (questionId) {
+                        // console.log('Populating choices for question:', questionId); // Debug log
+                        populateCheckboxChoices($questionCard, questionId);
+                    }
+                } else {
+                    $choicesContainer.hide();
+                    // Clear choices when not checkbox type
+                    const $choicesDiv = $choicesContainer.find('.d-flex.flex-column.gap-2');
+                    $choicesDiv.empty();
+                }
+            });
 
             // Initialize sortable on page load
             initializeSortable();
@@ -433,41 +694,46 @@
             // Update category name
             $(document).on('blur', '.category-name-input', function() {
                 const $input = $(this);
-                const oldCategory = $input.closest('.category-section').data('category');
-                const newCategory = $input.val().trim();
+                const $section = $input.closest('.category-section');
+                const currentFullName = $input.data('full-name');
+                const newDisplayName = $input.val().trim();
 
-                if (newCategory && newCategory !== oldCategory) {
-                    // Check if new name already exists
-                    if ($(`.category-section[data-category="${newCategory}"]`).length > 0) {
+                if (newDisplayName && currentFullName) {
+                    const currentNumber = getCategoryNumber(currentFullName);
+                    const newFullName = createFullCategoryName(currentNumber, newDisplayName);
+
+                    // Check if new name already exists (comparing display names)
+                    let nameExists = false;
+                    $('.category-section').each(function() {
+                        if (this !== $section[0]) {
+                            const otherFullName = $(this).find('.category-name-input').data(
+                                'full-name');
+                            const otherDisplayName = getCategoryDisplayName(otherFullName);
+                            if (otherDisplayName.toLowerCase() === newDisplayName.toLowerCase()) {
+                                nameExists = true;
+                                return false;
+                            }
+                        }
+                    });
+
+                    if (nameExists) {
                         alert('Cette catégorie existe déjà!');
-                        $input.val(oldCategory);
+                        $input.val(getCategoryDisplayName(currentFullName));
                         return;
                     }
 
-                    // Update category name throughout the section
-                    const $section = $input.closest('.category-section');
-                    $section.attr('data-category', newCategory);
-                    $section.find('[data-category]').attr('data-category', newCategory);
-                    $section.find('.questions-container').attr('data-category', newCategory);
-                    $section.find('.add-question-to-category').attr('data-category', newCategory);
-
-                    // Update all questions in this category
-                    $section.find('.question-card').each(function() {
-                        $(this).attr('data-category', newCategory);
-                        $(this).find('input[name*="[categorie]"]').val(newCategory);
-                    });
+                    // Update the full name and section attributes
+                    $input.data('full-name', newFullName);
+                    updateCategorySectionAttributes($section, newFullName);
 
                     // Update categories array
-                    const index = allCategories.indexOf(oldCategory);
+                    const oldDisplayName = getCategoryDisplayName(currentFullName);
+                    const index = allCategories.indexOf(currentFullName);
                     if (index > -1) {
-                        allCategories[index] = newCategory;
-                    } else {
-                        allCategories.push(newCategory);
+                        allCategories[index] = newFullName;
                     }
-                    updateCategoryDropdowns();
                 }
             });
-
             // Add question to specific category
             $(document).on('click', '.add-question-to-category', function() {
                 const category = $(this).data('category');
@@ -541,13 +807,39 @@
                 const $choicesContainer = $questionCard.find('.choices-container');
                 const typeId = $select.val();
 
-                if (typeId == 2) {
+                // Get question ID for naming - handle both existing and new questions
+                let questionId = $questionCard.find('input[name*="[id]"]').val();
+                if (!questionId) {
+                    // For new questions, extract from the name attribute
+                    const nameMatch = $questionCard.find('textarea[name*="[intitule]"]').attr('name');
+                    if (nameMatch) {
+                        questionId = nameMatch.match(/questions\[([^\]]+)\]/)[1];
+                    }
+                }
+
+                // console.log('Type changed to:', typeId, 'for question:', questionId); // Debug log
+
+                if (typeId == 2) { // Checkbox type
                     $choicesContainer.show();
-                    if ($choicesContainer.find('.d-flex.flex-column.gap-2').length === 0) {
-                        $choicesContainer.prepend('<div class="d-flex flex-column gap-2"></div>');
+
+                    // Check if choices container is empty (no existing choices)
+                    const $choicesDiv = $choicesContainer.find('.d-flex.flex-column.gap-2');
+                    const hasExistingChoices = $choicesDiv.find('.choice-entry').length > 0;
+
+                    // console.log('Has existing choices:', hasExistingChoices); // Debug log
+                    // console.log('Choices div found:', $choicesDiv.length); // Debug log
+                    // console.log('allChoices:', allChoices); // Debug log
+
+                    // Only populate if there are no existing choices and we have questionId
+                    if (!hasExistingChoices && questionId) {
+                        // console.log('Populating choices for question:', questionId); // Debug log
+                        populateCheckboxChoices($questionCard, questionId);
                     }
                 } else {
                     $choicesContainer.hide();
+                    // Clear choices when not checkbox type
+                    const $choicesDiv = $choicesContainer.find('.d-flex.flex-column.gap-2');
+                    $choicesDiv.empty();
                 }
             });
 
@@ -566,23 +858,23 @@
                 const questionId = $questionCard.find('input[name*="[id]"]').val() ||
                     $questionCard.find('textarea[name*="[intitule]"]').attr('name').match(
                         /questions\[([^\]]+)\]/)[1];
-                const $container = $button.prev('.d-flex.flex-column.gap-2');
+                const $container = $questionCard.find('.choices-container .d-flex.flex-column.gap-2');
                 const choiceIndex = $container.children('.choice-entry').length;
 
                 const choiceHtml = `
-                    <div class="choice-entry d-flex align-items-center gap-2">
-                        <span class="text-muted">
-                            <i class="mdi mdi-circle-small align-middle"></i>
-                        </span>
-                        <input type="text" 
-                               name="questions[${questionId}][choices][${choiceIndex}][valeur]"
-                               class="form-control w-auto form-control-sm"
-                               style="max-width: 50ch; min-width: 35ch; width: auto !important;"
-                               placeholder="Option ${choiceIndex + 1}">
-                        <button type="button" class="btn btn-sm btn-link text-danger remove-choice">
-                            <i class="mdi mdi-close-thick"></i>
-                        </button>
-                    </div>`;
+            <div class="choice-entry d-flex align-items-center gap-2">
+                <span class="text-muted">
+                    <i class="mdi mdi-circle-small align-middle"></i>
+                </span>
+                <input type="text"
+                       name="questions[${questionId}][choices][${choiceIndex}][valeur]"
+                       class="form-control w-auto form-control-sm"
+                       style="max-width: 50ch; min-width: 35ch; width: auto !important;"
+                       placeholder="Option ${choiceIndex + 1}">
+                <button type="button" class="btn btn-sm btn-link text-danger remove-choice">
+                    <i class="mdi mdi-close-thick"></i>
+                </button>
+            </div>`;
 
                 $container.append(choiceHtml);
             });
@@ -608,9 +900,28 @@
                 });
             });
 
-            // Initialize existing elements
+            // Initialize existing elements - IMPORTANT: This handles existing checkbox questions
             $('.question-type-select').each(function() {
-                $(this).trigger('change');
+                const $select = $(this);
+                const $questionCard = $select.closest('.question-card');
+                const typeId = $select.val();
+
+                if (typeId == 2) { // If it's already a checkbox type
+                    const $choicesContainer = $questionCard.find('.choices-container');
+                    const $choicesDiv = $choicesContainer.find('.d-flex.flex-column.gap-2');
+                    const hasExistingChoices = $choicesDiv.find('.choice-entry').length > 0;
+
+                    // Show the container
+                    $choicesContainer.show();
+
+                    // If no existing choices, populate with allChoices
+                    if (!hasExistingChoices) {
+                        const questionId = $questionCard.find('input[name*="[id]"]').val() ||
+                            $questionCard.find('textarea[name*="[intitule]"]').attr('name').match(
+                                /questions\[([^\]]+)\]/)[1];
+                        populateCheckboxChoices($questionCard, questionId);
+                    }
+                }
             });
 
             // Auto-resize textareas

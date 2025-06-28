@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cour;
+use App\Models\Etudiant;
 use App\Models\EvaluationEnseignements\Defaut;
 use App\Models\EvaluationEnseignements\Question;
 use App\Models\EvaluationEnseignements\Soumission;
 use App\Models\User;
-use App\Models\Etudiant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -100,9 +100,7 @@ class EvaluationController extends Controller
 
         $validator = Validator::make($request->all(), [
             'etudiant_id' => ['required', 'exists:etudiants,id'],
-            'cour_id' => ['required', 'exists:cours,id'],
-
-            'reponses' => ['required', 'array'],
+            'cour_id' => ['required', 'exists:cours,id'], 'reponses' => ['required', 'array'],
             'reponses.*.valeur' => ['nullable', 'string'],
             'reponses.*.choice_id' => ['sometimes', 'exists:choices,id'],
             'reponses.*.question_id' => ['required', 'exists:questions,id'],
@@ -185,7 +183,8 @@ class EvaluationController extends Controller
     {
         $etudiantId = session('etudiant_id');
 
-        return Etudiant::findOrFail($etudiantId);
+        // return User::whereNotNull('matricule')->findOrFail($etudiantId);
+        return Etudiant::where('id', $etudiantId)->firstOrFail();
     }
 
     protected function belongsToStudent(Etudiant $etudiant, $courId)
