@@ -23,6 +23,8 @@ return new class extends Migration
 
             $table->foreign('annee_id')->references('id')->on('annees')->onDelete('restrict');
 
+            
+
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->unsignedBigInteger('deleted_by')->nullable();
