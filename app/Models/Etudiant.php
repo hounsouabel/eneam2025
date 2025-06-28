@@ -46,7 +46,7 @@ class Etudiant extends Authenticatable
 
 	protected $guard = 'api';
 
-	protected $appends = ['classe'];
+	protected $appends = [];
 
 	protected $table = 'etudiants';
 
@@ -96,10 +96,5 @@ class Etudiant extends Authenticatable
 	public function soumissions()
 	{
 		return $this->hasMany(Soumission::class, 'etudiant_id');
-	}
-	
-
-	public function getClasseAttribute(){
-		return $this->classe->nom ?? 'N/A';
 	}
 }

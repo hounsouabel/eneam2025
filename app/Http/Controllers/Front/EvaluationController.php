@@ -184,7 +184,7 @@ class EvaluationController extends Controller
         $etudiantId = session('etudiant_id');
 
         // return User::whereNotNull('matricule')->findOrFail($etudiantId);
-        return Etudiant::where('id', $etudiantId)->firstOrFail();
+        return Etudiant::with('classe')->where('id', $etudiantId)->firstOrFail();
     }
 
     protected function belongsToStudent(Etudiant $etudiant, $courId)
