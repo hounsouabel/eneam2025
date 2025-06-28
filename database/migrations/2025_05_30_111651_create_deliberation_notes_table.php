@@ -28,8 +28,6 @@ return new class extends Migration
             
             // Un étudiant ne peut avoir qu'un seul enregistrement par délibération
             $table->unique(['matricule', 'deliberation_id']);
-
-            
             
             $table->timestamps();
         });

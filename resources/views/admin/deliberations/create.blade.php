@@ -46,6 +46,14 @@
         background-color: #f8f9fa;
         cursor: not-allowed;
     }
+    
+    /* Simple ligne de séparation */
+    .deliberation-separator {
+        margin: 30px 0;
+        border: none;
+        height: 2px;
+        background: linear-gradient(to right, transparent, #dee2e6, transparent);
+    }
 </style>
 @endpush
 
@@ -131,7 +139,7 @@
                                         <div class="form-group">
                                             <label for="deliberations_0_semestre">Semestre <span class="text-danger">*</span></label>
                                             <select class="form-control semestre-select" id="deliberations_0_semestre" name="deliberations[0][semestre]" required disabled>
-                                                <option value="">Sélectionner</option>
+                                                <option value="">Sélectionner d'abord un type de délibération</option>
                                             </select>
                                             <small class="form-text text-muted">
                                                 <i class="ri-information-line"></i> Le fichier Excel peut contenir des données pour un seul semestre (l'autre sera vide).
@@ -338,8 +346,10 @@ document.addEventListener("DOMContentLoaded", function() {
 
         if (typeSelect) typeSelect.value = '';
         if (semestreSelect) {
-            semestreSelect.innerHTML = '<option value="">Sélectionner</option>';
+            semestreSelect.innerHTML = '<option value="">Sélectionner d\'abord un type de délibération</option>';
             semestreSelect.value = '';
+            // Désactiver le champ semestre jusqu'à ce qu'un type soit sélectionné
+            semestreSelect.disabled = true;
         }
         if (hiddenNameInput) hiddenNameInput.value = '';
         if (displayNameElement) displayNameElement.textContent = 'Sélectionnez une classe d\'abord';
@@ -385,8 +395,26 @@ document.addEventListener("DOMContentLoaded", function() {
     }
       function updateSemestreOptions(typeSelectElement, semestreSelectElement) {
         if (!typeSelectElement || !semestreSelectElement) return;
+        
         const type = typeSelectElement.value;
         const currentSemestreValue = semestreSelectElement.value;
+        
+        // Si aucun type n'est sélectionné, désactiver le champ semestre
+        if (!type) {
+            semestreSelectElement.innerHTML = '<option value="">Sélectionner d\'abord un type de délibération</option>';
+            semestreSelectElement.disabled = true;
+            semestreSelectElement.style.cursor = 'not-allowed';
+            semestreSelectElement.style.backgroundColor = '#f8f9fa';
+            updateFullDeliberationName(typeSelectElement.closest('.deliberation-section'));
+            return;
+        }
+        
+        // Réactiver le champ semestre et remettre le style normal
+        semestreSelectElement.disabled = false;
+        semestreSelectElement.style.cursor = '';
+        semestreSelectElement.style.backgroundColor = '';
+        
+        // Vider les options et ajouter l'option par défaut
         semestreSelectElement.innerHTML = '<option value="">Sélectionner</option>';
 
         if (type === 'Délibération Finale') {
@@ -396,9 +424,11 @@ document.addEventListener("DOMContentLoaded", function() {
             semestreSelectElement.innerHTML += '<option value="2">Semestre Pair (S2, S4, S6)</option>';
         }
         
+        // Restaurer la valeur précédente si elle existe encore
         if (Array.from(semestreSelectElement.options).some(opt => opt.value === currentSemestreValue)) {
             semestreSelectElement.value = currentSemestreValue;
         }
+        
         updateFullDeliberationName(typeSelectElement.closest('.deliberation-section'));
     }    function validateDates(section) {
         const debutInput = section.querySelector('input[name*="debut_reclamation"]');
@@ -509,9 +539,20 @@ document.addEventListener("DOMContentLoaded", function() {
         const finInput = section.querySelector('input[name*="fin_reclamation"]');
         
         if (typeSelect) {
+            // Désactiver le champ semestre au chargement si aucun type n'est sélectionné
+            if (!typeSelect.value) {
+                if (semestreSelect) {
+                    semestreSelect.disabled = true;
+                    semestreSelect.style.cursor = 'not-allowed';
+                    semestreSelect.style.backgroundColor = '#f8f9fa';
+                }
+            }
+            
             typeSelect.addEventListener('change', function() {
                 updateSemestreOptions(this, semestreSelect);
             });
+            
+            // Initialiser les options de semestre si un type est déjà sélectionné
             if (typeSelect.value) {
                 updateSemestreOptions(typeSelect, semestreSelect);
             }
@@ -558,10 +599,17 @@ document.addEventListener("DOMContentLoaded", function() {
         }
         
         if (isFirstSection) {
+            const oldType = "{{ old('deliberations.0.type_nom_base') }}";
             const oldSemestre = "{{ old('deliberations.0.semestre') }}";
-            if (typeSelect && typeSelect.value && oldSemestre && semestreSelect) {
-                if (Array.from(semestreSelect.options).some(opt => opt.value === oldSemestre)) {
-                    semestreSelect.value = oldSemestre;
+            
+            if (typeSelect && oldType) {
+                typeSelect.value = oldType;
+                updateSemestreOptions(typeSelect, semestreSelect);
+                
+                if (oldSemestre && semestreSelect) {
+                    if (Array.from(semestreSelect.options).some(opt => opt.value === oldSemestre)) {
+                        semestreSelect.value = oldSemestre;
+                    }
                 }
             }
         }
@@ -574,6 +622,19 @@ document.addEventListener("DOMContentLoaded", function() {
             const removeBtn = section.querySelector('.remove-deliberation-section');
             if (removeBtn) {
                 removeBtn.style.display = sections.length > 1 ? 'inline-block' : 'none';
+                
+                // Modifier l'événement de suppression pour gérer les séparateurs hr
+                removeBtn.onclick = function() {
+                    // Trouver et supprimer le séparateur hr précédent s'il existe
+                    let prevElement = section.previousElementSibling;
+                    if (prevElement && prevElement.classList.contains('deliberation-separator')) {
+                        prevElement.remove();
+                    }
+                    
+                    section.remove();
+                    updateRemoveButtonsVisibility();
+                    updateDeliberationNumbers();
+                };
             }
         });
     }
@@ -656,11 +717,16 @@ document.addEventListener("DOMContentLoaded", function() {
                 console.error("Section modèle non trouvée pour le clonage.");
                 return;
             }
+
+            // Créer une simple ligne de séparation
+            const separator = document.createElement('hr');
+            separator.className = 'deliberation-separator';
+            
             const newSection = firstSection.cloneNode(true);
             
             newSection.dataset.index = deliberationIndex;
             const numberSpanNew = newSection.querySelector('.deliberation-number');
-            if (numberSpanNew) numberSpanNew.textContent = repeaterContainer.children.length + 1;
+            if (numberSpanNew) numberSpanNew.textContent = deliberationIndex + 1;
             
             // Mise à jour des IDs et names pour la nouvelle section
             newSection.querySelectorAll('[id]').forEach(el => {
@@ -685,9 +751,13 @@ document.addEventListener("DOMContentLoaded", function() {
             if (newDebutInput) newDebutInput.setAttribute('min', today);
             if (newFinInput) newFinInput.setAttribute('min', today);
 
+            // Ajouter le séparateur puis la nouvelle section
+            repeaterContainer.appendChild(separator);
             repeaterContainer.appendChild(newSection);
+            
             initializeSectionEvents(newSection, false);
             updateRemoveButtonsVisibility();
+            updateDeliberationNumbers();
         });
     }    // Initialiser les sections existantes
     const initialSections = repeaterContainer.querySelectorAll('.deliberation-section');
