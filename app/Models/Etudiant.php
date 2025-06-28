@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Models\EvaluationEnseignements\Soumission;
 use stdClass;
 
 /**
@@ -94,7 +95,7 @@ class Etudiant extends Authenticatable
 	 */
 	public function soumissions()
 	{
-		return $this->hasMany(\App\Models\EvaluationEnseignements\Soumission::class, 'etudiant_id');
+		return $this->hasMany(Soumission::class, 'etudiant_id');
 	}
 	
 

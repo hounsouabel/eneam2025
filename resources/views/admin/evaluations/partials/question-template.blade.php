@@ -37,7 +37,9 @@
             </div>
 
             <div class="choices-container mt-3" id="choices-for-question-__INDEX__" style="display: none;">
-                <div class="d-flex flex-column gap-2"></div>
+                <div class="d-flex flex-column gap-2">
+                    <!-- Choices will be populated here dynamically -->
+                </div>
                 <button type="button" class="btn btn-sm btn-outline-primary mt-3 add-choice-option">
                     <i class="mdi mdi-plus me-1"></i>Ajouter une option
                 </button>

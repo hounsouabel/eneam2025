@@ -1,8 +1,8 @@
 @php
-    $layout = 'layouts.master';
+    $layout = 'layouts.master-other';
 
-    if (Auth::check() && Auth::user()->hasRole('Evaluation')) {
-        $layout = 'layouts.master-other';
+    if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')) {
+        $layout = 'layouts.master';
     }
 @endphp
 
@@ -11,7 +11,7 @@
 @section('title', 'Gestion des évaluations d\'enseignements')
 
 @section('css')
-    <link href="{{ asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}" rel="stylesheet" type="text/css">
+    <link href="{{ asset('assets/libs/choices.js/choices.js.min.css') }}" rel="stylesheet" type="text/css">
     <style>
         .progress-bar {
             transition: width 1s ease-in-out;
@@ -259,7 +259,7 @@
 
 
 @section('script')
-    <script src="{{ asset('assets/libs/choices.js/public/assets/scripts/choices.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/choices.js/choices.js.min.js') }}"></script>
     <script src="{{ asset('assets/libs/apexcharts/apexcharts.min.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -280,14 +280,14 @@
 
             // Store all cours data with their classe_id attributes
             // {{-- blade-formatter-disable --}}
-    const allCours = @json($cours->map(function($cour) {
-        return [
-            'id' => $cour->id,
-            'nom' => $cour->ue->nom,
-            'classe_id' => $cour->classe_id
-        ];
-    }));
-    // {{-- blade-formatter-enable --}}
+            const allCours = @json($cours->map(function($cour) {
+                return [
+                    'id' => $cour->id,
+                    'nom' => $cour->ue->nom,
+                    'classe_id' => $cour->classe_id
+                ];
+            }));
+            // {{-- blade-formatter-enable --}}
 
             // Function to update cours options based on selected classe
             function updateCoursOptions(selectedClasseId, preselectedCourId = null) {

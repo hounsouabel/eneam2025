@@ -19,29 +19,25 @@ class DefautController extends Controller
 
         $defauts = Defaut::with(['question.choices', 'question.type'])
             ->get()
-            ->sortBy('question.categories')
+            ->sortBy('question.categorie')
             ->sortBy('question.index_in_categorie');
 
+        // We should probably key by the category instead
         $categories = $defauts->groupBy(function ($item) {
             return $item->question->categorie;
         });
 
         $types = Type::select('id', 'nom')->get();
-        $allCategories = Question::distinct('categorie')->pluck('categorie');
-
-        /* $cours = Cour::with('ue')->get(); */
-        // $cours = Cours::select('id', 'nom')->get();
-        // TODO: Peut être qu'il faudra aussi envoyer la liste des classes
-        // on pourra ainsi, sélectionner la classe et voir le dropdown des cours
-        // se mettre a jour. Il faudra voir comment implémenter avec du javascript surement
+        $allCategories = Question::distinct('categorie')->pluck('categorie')->sort();
+        $allChoices = Choice::all();
 
         $titlepage = "Modifier formulaire d'évaluation des enseignements";
         $title = "Evaluation d'enseignements";
 
         return view('admin.evaluations.defaut.edit', compact(
-            /* 'cours', */
             'categories',
             'allCategories',
+            'allChoices',
             'defauts',
             'title',
             'titlepage',
@@ -54,7 +50,7 @@ class DefautController extends Controller
      */
     public function update(Request $request)
     {
-        dd($request->all());
+        // dd($request->all());
 
         $validated = $request->validate([
             // Validation for questions and nested choices

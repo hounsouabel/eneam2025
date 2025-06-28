@@ -473,7 +473,6 @@
                                 
                             
 
-                        @endif
 
                         @if (Auth::check() && !Auth::user()->hasRole('Chef de Département') && !Auth::user()->hasRole('Personnel'))
                             {{-- <li class="nav-item">
