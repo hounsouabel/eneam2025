@@ -471,7 +471,7 @@
                                        data-key="t-nestable-list">Roles</a>
                                 </li>
                                 
-                            @endif
+                            
 
                         @endif
 
