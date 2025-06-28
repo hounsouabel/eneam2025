@@ -50,6 +50,7 @@ Route::prefix('auth')->group(function () {
 
     Route::get('/etudiant', [WebEtuidantController::class, 'showAccessPage'])->name('etudiant.acces');
     Route::get('/etudiant', [WebEtuidantController::class, 'showAccessPage'])->name('etudiant.acces');
+        Route::post('/resend-code', [WebEtuidantController::class, 'resendCode'])->name('resend-code');
         // Route::middleware('student.access')->group(function () {
     //     Route::get('/etudiant/consultation', [EtudiantController::class, 'dashboard'])->name('etudiant.dashboard');
     //     Route::post('/etudiant/soumettre', [EtudiantController::class, 'uploadDocument'])->name('etudiant.upload');

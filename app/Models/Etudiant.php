@@ -72,5 +72,13 @@ class Etudiant extends Model
 	{
 		return $this->belongsTo(Classe::class);
 	}
+
+	/**
+	 * Relation avec les soumissions d'évaluation
+	 */
+	public function soumissions()
+	{
+		return $this->hasMany(\App\Models\EvaluationEnseignements\Soumission::class, 'etudiant_id');
+	}
 	
 }

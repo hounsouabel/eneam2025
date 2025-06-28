@@ -8,6 +8,7 @@ use App\Models\EvaluationEnseignements\Defaut;
 use App\Models\EvaluationEnseignements\Question;
 use App\Models\EvaluationEnseignements\Soumission;
 use App\Models\User;
+use App\Models\Etudiant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -98,7 +99,7 @@ class EvaluationController extends Controller
     {
 
         $validator = Validator::make($request->all(), [
-            'user_id' => ['required', 'exists:users,id'],
+            'etudiant_id' => ['required', 'exists:etudiants,id'],
             'cour_id' => ['required', 'exists:cours,id'],
 
             'reponses' => ['required', 'array'],
@@ -139,7 +140,7 @@ class EvaluationController extends Controller
 
         $etudiant = $this->getEtudiant();
 
-        if ($etudiant->id != $validated['user_id']) {
+        if ($etudiant->id != $validated['etudiant_id']) {
             dd('somehow the ids do not match');
 
             return redirect()->route('front-evaluations')
@@ -159,7 +160,7 @@ class EvaluationController extends Controller
         try {
             DB::beginTransaction();
 
-            $soumission = Soumission::create(Arr::only($validated, ['user_id', 'cour_id']));
+            $soumission = Soumission::create(Arr::only($validated, ['etudiant_id', 'cour_id']));
 
             foreach ($validated['reponses'] as $reponse) {
                 $soumission->reponses()->create([
@@ -184,10 +185,10 @@ class EvaluationController extends Controller
     {
         $etudiantId = session('etudiant_id');
 
-        return User::whereNotNull('matricule')->findOrFail($etudiantId);
+        return Etudiant::findOrFail($etudiantId);
     }
 
-    protected function belongsToStudent(User $etudiant, $courId)
+    protected function belongsToStudent(Etudiant $etudiant, $courId)
     {
         return $etudiant->classe
             ->cours()
@@ -195,7 +196,7 @@ class EvaluationController extends Controller
             ->exists();
     }
 
-    protected function hasSubmittedEvaluation(User $etudiant, $courId)
+    protected function hasSubmittedEvaluation(Etudiant $etudiant, $courId)
     {
         return $etudiant->soumissions()
             ->where('cour_id', $courId)
