@@ -1,7 +1,4 @@
 @php
-    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-    ? $layout = 'layouts.master'
-    : $layout = 'layouts.master-other'
     $layout = 'layouts.master';
 
     if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
@@ -45,7 +42,7 @@
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des délibérations</h4>
-                        <div class="btn-group">
+                        <div class="d-flex" style="gap: 0.5rem;">
                             <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
                                 <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
                             </a>
@@ -124,7 +121,7 @@
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Télécharger">
                                                     <i class="ri-download-line"></i>
                                                 </a>-->
-                                      <!--          <a href="{{ route('deliberations.edit', $deliberation) }}"
+                                      <!--        <a href="{{ route('deliberations.edit', $deliberation) }}"
                                                     class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
                                                     <i class="ri-edit-line"></i>

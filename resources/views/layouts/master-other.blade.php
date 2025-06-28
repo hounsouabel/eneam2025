@@ -27,7 +27,7 @@
         <header id="page-topbar" style="border-bottom: 10px solid white">
             <div class="layout-width">
                 <div class="navbar-header" style="background : #f3f3f9;">
-                    <div class="d-flex">
+                    <div class="d-flex align-items-center">
                         <!-- LOGO -->
                         <div class="navbar-brand-box horizontal-logo">
                             <a href="index.html" class="logo logo-dark">
@@ -49,7 +49,7 @@
                             </a>
                         </div>
 
-                        <button type="button"
+                      <!--  <button type="button"
                             class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger shadow-none"
                             id="topnav-hamburger-icon">
                             <span class="hamburger-icon">
@@ -57,8 +57,8 @@
                                 <span></span>
                                 <span></span>
                             </span>
-                        </button>
-
+                        </button> -->
+                        
                         <!-- App Search-->
                         <div data-toggle="tooltip" data-placement="top"
                             class="d-flex  text-left justify-items-start align-items-center">
@@ -66,6 +66,10 @@
                                 ÉCOLE NATIONALE D'ÉCONOMIE APPLIQUÉE ET DE MANAGEMENT
                             </h3>
                         </div>
+                    </div>
+
+
+                    <div class="d-flex align-items-center">
                         <form class="app-search d-none d-md-block">
                             <div class="position-relative">
                                 <input type="hidden" class="form-control" placeholder="Search..." autocomplete="off"
@@ -73,72 +77,21 @@
                                 <span class="mdi mdi-close-circle search-widget-icon search-widget-icon-close d-none"
                                     id="search-close-options"></span>
                             </div>
-
-                            <div class="d-flex ">
-
-                                <div class="dropdown  header-item topbar-user">
-
-                                    <div class="" style="width: 150px">
-                                        <select hx-post="" hx-target="#year" hx-trigger="change"
-                                            class="form-control w-100" data-choices data-choices-search-false
-                                            name="annee" id="annee">
-                                            @for($i = now()->year; $i >= 2024; $i--)
-                                                <option @selected(old('annee', session('year')) == $i) value="{{$i}}">{{ $i }}
-                                                </option>
-                                            @endfor
-                                        </select>
-                                    </div>
-
-                                    <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
-                                        data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        <span class="d-flex align-items-center">
-                                            @php
-                                                $nom_complet = '';
-                                                if (Auth::check()) {
-                                                    $user = Auth::user();
-                                                    $nom_complet = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
-                                                }
-                                                $nom_complet = $nom_complet ?: 'Utilisateur';
-                                                $nom_encoded = urlencode($nom_complet);
-
-                                            @endphp
-                                            <img class="rounded-circle header-profile-user"
-                                                src="{{ Auth::check() && Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=40" }}"
-                                                alt="Avatar de {{ $nom_complet }}" style="width: 32px; height: 32px;">
-                                            <span class="text-start ms-xl-2">
-                                                <span
-                                                    class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
-                                                @auth
-                                                    <span
-                                                        class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
-                                                        {{ Auth::user() && Auth::user()->roles->first() ? Auth::user()->roles->first()->display_name : 'Aucun rôle' }}
-                                                    </span>
-                                                @endauth </span>
-                                        </span>
-                                    </button>
-                                    <div class="dropdown-menu dropdown-menu-end">
-                                        <!-- item-->
-                                        <h6 class="dropdown-header">Bienvenue
-                                            {{ Auth::user() ? Auth::user()->prenom : 'ENEAM'}}
-                                            !
-                                        </h6>
-                                        <a class="dropdown-item" href="pages-profile.html"><i
-                                                class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
-                                            <span class="align-middle">Profile</span></a>
-                                        <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item" href="#" id="logout-btn">
-                                            <i class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i>
-                                            <span class="align-middle" data-key="t-logout">Déconnexion</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
                         </form>
-                    </div>
 
-                    <div class="d-flex align-items-center">
+                        <div class="dropdown header-item topbar-user">
 
-                        <div class="dropdown ms-sm-3 header-item topbar-user">
+                            <div class="me-3" style="width: 150px">
+                                <select hx-post="" hx-target="#year" hx-trigger="change"
+                                    class="form-control w-100" data-choices data-choices-search-false
+                                    name="annee" id="annee">
+                                    @for($i = now()->year; $i >= 2024; $i--)
+                                        <option @selected(old('annee', session('year')) == $i) value="{{$i}}">{{ $i }}
+                                        </option>
+                                    @endfor
+                                </select>
+                            </div>
+
                             <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
                                 data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="d-flex align-items-center">
@@ -148,39 +101,40 @@
                                             $user = Auth::user();
                                             $nom_complet = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
                                         }
-                                        $nom_complet = $nom_complet ?: 'IBGS';
+                                        $nom_complet = $nom_complet ?: 'Utilisateur';
                                         $nom_encoded = urlencode($nom_complet);
+
                                     @endphp
+
+                                    {{----}}
                                     <img class="rounded-circle header-profile-user"
                                         src="{{ Auth::check() && Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=40" }}"
-                                        alt="Avatar de {{ $nom_complet }}">
+                                        alt="Avatar de {{ $nom_complet }}" style="width: 32px; height: 32px;">
                                     <span class="text-start ms-xl-2">
                                         <span
-                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "IBGS" }}</span>
-                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
-                                            @if(Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION'))
-                                                Service Déliberation
-                                            @else
-                                                {{ Auth::user() ? (Auth::user()->getRoleNames()->first() ?? 'Utilisateur') : 'Utilisateur' }}
-                                            @endif
-                                        </span>
-                                    </span>
+                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
+                                        @auth
+                                            <span
+                                                class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
+                                                {{ Auth::user() && Auth::user()->roles->first() ? Auth::user()->roles->first()->display_name : 'Aucun rôle' }}
+                                            </span>
+                                        @endauth </span>
                                 </span>
                             </button>
                             <div class="dropdown-menu dropdown-menu-end">
                                 <!-- item-->
                                 <h6 class="dropdown-header">Bienvenue
-                                    {{ Auth::user() ? Auth::user()->prenom : 'IBGS'}}!</h6>
+                                    {{ Auth::user() ? Auth::user()->prenom : 'ENEAM'}}
+                                    !
+                                </h6>
                                 <a class="dropdown-item" href="pages-profile.html"><i
-                                        class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i> <span
-                                        class="align-middle">Profile</span></a>
+                                        class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
+                                    <span class="align-middle">Profile</span></a>
                                 <div class="dropdown-divider"></div>
-                                <form action="{{ route('logout') }}" method="POST" style="display: inline;">
-                                    @csrf
-                                    <a class="dropdown-item" href="#" onclick="event.preventDefault(); this.closest('form').submit();"><i
-                                            class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i> <span
-                                            class="align-middle" data-key="t-logout">Déconnexion</span></a>
-                                </form>
+                                <a class="dropdown-item" href="#" id="logout-btn">
+                                    <i class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i>
+                                    <span class="align-middle" data-key="t-logout">Déconnexion</span>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -242,7 +196,7 @@
                 @include('layouts.nav-resultat')
 
             @endif
-            <!--    <div id="scrollbar">
+            {{--    <div id="scrollbar">
             
                 <div class="container-fluid">
             
@@ -361,7 +315,7 @@
                     </ul>
                 </div>
                 
-            </div> -->
+            </div> --}}
         </div>
         <!-- Left Sidebar End -->
         <!-- Vertical Overlay-->
@@ -423,6 +377,10 @@
     @include('layouts.vendor-scripts')
 
     {{--@livewireScripts--}}
+
+     {{-- Scripts personnalisés des pages --}}
+    @yield('scripts')
+    @stack('scripts')
 
 
     <script type="text/javascript">
