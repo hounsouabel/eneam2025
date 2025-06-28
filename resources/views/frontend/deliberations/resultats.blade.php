@@ -284,122 +284,104 @@
                 @endif
             </div>
         </div>        @if($notesData && isset($notesData['semestres']) && count($notesData['semestres']) > 0)
-            @if(count($notesData['semestres']) === 1)
-                {{-- Affichage direct pour un seul semestre (sans accordéon) --}}
-                @foreach($notesData['semestres'] as $index => $semestre)
-                    <div class="mb-4">
-                        <div class="p-3 bg-white border rounded single-semester-display">
-                            <h4 class="mb-3 text-primary">{{ $semestre['nom'] }}</h4>
-                            <div class="table-container">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>Unité d'Enseignement</th>
-                                            <th>Crédits</th>
-                                            <th>Matière (ECUE)</th>
-                                            <th>Note</th>
-                                            <th>Moyenne UE</th>
-                                            <th>Validation</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($semestre['ues'] as $ueNom => $ue)
-                                            @php 
-                                                // Extraire les crédits depuis le nom de l'UE (ex: "COMPTABILITE ANALYTIQUE APPROFONDIE (4cr)")
-                                                $credits = preg_match('/\((\d+)cr\)/', $ueNom, $matches) ? $matches[1] : '';
-                                                $rowCount = count($ue['ecues'] ?? []);
-                                                $moyenneUe = $ue['moy'] ?? 0; // Utiliser la clé 'moy' au lieu de 'moyenne'
-                                                $isValidated = $moyenneUe >= 10;
-                                            @endphp
-                                            
-                                            @if($rowCount > 0)
-                                                @foreach($ue['ecues'] as $ecueNom => $ecueNote)
-                                                    <tr>
-                                                        @if($loop->first)
-                                                            <td rowspan="{{ $rowCount }}">{{ $ueNom }}</td>
-                                                            <td rowspan="{{ $rowCount }}" class="text-center">{{ $credits }}</td>
-                                                        @endif
-                                                        <td>{{ $ecueNom }}</td>
-                                                        <td class="text-center">{{ $ecueNote }}</td>
-                                                        
-                                                        @if($loop->first)
-                                                            <td rowspan="{{ $rowCount }}" class="text-center">
-                                                                <strong>{{ $moyenneUe }}</strong>
-                                                            </td>
-                                                            <td rowspan="{{ $rowCount }}" class="text-center {{ $isValidated ? 'validé' : 'échoué' }}">
-                                                                {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
-                                                            </td>
-                                                        @endif
-                                                    </tr>
-                                                @endforeach
-                                            @endif
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
+            @php
+                // Regrouper les semestres par année académique
+                $annees = [];
+                if ($notesData && isset($notesData['semestres'])) {
+                    foreach ($notesData['semestres'] as $semestre) {
+                        $anneeNom = $semestre['annee'] ?? ($deliberation->annee->nom ?? 'Année inconnue');
+                        $annees[$anneeNom][] = $semestre;
+                    }
+                }
+                $anneeEnCours = $deliberation->annee->nom ?? null;
+                $currentYear = (int)date('Y');
+                $previousYear = $currentYear - 1;
+                $expectedAcademicYear = $previousYear . '-' . $currentYear;
+                $normalize = function($str) {
+                    $str = preg_replace('/[‐‑‒–—−]/u', '-', $str);
+                    $str = preg_replace('/\s*-\s*/', '-', $str);
+                    return strtolower(trim($str));
+                };
+                foreach (array_keys($annees) as $an) {
+                    if ($normalize($an) === strtolower($expectedAcademicYear)) {
+                        $anneeEnCours = $an;
+                        break;
+                    }
+                }
+                $anneeIndex = 0;
+            @endphp
+
+            @if(count($annees) > 0)
+                @foreach($annees as $anneeNom => $semestres)
+                    @php
+                        $isCurrentYear = ($normalize($anneeNom) === $normalize($anneeEnCours));
+                    @endphp
+                    <div class="accordion mb-4 annee-accordion">
+                        <div class="accordion-header" onclick="toggleYearAccordion({{ $anneeIndex }})">
+                            <div class="accordion-title">Année académique : {{ $anneeNom }}</div>
+                            <div class="accordion-toggle{{ $isCurrentYear ? ' active' : '' }}">&#9662;</div>
                         </div>
-                    </div>
-                @endforeach
-            @else
-                {{-- Affichage avec accordéons pour plusieurs semestres --}}
-                @foreach($notesData['semestres'] as $index => $semestre)
-                    <div class="accordion mb-4">
-                        <div class="accordion-header" onclick="toggleAccordion({{ $loop->index }})">
-                            <div class="accordion-title">{{ $semestre['nom'] }}</div>
-                            <div class="accordion-toggle">&#9662;</div>
-                        </div>
-                        <div class="accordion-content" id="accordion-{{ $loop->index }}">
-                            <div class="p-3">
-                                <div class="table-container">
-                                    <table class="table table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th>Unité d'Enseignement</th>
-                                                <th>Crédits</th>
-                                                <th>Matière (ECUE)</th>
-                                                <th>Note</th>
-                                                <th>Moyenne UE</th>
-                                                <th>Validation</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($semestre['ues'] as $ueNom => $ue)
-                                                @php 
-                                                    // Extraire les crédits depuis le nom de l'UE (ex: "COMPTABILITE ANALYTIQUE APPROFONDIE (4cr)")
-                                                    $credits = preg_match('/\((\d+)cr\)/', $ueNom, $matches) ? $matches[1] : '';
-                                                    $rowCount = count($ue['ecues'] ?? []);
-                                                    $moyenneUe = $ue['moy'] ?? 0; // Utiliser la clé 'moy' au lieu de 'moyenne'
-                                                    $isValidated = $moyenneUe >= 10;
-                                                @endphp
-                                                
-                                                @if($rowCount > 0)
-                                                    @foreach($ue['ecues'] as $ecueNom => $ecueNote)
+                        <div class="accordion-content year-content{{ $isCurrentYear ? ' active' : '' }}" id="year-accordion-{{ $anneeIndex }}">
+                            @foreach($semestres as $sIndex => $semestre)
+                                @php $isCurrentSemestre = $isCurrentYear; @endphp
+                                <div class="accordion mb-3 semestre-accordion">
+                                    <div class="accordion-header" onclick="toggleSemesterAccordion({{ $anneeIndex }}, {{ $sIndex }})">
+                                        <div class="accordion-title">{{ $semestre['nom'] }}</div>
+                                        <div class="accordion-toggle{{ $isCurrentSemestre ? ' active' : '' }}">&#9656;</div>
+                                    </div>
+                                    <div class="accordion-content semester-content{{ $isCurrentSemestre ? ' active' : '' }}" id="semester-accordion-{{ $anneeIndex }}-{{ $sIndex }}">
+                                        <div class="p-3">
+                                            <div class="table-container">
+                                                <table class="table table-striped">
+                                                    <thead>
                                                         <tr>
-                                                            @if($loop->first)
-                                                                <td rowspan="{{ $rowCount }}">{{ $ueNom }}</td>
-                                                                <td rowspan="{{ $rowCount }}" class="text-center">{{ $credits }}</td>
-                                                            @endif
-                                                            <td>{{ $ecueNom }}</td>
-                                                            <td class="text-center">{{ $ecueNote }}</td>
-                                                            
-                                                            @if($loop->first)
-                                                                <td rowspan="{{ $rowCount }}" class="text-center">
-                                                                    <strong>{{ $moyenneUe }}</strong>
-                                                                </td>
-                                                                <td rowspan="{{ $rowCount }}" class="text-center {{ $isValidated ? 'validé' : 'échoué' }}">
-                                                                    {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
-                                                                </td>
-                                                            @endif
+                                                            <th>Unité d'Enseignement</th>
+                                                            <th>Crédits</th>
+                                                            <th>Matière (ECUE)</th>
+                                                            <th>Note</th>
+                                                            <th>Moyenne UE</th>
+                                                            <th>Validation</th>
                                                         </tr>
-                                                    @endforeach
-                                                @endif
-                                            @endforeach
-                                        </tbody>
-                                    </table>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach($semestre['ues'] as $ueNom => $ue)
+                                                            @php 
+                                                                $credits = preg_match('/\((\d+)cr\)/', $ueNom, $matches) ? $matches[1] : '';
+                                                                $rowCount = count($ue['ecues'] ?? []);
+                                                                $moyenneUe = $ue['moy'] ?? 0;
+                                                                $isValidated = $moyenneUe >= 10;
+                                                            @endphp
+                                                            @if($rowCount > 0)
+                                                                @foreach($ue['ecues'] as $ecueNom => $ecueNote)
+                                                                    <tr>
+                                                                        @if($loop->first)
+                                                                            <td rowspan="{{ $rowCount }}">{{ $ueNom }}</td>
+                                                                            <td rowspan="{{ $rowCount }}" class="text-center">{{ $credits }}</td>
+                                                                        @endif
+                                                                        <td>{{ $ecueNom }}</td>
+                                                                        <td class="text-center">{{ $ecueNote }}</td>
+                                                                        @if($loop->first)
+                                                                            <td rowspan="{{ $rowCount }}" class="text-center">
+                                                                                <strong>{{ $moyenneUe }}</strong>
+                                                                            </td>
+                                                                            <td rowspan="{{ $rowCount }}" class="text-center {{ $isValidated ? 'validé' : 'échoué' }}">
+                                                                                {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
+                                                                            </td>
+                                                                        @endif
+                                                                    </tr>
+                                                                @endforeach
+                                                            @endif
+                                                        @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            @endforeach
                         </div>
                     </div>
+                    @php $anneeIndex++; @endphp
                 @endforeach
             @endif
             
@@ -474,13 +456,65 @@
         }
     }
     
-    // Ouvrir le premier accordéon par défaut (seulement s'il y a des accordéons)
-    document.addEventListener('DOMContentLoaded', function() {
-        const firstAccordion = document.querySelector('.accordion');
-        if (firstAccordion) {
-            toggleAccordion(0);
+    function toggleYearAccordion(index) {
+        const content = document.getElementById('year-accordion-' + index);
+        const header = content.previousElementSibling;
+        if (content.classList.contains('active')) {
+            content.classList.remove('active');
+            header.querySelector('.accordion-toggle').classList.remove('active');
+        } else {
+            // Fermer tous les autres accordéons d'année
+            document.querySelectorAll('.year-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.annee-accordion .accordion-toggle').forEach(t => t.classList.remove('active'));
+            content.classList.add('active');
+            header.querySelector('.accordion-toggle').classList.add('active');
         }
-        
+    }
+    
+    function toggleSemesterAccordion(anneeIdx, semIdx) {
+        const content = document.getElementById('semester-accordion-' + anneeIdx + '-' + semIdx);
+        const header = content.previousElementSibling;
+        if (content.classList.contains('active')) {
+            content.classList.remove('active');
+            header.querySelector('.accordion-toggle').classList.remove('active');
+        } else {
+            // Fermer les autres semestres de la même année
+            document.querySelectorAll('#year-accordion-' + anneeIdx + ' .semester-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('#year-accordion-' + anneeIdx + ' .semestre-accordion .accordion-toggle').forEach(t => t.classList.remove('active'));
+            content.classList.add('active');
+            header.querySelector('.accordion-toggle').classList.add('active');
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Fonction de normalisation JS (comme côté PHP)
+        function normalizeAcademicYear(str) {
+            return str.replace(/[‐‑‒–—−]/g, '-')
+                      .replace(/\s*-\s*/g, '-')
+                      .trim().toLowerCase();
+        }
+        // Ouvrir par défaut l'année en cours et ses deux semestres
+        @if($anneeEnCours)
+            const anneeEnCoursNorm = normalizeAcademicYear(@json($anneeEnCours));
+            document.querySelectorAll('.annee-accordion').forEach((acc, idx) => {
+                const titre = acc.querySelector('.accordion-title').textContent.replace('Année académique :', '').trim();
+                if (normalizeAcademicYear(titre) === anneeEnCoursNorm) {
+                    // N'ouvrir que si ce n'est pas déjà ouvert
+                    const yearContent = acc.querySelector('.year-content');
+                    if (!yearContent.classList.contains('active')) {
+                        toggleYearAccordion(idx);
+                    }
+                    // Ouvrir tous les semestres de l'année en cours si pas déjà ouverts
+                    const semestres = acc.querySelectorAll('.semestre-accordion');
+                    semestres.forEach((sem, sidx) => {
+                        const semContent = sem.querySelector('.semester-content');
+                        if (!semContent.classList.contains('active')) {
+                            toggleSemesterAccordion(idx, sidx);
+                        }
+                    });
+                }
+            });
+        @endif
         // Fonction pour améliorer l'affichage des notes vides ou nulles
         const tableCells = document.querySelectorAll('td');
         tableCells.forEach(cell => {
