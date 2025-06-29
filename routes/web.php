@@ -119,8 +119,8 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::post('/cahier/terminer_cours', [CahierController::class, 'terminerCoursPost'])->name('cahier.terminer_cours');
 
     //Route Cours
-    Route::get('/cours_/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
-    Route::get('/cours_/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit')->where('classe', '.*');
+    Route::get('/cours_/{departement_id}/{classe}/show', [Cours_Controller::class, 'show'])->name('cours_.show')->where('classe', '.*');
+    Route::get('/cours_/{departement_id}/{classe}/edit', [Cours_Controller::class, 'edit'])->name('cours_.edit')->where('classe', '.*');
     Route::get('/cours_/create', [Cours_Controller::class, 'create'])->name('cours_.create');
     Route::post('/cours_/store', [Cours_Controller::class, 'store'])->name('cours_.store');
     Route::post('/cours_/copier', [Cours_Controller::class, 'copier'])->name('cours_.copier');
