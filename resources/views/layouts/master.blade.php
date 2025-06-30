@@ -150,7 +150,7 @@
                                                 @if(Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION'))
                                                     Service Déliberation
                                                 @else
-                                                    {{ Auth::user()->getRoleNames()->first() ?? 'Utilisateur' }}
+                                                    {{-- {{ Auth::user()->getRoleNames()->first() ?? 'Utilisateur' }} --}}
                                                 @endif
                                             </span>
                                         @endauth
@@ -276,7 +276,7 @@
                         </li>
 
                         {{-- Navigation spécifique par rôle --}}
-                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                             <!-- Année Académique -->
                             <li class="nav-item">
                                 <a class="nav-link {{ (str_contains(request()->path(), 'annees')) ? 'active' : '' }} menu-link"

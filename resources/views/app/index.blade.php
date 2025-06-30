@@ -46,8 +46,8 @@
         <p>This is the main page of the application. You can navigate through the menu to access different features.</p>
     </div>
 </div>-->
-@if(Auth::check() && (Auth::user()->hasRole('ROLE_DELIBERATION') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR') ) )
-    @if(Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+@if(Auth::check() && (Auth::user()->hasRole('ROLE_DELIBERATION') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER') ) )
+    @if(Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
         @include('admin.dashboards.dashboard-admin')
     @else
         @include('admin.dashboards.dashboard-deliberation')
