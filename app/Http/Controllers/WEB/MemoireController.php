@@ -18,18 +18,28 @@ class MemoireController extends Controller
         $routeName = $request->route()->getName();
 
         $memoires = collect();
-        $titlepage = "Gestion des mémoires";
+
         $title = "Mémoires";
 
         if($routeName === "memoires.index") {
+
+            $titlepage = "Gestion des mémoires";
+
             $memoires = Memoire::with('binome','fichier')->get();
+
+            return view('app.memoires.memoires', compact( 'memoires', 'titlepage', 'title'));
+
+
         } elseif ($routeName === "memoires.soutenus") {
-             $memoires = Memoire::with('binome','fichier')
+
+            $titlepage = "Gestion des mémoires";
+
+            $memoires = Memoire::with('binome','fichier')
                         ->where('statut', 'Soutenu')
                         ->get();
+            return view('app.memoires.index', compact( 'memoires', 'titlepage', 'title'));
         }
 
-        return view('app.memoires.index', compact('memoires', 'titlepage', 'title'));
     
     }
 
@@ -42,7 +52,7 @@ class MemoireController extends Controller
         $titlepage = "Ajouter un mémoires";
         $title = "Mémoires";
 
-        return view('app.memoires.create', compact( 'binomes','titlepage', 'title'));
+        return view('app.memoires.create', compact( 'binomes', 'titlepage', 'title'));
     }
 
     /**

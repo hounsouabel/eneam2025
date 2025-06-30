@@ -297,18 +297,92 @@ class EtudiantController extends Controller
         }
     }
 
-    public function downloadMemoire($id) {
+        public function downloadMemoire($encriptedID) {
 
-        $memoire = Memoire::with('fichier')->findOrFail($id);
-        if ($memoire->statut !== 'Publié') {
-            abort(403, 'Accès non autorisé.');
+            try {
+                $id = decryptid($encriptedID);
+
+            if (is_null($id)) {
+                abort(404, 'Lien de téléchargement invalide.');
+            }
+
+            $memoire = Memoire::with('fichier')->findOrFail($id);
+            if ($memoire->statut !== 'Publié') {
+                abort(403, 'Accès non autorisé.');
+            }
+
+            $fichier = $memoire->fichier;
+            if (!$fichier || !Storage::disk('local')->exists($fichier->chemin)){
+                abort(404, message: 'Lien de téléchargement invalide.');
+            }
+
+            $fichier->telechargements++;
+            $fichier->save;
+
+            return Storage::download($fichier->chemin, $memoire->theme);
+            } catch (\Exception $e) {
+                Log::error('Erreur lors du téléchargement du mémoire: ' . $id . $e->getMessage());
+                // Return error response
+            return back()->withErrors([
+                'general' => 'Echec du téléchargement. Veuillez réessayer plus tard.',
+            ])->withInput();
+            }
         }
 
-        $fichier = $memoire->fichier;
-        if (!$fichier || !Storage::disk('local')->exists($fichier->chemin)){
-            abort(404, message: 'Fichier de mémoire introuvable.');
+        /**
+     * Affiche la première page d'un PDF de mémoire comme image.
+     */
+    public function showMemoirePreview($encriptedID)
+    {
+        $id = decryptid($encriptedID);
+
+        $memoire = Memoire::findOrFail($id);
+
+        if (!$memoire->fichier || !Storage::disk('private')->exists($memoire->fichier->chemin)) {
+            abort(404, 'Fichier de mémoire introuvable ou non lié sur le disque privé.');
         }
 
-        return Storage::download($fichier->chemin, $memoire->theme);
+        // --- Récupérer le chemin absolu du fichier depuis le disque 'private' ---
+        $pdfFilePath = Storage::disk('private')->path($memoire->fichier->chemin);
+
+        // 2. Définir le chemin de stockage pour les prévisualisations d'images
+        // Ces images DOIVENT être sur un disque public pour être affichées dans le navigateur.
+        $previewDisk = Storage::disk('public'); // Utilise le disque 'public' pour l'accès web
+        $previewDir = 'memoire_previews'; // Dossier où les images de prévisualisation seront stockées
+
+        // Assurez-vous que le dossier de prévisualisation existe
+        if (!$previewDisk->exists($previewDir)) {
+            $previewDisk->makeDirectory($previewDir);
+        }
+
+        // 3. Générer un nom unique pour l'image de prévisualisation
+        $imageFileName = Str::slug($memoire->theme) . '-' . $memoire->id . '.jpg';
+        $imagePath = $previewDir . '/' . $imageFileName;
+        $absoluteImagePath = $previewDisk->path($imagePath);
+
+        // 4. Vérifier si l'image de prévisualisation existe déjà
+        if (!$previewDisk->exists($imagePath)) {
+            try {
+                // Créer une instance de Pdf avec le chemin du fichier PDF sur le disque privé
+                $pdf = new Pdf($pdfFilePath);
+
+                // Définir la résolution (optionnel)
+                $pdf->setResolution(300);
+
+                // Enregistrer la première page sous forme d'image sur le disque public
+                $pdf->saveImage($absoluteImagePath);
+
+            } catch (\Exception $e) {
+                // Gérer les erreurs de conversion
+                return redirect()->back()->with('error', 'Impossible de générer l\'aperçu du PDF : ' . $e->getMessage());
+            }
+        }
+
+        // 5. Passer l'URL de l'image à la vue
+        $imageUrl = $previewDisk->url($imagePath);
+
+        return view('memoires.preview', compact('memoire', 'imageUrl'));
     }
+
+
 }

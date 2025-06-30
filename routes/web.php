@@ -235,7 +235,6 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::resource('soutenances', SoutenanceController::class);
     Route::resource('memoires', MemoireController::class);
     Route::get('memoires-en-attente', [MemoireController::class, 'index'])->name('memoires.soutenus');
-    Route::get('memoires/download/{id}', [EtudiantController::class, '']);
     // Attribution de maitre mémoire
     Route::get('/maitres-memoire', [MaitreMemoireController::class, 'index'])->name('attribution.index');
     Route::post('/attribution/automatique', [MaitreMemoireController::class, 'automatique'])->name('attribution.automatique');

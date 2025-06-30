@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('chemin');
             $table->string('mime_type');
             $table->integer('size')->nullable();
+            $table->integer('telechargements')->default(0);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->unsignedBigInteger('deleted_by')->nullable();

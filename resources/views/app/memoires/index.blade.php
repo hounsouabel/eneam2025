@@ -1,7 +1,7 @@
 @php
-    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-        ? $layout = 'layouts.master'
-        : $layout = 'layouts.master-other'
+    $layout = Auth::check() && (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+        ? 'layouts.master'
+        : 'layouts.master-other';
 @endphp
 @extends($layout)
 
@@ -47,33 +47,48 @@
 
         .download-button:disabled {
             opacity: 0.6;
-            /* Rend le bouton légèrement transparent */
             cursor: not-allowed;
-            /* Change le curseur en un symbole "interdit" */
-            /* Vous pouvez aussi changer la couleur de fond, la couleur du texte, etc. */
             background-color: #cccccc;
-            /* Exemple de couleur de fond grise */
             color: #666666;
-            /* Exemple de couleur de texte grise */
+        }
+
+        .cycle-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .cycle-licence {
+            background-color: #cccccc; /* Bleu pour Licence */
+        }
+
+        .cycle-master {
+            background-color: #cccccc; /* Vert pour Master */
         }
     </style>
 @endsection
 
 @section('content')
-
     @component('components.breadcrumb')
-    @slot('title')
-    Gestion des mémoires
-    @endslot
-    @slot('li_1')
-    Mémoires
-    @endslot
-    @slot('route')
-    {{ route('memoires.index') }}
-    @endslot
-    @slot('subtitle')
-    Liste des mémoires
-    @endslot
+        @slot('title')
+            Gestion des mémoires
+        @endslot
+        @slot('li_1')
+            Mémoires
+        @endslot
+        @slot('route')
+            {{ route('memoires.index') }}
+        @endslot
+        @slot('subtitle')
+            Liste des mémoires
+        @endslot
     @endcomponent
 
     <div class="row">
@@ -90,23 +105,33 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    <table id="example" class="table table-bordered dt-responsive wrap table-striped align-middle"
-                        style="width:100%">
+                    {{-- <div class="mb-3">
+                        <label for="circleSize">Taille du cercle (px):</label>
+                        <input type="range" id="circleSize" min="20" max="60" value="40" class="form-range" style="width: 200px;">
+                    </div> --}}
+                    <table id="example" class="table table-bordered dt-responsive wrap table-striped align-middle" style="width:100%">
                         <thead>
                             <tr>
-                                <th>Statut </th>
-                                <th width=250px >Fichier</th>
-                                <th>Taille Fichier </th>
-                                <th>Auteur(s) </th>
+                                <th width=200px>Auteur(s)</th>
+                                <th width=250px>Thème</th>
+                                <th>Encadreur</th>
+                                <th>Statut</th>
+                                <th>Cycle</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($memoires as $memoire)
                                 <tr>
-                                    <td style="text-align: center"> 
+                                    <td>
+                                        {{ $memoire->binome->etudiant1 ? $memoire->binome->etudiant1->nom .' '. $memoire->binome->etudiant1->prenoms : 'Indisponible' }}
+                                        {{ $memoire->binome->etudiant2 ? '& '. $memoire->binome->etudiant2->nom .' '. $memoire->binome->etudiant2->prenom : '' }}
+                                    </td>
+                                    <td>{{ $memoire->theme ?? 'Indisponible' }}</td>
+                                    <td>{{ $memoire->binome->maitre_memoire_attribue ?? 'Indisponible' }}</td>
+                                    <td style="text-align: center">
                                         @php
-                                                  $badgeClass = [
+                                            $badgeClass = [
                                                 'En cours' => 'badge-en-cours',
                                                 'Soumis' => 'badge-soumis',
                                                 'Soutenu' => 'badge-soutenu',
@@ -119,28 +144,29 @@
                                             {{ $memoire->statut }}
                                         </span>
                                     </td>
-                                    <td> {{ $memoire->theme ?? 'Indisponible' }}</td>
-                                    <td> {{ $memoire->fichier->chemin ?? 'Indisponible' }}</td>
-                                    <td> {{ $memoire->binome->etudiant1 ? $memoire->binome->etudiant1->nom .' '. $memoire->binome->etudiant1->prenoms : 'Indisponible' }}
-                                        {{-- @if ($memoire->binome->etudiant2)
-                                            <br>
-                                        @endif --}}
-                                        {{ $memoire->binome->etudiant2 ? '& '. $memoire->binome->etudiant2->nom .' '. $memoire->binome->etudiant2->prenom : '' }}
+                                    <td style="text-align: center">
+                                        @php
+                                            $isValidCycle = in_array($memoire->cycle, ['Licence', 'Master']);
+                                            $randomCycle = rand(0, 1) ? 'Licence' : 'Master'; // Choisir aléatoirement si cycle non valide
+                                            $cycleClass = [
+                                                'Licence' => 'cycle-licence',
+                                                'Master' => 'cycle-master',
+                                            ][$isValidCycle ? $memoire->cycle : $randomCycle];
+                                            $cycleLabel = ($isValidCycle ? $memoire->cycle : $randomCycle) === 'Licence' ? 'L' : 'M';
+                                        @endphp
+                                        <span class="cycle-circle {{ $cycleClass }}">
+                                            {{ $cycleLabel }}
+                                        </span>
                                     </td>
-
                                     <td>
                                         <div class="d-flex gap-2">
-                                            {{-- <a href="{{ route('memoires.show', $memoire->id) }}"
-                                                class="btn btn-sm btn-info" title="Détails">
-                                                <i class="ri-eye-line"></i>
-                                            </a> --}}
                                             @if($memoire->fichier)
                                                 <a href="{{ route('fichiers.download', $memoire->fichier->id) }}"
                                                     class="btn btn-sm btn-success" title="Télécharger">
                                                     <i class="ri-download-line"></i>
                                                 </a>
                                             @else
-                                                <button class="btn btn-sm download-button " title="Télécharger" disabled>
+                                                <button class="btn btn-sm download-button" title="Télécharger" disabled>
                                                     <i class="ri-download-line"></i>
                                                 </button>
                                             @endif
@@ -148,7 +174,6 @@
                                                 title="Résumé" data-bs-content="{{ $memoire->resume }}">
                                                 <i class="ri-eye-line"></i>
                                             </button>
-                                            
                                             <a href="{{ route('memoires.edit', $memoire->id) }}" class="btn btn-sm btn-warning"
                                                 title="Modifier">
                                                 <i class="ri-pencil-line"></i>
@@ -192,13 +217,11 @@
             </div>
         </div>
     </div>
-
 @endsection
 
 @section('script')
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"
         integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-
     <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
@@ -208,27 +231,30 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-
     <script src="{{ URL::asset('assets/js/pages/datatables.init.js') }}"></script>
 
-    <!-- Script pour gérer la suppression avec modal -->
     <script>
         $(document).ready(function () {
-
-
             $('#confirmDeleteModal').on('show.bs.modal', function (event) {
-                var button = $(event.relatedTarget); // Button qui a déclenché le modal
-                var id = button.data('id'); // Récupérer l'id depuis data-id
-
-                // Modifier l'action du formulaire pour pointer sur la bonne route
+                var button = $(event.relatedTarget);
+                var id = button.data('id');
                 var form = $('#deleteForm');
                 form.attr('action', '/admin/memoires/' + id);
             });
 
-            // Initialiser les popovers
             $('[data-bs-toggle="popover"]').popover({
                 trigger: 'hover',
                 placement: 'top'
+            });
+
+            // Redimensionner les cercles en fonction du curseur
+            $('#circleSize').on('input', function () {
+                var size = $(this).val() + 'px';
+                $('.cycle-circle').css({
+                    'width': size,
+                    'height': size,
+                    'font-size': parseInt(size) * 0.4 + 'px'
+                });
             });
         });
     </script>

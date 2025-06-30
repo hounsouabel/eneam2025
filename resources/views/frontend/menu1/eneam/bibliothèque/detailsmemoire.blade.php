@@ -2,29 +2,25 @@
 @extends('frontend.components.top-page')
 
 @section('styles')
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
 <style>
     :root {
-        --primary: #2563eb;
-        --primary-dark: #1e40af;
-        --accent: #f59e0b;
-        --light: #f8fafc;
-        --dark: #1e293b;
-        --gray: #64748b;
+        --primary: #021f74 !important;
+        --primary-dark: #1e40af !important;
+        --accent: #9c660963;
+        --orange: #f59e0b;
+
     }
     
-    .bg-primary { background-color: var(--primary); }
-    .bg-primary-dark { background-color: var(--primary-dark); }
-    .bg-accent { background-color: var(--accent); }
-    
-    .text-primary { color: var(--primary); }
-    .text-primary-dark { color: var(--primary-dark); }
-    .text-accent { color: var(--accent); }
-    
-    .border-primary { border-color: var(--primary); }
-    .border-accent { border-color: var(--accent); }
+    .bg-primary { background-color: #2563eb !important; }
+    .bg-accent { background-color: var(--accent);}
+    .text-primary { color: var(--primary) !important; }
+    .text-orange { color: var(--orange); }
 
-    .hover\:bg-primary:hover { background-color: var(--primary-dark); }
-    .focus\:ring-primary:focus { --tw-ring-color: var(--primary); }
+    .border-primary { border-color: var(--primary) !important; }
+
+    .focus\:ring-primary:focus { --tw-ring-color: var(--primary) !important; }
     
     .tag {
         @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
@@ -34,9 +30,6 @@
         @apply bg-blue-100 text-blue-800;
     }
     
-    .tag-accent {
-        @apply bg-yellow-100 text-yellow-800;
-    }
 </style>
 @endsection
 
@@ -81,16 +74,16 @@
                         </div>
                         
                         <div class="flex flex-col sm:flex-row gap-3">
-                            @if($memoire->fichier)
+                            {{-- @if($memoire->fichier)
                                 <a href="{{ asset('storage/' . $memoire->fichier->fil_chemin) }}" 
                                    target="_blank"
                                    class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition duration-200 flex items-center justify-center">
                                     <i class="fas fa-download mr-2"></i> Télécharger le PDF
                                 </a>
-                            @endif
+                            @endif --}}
                             <a href="{{ route('memoires.index') }}" 
                                class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition duration-200 flex items-center justify-center">
-                                <i class="fas fa-arrow-left mr-2"></i> Retour
+                                </i> Retour
                             </a>
                         </div>
                     </div>
@@ -109,31 +102,26 @@
                                 </h3>
                                 <div class="space-y-3">
                                     <div class="flex items-center">
-                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
+                                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
                                             <i class="fas fa-user text-gray-500"></i>
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-700">
-                                                {{ $memoire->binome->etudiant1->nom }} {{ $memoire->binome->etudiant1->prenom }}
-                                            </p>
-                                            <p class="text-xs text-gray-500">
-                                                {{ $memoire->binome->etudiant1->matricule ?? 'N/A' }}
+                                                {{ $memoire->binome->etudiant1->nom ?? 'N/A' }} {{ $memoire->binome->etudiant1->prenom ?? '' }}
                                             </p>
                                         </div>
                                     </div>
                                     
-                                    @if($memoire->binome->etudiant2)
+                                    @if($memoire->binome && $memoire->binome->etudiant2)
                                     <div class="flex items-center">
-                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
+                                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
                                             <i class="fas fa-user text-gray-500"></i>
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-700">
-                                                {{ $memoire->binome->etudiant2->nom }} {{ $memoire->binome->etudiant2->prenom }}
+                                                {{ $memoire->binome->etudiant2->nom  }} {{ $memoire->binome->etudiant2->prenom }}
                                             </p>
-                                            <p class="text-xs text-gray-500">
-                                                {{ $memoire->binome->etudiant2->matricule ?? 'N/A' }}
-                                            </p>
+                                           
                                         </div>
                                     </div>
                                     @endif
@@ -141,13 +129,13 @@
                             </div>
                             
                             <!-- Supervisor Section -->
-                            <div>
+                            <div class="mt-4">
                                 <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
                                     <i class="fas fa-chalkboard-teacher mr-2 text-primary"></i>
                                     Encadreur
                                 </h3>
                                 <div class="flex items-center">
-                                    <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
+                                    <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
                                         <i class="fas fa-user-tie text-gray-500"></i>
                                     </div>
                                     <div class="ml-3">
@@ -155,13 +143,12 @@
                                             {{ $memoire->binome->maitre_memoire_attribue->nom ?? 'N/A' }} 
                                             {{ $memoire->binome->maitre_memoire_attribue->prenom ?? '' }}
                                         </p>
-                                        <p class="text-xs text-gray-500">Maître de mémoire</p>
                                     </div>
                                 </div>
                             </div>
                             
                             <!-- Details Section -->
-                            <div>
+                            <div class="mt-4" >
                                 <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
                                     <i class="fas fa-info-circle mr-2 text-primary"></i>
                                     Détails
@@ -170,7 +157,7 @@
                                     <div class="flex justify-between">
                                         <span class="text-sm text-gray-600">Filière:</span>
                                         <span class="text-sm font-medium text-gray-700">
-                                            {{ $memoire->binome->etudiant1->departement->nom ?? 'N/A' }}
+                                            {{ $memoire->binome->etudiant1->filiere->nom ?? '-' }}
                                         </span>
                                     </div>
                                     <div class="flex justify-between">
@@ -179,7 +166,7 @@
                                             {{ $memoire->binome->etudiant1->classe->cycle->nom ?? 'N/A' }}
                                         </span>
                                     </div>
-                                    <div class="flex justify-between">
+                                    {{-- <div class="flex justify-between">
                                         <span class="text-sm text-gray-600">Mention:</span>
                                         <span class="text-sm font-medium text-gray-700">
                                             @php
@@ -198,31 +185,31 @@
                                             @endphp
                                             {{ $mention }}
                                         </span>
-                                    </div>
+                                    </div> 
                                     <div class="flex justify-between">
                                         <span class="text-sm text-gray-600">Statut:</span>
                                         <span class="text-sm font-medium text-gray-700 capitalize">
                                             {{ $memoire->statut ?? 'N/A' }}
                                         </span>
-                                    </div>
+                                    </div> 
                                     <div class="flex justify-between">
                                         <span class="text-sm text-gray-600">Pages:</span>
                                         <span class="text-sm font-medium text-gray-700">
                                             {{ $memoire->nombre_pages ?? 'N/A' }}
                                         </span>
-                                    </div>
+                                    </div>--}}
                                 </div>
                             </div>
                             
                             <!-- Keywords Section -->
-                            <div>
+                            <div class="mt-4">
                                 <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
                                     <i class="fas fa-tags mr-2 text-primary"></i>
                                     Mots-clés
                                 </h3>
                                 <div class="flex flex-wrap gap-2">
                                     @foreach(explode(',', $memoire->mots_cles) as $keyword)
-                                        <span class="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full">
+                                        <span class="px-3 py-1 bg-white text-orange text-sm rounded-full">
                                             {{ trim($keyword) }}
                                         </span>
                                     @endforeach
@@ -259,11 +246,12 @@
                         <div class="mt-10">
                             <h3 class="text-xl font-semibold text-gray-800 mb-4">Aperçu du document</h3>
                             <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                                <iframe src="{{ asset('storage/' . $memoire->fichier->fil_chemin) }}#toolbar=0&view=fitH" 
-                                        class="w-full h-96 border-0" 
-                                        frameborder="0">
-                                    Votre navigateur ne supporte pas les PDF. <a href="{{ asset('storage/' . $memoire->fichier->fil_chemin) }}" target="_blank">Téléchargez-le</a> à la place.
-                                </iframe>
+                                <iframe src={{ route('memoires.download', encryptid($memoire->fichier_id)) }}
+                                    class="w-full h-96 border-0"
+                                    frameborder="0">
+                                Votre navigateur ne supporte pas les PDF. <a href="{{ route('memoires.download', encryptid($memoire->fichier_id)) }}" target="_blank">Téléchargez-le</a> à la place.
+                            </iframe>
+                            
                             </div>
                         </div>
                         @endif
@@ -275,9 +263,9 @@
             @if($relatedMemoires->isNotEmpty())
             <div class="mt-12">
                 <h2 class="text-2xl font-bold text-gray-800 mb-6">Mémoires similaires</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach($relatedMemoires as $related)
-                    <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 hover:scale-80">
                         <div class="p-6">
                             <div class="flex justify-between items-start mb-3">
                                 <h3 class="text-lg font-bold text-gray-800">{{ Str::limit($related->theme, 50) }}</h3>
@@ -285,13 +273,13 @@
                             </div>
                             
                             <div class="flex items-center mb-4">
-                                <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                                <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
                                     <i class="fas fa-user-graduate"></i>
                                 </div>
                                 <div class="ml-3">
                                     <p class="text-sm font-medium text-gray-700">
-                                        {{ $related->binome->etudiant1->nom }} {{ $related->binome->etudiant1->prenom }}
-                                        @if($related->binome->etudiant2)
+                                        {{ $related->binome->etudiant1->nom ?? 'N/A' }} {{ $related->binome->etudiant1->prenom ?? 'N/A' }}
+                                        @if($related->binome && $related->binome->etudiant2)
                                             & {{ $related->binome->etudiant2->nom }} {{ $related->binome->etudiant2->prenom }}
                                         @endif
                                     </p>

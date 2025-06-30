@@ -13,7 +13,9 @@
                     <i class="mdi mdi-book-edit-outline"></i> <span data-key="t-dashboards">Mémoires à valider</span>
                 </a>
             </li>
-            
+            <li class="text-center fs-1 text-primary" style="position: absolute;bottom: 70px;left: 7rem">
+                <span class="mdi mdi-feather"></span>
+            </li>
         </ul>
     </div>
     <!-- Sidebar -->
