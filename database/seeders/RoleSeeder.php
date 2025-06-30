@@ -103,44 +103,67 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'ROLE_RESULTAT',
                 'display_name' => 'Résulat',
+                'name' => 'Enseignant',
+                'guard_name' => 'web',
+            ],
+             [
+                'name' => 'ROLE_DELIBERATION',
                 'guard_name' => 'web',
             ],
             
+            // [
+            //     'name' => 'Maitre Memoire',
+            //     'guard_name' => 'web',
+            // ],
+            
+            [
+                'name' => 'Enseignant',
+                'display_name' => '',
+                'guard_name' => 'web',
+            ],
+            
+           
         ];
 
+        $roles = array_unique($roles, SORT_REGULAR); // Supprime les doublons dans le tableau $roles
+
         foreach ($roles as $role) {
+            // Vérifie si le rôle existe déjà dans la base de données
+            $existingRole = Role::where('name', $role['name'])->where('guard_name', $role['guard_name'])->first();
 
-            $currentRole = Role::create([
-                'name' => $role['name'],
-                'display_name' => $role['display_name'],
-                'guard_name' => $role['guard_name'],
-            ]);
+            if (!$existingRole) {
+                $currentRole = Role::create([
+                    'name' => $role['name'],
+                    'display_name' => $role['display_name'] ?? '', // Utilisation d'une valeur par défaut
+                    'guard_name' => $role['guard_name'],
+                ]);
 
-            if ( ($role['name'] == 'ROLE_CD') )  {
-                $user = User::create([
-                    'nom' => 'User',
-                    'prenom' => $role['display_name'],
-                    'email' => 'user' . strtolower(str_replace(['ROLE_', '_', ' '], '', $role['name'])) . '@uac.bj',
-                    'ufr_id' => 1,
-                    'departement_id' => 1,
-                    'password' => Hash::make('Eneam@2025'),
-                    'email_verified_at' => '2022-01-02 17:04:58',
-                    'avatar' => '',
-                    'created_at' => now(),
-                ]);
-            } else {
-                $user = User::create([
-                    'nom' => 'User',
-                    'prenom' => $role['display_name'],
-                    'email' => 'user' . strtolower(str_replace(['ROLE_', '_', ' '], '', $role['name'])) . '@uac.bj',
-                    'ufr_id' => 1,
-                    'password' => Hash::make('Eneam@2025'),
-                    'email_verified_at' => '2022-01-02 17:04:58',
-                    'avatar' => '',
-                    'created_at' => now()
-                ]);
+                if ($role['name'] == 'ROLE_CD') {
+                    $user = User::create([
+                        'nom' => 'User',
+                        'prenom' => $role['display_name'] ?? '', // Utilisation d'une valeur par défaut
+                        'email' => 'user' . strtolower(str_replace(['ROLE_', '_', ' '], '', $role['name'])) . '@uac.bj',
+                        'ufr_id' => 1,
+                        'departement_id' => 1,
+                        'password' => Hash::make('Eneam@2025'),
+                        'email_verified_at' => '2022-01-02 17:04:58',
+                        'avatar' => '',
+                        'created_at' => now(),
+                    ]);
+                } else {
+                    $user = User::create([
+                        'nom' => 'User',
+                        'prenom' => $role['display_name'] ?? '', // Utilisation d'une valeur par défaut
+                        'email' => 'user' . strtolower(str_replace(['ROLE_', '_', ' '], '', $role['name'])) . '@uac.bj',
+                        'ufr_id' => 1,
+                        'password' => Hash::make('Eneam@2025'),
+                        'email_verified_at' => '2022-01-02 17:04:58',
+                        'avatar' => '',
+                        'created_at' => now()
+                    ]);
+                }
+                $user->assignRole($currentRole->name);
             }
-            $user->assignRole($currentRole->name);
         }
     }
 }

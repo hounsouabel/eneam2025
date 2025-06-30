@@ -142,8 +142,12 @@ class PresenceController extends Controller
     /**
      * Export des présences au format CSV
      */
-    public function exportCSV(Request $request)
-    {
+    public function exportCSV(Request $request, $date = null, $classe_id = null, $cours_id = null)
+{
+    // Use $request parameters or fall back to method parameters
+    $date = $request->input('date', $date);
+    $classe_id = $request->input('classe_id', $classe_id);
+    $cours_id = $request->input('cours_id', $cours_id);
         $query = Presence::with(['user', 'cour.ue', 'user.classe']);
 
         // Appliquer les filtres comme dans la méthode index

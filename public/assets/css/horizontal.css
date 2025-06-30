@@ -120,23 +120,29 @@
   }
   
   input[type="text"],
-  /* input[type="date"], */
-  textarea,
-  select {
-    width: 100%;
-    /* padding: 0.8rem; */
-    border: 1px solid #e1e5eb;
-    border-radius: 6px;
-    font-size: 1rem;
-    transition: border-color 0.3s;
+  input[type="number"],
+    /* input[type="date"], */
+  textarea
+  select
+   {
+    color : #49494b !important;
+    width: 100% !important; 
+    padding-top: 0.4rem !important; 
+    padding-bottom: 0.4rem !important; 
+    padding-left: 0.4rem !important;
+    border: 1px solid #e1e5eb !important;
+    border-radius: 6px !important;
+    font-size: 0.8rem ;
+    transition: border-color 0.3s !important;
   }
   
   input[type="text"]:focus,
   input[type="date"]:focus,
+  input[type="number"]:focus,
   textarea:focus,
   select:focus {
-    border-color: #3498db;
-    outline: none;
+    border-color: border-color/*#4a38b3bd #3498db*/ !important;
+    outline: none !important;
   }
   
   .dual-inputs {
@@ -202,8 +208,8 @@
   }
   
   .radio-option input[type="checkbox"]:checked + .radio-custom {
-    border-color: #3498db;
-    background-color: #3498db;
+    border-color: #4b38b3/*#3498db*/;
+    background-color: #4b38b3/*#3498db*/;
   }
   
   .radio-option input[type="checkbox"]:checked + .radio-custom::after {
@@ -242,7 +248,7 @@
   }
   
   .upload-area:hover {
-    border-color: #3498db;
+    border-color: #4b38b3/*#3498db*/;
     background-color: rgba(52, 152, 219, 0.05);
   }
   
@@ -324,12 +330,12 @@
   }
   
   .validation-checkbox:hover .checkmark {
-    border-color: #3498db;
+    border-color: #4b38b3/*#3498db*/;
   }
   
   .validation-checkbox input:checked ~ .checkmark {
-    background-color: #3498db;
-    border-color: #3498db;
+    background-color: #4b38b3/*#3498db*/;
+    border-color: #4b38b3/*#3498db*/;
   }
   
   .validation-checkbox input:checked ~ .checkmark::after {

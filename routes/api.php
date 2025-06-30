@@ -41,6 +41,8 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::post('/login', action: [UserController::class, 'login'])->name('login'); // mk 
+Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum'); // mk 
 
 Route::prefix('/admin')->group(function () {
 
@@ -126,14 +128,14 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
 
     // Cours
-    Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
-    Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
-    Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
-    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
-    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
+    // Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
+    // Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
+    // Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
+    // Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
+    // Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
     // Responsable de classe (sénateur)
-    Route::get('/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('cours_du_jour');
+    Route::get('/cours-du-jour', [ResponsableController::class, 'CoursDuJour'])->name('cours_du_jour'); // mk
     Route::put('/cours/{id}/statut', [ResponsableController::class, 'mettreAJourStatutCours'])->name('mettre_a_jour_statut');
     // Admin
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
@@ -145,7 +147,7 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     // Impression liste des présences 
     Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
     // Routes pour Cours
-    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
+    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index'); // mk 
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
     Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
     Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
@@ -194,41 +196,54 @@ Route::prefix('/gestionreclamation')->group(function () {
     // Routes pour les Formulaires
     Route::get('/etudiant-by-matricule/{matricule}', [FormulaireApiController::class, 'getEtudiantByMatricule']);
     Route::post('/enregistrer-reclamations', [FormulaireApiController::class, 'enregistrerReclamations'])->name('formulaires.enregistrerReclamations');
-    Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionDeliberation\DeliberationController::class, 'ecuesParDeliberation']);
-    Route::get('/reclamation/by-code/{code}', function($code) {
+    Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionReclamations\FormulaireApiController::class, 'ecuesParDeliberation']);
+Route::get('/reclamation/by-code/{code}', function($code) {
     $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
     if ($formulaire) {
-        // Récupère toutes les réclamations de cet étudiant
-        $reclamations = \App\Models\GestionReclamation\Formulaire::where('matricule', $formulaire->matricule)->get();
+        $matieres = array_map('trim', explode(',', (string) $formulaire->matiere));
+        $types = array_map('trim', explode(',', (string) $formulaire->type_reclamation));
+        $problemes = array_map('trim', explode(',', (string) $formulaire->probleme));
+        $notes_avant = $formulaire->note_avant ? array_map('trim', explode(',', (string) $formulaire->note_avant)) : [];
+        $notes_apres = $formulaire->note_apres ? array_map('trim', explode(',', (string) $formulaire->note_apres)) : [];
+        $decisions = $formulaire->decision_jury ? array_map('trim', explode(';', (string) $formulaire->decision_jury)) : [];
+        $statuts = $formulaire->statut ? array_map('trim', explode(',', (string) $formulaire->statut)) : [];
+        $is_publies = $formulaire->is_publie ? array_map('trim', explode(',', (string) $formulaire->is_publie)) : [];
 
-        // Statistiques
-        $total = $reclamations->count();
-        $processing = $reclamations->filter(function($rec) {
-    // Si ce n'est pas traité OU pas publié, c'est en traitement
-    return !($rec->statut === 'Traitée' && $rec->is_publie == 1);
-})->count();
+        // Harmonise la taille des tableaux
+        $count = count($matieres);
+        $fields = [&$types, &$problemes, &$notes_avant, &$notes_apres, &$decisions, &$statuts, &$is_publies];
+        foreach ($fields as &$arr) {
+            while (count($arr) < $count) $arr[] = '';
+            if (count($arr) > $count) $arr = array_slice($arr, 0, $count);
+        }
 
-$resolved = $reclamations->filter(function($rec) {
-    // Seulement si traité ET publié
-    return $rec->statut === 'Traitée' && $rec->is_publie == 1;
-})->count();
+        $reclamations = [];
+        $resolved = 0;
+        $processing = 0;
+        for ($i = 0; $i < $count; $i++) {
+            $isResolved = (
+                in_array(strtolower($statuts[$i]), ['traitée', 'traitee', 'traité', 'traite'])
+                && ($is_publies[$i] ?? 0)
+            );
+            if ($isResolved) $resolved++;
+            else $processing++;
 
-        // Formatage des réclamations
-        $reclamationsData = $reclamations->map(function($rec) {
-    $isResolved = $rec->statut === 'Traitée' && $rec->is_publie == 1;
-    return [
-        'id' => $rec->id,
-        'code_suivi' => $rec->code_suivi,
-        'statut' => $isResolved ? 'Traitée' : 'En cours de révision',
-        'date_demande' => $rec->date_demande,
-        'type_reclamation' => $rec->type_reclamation,
-        'matiere' => $rec->matiere,
-        'probleme' => $rec->probleme,
-        'decision_jury' => $rec->decision_jury, 
-        'note_avant' => $rec->note_avant,       
-        'note_apres' => $rec->note_apres,       
-    ];
-})->values();
+            $reclamations[] = [
+                'id' => $formulaire->id,
+                'code_suivi' => $formulaire->code_suivi,
+                'statut' => $statuts[$i] ?? 'En cours de révision',
+                'is_publie' => $is_publies[$i] ?? 0,
+                'date_demande' => $formulaire->date_demande,
+                'type_reclamation' => $types[$i] ?? '',
+                'matiere' => $matieres[$i] ?? '',
+                'probleme' => $problemes[$i] ?? '',
+                'decision_jury' => $decisions[$i] ?? '',
+                'note_avant' => $notes_avant[$i] ?? null,
+                'note_apres' => $notes_apres[$i] ?? null,
+            ];
+        }
+
+        $total = count($reclamations);
 
         return response()->json([
             'success' => true,
@@ -243,7 +258,7 @@ $resolved = $reclamations->filter(function($rec) {
                 'processing' => $processing,
                 'resolved' => $resolved,
             ],
-            'reclamations' => $reclamationsData,
+            'reclamations' => $reclamations,
         ]);
     }
     return response()->json(['success' => false]);

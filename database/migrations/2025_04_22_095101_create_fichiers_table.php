@@ -13,8 +13,13 @@ return new class extends Migration
     {
         Schema::create('fichiers', function (Blueprint $table) {
             $table->id();
-            $table->string('type_document');
+            $table->string('nom_original');
+            $table->string('nom_en_stockage');
+            $table->string('type_document')->nullable();
             $table->string('chemin');
+            $table->string('mime_type');
+            $table->integer('size')->nullable();
+            $table->integer('telechargements')->default(0);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->unsignedBigInteger('deleted_by')->nullable();

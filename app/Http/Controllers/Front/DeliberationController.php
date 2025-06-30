@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
+use App\Services\ExcelAnalyzer;
+use Illuminate\Http\UploadedFile;
 
 class DeliberationController extends Controller
 {
@@ -845,6 +847,259 @@ class DeliberationController extends Controller
             
         } catch (\Exception $e) {
             Log::error("Erreur générale lors de l'envoi des notifications: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Affiche le formulaire d'importation multiple
+     */
+    public function adminImportMultiple()
+    {
+        return view('admin.deliberations.import-multiple');
+    }
+
+    /**
+     * Analyse les fichiers uploadés et retourne les correspondances de classes
+     */
+    public function analyzeFiles(Request $request)
+    {
+        $request->validate([
+            'files' => 'required|array|min:1',
+            'files.*' => 'required|file|mimes:xlsx,xls|max:10240' // 10MB max
+        ]);
+
+        try {
+            $analyzer = new ExcelAnalyzer();
+            $results = [];
+            $tempFiles = [];
+
+            foreach ($request->file('files') as $index => $file) {
+                // Stocker temporairement le fichier
+                $tempPath = $file->store('temp_deliberations', 'local');
+                $tempFiles[] = $tempPath;
+                
+                // Construire le chemin absolu correct
+                $absolutePath = Storage::disk('local')->path($tempPath);
+                
+                Log::info("Fichier stocké temporairement: {$tempPath}");
+                Log::info("Chemin absolu: {$absolutePath}");
+                Log::info("Fichier existe: " . (file_exists($absolutePath) ? 'OUI' : 'NON'));
+
+                // Analyser le fichier
+                $analysis = $analyzer->analyzeFile($absolutePath);
+                $analysis['temp_path'] = $tempPath;
+                $analysis['original_name'] = $file->getClientOriginalName();
+                
+                $results[] = $analysis;
+            }
+
+            // Stocker les chemins temporaires en session pour le nettoyage ultérieur
+            session(['temp_deliberation_files' => $tempFiles]);
+
+            return response()->json([
+                'success' => true,
+                'results' => $results,
+                'total_files' => count($results),
+                'valid_files' => count(array_filter($results, fn($r) => $r['status'] === 'ok')),
+                'files_with_issues' => count(array_filter($results, fn($r) => $r['status'] !== 'ok'))
+            ]);
+
+        } catch (\Exception $e) {
+            // Nettoyer les fichiers temporaires en cas d'erreur
+            if (isset($tempFiles)) {
+                foreach ($tempFiles as $tempFile) {
+                    if (Storage::disk('local')->exists($tempFile)) {
+                        Storage::disk('local')->delete($tempFile);
+                    }
+                }
+            }
+
+            Log::error("Erreur lors de l'analyse des fichiers: " . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur lors de l\'analyse des fichiers: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Traite l'importation multiple de délibérations
+     */
+    public function adminStoreMultiple(Request $request)
+    {
+        $validatedData = $request->validate([
+            'semestres' => 'required|array|min:1',
+            'semestres.*' => 'in:1,2,3,4,5,6,annuel',
+            'type_deliberation' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
+            'debut_reclamation' => 'nullable|date|after_or_equal:today',
+            'fin_reclamation' => 'nullable|date|after:debut_reclamation',
+            'files_data' => 'required|array|min:1',
+            'files_data.*.temp_path' => 'required|string',
+            'files_data.*.classe_id' => 'required|exists:classes,id',
+            'files_data.*.original_name' => 'required|string',
+            'isPublier' => 'nullable|string|in:true,false' // Changé pour accepter les chaînes boolean JavaScript
+        ]);
+
+        Log::info("Début de l'importation multiple pour " . count($validatedData['files_data']) . " fichiers");
+        Log::info("isPublier reçu: " . json_encode($request->input('isPublier')));
+
+        // Récupérer l'année académique
+        $annee = Annee::orderBy('id', 'desc')->firstOrFail();
+        $tempFiles = session('temp_deliberation_files', []);
+
+        DB::beginTransaction();
+        $storedFilePaths = [];
+        $createdDeliberations = [];
+
+        try {
+            foreach ($validatedData['files_data'] as $index => $fileData) {
+                $classeId = $fileData['classe_id'];
+                $tempPath = $fileData['temp_path'];
+                $originalName = $fileData['original_name'];
+
+                // Vérifier que le fichier temporaire existe avec le bon chemin
+                $absoluteTempPath = Storage::disk('local')->path($tempPath);
+                if (!file_exists($absoluteTempPath)) {
+                    throw new \Exception("Fichier temporaire non trouvé: {$originalName} (chemin: {$absoluteTempPath})");
+                }
+
+                $classe = Classe::findOrFail($classeId);
+
+                // Vérification des délibérations finales
+                if ($this->hasDeliberationFinale($classeId, $annee->id)) {
+                    throw new \Exception("Impossible d'importer pour la classe {$classe->nom}: une Délibération Finale existe déjà.");
+                }
+
+                // Écrasement des délibérations existantes pour cette classe
+                $this->findAndDeleteExistingDeliberations($classeId, $annee->id);
+
+                // Construire le nom de la délibération
+                $semestreInfo = $this->getSemestreInfo($validatedData['semestres']);
+                $nomDeliberation = "{$classe->nom} - {$validatedData['type_deliberation']} - {$semestreInfo}";
+
+                // Déplacer le fichier vers le stockage permanent
+                $filename = time() . '_' . uniqid() . '_' . $originalName;
+                $permanentPath = 'deliberations/' . $filename;
+                
+                // Utiliser le chemin absolu pour lire le contenu
+                $tempContent = file_get_contents($absoluteTempPath);
+                Storage::disk('public')->put($permanentPath, $tempContent);
+                $storedFilePaths[] = $permanentPath;
+
+                $absoluteFilePath = Storage::disk('public')->path($permanentPath);
+
+                // Créer la délibération
+                $deliberation = Deliberation::create([
+                    'nom' => $nomDeliberation,
+                    'semestre' => $this->convertSemestresToEnum($validatedData['semestres']),
+                    'debut_reclamation' => $validatedData['debut_reclamation'] ?? null,
+                    'fin_reclamation' => $validatedData['fin_reclamation'] ?? null,
+                    'isPublier' => $validatedData['isPublier'] === 'true', // Conversion correcte
+                    'annee_id' => $annee->id,
+                    'created_by' => Auth::id(),
+                ]);
+
+                // Créer la relation classe-délibération
+                ClasseDeliberation::create([
+                    'document' => $permanentPath,
+                    'deliberation_id' => $deliberation->id,
+                    'classe_id' => $classeId,
+                ]);
+
+                // Importer les données Excel en utilisant DeliberationImport existant
+                $import = new DeliberationImport($deliberation->id, $absoluteFilePath);
+                Excel::import($import, $absoluteFilePath);
+
+                $createdDeliberations[] = $deliberation;
+                Log::info("Délibération créée avec succès: {$nomDeliberation} (ID: {$deliberation->id})");
+            }
+
+            // Nettoyer les fichiers temporaires
+            foreach ($tempFiles as $tempFile) {
+                if (Storage::disk('local')->exists($tempFile)) {
+                    Storage::disk('local')->delete($tempFile);
+                }
+            }
+            session()->forget('temp_deliberation_files');
+
+            DB::commit();
+
+            // Envoyer les notifications si des délibérations sont publiées
+            $deliberationsPubliees = array_filter($createdDeliberations, fn($d) => $d->isPublier);
+            if (!empty($deliberationsPubliees)) {
+                foreach ($deliberationsPubliees as $deliberation) {
+                    $classeId = $deliberation->classes->first()->id;
+                    $this->sendDeliberationNotifications($classeId, [], $deliberation);
+                }
+            }
+
+            $message = count($createdDeliberations) . ' délibération(s) importée(s) avec succès.';
+            if (!empty($deliberationsPubliees)) {
+                $message .= ' Les étudiants ont été notifiés des délibérations publiées.';
+            }
+
+            return redirect()->route('deliberations.index')->with('success', $message);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error("Erreur lors de l'importation multiple: " . $e->getMessage());
+
+            // Nettoyer les fichiers stockés en cas d'erreur
+            foreach ($storedFilePaths as $path) {
+                if (Storage::disk('public')->exists($path)) {
+                    Storage::disk('public')->delete($path);
+                }
+            }
+
+            return redirect()->back()
+                ->with('error', 'Erreur lors de l\'importation: ' . $e->getMessage())
+                ->withInput();
+        }
+    }
+
+    /**
+     * Convertit les semestres sélectionnés en information lisible
+     */
+    private function getSemestreInfo(array $semestres): string
+    {
+        if (in_array('annuel', $semestres)) {
+            return 'Annuel';
+        }
+
+        $semestreLabels = [];
+        foreach ($semestres as $semestre) {
+            switch ($semestre) {
+                case '1': case '3': case '5':
+                    $semestreLabels[] = 'S' . $semestre;
+                    break;
+                case '2': case '4': case '6':
+                    $semestreLabels[] = 'S' . $semestre;
+                    break;
+            }
+        }
+
+        return implode(', ', $semestreLabels);
+    }
+
+    /**
+     * Convertit les semestres en valeur enum pour la base de données
+     */
+    private function convertSemestresToEnum(array $semestres): string
+    {
+        if (in_array('annuel', $semestres)) {
+            return '0';
+        }
+
+        // Logique pour déterminer si c'est impair (1) ou pair (2)
+        $impairs = array_intersect($semestres, ['1', '3', '5']);
+        $pairs = array_intersect($semestres, ['2', '4', '6']);
+
+        if (!empty($impairs) && empty($pairs)) {
+            return '1';
+        } elseif (empty($impairs) && !empty($pairs)) {
+            return '2';
+        } else {
+            return '0'; // Mix ou autre cas
         }
     }
 }

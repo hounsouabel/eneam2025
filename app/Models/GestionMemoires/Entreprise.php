@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $id
  * @property string $nom
  * @property string $adresse
+ * @property bool $estPublié
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property int|null $deleted_by
@@ -34,6 +35,7 @@ class Entreprise extends Model
 	protected $table = 'entreprises';
 
 	protected $casts = [
+		'estPublié' => 'bool',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -42,10 +44,21 @@ class Entreprise extends Model
 	protected $fillable = [
 		'nom',
 		'adresse',
+		'estPublié',
 		'created_by',
 		'updated_by',
 		'deleted_by'
 	];
+
+	public function getStageAttribute()
+    {
+        // Vérifie que l'entreprise a une propriété 'stages'
+        if ($this->stages) {
+            return $this->stages->count();
+        }
+        
+        return null; // ou une valeur par défaut comme 'Non défini'
+    }
 
 	public function stages()
 	{

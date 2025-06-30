@@ -4,6 +4,15 @@
     ? $layout = 'layouts.master'
     : $layout = 'layouts.master-other'
 @endphp
+
+@php
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
+        $layout = 'layouts.master-other';
+    }
+@endphp
+
 @extends($layout)
 
 @section('title')
@@ -52,11 +61,7 @@
         <div class="row mb-2">
             <div class="col-md-12 mb-2">
                 <strong>Matière :</strong>
-                <span class="ms-1">
-                    @foreach($matieres as $matiere)
-                        {{ $matiere }}@if(!$loop->last), @endif
-                    @endforeach
-                </span>
+                <span class="ms-1">{{ $matiere }}</span>
             </div>
         </div>
     </div>
@@ -72,52 +77,55 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @php
-                        $matieres = is_array($formulaire->matieres ?? null) ? $formulaire->matieres : array_map('trim', explode(',', $formulaire->matiere));
-                        $types = is_array($formulaire->types ?? null) ? $formulaire->types : array_map('trim', explode(',', $formulaire->type_reclamation));
-                        $problemes = is_array($formulaire->problemes ?? null) ? $formulaire->problemes : array_map('trim', explode(',', $formulaire->probleme));
-                        $notes = is_array($notes ?? null) ? $notes : (isset($notes) ? $notes : []);
-                        $count = max(count($matieres), count($types), count($problemes));
-                    @endphp
-                    @for($i = 0; $i < $count; $i++)
-                        <tr>
-                            <td>{{ $notes[$i] ?? '-' }}</td>
-                            <td>{{ $types[$i] ?? '' }}</td>
-                            <td>{{ $problemes[$i] ?? '' }}</td>
-                        </tr>
-                    @endfor
+                    <tr>
+                        <td>{{ $note ?? '-' }}</td>
+                        <td>{{ $type ?? '' }}</td>
+                        <td>{{ $probleme ?? '' }}</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="card shadow-sm mt-4">
-        <div class="card-body">
-            <form method="POST" action="{{ route('reclamations.formulaires.traiter', $formulaire->id) }}">
-                @csrf
-                <div class="mb-3">
-                    <label for="note_apres" class="form-label">Nouvelle note (si changement)</label>
-                    <input type="text" name="note_apres" id="note_apres" class="form-control" value="{{ old('note_apres', $formulaire->note_apres) }}">
-                </div>
-                <div class="mb-3">
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <form method="POST" action="{{ route('reclamations.formulaires.traiter', $formulaire->id) }}">
+            @csrf
+            <div class="mb-3">
+                <label for="note_apres" class="form-label">Nouvelle note (si changement)</label>
+                <input type="text" name="note_apres" id="note_apres" class="form-control"
+                    value="{{ old('note_apres', $note_apres) }}">
+            </div>
+            <div class="mb-3">
                 <label for="decision_jury" class="form-label mb-1">Décision du jury</label>
                 <select name="decision_jury[]" id="decision_jury" class="form-select w-100" multiple required>
-                    <option value="Note validée" {{ (collect(old('decision_jury', explode(';', $formulaire->decision_jury ?? '')))->contains('Note validée')) ? 'selected' : '' }}>Note validée</option>
-                    <option value="Erreur de saisie corrigée" {{ (collect(old('decision_jury', explode(';', $formulaire->decision_jury ?? '')))->contains('Erreur de saisie corrigée')) ? 'selected' : '' }}>Erreur de saisie corrigée</option>
-                    <option value="Réclamation non fondée" {{ (collect(old('decision_jury', explode(';', $formulaire->decision_jury ?? '')))->contains('Réclamation non fondée')) ? 'selected' : '' }}>Réclamation non fondée</option>
-                    <option value="Absence de pièce justificative" {{ (collect(old('decision_jury', explode(';', $formulaire->decision_jury ?? '')))->contains('Absence de pièce justificative')) ? 'selected' : '' }}>Absence de pièce justificative</option>
-                    <option value="Autres" {{ (collect(old('decision_jury', explode(';', $formulaire->decision_jury ?? '')))->contains('Autres')) ? 'selected' : '' }}>Autres</option>
+                    @php
+                        $decisionValues = collect(old('decision_jury', $decision ? explode(',', $decision) : []));
+                    @endphp
+                    <option value="Note validée" {{ $decisionValues->contains('Note validée') ? 'selected' : '' }}>Note validée</option>
+                    <option value="Erreur de saisie corrigée" {{ $decisionValues->contains('Erreur de saisie corrigée') ? 'selected' : '' }}>Erreur de saisie corrigée</option>
+                    <option value="Note modifiée après vérification" {{ $decisionValues->contains('Note modifiée après vérification') ? 'selected' : '' }}>Note modifiée après vérification</option>
+                    <option value="Réclamation acceptée" {{ $decisionValues->contains('Réclamation acceptée') ? 'selected' : '' }}>Réclamation acceptée</option>
+                    <option value="Réclamation partiellement acceptée" {{ $decisionValues->contains('Réclamation partiellement acceptée') ? 'selected' : '' }}>Réclamation partiellement acceptée</option>
+                    <option value="Réclamation non fondée" {{ $decisionValues->contains('Réclamation non fondée') ? 'selected' : '' }}>Réclamation non fondée</option>
+                    <option value="Absence de pièce justificative" {{ $decisionValues->contains('Absence de pièce justificative') ? 'selected' : '' }}>Absence de pièce justificative</option>
+                    <option value="Erreur non constatée" {{ $decisionValues->contains('Erreur non constatée') ? 'selected' : '' }}>Erreur non constatée</option>
+                    <option value="Demande hors délai" {{ $decisionValues->contains('Demande hors délai') ? 'selected' : '' }}>Demande hors délai</option>
+                    <option value="Dossier incomplet" {{ $decisionValues->contains('Dossier incomplet') ? 'selected' : '' }}>Dossier incomplet</option>
+                    <option value="Absence non justifiée" {{ $decisionValues->contains('Absence non justifiée') ? 'selected' : '' }}>Absence non justifiée</option>
+                    <option value="Erreur matérielle rectifiée" {{ $decisionValues->contains('Erreur matérielle rectifiée') ? 'selected' : '' }}>Erreur matérielle rectifiée</option>
+                    <option value="Erreur d’anonymat corrigée" {{ $decisionValues->contains('Erreur d’anonymat corrigée') ? 'selected' : '' }}>Erreur d’anonymat corrigée</option>
+                    <option value="Erreur de calcul corrigée" {{ $decisionValues->contains('Erreur de calcul corrigée') ? 'selected' : '' }}>Erreur de calcul corrigée</option>
+                    <option value="Aucune modification apportée" {{ $decisionValues->contains('Aucune modification apportée') ? 'selected' : '' }}>Aucune modification apportée</option>
+                    <option value="Autres" {{ $decisionValues->contains('Autres') ? 'selected' : '' }}>Autres</option>
                 </select>
-                <input type="text" name="decision_jury_autre" id="decision_jury_autre" class="form-control mt-2" placeholder="Précisez la décision" style="display: none;" value="{{ old('decision_jury_autre') }}">
+                <input type="text" name="decision_jury_autre" id="decision_jury_autre" class="form-control mt-2"
+                    placeholder="Précisez la décision" style="display: none;" value="{{ old('decision_jury_autre') }}">
+                <input type="hidden" name="matiere_index" value="{{ $matiereIndex }}">
             </div>
-            <style>
-            /* Harmonise la largeur du select2 et du input */
-            #decision_jury.select2-hidden-accessible + .select2-container {
-                width: 100% !important;
-            }
-            </style>
             <button type="submit" class="btn btn-primary">Enregistrer le traitement</button>
         </form>
     </div>
+</div>
 </div>
     <div class="d-flex justify-content-between mt-4">
         <a href="{{ route('reclamations.formulaires.index', ['classe' => $formulaire->classe]) }}" class="btn btn-secondary">Retour</a>
