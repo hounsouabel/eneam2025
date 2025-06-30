@@ -47,5 +47,10 @@ class DatabaseSeeder extends Seeder
             $this->command->info('Tous les seeders ont été exécutés avec succès.');
 
        
+            //etudiants
+            $this->call([
+                EtudiantSeeder::class,
+            ]);
+
     }
 }

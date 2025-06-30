@@ -31,6 +31,14 @@ class ConsultationController extends Controller
 
     public function deliberation(Request $request)
     {
+
+        if ($request->isMethod('get')) {
+            // Affichage de la page sans résultat (GET)
+            $etudiant = null;
+            $ues = [];
+            return view('frontend.menu2.consultations.deliberation.index', compact('etudiant', 'ues'));
+        }
+
         try {
             // Pour la phase de test, utiliser la première délibération
             $deliberation = Deliberation::with(['class', 'annee'])->latest()->first();

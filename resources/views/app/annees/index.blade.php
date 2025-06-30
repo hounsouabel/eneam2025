@@ -40,7 +40,7 @@
                         Liste des années académiques
                     </div>
                     <div class="">
-                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                             <a href="{{ route('annees.create') }}" class="btn btn-secondary">
                                 Créer une année académique
                             </a>
@@ -55,7 +55,7 @@
                                 <th>Nom</th>
                                 <th>Date début</th>
                                 <th>Date fin</th>
-                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -68,7 +68,7 @@
                                     </td>
                                     <td>{{ $annee->fin ? \Carbon\Carbon::parse($annee->fin)->format('d/m/Y') : 'Non renseigné' }}
                                     </td>
-                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                                         <td>
                                             <div class="btn-group" role="group">
                                                 <div style="margin-right: 5px;">
@@ -77,11 +77,14 @@
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
                                                 </div>
-                                                <button type="button" class="btn btn-sm btn-danger rounded-1 mb-1 ms-1 btn-icon"
-                                                    title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                    data-id="{{ $annee->id }}">
-                                                    <i class="ri-delete-bin-line"></i>
-                                                </button>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn btn-sm btn-danger rounded-1 mb-1 ms-1 btn-icon"
+                                                        title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $annee->id }}">
+                                                        <i class="ri-delete-bin-line"></i>
+                                                    </button>
+                                                @endif
+
                                             </div>
                                         </td>
                                     @endif

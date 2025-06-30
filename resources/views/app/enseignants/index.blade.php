@@ -1,7 +1,7 @@
 @php
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-    ? $layout = 'layouts.master'
-    : $layout = 'layouts.master-other'
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
 @endphp
 @extends($layout)
 
@@ -43,7 +43,7 @@
                         Liste des enseignants
                     </div>
                     <div class="d-flex gap-2">
-                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_PERSONNEL')))
                             <a href="{{ route('enseignants.search') }}" class="btn btn-secondary">
                                 <i class="ri-add-line me-1"></i> Ajouter un enseignant
                             </a>
@@ -76,9 +76,9 @@
                                 @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER')))
                                     <th>Téléphone</th>
                                 @endif
-                                
+
                                 <th>Profession</th>
-                                @if (Auth::check() && (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                                @if (Auth::check() && (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')))
                                     <th width="20px">Actions</th>
                                 @endif
 
@@ -103,9 +103,9 @@
                                     @if (Auth::check() && (Auth::user()->hasRole('ROLE_MANAGER')))
                                         <td>{{ $item->telephone }}</td>
                                     @endif
-                                    
+
                                     <td>{{ $item->profession }}</td>
-                                    @if (Auth::check() && (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR')))
+                                    @if (Auth::check() && (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">
@@ -121,11 +121,13 @@
                                                             <i class="mdi mdi-pencil"></i>
                                                         </a>
                                                     </div>
-                                                    <button type="button" class="btn rounded-1 btn-sm btn-icon btn-danger"
-                                                        title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                        data-id="{{ $item->id }}">
-                                                        <i class="ri-delete-bin-2-line"></i>
-                                                    </button>
+                                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                        <button type="button" class="btn rounded-1 btn-sm btn-icon btn-danger"
+                                                            title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                            data-id="{{ $item->id }}">
+                                                            <i class="ri-delete-bin-2-line"></i>
+                                                        </button>
+                                                    @endif
                                                 @endif
                                             </div>
                                         </td>

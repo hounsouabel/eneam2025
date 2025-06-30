@@ -53,7 +53,7 @@ class EtudiantController extends Controller
 
         DB::beginTransaction();
         try {
-           // Excel::import(new EtudiantsImport($classe_id), $file);  (utilser le proceesus d'importation)
+           Excel::import(new EtudiantsImport($classe_id), $file);
             DB::commit();
             Log::info("Importation des étudiants terminée avec succès pour la classe ID: {$classe_id}.");
             return redirect()->route('admin.etudiants.index')->with('success', 'Liste des étudiants importée avec succès.');
@@ -70,6 +70,7 @@ class EtudiantController extends Controller
     public function show(string $id)
     {
         $etudiant = Etudiant::with('classe')->findOrFail($id);
+        //dd($etudiant);
         $titlepage = "Détails de l'étudiant";
         $title = "Étudiants";
         return view('admin.etudiants.show', compact('etudiant', 'titlepage', 'title'));
@@ -131,6 +132,10 @@ class EtudiantController extends Controller
 
     public function postImport(Request $request)
     {
+        $request->validate([
+            'fichier' => 'required|file|mimes:xlsx,xls',
+            'classe_id' => 'required|exists:classes,id',
+        ]);
        
         set_time_limit(0);
         ini_set('memory_limit', '-1');
@@ -147,7 +152,7 @@ class EtudiantController extends Controller
         $cprenom=$request->get('prenom');
         $cemail=$request->get('email');
         $cdate_naissance=$request->get('date_naissance');
-        $clieu_naissance=$request->get('lieu_naissance');
+        $clieu_naissance = $request->get('lieu_naissance', 'F');  // défaut sur F
         $csexe=$request->get('sexe');
         $ctelephone=$request->get('telephone');
         $cnationalite=$request->get('nationalite');
@@ -166,6 +171,10 @@ class EtudiantController extends Controller
                 $email = $worksheet->getCell($cemail . $row)->getCalculatedValue();
                 $date_naissance = $worksheet->getCell($cdate_naissance . $row)->getCalculatedValue();
                 $lieu_naissance = $worksheet->getCell($clieu_naissance . $row)->getCalculatedValue();
+                // fallback si vide
+                if ($lieu_naissance === null || $lieu_naissance === '') {
+                    $lieu_naissance = $worksheet->getCell('F' . $row)->getCalculatedValue();
+                }
                 $sexe = $worksheet->getCell($csexe . $row)->getCalculatedValue();
                 $telephone = $worksheet->getCell($ctelephone . $row)->getCalculatedValue();
                 $nationalite = $worksheet->getCell($cnationalite . $row)->getCalculatedValue();
@@ -176,7 +185,7 @@ class EtudiantController extends Controller
         ['matricule' => $matricule],
             [
                         'nom' => $nom,
-                        'prenom' => $prenom,
+                        'prenoms' => $prenom,
                         'email' => $email,
                         'date_naissance' => $date_naissance,
                         'lieu_naissance' => $lieu_naissance,
