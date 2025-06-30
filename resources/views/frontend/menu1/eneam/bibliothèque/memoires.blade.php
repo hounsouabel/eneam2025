@@ -33,7 +33,6 @@
             --primary: #2563eb;
             --primary-dark: #1e40af;
             --accent: #f59e0b;
-            --light: #f8fafc;
             --dark: #1e293b;
             --gray: #64748b;
         }
@@ -123,32 +122,24 @@
             color: var(--primary);
         }
 
+        /* Button styles */
+        .details {
+            color: #2563eb;
+            background-color: #f8fafc
+        }
+
+        :hover.details{
+            color: white;
+            background-color: #2563eb
+        }
+
         /* Responsive Adjustments */
         @media (max-width: 768px) {
             .memoire-card {
                 margin-bottom: 1.5rem;
             }
         }
-
-        /* Loading Animation */
-        .loading-spinner {
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* Rating Stars */
-        .rating-stars {
-            color: var(--accent);
-        }
+        
     </style>
 @endsection
 
@@ -297,7 +288,7 @@
 
         <!-- Memoires Grid -->
         @if ($memoires->isEmpty())
-            <div class="bg-white rounded-xl shadow-md p-8 text-center">
+            <div class="bg-white rounded-xl shadow-md p-8 text-center mb-10">
                 <i class="fas fa-book-open text-5xl text-gray-300 mb-4"></i>
                 <h3 class="text-xl font-medium text-gray-700 mb-2">Aucun mémoire trouvé</h3>
                 <p class="text-gray-500 mb-4">Essayez de modifier vos critères de recherche ou vos filtres.</p>
@@ -315,9 +306,12 @@
                         <div class="memoire-card" style="animation-delay: {{ $loop->index * 0.1 }}s">
                             <div class="p-6">
                                 <!-- Header with Title and Year -->
-                                <div class="flex justify-between items-start mb-3">
-                                    <h3 class="text-lg font-bold text-gray-800">{{ Str::limit($memoire->theme, 50) }}</h3>
+                                <div class="flex justify-between items-start ">
+                                    <span></span>
                                     <span class="text-sm text-gray-500">{{ $memoire->binome->etudiant1->annee ?? date('Y') }}</span>
+                                </div>
+                                <div class="mb-3 h-14">
+                                    <h3 class="text-lg font-bold text-gray-800 ">{{ Str::limit($memoire->theme, 50) }}</h3>
                                 </div>
 
                                 <!-- Authors -->
@@ -387,8 +381,8 @@
 
                                 <!-- Abstract Preview -->
                                 <div class="mb-4">
-                                    <p class="text-sm text-gray-600 mb-2">
-                                        <strong>Résumé :</strong> {{ Str::limit($memoire->resume, 120) }}
+                                    <p class="text-sm text-gray-600 mb-2 text-justify">
+                                        <strong >Résumé :</strong> {{ Str::limit($memoire->resume, 100) }}
                                     </p>
                                     <p class="text-sm text-gray-600">
                                         <strong>Mots-clés :</strong> {{ $memoire->mots_cles }}
@@ -397,14 +391,14 @@
 
                                 <!-- Action Buttons -->
                                 <div class="flex justify-between items-center">
-                                    <a href="{{ route('bibliothèque-details-memoire', encryptid($memoire->fichier_id)) }}"
-                                        class="text-sm font-medium  hover:text-gray-600 flex items-center" style="color: #2563eb">
-                                        <i class="fas fa-eye mr-1"></i> Voir détails
+                                    <a href="{{ route("bibliothèque-details-memoire", encryptid($memoire->id)) }}"
+                                        class="text-sm font-medium   hover:text-white rounded-full py-1 px-3 flex items-center details" >
+                                        <i class="fas fa-eye mr-2"></i> Voir détails
                                     </a>
 
                                     @if($memoire->fichier)
                                         <a href="{{ route('memoires.download', encryptid($memoire->fichier_id)) }}"
-                                            class="px-3 py-1 bg-green-100 text-green-700 text-sm rounded-lg hover:bg-green-200 transition duration-200 flex items-center">
+                                            class="px-3 py-1 bg-green-100 hover:bg-green-700 hover:text-white text-green-700 text-sm rounded-lg transition duration-200 flex items-center">
                                             <i class="fas fa-download mr-1"></i> PDF
                                         </a>
                                     @else
@@ -420,7 +414,7 @@
 
                 <!-- Pagination -->
 
-                <div class="flex flex-col md:flex-row items-center justify-between gap-4 my-4">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 my-10">
                     <!-- Affichage des informations -->
                     <div class="text-sm text-gray-600 dark:text-gray-400">
                         Affichage de {{ $memoires->firstItem() }} à {{ $memoires->lastItem() }} sur {{ $memoires->total() }}
@@ -432,7 +426,7 @@
                         <nav class="inline-flex rounded-md shadow-sm -space-x-px">
                             <!-- Bouton Précédent -->
                             <a href="{{ $memoires->previousPageUrl() }}"
-                                class="px-3 py-2 rounded-l-md text-sm font-medium text-gray-500 hover:text-bleu {{ $memoires->onFirstPage() ? 'cursor-not-allowed opacity-50' : '' }}"
+                                class="px-3 py-2 rounded-l-md text-sm font-medium text-gray-500  {{ $memoires->onFirstPage() ? 'cursor-not-allowed opacity-50' : 'hover:text-bleu' }}"
                                 @if($memoires->onFirstPage()) aria-disabled="true" @endif>
                                 Précédente
                             </a>
@@ -457,7 +451,7 @@
 
                             @for($i = $start; $i <= $end; $i++)
                                 <a href="{{ $memoires->url($i) }}"
-                                    class="px-3 py-2 text-sm font-medium {{ $i == $memoires->currentPage() ? 'bg-bleu text-white' : 'bg-white text-gray-500 hover:bg-bleu/80 hover:text-white' }}">
+                                    class="px-3 py-2 text-sm font-medium {{ $i == $memoires->currentPage() ? 'bg-bleu text-white' : 'bg-white text-gray-500 hover:bg-gray-600 hover:text-white' }}">
                                     {{ $i }}
                                 </a>
                             @endfor
@@ -474,7 +468,7 @@
 
                             <!-- Bouton Suivant -->
                             <a href="{{ $memoires->nextPageUrl() }}"
-                                class="px-3 py-2 rounded-r-md  text-sm font-medium text-gray-500 hover:bg-gray-50 {{ !$memoires->hasMorePages() ? 'cursor-not-allowed opacity-50' : '' }}"
+                                class="px-3 py-2 rounded-r-md  text-sm font-medium text-gray-500 hover:bg-gray-50 {{ !$memoires->hasMorePages() ? 'cursor-not-allowed opacity-50' : 'hover:text-bleu' }}"
                                 @if(!$memoires->hasMorePages()) aria-disabled="true" @endif>
                                 Suivante
                             </a>

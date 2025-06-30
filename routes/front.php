@@ -87,7 +87,7 @@ Route::get('/enseignants-permanents', [EnseignantController::class,'index'])->na
 Route::get('/bibliothèque', [BibliothequeController::class,'index'])->name('bibliothèque');
 Route::get('/bibliothèque/memoires',[BibliothequeController::class,'memoires'])->name('bibliothèque-memoires');
 Route::get('memoires/download/{encriptedID}', [EtudiantController::class, 'downloadMemoire'])->name('memoires.download');
-Route::get('/bibliothèque/memoires/details/{encryptId}',[BibliothequeController::class,'detailsMemoire'])->name('bibliothèque-details-memoire');
+Route::get('/bibliothèque/memoires/details/{encryptId}',[BibliothequeController::class,'detailsMemoire'])->name('bibliothèque-details-memoire')->where('encryptId', '.*');
 Route::get('/partenaires', [PartenaireController::class,'index'])->name('partenaire');
 Route::get('/contacts', [ContactController::class,'index'])->name('contact');
 Route::get('/admission', [AdmissionController::class,'index'])->name('admission');

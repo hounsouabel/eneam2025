@@ -450,7 +450,7 @@ class EtudiantController extends Controller
             }
 
             $fichier->telechargements++;
-            $fichier->save;
+            $fichier->save();
 
             return Storage::download($fichier->chemin, $memoire->theme);
             } catch (\Exception $e) {
