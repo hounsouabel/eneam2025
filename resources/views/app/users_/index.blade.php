@@ -43,7 +43,7 @@
                         Liste des utilisateurs
                     </div>
                     <div class="d-flex gap-2">
-                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                             <a href="{{ route('users_.create') }}" class="btn btn-secondary">
                                 <i class="ri-add-line me-1"></i> Ajouter un utilisateur
                             </a>
@@ -164,18 +164,21 @@
                                                     <i class="ri-eye-line"></i>
                                                 </a>
                                             </div>
-                                            @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                            @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                                                 <div style="margin-right: 5px;">
                                                     <a href="{{ route('users_.edit', encryptid($item->id)) }}"
                                                         class="btn rounded-1 btn-icon btn-sm btn-warning" title="Modifier">
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
                                                 </div>
-                                                <button type="button" class="btn rounded-1 btn-sm btn-icon btn-danger"
-                                                    title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                    data-id="{{ $item->id }}">
-                                                    <i class="ri-delete-bin-2-line"></i>
-                                                </button>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn rounded-1 btn-sm btn-icon btn-danger"
+                                                        title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $item->id }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                @endif
+
                                             @endif
                                         </div>
                                     </td>

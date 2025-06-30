@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('intitule');
             $table->string('categorie')->nullable();
+            $table->integer('index_in_categorie')->default(0);
             $table->boolean('obligatoire')->default(false);
             $table->foreignId('type_id')->constrained();
             $table->timestamps();

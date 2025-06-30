@@ -63,7 +63,7 @@
                         <table id="etudiantsTable" class="table align-middle table-bordered table-striped" style="width:100%">
                             <thead>
                                 <tr>
-                                    <th>ID</th>
+                                    <th>Matricule</th>
                                     <th>Nom</th>
                                     <th>Prénoms</th>
                                     <th>Email</th>
@@ -76,7 +76,7 @@
                             <tbody>
                                 @forelse ($etudiants as $etudiant)
                                     <tr>
-                                        <td>{{ $etudiant->id }}</td>
+                                        <td>{{ $etudiant->matricule }}</td>
                                         <td>{{ $etudiant->nom }}</td>
                                         <td>{{ $etudiant->prenoms }}</td>
                                         <td>{{ $etudiant->email }}</td>

@@ -11,12 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('soumissions', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained();
-            /* $table->foreignId('evaluation_id')->constrained(); */
-            $table->foreignId('cour_id')->constrained();
-            $table->timestamps();
+        Schema::table('deliberations', function (Blueprint $table) {
+            // Logique de migration
         });
     }
 
@@ -25,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('soumissions');
+        Schema::table('deliberations', function (Blueprint $table) {
+            // Logique de rollback
+        });
     }
 };

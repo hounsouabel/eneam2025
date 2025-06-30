@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $ip_address
  * @property Carbon|null $accessed_at
  * @property string $action
- * @property int $user_id
+ * @property int $etudiant_id
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property int|null $deleted_by
@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
  * 
- * @property User $user
+ * @property Etudiant $etudiant
  *
  * @package App\Models
  */
@@ -36,7 +36,7 @@ class AccessLog extends Model
 
 	protected $casts = [
 		'accessed_at' => 'datetime',
-		'user_id' => 'int',
+		'etudiant_id' => 'int',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -46,14 +46,14 @@ class AccessLog extends Model
 		'ip_address',
 		'accessed_at',
 		'action',
-		'user_id',
+		'etudiant_id',
 		'created_by',
 		'updated_by',
 		'deleted_by'
 	];
 
-	public function user()
+	public function etudiant()
 	{
-		return $this->belongsTo(User::class);
+		return $this->belongsTo(Etudiant::class);
 	}
 }

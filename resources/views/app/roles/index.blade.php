@@ -42,7 +42,7 @@
                         Liste des rôles
                     </div>
                     <div class="">
-                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                             <a href="{{ route('roles.create') }}" class="btn btn-secondary">
                                 Créer un rôle
                             </a>
@@ -56,7 +56,7 @@
                         <thead>
                             <tr>
                                 <th>Nom du role</th>
-                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -65,7 +65,7 @@
                             @foreach($roles as $role)
                                 <tr>
                                     <td>{{ $role->name }}</td>
-                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">
@@ -74,11 +74,13 @@
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
                                                 </div>
-                                                <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                    data-id="{{ $role->id }}">
-                                                    <i class="ri-delete-bin-2-line"></i>
-                                                </button>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
+                                                        data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $role->id }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                @endif
                                             </div>
                                         </td>
                                     @endif

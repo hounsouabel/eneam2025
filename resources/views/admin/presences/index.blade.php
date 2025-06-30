@@ -68,7 +68,7 @@
                             <select name="cours_id" id="cours_id" class="form-select">
                                 <option value="">-- Tous les cours --</option>
                                 @foreach($cours as $cour)
-                                    <option value="{{ $cour->id }}" {{ request('cours_id') == $cour->ue->nom ? 'selected' : '' }}>
+                                    <option value="{{ $cour->id }}" {{ request('cours_id') == $cour->id ? 'selected' : '' }}>
                                         {{ $cour->ue->nom ?? 'N/A' }} 
                                     </option>
                                 @endforeach
@@ -81,59 +81,64 @@
                     
                     <div class="row mt-2">
                         <div class="col-md-6">
-                            <a href="{{ route('presences.exportCSV', ['date' => request('date'), 'classe_id' => request('classe_id'), 'cours_id' => request('cours_id')]) }}" class="btn btn-success">
-                                <i class="ri-file-download-line me-1"></i> Télécharger CSV
+                            <a href="{{ route('presences.exportCSV') }}?date={{ request('date') }}&classe_id={{ request('classe_id') }}&cours_id={{ request('cours_id') }}" class="btn btn-success"></i> Télécharger CSV
                             </a>
                             <a href="{{ route('qrCode.form') }}" class="btn btn-info ms-2">
                                 <i class="ri-qr-code-line me-1"></i> Générer QR Code
-                            </a>
-                            <a href="{{ route('sessions.index') }}" class="btn btn-primary ms-2">
-                                <i class="ri-qr-scan-line me-1"></i> Sessions QR Code
                             </a>
                         </div>
                     </div>
                 </form>
 
                 <!-- Tableau des présences -->
-                <div class="table-responsive mt-4">
-                    <table id="presences-table" class="table table-bordered dt-responsive nowrap table-striped align-middle" style="width:100%">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Étudiant</th>
-                                <th>Cours</th>
-                                <th>Classe</th>
-                                <th>Date</th>
-                                <th>Statut</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($presences as $presence)
-                            <tr>
-                                <td>{{ $presence->id }}</td>
-                                <td>@php
+                <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle mt-3"
+                    style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Étudiant</th>
+                            <th>Cours</th>
+                            <th>Classe</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($presences as $presence)
+                        <tr>
+                            <td>{{ $presence->id }}</td>
+                            <td>
+                                @php
                                     $etudiant = App\Models\User::find($presence->etudiant_id);
                                 @endphp
-                                {{ $etudiant ? $etudiant->nom.' '.$etudiant->prenom : 'N/A' }}</td>
-                                <td>{{ $cour->ue->nom ?? 'N/A' }}</td>
-                                <td>{{ $classe->nom ?? 'Aucune classe' }}</td>
-                                <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
-                                <td>
-                                    @if($presence->status == 'present')
-                                        <span class="badge bg-success">Présent</span>
-                                    @elseif($presence->status == 'absent')
-                                        <span class="badge bg-danger">Absent</span>
-                                    @elseif($presence->status == 'retard')
-                                        <span class="badge bg-warning">Retard</span>
-                                    @else
-                                        <span class="badge bg-secondary">{{ $presence->status }}</span>
-                                    @endif
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                                {{ $etudiant ? $etudiant->nom.' '.$etudiant->prenom : 'N/A' }}
+                            </td>
+                            <td>
+                                @php
+                                    $coursActuel = App\Models\Cour::find($presence->cours_id);
+                                @endphp
+                                {{ $coursActuel->ue->nom ?? 'N/A' }}
+                            </td>
+                            <td>
+                                @php
+                                    $etudiantPourClasse = App\Models\User::find($presence->etudiant_id);
+                                    $classeActuelle = $etudiantPourClasse->classe ?? null;
+                                @endphp
+                                {{ $classeActuelle->nom ?? 'Aucune classe' }}
+                            </td>
+                            <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
+                            <td>
+                                @if($presence->status == 'present')
+                                    <span class="badge bg-success">Présent</span>
+                                @else
+                                    <span class="badge bg-danger">Absent</span>
+                                @endif
+                            </td>
+
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -142,31 +147,18 @@
 @endsection
 
 @section('script')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"
         integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.print.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.html5.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.print.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 
-<script>
-    $(document).ready(function() {
-        $('#presences-table').DataTable({
-            responsive: true,
-            lengthChange: true,
-            autoWidth: false,
-            searching: true,
-            pageLength: 10,
-            language: {
-                url: '//cdn.datatables.net/plug-ins/1.10.25/i18n/French.json'
-            }
-        });
-    });
-</script>
+    <script src="{{ URL::asset('assets/js/pages/datatables.init.js') }}"></script>
 @endsection

@@ -15,6 +15,21 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        
+$userInscription = User::firstOrCreate(
+    ['email' => 'abalo.jean@uac.bj'],
+    [
+        'nom' => 'ABALO',
+        'prenom' => 'JEAN',
+        'ufr_id' =>3,
+        'password' => Hash::make('AJEneam@2024'),
+        'email_verified_at' => '2022-01-02 17:04:58',
+        'created_at' => now(),
+    ]
+);
+
+        // 3. Assigne le rôle à l'utilisateur
+        $userInscription->assignRole('ROLE_INSCRIPTION');
         // $administrateur = User::create([
         //     'nom' => 'COMLAN',
         //     'prenom' => 'Maurice',
@@ -132,5 +147,19 @@ class UserSeeder extends Seeder
         // ]);
 
         // $etudiant->assignRole('Responsable');
+
+         // Création d'un user pour la partie Delibération
+         $etudiant = User::create([
+            'nom' => 'Deliberation',
+            'prenom' => 'Eneam',
+            'email' => 'deliberation@eneam.bj',
+            'classe_id' => 1,
+            'ufr_id' => 1,
+            'password' => Hash::make('Deliberation@2025'),
+            'email_verified_at' => '2022-01-02 17:04:58',
+            'created_at' => now(),
+        ]);
+
+        $etudiant->assignRole('ROLE_DELIBERATION');
     }
 }

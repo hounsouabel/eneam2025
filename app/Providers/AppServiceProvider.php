@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\View;
+use App\Models\Classe;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,12 +23,15 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom([
             database_path('migrations'),
-            database_path('migrations/gestion_memoires'),
-            database_path('migrations/gestion_contrats'),
-            database_path('migrations/gestion_resultats'),
-            database_path('migrations/GestionReclamations'),
-            database_path('migrations/suivi_presence'),
             database_path('migrations/evaluation_enseignements'),
+            database_path('migrations/gestion_memoires'),
+            database_path('migrations/gestion_reclamations'),
+            database_path('migrations/suivi_presence'),
         ]);
+
+        // Add your View composer logic here
+        \View::composer('*', function ($view) {
+            $view->with('classesMenu', \App\Models\Classe::orderBy('nom')->get());
+        });
     }
 }

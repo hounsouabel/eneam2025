@@ -49,7 +49,7 @@
                             </a>
                         </div>
 
-                        <button type="button"
+                      <!--  <button type="button"
                             class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger shadow-none"
                             id="topnav-hamburger-icon">
                             <span class="hamburger-icon">
@@ -57,15 +57,19 @@
                                 <span></span>
                                 <span></span>
                             </span>
-                        </button>
-
+                        </button> -->
+                        
                         <!-- App Search-->
                         <div data-toggle="tooltip" data-placement="top"
                             class="d-flex  text-left justify-items-start align-items-center">
                             <h3 class="mb-0 " style="font-weight: bold; font-size: 20px; text-transform: uppercase">
-                                ECOLE NATIONALE D'ÉCONOMIE APPLIQUÉE ET DE MANAGEMENT
+                                ÉCOLE NATIONALE D'ÉCONOMIE APPLIQUÉE ET DE MANAGEMENT
                             </h3>
                         </div>
+                    </div>
+
+
+                    <div class="d-flex align-items-center">
                         <form class="app-search d-none d-md-block">
                             <div class="position-relative">
                                 <input type="hidden" class="form-control" placeholder="Search..." autocomplete="off"
@@ -73,66 +77,66 @@
                                 <span class="mdi mdi-close-circle search-widget-icon search-widget-icon-close d-none"
                                     id="search-close-options"></span>
                             </div>
+                        </form>
 
-                            <div class="d-flex">
+                        <div class="dropdown header-item topbar-user">
 
-                                <div class="dropdown  header-item topbar-user">
-
-                                    <div class="" style="width: 150px">
-                                        <select hx-post="" hx-target="#year" hx-trigger="change"
-                                            class="form-control w-100" data-choices data-choices-search-false
-                                            name="annee" id="annee">
-                                            @for($i = now()->year; $i >= 2024; $i--)
-                                                <option @selected(old('annee', session('year')) == $i) value="{{$i}}">{{ $i }}
-                                                </option>
-                                            @endfor
-                                        </select>
-                                    </div>
-
-                                    <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
-                                        data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        <span class="d-flex align-items-center">
-                                            @php
-                                                $nom_complet = '';
-                                                if (Auth::check()) {
-                                                    $user = Auth::user();
-                                                    $nom_complet = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
-                                                }
-                                                $nom_complet = $nom_complet ?: 'Utilisateur';
-                                                $nom_encoded = urlencode($nom_complet);
-
-                                            @endphp
-                                            <img class="rounded-circle header-profile-user"
-                                                src="{{ Auth::check() && Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=40" }}"
-                                                alt="Avatar de {{ $nom_complet }}" style="width: 32px; height: 32px;">
-                                            <span class="text-start ms-xl-2">
-                                                <span
-                                                    class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
-                                                @auth
-                                                    <span
-                                                        class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
-                                                        {{ Auth::user() && Auth::user()->roles->first() ? Auth::user()->roles->first()->display_name : 'Aucun rôle' }}
-                                                    </span>
-                                                @endauth </span>
-                                        </span>
-                                    </button>
-                                    <div class="dropdown-menu dropdown-menu-end">
-                                        <!-- item-->
-                                        <h6 class="dropdown-header">Bienvenue
-                                            {{ Auth::user() ? Auth::user()->prenom : 'ENEAM'}}
-                                            !
-                                        </h6>
-                                        <a class="dropdown-item" href="pages-profile.html"><i
-                                                class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
-                                            <span class="align-middle">Profile</span></a>
-                                        <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item" href="#" id="logout-btn">
-                                            <i class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i>
-                                            <span class="align-middle" data-key="t-logout">Déconnexion</span>
-                                        </a>
-                                    </div>
-                                </div>
+                            <div class="me-3" style="width: 150px">
+                                <select hx-post="" hx-target="#year" hx-trigger="change"
+                                    class="form-control w-100" data-choices data-choices-search-false
+                                    name="annee" id="annee">
+                                    @for($i = now()->year; $i >= 2024; $i--)
+                                        <option @selected(old('annee', session('year')) == $i) value="{{$i}}">{{ $i }}
+                                        </option>
+                                    @endfor
+                                </select>
                             </div>
+
+                            <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="d-flex align-items-center">
+                                    @php
+                                        $nom_complet = '';
+                                        if (Auth::check()) {
+                                            $user = Auth::user();
+                                            $nom_complet = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
+                                        }
+                                        $nom_complet = $nom_complet ?: 'Utilisateur';
+                                        $nom_encoded = urlencode($nom_complet);
+
+                                    @endphp
+
+                                    {{----}}
+                                    <img class="rounded-circle header-profile-user"
+                                        src="{{ Auth::check() && Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=40" }}"
+                                        alt="Avatar de {{ $nom_complet }}" style="width: 32px; height: 32px;">
+                                    <span class="text-start ms-xl-2">
+                                        <span
+                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
+                                        @auth
+                                            <span
+                                                class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
+                                                {{ Auth::user() && Auth::user()->roles->first() ? Auth::user()->roles->first()->display_name : 'Aucun rôle' }}
+                                            </span>
+                                        @endauth </span>
+                                </span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <!-- item-->
+                                <h6 class="dropdown-header">Bienvenue
+                                    {{ Auth::user() ? Auth::user()->prenom : 'ENEAM'}}
+                                    !
+                                </h6>
+                                <a class="dropdown-item" href="pages-profile.html"><i
+                                        class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
+                                    <span class="align-middle">Profile</span></a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" id="logout-btn">
+                                    <i class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i>
+                                    <span class="align-middle" data-key="t-logout">Déconnexion</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
         </header>
@@ -168,8 +172,11 @@
             @if (Auth::user()->hasRole('ROLE_CD'))
                 @include('layouts.nav-cd')
             @endif
-            @if (Auth::user()->hasRole('ROLE_PERSONNEL'))
+            @if (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ASSISTANT_PERSONNEL'))
                 @include('layouts.nav-personnel')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_PROGRAMMATION') || Auth::user()->hasRole('ROLE_ASSISTANT_PROGRAMMATION'))
+                @include('layouts.nav-programmation')
             @endif
             @if (Auth::user()->hasRole('ROLE_INSCRIPTION'))
                 @include('layouts.nav-inscription')
@@ -180,12 +187,135 @@
             @if (Auth::user()->hasRole('ROLE_EVALUATION'))
                 @include('layouts.nav-evaluation')
             @endif
-            @if (Auth::user()->hasRole('ROLE_   PROGRAMATION'))
-                @include('layouts.nav-programmation')
-            @endif
             @if (Auth::user()->hasRole('ROLE_SECRETAIRE_DES_DEPARTEMENTS'))
                 @include('layouts.nav-resultat')
             @endif
+
+            @if(Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION'))
+
+                @include('layouts.nav-resultat')
+
+            @endif
+            {{--    <div id="scrollbar">
+            
+                <div class="container-fluid">
+            
+                    <div id="two-column-menu">
+                    </div>
+                    <ul class="navbar-nav" id="navbar-nav">
+                        <li class="menu-title"><span data-key="t-menu">Menu</span></li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link ">
+                                <i class="mdi mdi-speedometer"></i> <span data-key="t-dashboards">Tableau de bord</span>
+                            </a>
+                        </li>
+                        @if(Auth::user()->hasRole('ROLE_PRODUCTION'))
+                            <li class="nav-item">
+                                <a class="nav-link menu-link {{ (request()->is('*presence*')) ? 'active' : ''  }}" href="{{ route('presence.index')  }}">
+                                    <i class="mdi mdi-clock-outline"></i> <span data-key="t-authentication">Gestion des présences</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link {{ (request()->is('*productions*')) ? 'active' : ''  }}" href="{{ route('productions.index')  }}">
+                                    <i class="ri-dashboard-2-line"></i> <span data-key="t-authentication">Production</span>
+                                </a>
+                            </li>
+                            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link {{ (request()->is('*livraison*')) ? 'active' : ''  }}" href="{{ route('livraisons.index')  }}">
+                                    <i class="mdi mdi-truck-minus"></i> <span data-key="t-authentication">Livraison</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*materiel*')) active @endif" href="{{ route('materiel.index') }}" >
+                                    <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
+                                </a>
+                            </li>
+
+                        @endif
+                        @if(Auth::user()->hasRole('ROLE_COMMERCIAL'))
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*clients*')) active @endif" href="{{ route('clients.index') }}" >
+                                    <i class="mdi mdi-person"></i> Clients
+                                </a>
+                            </li>
+            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*produits*')) active @endif" href="{{ route('produits.index') }}" >
+                                    <i class="bx bxs-dashboard"></i> Produits
+                                </a>
+                            </li>
+            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*produits*')) active @endif" href="{{ route('commandes.index') }}" >
+                                    <i class="mdi mdi-cart-outline"></i> Commandes
+                                </a>
+                            </li>
+                            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*produits*')) active @endif" href="{{ route('admin.livraison') }}" >
+                                    <i class="mdi mdi-truck-minus"></i> Livraison
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*fournisseurs*')) active @endif" href="{{ route('fournisseurs.index') }}" >
+                                    <i class="mdi mdi-book-settings-outline"></i> Fournisseurs
+                                </a>
+                            </li>
+                        @endif
+                        @if(Auth::user()->hasRole('ROLE_ACHAT'))    
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*materiels*')) active @endif" href="{{ route('materiel.index') }}" >
+                                    <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
+                                </a>
+                            </li>
+            
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*achats*')) active @endif" href="{{ route('achats.index') }}" >
+                                    <i class="mdi mdi-dolly"></i> Achats
+                                </a>
+                            </li>
+                        @endif
+                        @if(Auth::user()->hasRole('ROLE_ASSISTANT'))   
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*courriers/arrivee*')) active @endif" href="{{ route('courriers.index', 'arrivee')}}" >
+                                    <i class="mdi mdi-email-open-outline"></i> Courriers arrivées
+                                </a>
+                            </li> 
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*courriers/depart*')) active @endif" href="{{ route('courriers.index', 'depart')}}" >
+                                    <i class="mdi  mdi-email-outline"></i> Courriers départs
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*clients*')) active @endif" href="{{ route('clients.index') }}" >
+                                    <i class="ri-customer-service-line"></i> Clients
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*fournisseurs*')) active @endif" href="{{ route('fournisseurs.index') }}" >
+                                    <i class="mdi mdi-book-settings-outline"></i> Fournisseurs
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link menu-link @if (request()->is('*materiel*')) active @endif" href="{{ route('materiel.index') }}" >
+                                    <i class="mdi mdi-database-settings-outline"></i> Liste de matériel
+                                </a>
+                            </li>
+                        @endif
+                        <li class="nav-item">
+                <a class="nav-link menu-link" href="{{ route('reclamations.formulaires.index') }}">
+                    <i class="mdi mdi-form-select"></i>
+                    <span data-key="t-nestable-list">Formulaires</span>
+                </a>
+            </li>
+
+                    </ul>
+                </div>
+                
+            </div> --}}
         </div>
         <!-- Left Sidebar End -->
         <!-- Vertical Overlay-->
@@ -209,7 +339,7 @@
 
                 </div>
                 <!-- container-fluid -->
-            </div> 
+            </div>
             <!-- End Page-content -->
 
             <footer class="footer">
@@ -248,6 +378,10 @@
 
     {{--@livewireScripts--}}
 
+     {{-- Scripts personnalisés des pages --}}
+    @yield('scripts')
+    @stack('scripts')
+
 
     <script type="text/javascript">
         function confirmTaskDone(event, message) {
@@ -285,6 +419,7 @@
     </form>
 
     <script>
+        
         document.addEventListener('DOMContentLoaded', function () {
             console.log('DOM chargé');
 

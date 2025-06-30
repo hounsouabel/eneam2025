@@ -20,7 +20,6 @@ use App\Http\Controllers\GestionMemoires\EntrepriseController;
 use App\Http\Controllers\GestionMemoires\MemoireController;
 use App\Http\Controllers\GestionMemoires\ProjetController;
 use App\Http\Controllers\GestionMemoires\StageController;
-use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\ReclamationController;
 use App\Http\Controllers\GestionReclamations\CommentaireController;
 use App\Http\Controllers\GestionReclamations\HistoriqueController;
@@ -31,6 +30,9 @@ use App\Http\Controllers\UniversiteController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SuiviPresences\ResponsableController;
 use App\Http\Controllers\SuiviPresences\AdminController;
+use App\Http\Controllers\GestionReclamations\FormulaireApiController;
+use App\Http\Controllers\GestionDeliberation\DeliberationController;
+use App\Models\GestionReclamation\Formulaire;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +41,8 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::post('/login', action: [UserController::class, 'login'])->name('login'); // mk 
+Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum'); // mk 
 
 Route::prefix('/admin')->group(function () {
 
@@ -82,7 +86,7 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::get('/programmation/show', [ProgrammationController::class, 'getAllProgrammations'])->name('programmation.index');
     Route::get('/programmation/{id}', [ProgrammationController::class, 'getOneProgrammation'])->name('programmation.show');
     Route::post('/programmation/create', [ProgrammationController::class, 'create'])->name('programmation.create');
-    Route::put('/programmation/{id}', [ProgrammationController::class, 'update'])->name('programmation.update');
+    /* Route::put('/programmation/{id}', [ProgrammationController::class, 'update'])->name('programmation.update'); */
     Route::delete('/programmation/{id}', [ProgrammationController::class, 'destroy'])->name('programmation.delete');
 
     // Routes pour Cahier
@@ -124,14 +128,14 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
 
     // Cours
-    Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
-    Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
-    Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
-    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
-    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
+    // Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
+    // Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
+    // Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
+    // Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
+    // Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
     // Responsable de classe (sénateur)
-    Route::get('/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('cours_du_jour');
+    Route::get('/cours-du-jour', [ResponsableController::class, 'CoursDuJour'])->name('cours_du_jour'); // mk
     Route::put('/cours/{id}/statut', [ResponsableController::class, 'mettreAJourStatutCours'])->name('mettre_a_jour_statut');
     // Admin
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
@@ -143,7 +147,7 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     // Impression liste des présences 
     Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
     // Routes pour Cours
-    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
+    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index'); // mk 
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
     Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
     Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
@@ -190,11 +194,75 @@ Route::prefix('/gestionreclamation')->group(function () {
     Route::delete('/commentaires/{id}', [CommentaireController::class, 'destroy'])->name('commentaires.destroy');
 
     // Routes pour les Formulaires
-    Route::get('/formulaires', [FormulaireController::class, 'index'])->name('formulaires.index');
-    Route::get('/formulaires/{id}', [FormulaireController::class, 'show'])->name('formulaires.show');
-    Route::post('/formulaires', [FormulaireController::class, 'store'])->name('formulaires.store');
-    Route::put('/formulaires/{id}', [FormulaireController::class, 'update'])->name('formulaires.update');
-    Route::delete('/formulaires/{id}', [FormulaireController::class, 'destroy'])->name('formulaires.destroy');
+    Route::get('/etudiant-by-matricule/{matricule}', [FormulaireApiController::class, 'getEtudiantByMatricule']);
+    Route::post('/enregistrer-reclamations', [FormulaireApiController::class, 'enregistrerReclamations'])->name('formulaires.enregistrerReclamations');
+    Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionReclamations\FormulaireApiController::class, 'ecuesParDeliberation']);
+Route::get('/reclamation/by-code/{code}', function($code) {
+    $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
+    if ($formulaire) {
+        $matieres = array_map('trim', explode(',', (string) $formulaire->matiere));
+        $types = array_map('trim', explode(',', (string) $formulaire->type_reclamation));
+        $problemes = array_map('trim', explode(',', (string) $formulaire->probleme));
+        $notes_avant = $formulaire->note_avant ? array_map('trim', explode(',', (string) $formulaire->note_avant)) : [];
+        $notes_apres = $formulaire->note_apres ? array_map('trim', explode(',', (string) $formulaire->note_apres)) : [];
+        $decisions = $formulaire->decision_jury ? array_map('trim', explode(';', (string) $formulaire->decision_jury)) : [];
+        $statuts = $formulaire->statut ? array_map('trim', explode(',', (string) $formulaire->statut)) : [];
+        $is_publies = $formulaire->is_publie ? array_map('trim', explode(',', (string) $formulaire->is_publie)) : [];
+
+        // Harmonise la taille des tableaux
+        $count = count($matieres);
+        $fields = [&$types, &$problemes, &$notes_avant, &$notes_apres, &$decisions, &$statuts, &$is_publies];
+        foreach ($fields as &$arr) {
+            while (count($arr) < $count) $arr[] = '';
+            if (count($arr) > $count) $arr = array_slice($arr, 0, $count);
+        }
+
+        $reclamations = [];
+        $resolved = 0;
+        $processing = 0;
+        for ($i = 0; $i < $count; $i++) {
+            $isResolved = (
+                in_array(strtolower($statuts[$i]), ['traitée', 'traitee', 'traité', 'traite'])
+                && ($is_publies[$i] ?? 0)
+            );
+            if ($isResolved) $resolved++;
+            else $processing++;
+
+            $reclamations[] = [
+                'id' => $formulaire->id,
+                'code_suivi' => $formulaire->code_suivi,
+                'statut' => $statuts[$i] ?? 'En cours de révision',
+                'is_publie' => $is_publies[$i] ?? 0,
+                'date_demande' => $formulaire->date_demande,
+                'type_reclamation' => $types[$i] ?? '',
+                'matiere' => $matieres[$i] ?? '',
+                'probleme' => $problemes[$i] ?? '',
+                'decision_jury' => $decisions[$i] ?? '',
+                'note_avant' => $notes_avant[$i] ?? null,
+                'note_apres' => $notes_apres[$i] ?? null,
+            ];
+        }
+
+        $total = count($reclamations);
+
+        return response()->json([
+            'success' => true,
+            'formulaire' => [
+                'matricule' => $formulaire->matricule,
+                'nom' => $formulaire->nom,
+                'prenom' => $formulaire->prenom,
+                'classe' => $formulaire->classe,
+            ],
+            'stats' => [
+                'total' => $total,
+                'processing' => $processing,
+                'resolved' => $resolved,
+            ],
+            'reclamations' => $reclamations,
+        ]);
+    }
+    return response()->json(['success' => false]);
+});
 
     // Routes pour les Historiques
     Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');
@@ -263,5 +331,7 @@ Route::prefix('/gestion-memoires')->group(function () {
     // Route::post('memoires/{id}/restore', [MemoireController::class, 'restore']);    
     // Route pour les binomes
     //Route::post('binomes/{id}/restore', [BinomeController::class, 'restore']);
+
+    
 
 });

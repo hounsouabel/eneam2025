@@ -31,6 +31,7 @@ use App\Http\Controllers\Front\TemoignageController;
 use App\Http\Controllers\Front\DeliberationController;
 use App\Http\Controllers\WEB\EtudiantController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Front\ReclamationController;
 
 // Routes Front
 
@@ -39,6 +40,15 @@ Route::get('/deliberation', [DeliberationController::class, 'index'])->name('del
 Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
 Route::post('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat.post');
 Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultats');
+
+Route::get('/reclamation/matricule', [ReclamationController::class, 'showMatriculeForm'])->name('reclamation.matricule');
+Route::post('/reclamation/matricule', [ReclamationController::class, 'postMatricule'])->name('reclamation.postMatricule');
+Route::get('/reclamation/code', [ReclamationController::class, 'showCodeForm'])->name('reclamation.code');
+Route::post('/reclamation/code', [ReclamationController::class, 'verifyCode'])->name('reclamation.verifyCode');
+
+Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
+Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation');
+Route::get('/consultations/reclamations/suivie', [ReclamationController::class,'suivie'])->name('suivie-reclamation');
 
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 

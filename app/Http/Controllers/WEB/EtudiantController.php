@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\WEB;
 
 use App\Http\Controllers\Controller;
+use App\Mail\CodeVerificationEtudiant;
 use App\Models\AccessLog;
 use App\Models\Defense;
 use App\Models\Document;
@@ -19,7 +20,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
+use Str;
 
 class EtudiantController extends Controller
 {
@@ -30,11 +33,18 @@ class EtudiantController extends Controller
      */
     public function showAccessPage()
     {
+        // Clear any existing session data
+        session()->forget([
+            'temp_matricule',
+            'code_attendu',
+            'code_sent_at',
+        ]);
+
         return view('app.auth.etudiant');
     }
 
     /**
-     * Vérifie le matricule via API et renvoie la question secrète.
+     * Vérifie le matricule et envoie un code de vérification par email.
      *
      * @return \Illuminate\Http\JsonResponse
      */
@@ -43,86 +53,209 @@ class EtudiantController extends Controller
         $request->validate([
             'matricule' => ['required', 'string'],
         ]);
-        $etudiant = User::
-            // role('etudiant')->
-            where('matricule', $request->matricule)->first();
+
+        $etudiant = Etudiant::where('matricule', $request->matricule)->first();
 
         if (! $etudiant) {
             return response()->json(['error' => 'Matricule invalide'], 400);
         }
 
-        // Stocker matricule en session pour la vérification ultérieure
-        session(['temp_matricule' => $request->matricule]);
+        if (! $etudiant->email) {
+            return response()->json(['error' => 'Aucun email associé à ce matricule'], 400);
+        }
 
-        return response()->json([
-            'question' => 'Quels sont les 4 derniers chiffres de votre numéro de téléphone ?',
-        ]);
-    }
+        // Generate a 6-digit verification code
+        $code_attendu = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
 
-    public function logout() {
-        session()->forget(['etudiant_id', 'expires_at', 'temp_matricule']);
+        try {
+            // Send verification code by email
+            Mail::to($etudiant->email)
+                ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
 
-        return redirect()->route('welcome');
+            // Store verification data in session
+            session([
+                'temp_matricule' => $request->matricule,
+                'code_attendu' => $code_attendu,
+                'code_sent_at' => now(),
+            ]);
+
+            return response()->json([
+                'question' => 'Entrez le code de vérification envoyé à votre adresse email',
+                'email_hint' => $this->maskEmail($etudiant->email),
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to send verification email: '.$e->getMessage());
+
+            return response()->json(['error' => 'Erreur lors de l\'envoi du code. Veuillez réessayer.'], 500);
+        }
     }
 
     /**
-     * Vérifie la réponse à la question secrète et crée une session.
+     * Vérifie le code de vérification et crée une session.
      *
      * @return \Illuminate\Http\JsonResponse
      */
     public function verifyAnswer(Request $request)
     {
         try {
+            Log::info("Début de vérification du code pour la session: " . session()->getId());
+            
             $request->validate([
-                'answer' => ['required', 'string'],
+                'answer' => ['required', 'string', 'size:6'],
             ]);
 
-            $answer = $request->answer;
+            $code = $request->answer;
             $matricule = session('temp_matricule');
+            $code_attendu = session('code_attendu');
+            $code_sent_at = session('code_sent_at');
 
-            if (! $matricule) {
+            Log::info("Données de session - Matricule: " . ($matricule ? 'présent' : 'absent') . 
+                      ", Code attendu: " . ($code_attendu ? 'présent' : 'absent') . 
+                      ", Code envoyé à: " . ($code_sent_at ? $code_sent_at : 'absent'));
+
+            // Check if session data exists
+            if (! $matricule || ! $code_attendu || ! $code_sent_at) {
+                Log::warning("Données de session manquantes pour la vérification du code");
                 return response()->json(['error' => 'Session expirée. Veuillez recommencer.'], 400);
             }
 
-            $etudiant = User
-                // role('etudiant')->
-                ::where('matricule', $matricule)->first();
+            // Check if code is expired (10 minutes)
+            if (now()->diffInMinutes($code_sent_at) > 10) {
+                Log::warning("Code expiré pour le matricule: " . $matricule);
+                session()->forget(['temp_matricule', 'code_attendu', 'code_sent_at']);
+                return response()->json(['error' => 'Code expiré. Veuillez recommencer.'], 400);
+            }
+
+            // Verify the code
+            if ($code !== $code_attendu) {
+                Log::warning("Code incorrect fourni pour le matricule: " . $matricule . " (Code fourni: " . $code . ")");
+                return response()->json(['error' => 'Code de vérification incorrect'], 400);
+            }
+
+            // Get student data
+            $etudiant = Etudiant::where('matricule', $matricule)->first();
 
             if (! $etudiant) {
+                Log::error("Étudiant non trouvé pour le matricule: " . $matricule);
                 return response()->json(['error' => 'Identifiants invalides. Veuillez réessayer!'], 400);
             }
 
-            $phone = $etudiant->telephone;
+            Log::info("Code validé avec succès pour l'étudiant: " . $etudiant->matricule . " (ID: " . $etudiant->id . ")");
 
-            if (! $phone) {
-                return response()->json(['error' => 'Numéro de téléphone non trouvé.'], 400);
-            }
-
-            $phoneWithouSpace = str_replace(' ', '', $phone);
-            $lastFour = substr($phoneWithouSpace, -4);
-
-            if ($answer !== $lastFour) {
-                return response()->json(['error' => 'Réponse incorrecte'], 400);
-            }
-
-            // Success logic...
-            session(['etudiant_id' => $etudiant->id, 'expires_at' => now()->addMinutes(30)]);
-            session()->forget('temp_matricule');
-
-            AccessLog::create([
-                'user_id' => $etudiant->id,
-                'ip_address' => $request->ip(),
-                'accessed_at' => now(),
-                'action' => 'Accès via question secrète',
+            // Create authenticated session
+            session([
+                'etudiant_id' => $etudiant->id,
+                'expires_at' => now()->addMinutes(30),
             ]);
 
+            // Clean up temporary session data
+            session()->forget(['temp_matricule', 'code_attendu', 'code_sent_at']);
+
+            // Log the access
+            try {
+                AccessLog::create([
+                    'etudiant_id' => $etudiant->id,
+                    'ip_address' => $request->ip(),
+                    'accessed_at' => now(),
+                    'action' => 'Accès via code de vérification email',
+                ]);
+            } catch (\Exception $logError) {
+                // Log l'erreur mais continue le processus
+                Log::warning('Erreur lors de l\'enregistrement du log d\'accès: ' . $logError->getMessage());
+            }
+
             $redirectUrl = session()->pull('url.intended', route('welcome'));
+            Log::info("Redirection vers: " . $redirectUrl);
 
             return response()->json(['redirect' => $redirectUrl]);
 
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Erreur serveur'], 500);
+            Log::error('Erreur lors de la vérification du code: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+
+            return response()->json(['error' => 'Erreur serveur lors de la vérification'], 500);
         }
+    }
+
+    /**
+     * Resend verification code
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function resendCode(Request $request)
+    {
+        $matricule = session('temp_matricule');
+        $code_sent_at = session('code_sent_at');
+
+        if (! $matricule) {
+            return response()->json(['error' => 'Session expirée. Veuillez recommencer.'], 400);
+        }
+
+        // Prevent spam - allow resend only after 1 minute
+        if ($code_sent_at && now()->diffInSeconds($code_sent_at) < 60) {
+            $waitTime = 60 - now()->diffInSeconds($code_sent_at);
+
+            return response()->json(['error' => "Veuillez attendre {$waitTime} secondes avant de renvoyer le code."], 429);
+        }
+
+        $etudiant = Etudiant::where('matricule', $matricule)->first();
+
+        if (! $etudiant || ! $etudiant->email) {
+            return response()->json(['error' => 'Erreur lors du renvoi du code'], 400);
+        }
+
+        // Generate new code
+        $code_attendu = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        try {
+            Mail::to($etudiant->email)
+                ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
+
+            session([
+                'code_attendu' => $code_attendu,
+                'code_sent_at' => now(),
+            ]);
+
+            return response()->json(['message' => 'Code renvoyé avec succès']);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to resend verification email: '.$e->getMessage());
+
+            return response()->json(['error' => 'Erreur lors du renvoi du code'], 500);
+        }
+    }
+
+    public function logout()
+    {
+        session()->forget([
+            'etudiant_id',
+            'expires_at',
+            'temp_matricule',
+            'code_attendu',
+            'code_sent_at',
+        ]);
+
+        return redirect()->route('welcome');
+    }
+
+    /**
+     * Mask email for security (show only first 2 chars and domain)
+     */
+    private function maskEmail($email)
+    {
+        $parts = explode('@', $email);
+        if (count($parts) !== 2) {
+            return 'votre email';
+        }
+
+        $username = $parts[0];
+        $domain = $parts[1];
+
+        if (strlen($username) <= 2) {
+            return $username.'***@'.$domain;
+        }
+
+        return substr($username, 0, 2).'***@'.$domain;
     }
 
     /**
@@ -332,57 +465,57 @@ class EtudiantController extends Controller
         /**
      * Affiche la première page d'un PDF de mémoire comme image.
      */
-    public function showMemoirePreview($encriptedID)
-    {
-        $id = decryptid($encriptedID);
+    // public function showMemoirePreview($encriptedID)
+    // {
+    //     $id = decryptid($encriptedID);
 
-        $memoire = Memoire::findOrFail($id);
+    //     $memoire = Memoire::findOrFail($id);
 
-        if (!$memoire->fichier || !Storage::disk('private')->exists($memoire->fichier->chemin)) {
-            abort(404, 'Fichier de mémoire introuvable ou non lié sur le disque privé.');
-        }
+    //     if (!$memoire->fichier || !Storage::disk('private')->exists($memoire->fichier->chemin)) {
+    //         abort(404, 'Fichier de mémoire introuvable ou non lié sur le disque privé.');
+    //     }
 
-        // --- Récupérer le chemin absolu du fichier depuis le disque 'private' ---
-        $pdfFilePath = Storage::disk('private')->path($memoire->fichier->chemin);
+    //     // --- Récupérer le chemin absolu du fichier depuis le disque 'private' ---
+    //     $pdfFilePath = Storage::disk('private')->path($memoire->fichier->chemin);
 
-        // 2. Définir le chemin de stockage pour les prévisualisations d'images
-        // Ces images DOIVENT être sur un disque public pour être affichées dans le navigateur.
-        $previewDisk = Storage::disk('public'); // Utilise le disque 'public' pour l'accès web
-        $previewDir = 'memoire_previews'; // Dossier où les images de prévisualisation seront stockées
+    //     // 2. Définir le chemin de stockage pour les prévisualisations d'images
+    //     // Ces images DOIVENT être sur un disque public pour être affichées dans le navigateur.
+    //     $previewDisk = Storage::disk('public'); // Utilise le disque 'public' pour l'accès web
+    //     $previewDir = 'memoire_previews'; // Dossier où les images de prévisualisation seront stockées
 
-        // Assurez-vous que le dossier de prévisualisation existe
-        if (!$previewDisk->exists($previewDir)) {
-            $previewDisk->makeDirectory($previewDir);
-        }
+    //     // Assurez-vous que le dossier de prévisualisation existe
+    //     if (!$previewDisk->exists($previewDir)) {
+    //         $previewDisk->makeDirectory($previewDir);
+    //     }
 
-        // 3. Générer un nom unique pour l'image de prévisualisation
-        $imageFileName = Str::slug($memoire->theme) . '-' . $memoire->id . '.jpg';
-        $imagePath = $previewDir . '/' . $imageFileName;
-        $absoluteImagePath = $previewDisk->path($imagePath);
+    //     // 3. Générer un nom unique pour l'image de prévisualisation
+    //     $imageFileName = Str::slug($memoire->theme) . '-' . $memoire->id . '.jpg';
+    //     $imagePath = $previewDir . '/' . $imageFileName;
+    //     $absoluteImagePath = $previewDisk->path($imagePath);
 
-        // 4. Vérifier si l'image de prévisualisation existe déjà
-        if (!$previewDisk->exists($imagePath)) {
-            try {
-                // Créer une instance de Pdf avec le chemin du fichier PDF sur le disque privé
-                $pdf = new Pdf($pdfFilePath);
+    //     // 4. Vérifier si l'image de prévisualisation existe déjà
+    //     if (!$previewDisk->exists($imagePath)) {
+    //         try {
+    //             // Créer une instance de Pdf avec le chemin du fichier PDF sur le disque privé
+    //             $pdf = new Pdf($pdfFilePath);
 
-                // Définir la résolution (optionnel)
-                $pdf->setResolution(300);
+    //             // Définir la résolution (optionnel)
+    //             $pdf->setResolution(300);
 
-                // Enregistrer la première page sous forme d'image sur le disque public
-                $pdf->saveImage($absoluteImagePath);
+    //             // Enregistrer la première page sous forme d'image sur le disque public
+    //             $pdf->saveImage($absoluteImagePath);
 
-            } catch (\Exception $e) {
-                // Gérer les erreurs de conversion
-                return redirect()->back()->with('error', 'Impossible de générer l\'aperçu du PDF : ' . $e->getMessage());
-            }
-        }
+    //         } catch (\Exception $e) {
+    //             // Gérer les erreurs de conversion
+    //             return redirect()->back()->with('error', 'Impossible de générer l\'aperçu du PDF : ' . $e->getMessage());
+    //         }
+    //     }
 
-        // 5. Passer l'URL de l'image à la vue
-        $imageUrl = $previewDisk->url($imagePath);
+    //     // 5. Passer l'URL de l'image à la vue
+    //     $imageUrl = $previewDisk->url($imagePath);
 
-        return view('memoires.preview', compact('memoire', 'imageUrl'));
-    }
+    //     return view('memoires.preview', compact('memoire', 'imageUrl'));
+    // }
 
 
 }

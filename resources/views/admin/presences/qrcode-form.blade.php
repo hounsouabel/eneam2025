@@ -71,16 +71,6 @@
                                 <textarea class="form-control" id="description" name="description" rows="3" placeholder="Informations complémentaires sur cette session de présence"></textarea>
                             </div>
                         
-                            <div class="mb-3">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="enable_export" name="enable_export" value="1" checked>
-                                        <input type="hidden" name="enable_export" value="0">
-                                        <label class="form-check-label" for="enable_export">
-                                            Activer l'export CSV des données de présence
-                                        </label>
-                                    </div>
-                            </div>
-                        
                             <div class="d-flex justify-content-between mt-4">
                                 <a href="{{ route('presences.index') }}" class="btn btn-light">Annuler</a>
                                 <button type="submit" class="btn btn-primary">
