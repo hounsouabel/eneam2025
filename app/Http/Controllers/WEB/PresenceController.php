@@ -139,69 +139,86 @@ class PresenceController extends Controller
             ->with('success', 'Présence supprimée avec succès');
     }
 
-    /**
-     * Export des présences au format CSV
-     */
-    public function exportCSV(Request $request, $date = null, $classe_id = null, $cours_id = null)
+    public function exportCSV(Request $request)
 {
-    // Use $request parameters or fall back to method parameters
-    $date = $request->input('date', $date);
-    $classe_id = $request->input('classe_id', $classe_id);
-    $cours_id = $request->input('cours_id', $cours_id);
-        $query = Presence::with(['user', 'cour.ue', 'user.classe']);
+    $query = Presence::with(['user', 'cour.ue', 'user.classe']);
 
-        // Appliquer les filtres comme dans la méthode index
-        if ($request->has('date') && $request->date) {
-            $date = Carbon::parse($request->date);
-            $query->whereDate('date_presence', $date);
-        }
-
-        if ($request->has('classe_id') && $request->classe_id) {
-            $query->whereHas('user', function($q) use ($request) {
-                $q->where('classe_id', $request->classe_id);
-            });
-        }
-
-        if ($request->has('cours_id') && $request->cours_id) {
-            $query->where('cours_id', $request->cours_id);
-        }
-
-        $presences = $query->orderBy('date_presence', 'desc')->get();
-
-        // En-têtes CSV
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename=presences_' . date('Y-m-d') . '.csv',
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0'
-        ];
-
-        // Créer le fichier CSV
-        $callback = function() use ($presences) {
-            $file = fopen('php://output', 'w');
-            
-            // En-têtes des colonnes
-            fputcsv($file, ['Nom', 'Prénom', 'Cours', 'Classe', 'Date', 'Présent', 'Localisation']);
-            
-            // Données
-            foreach ($presences as $presence) {
-                $row = [
-                    $presence->user->name ?? 'N/A',
-                    $presence->user->prenom ?? 'N/A',
-                    $presence->cour->ue->libelle ?? 'N/A',
-                    $presence->user->classe->libelle ?? 'N/A',
-                    $presence->date_presence->format('d/m/Y H:i'),
-                    $presence->valide ? 'Oui' : 'Non',
-                    $presence->localisation ?? 'N/A'
-                ];
-                
-                fputcsv($file, $row);
-            }
-            
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+    // Filtrer par date si fournie
+    if ($request->has('date') && $request->date) {
+        $date = Carbon::parse($request->date);
+        $query->whereDate('date_presence', $date);
     }
+
+    // Filtrer par classe si fournie
+    if ($request->has('classe_id') && $request->classe_id) {
+        $query->whereHas('user', function($q) use ($request) {
+            $q->where('classe_id', $request->classe_id);
+        });
+    }
+
+    // Filtrer par cours si fourni
+    if ($request->has('cours_id') && $request->cours_id) {
+        $query->where('cours_id', $request->cours_id);
+    }
+
+
+    $presences = $query->orderBy('date_presence', 'desc')->get();
+
+    $query = Presence::with(['user', 'cour.ue', 'user.classe']);
+
+    // Filtrer par date si fournie
+    if ($request->has('date') && $request->date) {
+        $date = Carbon::parse($request->date);
+        $query->whereDate('date_presence', $date);
+    }
+
+    // Filtrer par classe si fournie
+    if ($request->has('classe_id') && $request->classe_id) {
+        $query->whereHas('user', function($q) use ($request) {
+            $q->where('classe_id', $request->classe_id);
+        });
+    }
+
+    // Filtrer par cours si fourni
+    if ($request->has('cours_id') && $request->cours_id) {
+        $query->where('cours_id', $request->cours_id);
+    }
+
+    // En-têtes CSV
+    $headers = [
+        'Content-Type' => 'text/csv',
+        'Content-Disposition' => 'attachment; filename=presences_' . date('Y-m-d') . '.csv',
+        'Pragma' => 'no-cache',
+        'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+        'Expires' => '0'
+    ];
+
+    // Créer le fichier CSV
+    $callback = function() use ($presences) {
+        $file = fopen('php://output', 'w');
+        
+        // En-têtes des colonnes
+        fputcsv($file, ['ID', 'Nom', 'Prénom', 'Cours', 'Classe', 'Date', 'Statut', 'Localisation']);
+        
+        // Données
+        foreach ($presences as $presence) {
+            $row = [
+                $presence->id,
+                $presence->user->nom ?? 'N/A',
+                $presence->user->prenom ?? 'N/A',
+                $presence->cour->ue->nom ?? 'N/A',
+                $presence->user->classe->nom ?? 'N/A',
+                $presence->date_presence->format('d/m/Y H:i'),
+                $presence->status == 'present' ? 'Présent' : 'Absent',
+                $presence->localisation ?? 'N/A'
+            ];
+            
+            fputcsv($file, $row);
+        }
+        
+        fclose($file);
+    };
+
+    return response()->stream($callback, 200, $headers);
+}
 }

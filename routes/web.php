@@ -46,7 +46,7 @@ Route::prefix('auth')->group(function () {
 
     Route::get('/etudiant', [WebEtuidantController::class, 'showAccessPage'])->name('etudiant.acces');
     Route::get('/etudiant', [WebEtuidantController::class, 'showAccessPage'])->name('etudiant.acces');
-        // Route::middleware('student.access')->group(function () {
+    // Route::middleware('student.access')->group(function () {
     //     Route::get('/etudiant/consultation', [EtudiantController::class, 'dashboard'])->name('etudiant.dashboard');
     //     Route::post('/etudiant/soumettre', [EtudiantController::class, 'uploadDocument'])->name('etudiant.upload');
     // });
@@ -113,7 +113,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
 
     // Index - liste des enseignants
     Route::get('/enseignants', [EnseignantController::class, 'index'])->name('enseignants.index');
-    Route::get('/enseignants/create/{npi}', [EnseignantController::class, 'create'])->name('enseignants.create');
+    Route::get('/enseignants/create/{npi}/{departement_id?}', [EnseignantController::class, 'create'])->name('enseignants.create');
     Route::post('/enseignants', [EnseignantController::class, 'store'])->name('enseignants.store');
     Route::get('/enseignants/{enseignant}/edit', [EnseignantController::class, 'edit'])->name('enseignants.edit')->where('enseignant', '.*');
     Route::get('/enseignants/{enseignant}', [EnseignantController::class, 'show'])->name('enseignants.show')->where('enseignant', '.*');
@@ -172,9 +172,18 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
         'users' => UserController::class,
     ]);
 
-    Route::resources([
+    /* Route::resources([
         'users_' => \App\Http\Controllers\WEB\GestionContrats\UserController::class,
-    ]);
+    ]); */
+    // Par ces routes individuelles avec ID encrypté :
+    Route::get('/users_', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'index'])->name('users_.index');
+    Route::get('/users_/create', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'create'])->name('users_.create');
+    Route::post('/users_', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'store'])->name('users_.store');
+    Route::get('/users_/{users_}/show', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'show'])->name('users_.show')->where('users_', '.*');
+    Route::get('/users_/{users_}/edit', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'edit'])->name('users_.edit')->where('users_', '.*');
+    Route::put('/users_/{users_}', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'update'])->name('users_.update');
+    Route::delete('/users_/{users_}', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'destroy'])->name('users_.destroy');
+
     Route::post('/admin/users_/delete-multiple', [\App\Http\Controllers\WEB\GestionContrats\UserController::class, 'deleteMultiple'])->name('users_.delete-multiple');
 
     Route::resources([
@@ -203,7 +212,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::get('deliberations/{deliberation}/download', [App\Http\Controllers\Front\DeliberationController::class, 'adminDownload'])->name('deliberations.download');
 
     // Routes pour la gestion des étudiants
-      // D'abord les routes spécifiques pour éviter les conflits
+    // D'abord les routes spécifiques pour éviter les conflits
     Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('admin.etudiants.import');
     Route::post('etudiants/import', [EtudiantController::class, 'postImport'])->name('admin.etudiants.import.post');
     
@@ -235,5 +244,5 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
 });
 
 //Route::get('/login', function () {
- //   return view('welcome');
+//   return view('welcome');
 //})->name('login');
