@@ -47,6 +47,43 @@
             }
         }
     </style>
+    <style>
+        /* Carte enseignant simple et propre */
+        .enseignant-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 0.75rem !important;
+        }
+    
+        .enseignant-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+        }
+    
+        /* Statistiques compactes */
+        .bg-primary-subtle, .bg-success-subtle {
+            border: 1px solid rgba(var(--bs-primary-rgb), 0.1);
+        }
+    
+        /* Animation pour les cartes filtrées */
+        .enseignant-card.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.3s ease;
+        }
+    
+        .enseignant-card.visible {
+            opacity: 1;
+            transform: scale(1);
+            transition: all 0.3s ease;
+        }
+    
+        /* Responsive */
+        @media (max-width: 768px) {
+            .enseignant-card:hover {
+                transform: none;
+            }
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -58,17 +95,13 @@
             
             <!-- Éléments décoratifs en arrière-plan -->
             <div class="position-absolute top-0 end-0 opacity-10">
-                <i class="ri-file-text-line" style="font-size: 8rem; transform: rotate(15deg); margin-top: -2rem; margin-right: -2rem;"></i>
+                <i class="ri-file-text-line" style="font-size: 7rem; transform: rotate(15deg); margin-top: -2rem; margin-right: -2rem;"></i>
             </div>
             
             
             <!-- Contenu principal -->
             <div class="d-flex align-items-center position-relative z-1">
-                <div class="avatar-lg me-4">
-                    <span class="avatar-title bg-white bg-opacity-15 backdrop-blur rounded-circle fs-20 shadow-sm">
-                        <i style="font-size: 3rem" class="ri-file-text-line text-primary"></i>
-                    </span>
-                </div>
+                
                 <div>
                     <h3 class="mb-2 text-white fw-bold d-flex align-items-center">
                         <span>Lettres de mission</span>
@@ -203,46 +236,76 @@
                                      data-email="{{ strtolower($enseignant->email) }}"
                                      data-profession="{{ strtolower($enseignant->profession ?? '') }}">
                                     
-                                    <div class="card enseignant-card h-100 border-0 shadow-sm position-relative">
-                                        <div class="card-body text-center">
+                                     <div class="card enseignant-card h-100 border-0 shadow-sm">
+                                        <div class="card-body text-center p-4">
                                             <!-- Avatar -->
                                             <div class="avatar-lg mx-auto mb-3">
                                                 @php
                                                     $nom_complet = trim(($enseignant->prenom ?? '') . ' ' . ($enseignant->nom ?? ''));
                                                     $nom_complet = $nom_complet ?: 'Enseignant';
                                                     $nom_encoded = urlencode($nom_complet);
-                                                @endphp
-                                                <img class="rounded-circle avatar-lg" 
-                                                     src="{{ $enseignant->avatar ? asset('storage/' . $enseignant->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=80" }}"
-                                                     alt="Avatar de {{ $nom_complet }}" 
-                                                     style="width: 80px; height: 80px; object-fit: cover;">
-                                            </div>
 
+                                                    // Variations de bleu basées sur l'ID de l'enseignant
+                                                    $bleus_degrade = [
+                                                        '667eea',    // Bleu violet original
+                                                        '4f46e5',    // Indigo
+                                                        '3b82f6',    // Bleu
+                                                        '0ea5e9',    // Bleu ciel
+                                                        '06b6d4',    // Cyan
+                                                        '0891b2',    // Bleu canard
+                                                        '0e7490',    // Bleu sarcelle
+                                                        '155e75',    // Bleu pétrole
+                                                        '164e63',    // Bleu profond
+                                                        '1e3a8a',    // Bleu royal foncé
+                                                        '581c87',    // Violet bleu
+                                                    ];
+                                                    
+                                                    // Sélection basée sur la première lettre du nom pour plus de logique
+                                                    $premiere_lettre = strtoupper(substr($enseignant->nom ?? 'A', 0, 1));
+                                                    $index_couleur = (ord($premiere_lettre) - ord('A')) % count($bleus_degrade);
+                                                    $couleur_avatar = $bleus_degrade[$index_couleur];
+                                                @endphp
+                                                <img class="rounded-circle shadow-sm" 
+                                                src="{{ $enseignant->avatar ? asset('storage/' . $enseignant->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background={$couleur_avatar}&color=ffffff&size=85&font-size=0.4" }}"
+                                                alt="Avatar de {{ $nom_complet }}" 
+                                                style="width: 85px; height: 85px; object-fit: cover; border: 3px solid #f8f9fa;">
+                                            </div>
+                                    
                                             <!-- Informations enseignant -->
-                                            <h5 class="card-title mb-1">{{ $enseignant->nom }} {{ $enseignant->prenom }}</h5>
-                                            <p class="text-muted mb-2">{{ $enseignant->profession }}</p>
+                                            <h5 class="card-title mb-1 fw-semibold text-dark">
+                                                {{ $enseignant->prenom ?? '' }} {{ $enseignant->nom ?? '' }}
+                                            </h5>
+                                            
+                                            @if($enseignant->profession)
+                                                <p class="text-muted mb-2 fw-medium">{{ $enseignant->profession }}</p>
+                                            @endif
+                                            
                                             <p class="text-muted small mb-3">
-                                                <i class="bx bx-envelope me-1"></i>
+                                                <i class="ri-mail-line me-1"></i>
                                                 {{ $enseignant->email }}
                                             </p>
-
+                                    
                                             <!-- Statistiques -->
-                                            <div class="d-flex justify-content-center gap-2 mb-3">
-                                                <span class="badge bg-primary-subtle text-primary stats-badge">
-                                                    <i class="bx bx-file me-1"></i>
-                                                    {{ $enseignant->contrats_count }} contrats
-                                                </span>
-                                                <span class="badge bg-success-subtle text-success stats-badge">
-                                                    <i class="bx bx-calendar me-1"></i>
-                                                    {{ $enseignant->programmations_count }} cours
-                                                </span>
+                                            <div class="row g-2 mb-4">
+                                                <div class="col-6">
+                                                    <div class="bg-primary-subtle rounded-2 py-2">
+                                                        <div class="fw-bold text-primary fs-14">{{ $enseignant->contrats_count }}</div>
+                                                        <small class="text-muted">Contrats</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="bg-success-subtle rounded-2 py-2">
+                                                        <div class="fw-bold text-success fs-14">{{ $enseignant->programmations_count }}</div>
+                                                        <small class="text-muted">Cours</small>
+                                                    </div>
+                                                </div>
                                             </div>
-
+                                    
                                             <!-- Bouton d'action -->
                                             <div class="d-grid">
                                                 <a href="{{ route('lettres-mission.generer', encryptid($enseignant->id)) }}" 
-                                                   class="btn btn-primary btn-sm">
-                                                    <i class="bx bx-download me-2"></i>
+                                                   class="btn btn-primary btn-md fw-medium">
+                                                    <i class="ri-download-line me-2"></i>
                                                     Télécharger lettre de mission
                                                 </a>
                                             </div>
@@ -261,46 +324,76 @@
                                      data-email="{{ strtolower($enseignant->email) }}"
                                      data-profession="{{ strtolower($enseignant->profession ?? '') }}">
                                     
-                                    <div class="card enseignant-card h-100 border-0 shadow-sm position-relative">
-                                        <div class="card-body text-center">
+                                     <div class="card enseignant-card h-100 border-0 shadow-sm">
+                                        <div class="card-body text-center p-4">
                                             <!-- Avatar -->
                                             <div class="avatar-lg mx-auto mb-3">
                                                 @php
                                                     $nom_complet = trim(($enseignant->prenom ?? '') . ' ' . ($enseignant->nom ?? ''));
                                                     $nom_complet = $nom_complet ?: 'Enseignant';
                                                     $nom_encoded = urlencode($nom_complet);
-                                                @endphp
-                                                <img class="rounded-circle avatar-lg" 
-                                                     src="{{ $enseignant->avatar ? asset('storage/' . $enseignant->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=80" }}"
-                                                     alt="Avatar de {{ $nom_complet }}" 
-                                                     style="width: 60px; height: 60px; object-fit: cover;">
-                                            </div>
 
+                                                    // Variations de bleu basées sur l'ID de l'enseignant
+                                                    $bleus_degrade = [
+                                                        '667eea',    // Bleu violet original
+                                                        '4f46e5',    // Indigo
+                                                        '3b82f6',    // Bleu
+                                                        '0ea5e9',    // Bleu ciel
+                                                        '06b6d4',    // Cyan
+                                                        '0891b2',    // Bleu canard
+                                                        '0e7490',    // Bleu sarcelle
+                                                        '155e75',    // Bleu pétrole
+                                                        '164e63',    // Bleu profond
+                                                        '1e3a8a',    // Bleu royal foncé
+                                                        '581c87',    // Violet bleu
+                                                    ];
+                                                    
+                                                    // Sélection basée sur la première lettre du nom pour plus de logique
+                                                    $premiere_lettre = strtoupper(substr($enseignant->nom ?? 'A', 0, 1));
+                                                    $index_couleur = (ord($premiere_lettre) - ord('A')) % count($bleus_degrade);
+                                                    $couleur_avatar = $bleus_degrade[$index_couleur];
+                                                @endphp
+                                                <img class="rounded-circle shadow-sm" 
+                                                src="{{ $enseignant->avatar ? asset('storage/' . $enseignant->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background={$couleur_avatar}&color=ffffff&size=85&font-size=0.4" }}"
+                                                alt="Avatar de {{ $nom_complet }}" 
+                                                style="width: 85px; height: 85px; object-fit: cover; border: 3px solid #f8f9fa;">
+                                            </div>
+                                    
                                             <!-- Informations enseignant -->
-                                            <h5 class="card-title mb-1">{{ $enseignant->nom }} {{ $enseignant->prenom }}</h5>
-                                            <p class="text-muted mb-2">{{ $enseignant->profession }}</p>
+                                            <h5 class="card-title mb-1 fw-semibold text-dark">
+                                                {{ $enseignant->prenom ?? '' }} {{ $enseignant->nom ?? '' }}
+                                            </h5>
+                                            
+                                            @if($enseignant->profession)
+                                                <p class="text-muted mb-2 fw-medium">{{ $enseignant->profession }}</p>
+                                            @endif
+                                            
                                             <p class="text-muted small mb-3">
-                                                <i class="bx bx-envelope me-1"></i>
+                                                <i class="ri-mail-line me-1"></i>
                                                 {{ $enseignant->email }}
                                             </p>
-
+                                    
                                             <!-- Statistiques -->
-                                            <div class="d-flex justify-content-center gap-2 mb-3">
-                                                <span class="badge bg-primary-subtle text-primary stats-badge">
-                                                    <i class="bx bx-file me-1"></i>
-                                                    {{ $enseignant->contrats_count }} contrats
-                                                </span>
-                                                <span class="badge bg-success-subtle text-success stats-badge">
-                                                    <i class="bx bx-calendar me-1"></i>
-                                                    {{ $enseignant->programmations_count }} cours
-                                                </span>
+                                            <div class="row g-2 mb-4">
+                                                <div class="col-6">
+                                                    <div class="bg-primary-subtle rounded-2 py-2">
+                                                        <div class="fw-bold text-primary fs-14">{{ $enseignant->contrats_count }}</div>
+                                                        <small class="text-muted">Contrats</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="bg-success-subtle rounded-2 py-2">
+                                                        <div class="fw-bold text-success fs-14">{{ $enseignant->programmations_count }}</div>
+                                                        <small class="text-muted">Cours</small>
+                                                    </div>
+                                                </div>
                                             </div>
-
+                                    
                                             <!-- Bouton d'action -->
                                             <div class="d-grid">
                                                 <a href="{{ route('lettres-mission.generer', encryptid($enseignant->id)) }}" 
-                                                   class="btn btn-primary btn-sm">
-                                                    <i class="bx bx-download me-2"></i>
+                                                   class="btn btn-primary btn-md fw-medium">
+                                                    <i class="ri-download-line me-2"></i>
                                                     Télécharger lettre de mission
                                                 </a>
                                             </div>
