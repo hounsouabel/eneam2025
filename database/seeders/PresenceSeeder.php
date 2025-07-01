@@ -2,38 +2,31 @@
 
 namespace Database\Seeders;
 
-use App\Models\Presence;
-use App\Models\User;
-use App\Models\Cour;
-use App\Models\SessionPresence;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use App\Models\Etudiant;
+use App\Models\Cour;
+use App\Models\Presence;
 
 class PresenceSeeder extends Seeder
 {
     public function run(): void
     {
-        // Récupérer quelques étudiants avec un matricule (rôle "etudiant" implicite ici)
-        $etudiants = User::whereNotNull('matricule')->take(5)->get();
+        $etudiants = Etudiant::all();
         $cours = Cour::take(3)->get();
-        $sessions = SessionPresence::take(10)->get(); // Fixed: Get sessions from SessionPresence
 
-        if ($etudiants->isEmpty() || $cours->isEmpty() || $sessions->isEmpty()) {
-            $this->command->warn("Aucune donnée dans users, cours ou session_presences !");
+        if ($etudiants->isEmpty() || $cours->isEmpty()) {
+            $this->command->warn("⚠️ Aucune donnée trouvée dans `etudiants` ou `cours`.");
             return;
         }
 
-        foreach ($sessions as $session) {
-            // Simuler entre 10 et 30 présences par session
-            $nombre_presences = rand(10, 30);
-
-            for ($i = 0; $i < $nombre_presences; $i++) {
+        foreach ($etudiants as $etudiant) {
+            foreach ($cours as $cour) {
                 Presence::create([
-                    'session_id'    => $session->session_id, // Use the session_id from SessionPresence
-                    'etudiant_id'   => $etudiants->random()->id, // Fixed: Get the id properly
-                    'cours_id'      => $cours->random()->id, // Fixed: Get the id properly
-                    'date_presence' => Carbon::now()->subDays(rand(1, 30)),
-                    'status' => ['present', 'absent'][rand(0, 1)],
+                    'etudiant_id'   => $etudiant->id,
+                    'cours_id'      => $cour->id,
+                    'date_presence' => Carbon::now()->subDays(rand(1, 15))->setTime(rand(8, 12), rand(0, 59)),
+                    'status'        => ['present', 'absent'][rand(0, 1)],
                     'qr_code'       => fake()->uuid,
                     'localisation'  => fake()->latitude . ',' . fake()->longitude,
                     'valide'        => rand(0, 1),
@@ -44,6 +37,6 @@ class PresenceSeeder extends Seeder
             }
         }
 
-        $this->command->info("Présences générées avec succès !");
+        $this->command->info("✅ Données de présence des étudiants générées avec succès !");
     }
 }

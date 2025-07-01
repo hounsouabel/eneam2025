@@ -240,6 +240,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::resources([
         'filieres' => FiliereController::class,
     ]);
+    Route::get('/presences/export-csv', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
 
     Route::resources([
         'presences' => PresenceController::class,
@@ -277,9 +278,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('qr-code/telecharger/{filename}', [QrCodeController::class, 'telecharger'])->name('qrCode.telecharger');
     Route::get('qr-code/export-presences', [QrCodeController::class, 'exportPresencesCSV'])->name('qrCode.exportPresencesCSV');
    
-    // Route pour l'export CSV des présences (à partir de la vue index)
-    Route::get('/presences/export-csv/{date?}/{classe_id?}/{cours_id?}', [PresenceController::class, 'exportCSV'])
-    ->name('presences.exportCSV');
+    
    
 
     Route::get('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminIndex'])->name('deliberations.index');
@@ -297,7 +296,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('deliberations/{deliberation}/download', [App\Http\Controllers\Front\DeliberationController::class, 'adminDownload'])->name('deliberations.download');
 
     // Routes pour la gestion des étudiants
-      // D'abord les routes spécifiques pour éviter les conflits
+    // D'abord les routes spécifiques pour éviter les conflits
     Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('admin.etudiants.import');
     Route::post('etudiants/import', [EtudiantController::class, 'postImport'])->name('admin.etudiants.import.post');
     
