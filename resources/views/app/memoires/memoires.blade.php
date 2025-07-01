@@ -218,7 +218,7 @@
 
                                     {{-- <td>
                                                 @if ($memoire->fichier)
-                                                <a href="{{ route('fichiers.download', $memoire->fichier->id) }}"
+                                                <a href="{{ route('memoires.download', $memoire->fichier->id) }}"
                                                     class="btn btn-sm btn-outline-primary">
                                                     <i class="ri-download-line"></i> Télécharger
                                                 </a>
@@ -233,7 +233,7 @@
                                                         <i class="ri-eye-line"></i>
                                                     </a> --}}
                                             @if ($memoire->fichier)
-                                                <a href="{{ route('fichiers.download', $memoire->fichier->id) }}"
+                                                <a href="{{ route('memoires.download', $memoire->fichier->id) }}"
                                                     class="btn btn-sm btn-success" title="Télécharger">
                                                     <i class="ri-download-line"></i>
                                                 </a>
@@ -361,7 +361,7 @@
             </a>
             
             @if($memoire->fichier)
-                <a href="{{ route('fichiers.download', $memoire->fichier->id) }}" class="btn btn-sm btn-success d-flex align-items-center">
+                <a href="{{ route('memoires.download', $memoire->fichier->id) }}" class="btn btn-sm btn-success d-flex align-items-center">
                     <i class="ri-download-line me-1"></i> PDF
                 </a>
             @else

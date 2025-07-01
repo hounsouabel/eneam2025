@@ -76,6 +76,8 @@ public function postMatricule(Request $request)
 
 public function verifyCode(Request $request)
 {
+    $routeName = $request->input('origin_route'); //Vérifier la provenance de la requête
+
     $session = $request->session();
     $code = $request->code;
 
@@ -83,9 +85,19 @@ public function verifyCode(Request $request)
         if ($session->get('reclam_code') !== true) {
             $session->put('reclam_code', true);
         }
+         // Vérifier l'origine fournie par le frontend
+         if ($routeName === 'depot-memoire') { 
+            if ($request->ajax()) {
+                return response()->json([
+                    'redirect' => route('form-licence')
+                ]);   
+            }
+            return redirect()->route('form-licence');
+        }
         if ($request->ajax()) {
             return response()->json([
-                'redirect' => route('form-reclamation')
+                'redirect' => route('form-reclamation'),
+                'route' => $request->input('origin_route')
             ]);
         }
         return redirect()->route('form-reclamation');

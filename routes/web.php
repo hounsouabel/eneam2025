@@ -321,7 +321,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::resource('jurys', JuryController::class);
     Route::resource('soutenances', SoutenanceController::class);
     Route::resource('memoires', MemoireController::class);
-    Route::get('memoires-en-attente', [MemoireController::class, 'index'])->name('memoires.soutenus');
+    Route::get('memoires-à-valider', [MemoireController::class, 'index'])->name('memoires.soutenus');
     // Attribution de maitre mémoire
     Route::get('/maitres-memoire', [MaitreMemoireController::class, 'index'])->name('attribution.index');
     Route::post('/attribution/automatique', [MaitreMemoireController::class, 'automatique'])->name('attribution.automatique');
