@@ -53,7 +53,7 @@ class EtudiantController extends Controller
 
         DB::beginTransaction();
         try {
-           // Excel::import(new EtudiantsImport($classe_id), $file);  (utilser le proceesus d'importation)
+           Excel::import(new EtudiantsImport($classe_id), $file);
             DB::commit();
             Log::info("Importation des étudiants terminée avec succès pour la classe ID: {$classe_id}.");
             return redirect()->route('admin.etudiants.index')->with('success', 'Liste des étudiants importée avec succès.');
@@ -132,6 +132,10 @@ class EtudiantController extends Controller
 
     public function postImport(Request $request)
     {
+        $request->validate([
+            'fichier' => 'required|file|mimes:xlsx,xls',
+            'classe_id' => 'required|exists:classes,id',
+        ]);
        
         set_time_limit(0);
         ini_set('memory_limit', '-1');

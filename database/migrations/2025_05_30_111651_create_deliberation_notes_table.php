@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {        Schema::create('deliberation_notes', function (Blueprint $table) {
             $table->id();
-            $table->json('notes')->nullable()->comment('Structure JSON contenant les notes et résultats de l\'étudiant');
-            $table->string('matricule')->nullable()->comment('Numéro matricule de l\'étudiant');
+            $table->json('notes')->nullable();
+            $table->string('matricule')->nullable();
             $table->unsignedBigInteger('annee_id')->nullable();
             $table->unsignedBigInteger('deliberation_id')->nullable();
 

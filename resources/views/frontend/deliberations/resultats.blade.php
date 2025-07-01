@@ -217,10 +217,23 @@
 
     .result-item:last-child {
         border-bottom: none;
+    }    .result-label {
+        font-weight: bold;
     }
 
-    .result-label {
-        font-weight: bold;
+    /* Styles pour l'affichage direct (un seul semestre) */
+    .single-semester-display {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .single-semester-display h4 {
+        color: #495057;
+        border-bottom: 2px solid #dee2e6;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
     }
 </style>
 @endsection
@@ -258,24 +271,25 @@
                     {{ $decision }}
                 </span>
             </div>
-        </div>
-
-        <!-- Résultats par semestre -->
+        </div>        <!-- Résultats par semestre -->
         <div class="row mb-4">
             <div class="col-12">
-                <h3>Résultats détaillés par semestre</h3>
+                @php
+                    $semestresCount = isset($notesData['semestres']) ? count($notesData['semestres']) : 0;
+                @endphp
+                @if($semestresCount === 1)
+                    <h3>Résultats détaillés - {{ array_values($notesData['semestres'])[0]['nom'] ?? 'Semestre' }}</h3>
+                @else
+                    <h3>Résultats détaillés par semestre</h3>
+                @endif
             </div>
-        </div>
-
-        @if($notesData && isset($notesData['semestres']) && count($notesData['semestres']) > 0)
-            @foreach($notesData['semestres'] as $index => $semestre)
-                <div class="accordion mb-4">
-                    <div class="accordion-header" onclick="toggleAccordion({{ $loop->index }})">
-                        <div class="accordion-title">{{ $semestre['nom'] }}</div>
-                        <div class="accordion-toggle">&#9662;</div>
-                    </div>
-                    <div class="accordion-content" id="accordion-{{ $loop->index }}">
-                        <div class="p-3">
+        </div>        @if($notesData && isset($notesData['semestres']) && count($notesData['semestres']) > 0)
+            @if(count($notesData['semestres']) === 1)
+                {{-- Affichage direct pour un seul semestre (sans accordéon) --}}
+                @foreach($notesData['semestres'] as $index => $semestre)
+                    <div class="mb-4">
+                        <div class="p-3 bg-white border rounded single-semester-display">
+                            <h4 class="mb-3 text-primary">{{ $semestre['nom'] }}</h4>
                             <div class="table-container">
                                 <table class="table table-striped">
                                     <thead>
@@ -325,8 +339,69 @@
                             </div>
                         </div>
                     </div>
-                </div>
-            @endforeach
+                @endforeach
+            @else
+                {{-- Affichage avec accordéons pour plusieurs semestres --}}
+                @foreach($notesData['semestres'] as $index => $semestre)
+                    <div class="accordion mb-4">
+                        <div class="accordion-header" onclick="toggleAccordion({{ $loop->index }})">
+                            <div class="accordion-title">{{ $semestre['nom'] }}</div>
+                            <div class="accordion-toggle">&#9662;</div>
+                        </div>
+                        <div class="accordion-content" id="accordion-{{ $loop->index }}">
+                            <div class="p-3">
+                                <div class="table-container">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Unité d'Enseignement</th>
+                                                <th>Crédits</th>
+                                                <th>Matière (ECUE)</th>
+                                                <th>Note</th>
+                                                <th>Moyenne UE</th>
+                                                <th>Validation</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($semestre['ues'] as $ueNom => $ue)
+                                                @php 
+                                                    // Extraire les crédits depuis le nom de l'UE (ex: "COMPTABILITE ANALYTIQUE APPROFONDIE (4cr)")
+                                                    $credits = preg_match('/\((\d+)cr\)/', $ueNom, $matches) ? $matches[1] : '';
+                                                    $rowCount = count($ue['ecues'] ?? []);
+                                                    $moyenneUe = $ue['moy'] ?? 0; // Utiliser la clé 'moy' au lieu de 'moyenne'
+                                                    $isValidated = $moyenneUe >= 10;
+                                                @endphp
+                                                
+                                                @if($rowCount > 0)
+                                                    @foreach($ue['ecues'] as $ecueNom => $ecueNote)
+                                                        <tr>
+                                                            @if($loop->first)
+                                                                <td rowspan="{{ $rowCount }}">{{ $ueNom }}</td>
+                                                                <td rowspan="{{ $rowCount }}" class="text-center">{{ $credits }}</td>
+                                                            @endif
+                                                            <td>{{ $ecueNom }}</td>
+                                                            <td class="text-center">{{ $ecueNote }}</td>
+                                                            
+                                                            @if($loop->first)
+                                                                <td rowspan="{{ $rowCount }}" class="text-center">
+                                                                    <strong>{{ $moyenneUe }}</strong>
+                                                                </td>
+                                                                <td rowspan="{{ $rowCount }}" class="text-center {{ $isValidated ? 'validé' : 'échoué' }}">
+                                                                    {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
+                                                                </td>
+                                                            @endif
+                                                        </tr>
+                                                    @endforeach
+                                                @endif
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            @endif
             
             <!-- Résumé global -->
             <div class="global-results">
@@ -347,9 +422,13 @@
                     <div class="result-label">Décision finale:</div>
                     <div class="{{ $decision === 'ADMIS' ? 'validé' : 'échoué' }}">{{ $decision }}</div>
                 </div>
+            </div>        @else
+            <div class="alert alert-info">
+                <h4 class="alert-heading">Résultats en cours de traitement</h4>
+                <p>Les résultats pour cette délibération sont en cours de traitement ou ne sont pas encore publiés. Veuillez repasser ultérieurement.</p>
+                <hr>
+                <p class="mb-0">Si vous pensez qu'il s'agit d'une erreur, veuillez contacter l'administration.</p>
             </div>
-        @else
-            <div class="alert alert-info">Aucun résultat de semestre trouvé pour cet étudiant.</div>
         @endif
     @else
         <div class="alert alert-warning">
@@ -364,6 +443,10 @@
 <script>
     function toggleAccordion(index) {
         const accordionContent = document.getElementById('accordion-' + index);
+        
+        // Vérifier si l'élément existe (seulement pour l'affichage multi-semestre)
+        if (!accordionContent) return;
+        
         const accordion = accordionContent.parentElement;
         const accordionToggle = accordion.querySelector('.accordion-toggle');
         
@@ -391,11 +474,22 @@
         }
     }
     
-    // Ouvrir le premier accordéon par défaut
+    // Ouvrir le premier accordéon par défaut (seulement s'il y a des accordéons)
     document.addEventListener('DOMContentLoaded', function() {
-        if (document.querySelector('.accordion')) {
+        const firstAccordion = document.querySelector('.accordion');
+        if (firstAccordion) {
             toggleAccordion(0);
         }
+        
+        // Fonction pour améliorer l'affichage des notes vides ou nulles
+        const tableCells = document.querySelectorAll('td');
+        tableCells.forEach(cell => {
+            if (cell.textContent.trim() === '' || cell.textContent.trim() === 'null') {
+                cell.textContent = '-';
+                cell.style.color = '#6c757d';
+                cell.style.fontStyle = 'italic';
+            }
+        });
     });
 </script>
 @endsection

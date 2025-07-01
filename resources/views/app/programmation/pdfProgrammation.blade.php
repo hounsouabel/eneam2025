@@ -77,8 +77,25 @@
                         <h6>Service de Programmation et Examen</h6>
                     </td>
                     <td style="min-width: 200px; border: none; "></td>
+                    {{-- <td style="border: none; margin-right: 100px;">
+                        <img src="logo.png" alt="Logo ENEAM" style="width: 150px; height: 150px;">
+                    </td> --}}
                     <td style="border: none; margin-right: 100px;">
-                        <img src="images/universites/eneam.png" alt="Logo ENEAM" style="width: 150px; height: 150px;">
+                        @php
+                            $logoPath = public_path('/images/logo.png');
+                            $logoBase64 = '';
+                            if (file_exists($logoPath)) {
+                                $logoType = pathinfo($logoPath, PATHINFO_EXTENSION);
+                                $logoData = file_get_contents($logoPath);
+                                $logoBase64 = 'data:image/' . $logoType . ';base64,' . base64_encode($logoData);
+                            }
+                        @endphp
+
+                        @if($logoBase64)
+                            <img src="{{ $logoBase64 }}" alt="Logo ENEAM" style="width: 150px; height: 150px;">
+                        @else
+                            <img src="logo.png" alt="Logo ENEAM" style="width: 150px; height: 150px;">
+                        @endif
                     </td>
                 </tr>
 

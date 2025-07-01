@@ -9,8 +9,13 @@ namespace App\Models;
 use App\Models\GestionMemoires\Stage;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Models\EvaluationEnseignements\Soumission;
 use stdClass;
 
 /**
@@ -34,14 +39,21 @@ use stdClass;
  *
  * @package App\Models
  */
-class Etudiant extends Model
+class Etudiant extends Authenticatable
 {
 	use SoftDeletes;
+	use HasApiTokens, HasFactory, Notifiable;
+
+	protected $guard = 'api';
+
+	protected $appends = [];
+
 	protected $table = 'etudiants';
 
 	protected $casts = [
 		'date_naissance' => 'date',
 		'date_verification' => 'date',
+		'is_responsable' => 'boolean',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
@@ -60,14 +72,29 @@ class Etudiant extends Model
 		'telephone',
 		'nationalite',
 		'annee_etude',
+		'is_responsable',
 		'date_validation',
 		'created_by',
 		'updated_by',
-		'deleted_by'
+		'deleted_by',
+		'password'
 	];
+
+	protected $hidden = [
+        'password',
+		'remember_token'
+    ];
 
 	public function classe()
 	{
 		return $this->belongsTo(Classe::class);
+	}
+
+	/**
+	 * Relation avec les soumissions d'évaluation
+	 */
+	public function soumissions()
+	{
+		return $this->hasMany(Soumission::class, 'etudiant_id');
 	}
 }

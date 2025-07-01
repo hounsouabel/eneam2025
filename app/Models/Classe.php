@@ -93,4 +93,14 @@ class Classe extends Model
 	{
 		return $this->hasMany(Cour::class, 'classe_id');
 	}
+
+    /**
+     * Relation many-to-many avec les délibérations via la table pivot classe_deliberations
+     */
+    public function deliberations()
+    {
+        return $this->belongsToMany(Deliberation::class, 'classe_deliberations', 'classe_id', 'deliberation_id')
+                    ->withPivot('document')
+                    ->withTimestamps();
+    }
 }

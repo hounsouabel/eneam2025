@@ -124,7 +124,7 @@
                 @if (!$hasSubmitted)
                     <form action="{{ route('create-soumission') }}" method="POST" class="space-y-8" id="evaluation-form">
                         @csrf
-                        <input type="hidden" name="user_id" value="{{ $etudiant->id }}">
+                        <input type="hidden" name="etudiant_id" value="{{ $etudiant->id }}">
                         <input type="hidden" name="cour_id" value="{{ $cours->id }}">
 
                         {{-- Messages de validation --}}

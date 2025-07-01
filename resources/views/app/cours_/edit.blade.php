@@ -38,7 +38,7 @@
     @endslot
     @endcomponent
 
-    <form action="{{ route('cours_.copier') }}" method="post">
+    <form action="{{ route('cours_.copier') }}" method="POST">
         @csrf
         <input type="hidden" name="classe" value="{{ $classe->id }}" />
         <div class="border card rounded-0">
@@ -238,6 +238,7 @@
 @section('script')
     <!-- Alpine.js -->
     <script defer src="{{URL::asset('build/js/pages/alpine.min.js')}}"></script>
+    {{-- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script> --}}
 
 
     {{-- Gestion de modal --}}
@@ -268,8 +269,6 @@
             }
         }
     </script>
-
-
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

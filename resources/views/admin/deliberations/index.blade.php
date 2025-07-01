@@ -1,7 +1,9 @@
 @php
-    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-    ? $layout = 'layouts.master'
-    : $layout = 'layouts.master-other'
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
+        $layout = 'layouts.master-other';
+    }
 @endphp
 @extends($layout)
 @section('title')
@@ -40,9 +42,14 @@
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des délibérations</h4>
-                        <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
-                            <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
-                        </a>
+                        <div class="d-flex" style="gap: 0.5rem;">
+                            <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
+                                <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
+                            </a>
+                            <a href="{{ route('deliberations.import-multiple') }}" class="btn btn-success">
+                                <i class="ri-upload-cloud-2-line align-middle me-1"></i> Import multiple
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -78,7 +85,14 @@
                                 @forelse ($deliberations as $deliberation)
                                     <tr>
                                         <td>{{ $deliberation->id }}</td>
-                                        <td>{{ $deliberation->nom }}</td>
+                                        <td>
+                                            @if (str_contains($deliberation->nom, 'Délibération Finale'))
+                                                <span class="badge bg-danger">{{ $deliberation->nom }}</span>
+                                                <small class="text-muted d-block">DÉFINITIVE</small>
+                                            @else
+                                                {{ $deliberation->nom }}
+                                            @endif
+                                        </td>
                                         <td>{{ $deliberation->classes->first() ? $deliberation->classes->first()->nom : 'N/A' }}</td>
                                         <td>
                                             @if($deliberation->debut_reclamation && $deliberation->fin_reclamation)
@@ -107,12 +121,11 @@
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Télécharger">
                                                     <i class="ri-download-line"></i>
                                                 </a>-->
-                                      <!--          <a href="{{ route('deliberations.edit', $deliberation) }}"
+                                      <!--        <a href="{{ route('deliberations.edit', $deliberation) }}"
                                                     class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
                                                     <i class="ri-edit-line"></i>
-                                                </a> -->
-                                                @if (!$deliberation->isPublier)
+                                                </a> -->                                                @if (!$deliberation->isPublier)
                                                     <form action="{{ route('deliberations.publish', $deliberation) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         @method('PUT')
@@ -123,15 +136,24 @@
                                                         </button>
                                                     </form>
                                                 @endif
-                                                <form action="{{ route('deliberations.destroy', $deliberation) }}" method="POST" class="d-inline delete-form">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                        class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
-                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
+                                                @if (!str_contains($deliberation->nom, 'Délibération Finale'))
+                                                    <form action="{{ route('deliberations.destroy', $deliberation) }}" method="POST" class="d-inline delete-form">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
+                                                            data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
+                                                            <i class="ri-delete-bin-line"></i>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <button type="button"
+                                                        class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Délibération finale - Suppression interdite"
+                                                        disabled>
                                                         <i class="ri-delete-bin-line"></i>
                                                     </button>
-                                                </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>

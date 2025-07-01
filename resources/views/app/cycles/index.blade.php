@@ -1,7 +1,7 @@
 @php
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-    ? $layout = 'layouts.master'
-    : $layout = 'layouts.master-other'
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
 @endphp
 @extends($layout)
 
@@ -55,7 +55,9 @@
                                 <th>Code</th>
                                 <th>Nom du cycle</th>
                                 <th>Montant</th>
-                                <th width="20px">Actions</th>
+                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                                    <th width="20px">Actions</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -64,21 +66,26 @@
                                     <td>{{ $cycle->code }}</td>
                                     <td>{{ $cycle->nom }}</td>
                                     <td>{{ $cycle->montant }}</td>
-                                    <td>
-                                        <div class="btn-group rounded-0" role="group">
-                                            <div style="margin-right: 5px;">
-                                                <a href="{{ route('cycles.edit', $cycle->id) }}"
-                                                    class="btn rounded-1 btn-sm btn-icon btn-warning" title="Modifier">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
+                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                                        <td>
+                                            <div class="btn-group rounded-0" role="group">
+                                                <div style="margin-right: 5px;">
+                                                    <a href="{{ route('cycles.edit', $cycle->id) }}"
+                                                        class="btn rounded-1 btn-sm btn-icon btn-warning" title="Modifier">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                </div>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn rounded-1 ms-1 btn-icon btn-sm btn-danger"
+                                                        title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $cycle->id }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                @endif
                                             </div>
-                                            <button type="button" class="btn rounded-1 ms-1 btn-icon btn-sm btn-danger" title="Supprimer"
-                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $cycle->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                                        </td>
+                                    @endif
+
                                 </tr>
                             @endforeach
                         </tbody>

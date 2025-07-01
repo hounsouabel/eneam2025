@@ -16,13 +16,13 @@ return new class extends Migration
             $table->enum('statut_attribution', ['en attente', 'attribué', 'réassigné'])->default('en attente');
 
             $table->foreignId('etudiant1_id')
-                ->constrained('users')
+                ->constrained('etudiants')
                 ->restrictOnUpdate()
                 ->restrictOnDelete()
             ;
 
             $table->foreignId('etudiant2_id')
-                ->constrained('users')
+                ->constrained('etudiants')
                 ->restrictOnUpdate()
                 ->restrictOnDelete()
             ;
