@@ -186,7 +186,7 @@ class EnseignantController extends Controller
         $data['date_prise_service'] = \Carbon\Carbon::createFromFormat('d/m/Y', $data['date_prise_service'])->format('Y-m-d');
         $data['date_naissance'] = \Carbon\Carbon::createFromFormat('d/m/Y', $data['date_naissance'])->format('Y-m-d');
         $enseignant->update($data);
-        $enseignant->assignRole('Enseignant');
+        $enseignant->assignRole('ROLE_ENSEIGNANT');
         /* notyf()->addSuccess('Enseignant modifiée avec success.'); */
         return redirect()
             ->route('enseignants.index')->with('success', 'Enseignant modifié avec succès.');

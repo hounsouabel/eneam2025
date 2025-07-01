@@ -169,22 +169,45 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex gap-1 justify-content-center">
-                                                    <a href="{{ route('cours_.show', ['classe' => encryptid($classe->id)]) }}" 
-                                                       type="button"
-                                                       data-bs-toggle="tooltip" 
-                                                       data-bs-placement="top" 
-                                                       title="Voir le TS"
-                                                       class="btn btn-sm btn-info btn-icon waves-effect waves-light">
-                                                        <i class="ri-eye-line"></i>
-                                                    </a>
-                                                    <a href="{{ route('cours_.edit', ['classe' => encryptid($classe->id)]) }}" 
-                                                       type="button"
-                                                       data-bs-toggle="tooltip" 
-                                                       data-bs-placement="top" 
-                                                       title="Programmer un TS"
-                                                       class="btn btn-sm btn-warning btn-icon waves-effect waves-light">
-                                                        <i class="ri-edit-line"></i>
-                                                    </a>
+
+                                                    @if (Auth::user()->hasRole('ROLE_CD'))
+                                                        <a href="{{ route('cours_.show', ['departement_id'=>Auth::user()->departement_id, 'classe' => encryptid($classe->id)])}}" 
+                                                            type="button"
+                                                            data-bs-toggle="tooltip" 
+                                                            data-bs-placement="top" 
+                                                            title="Voir le TS"
+                                                            class="btn btn-sm btn-info btn-icon waves-effect waves-light">
+                                                            <i class="ri-eye-line"></i>
+                                                        </a>
+
+                                                        <a href="{{ route('cours_.edit', ['departement_id'=>Auth::user()->departement_id, 'classe' => encryptid($classe->id)])}}" 
+                                                            type="button"
+                                                            data-bs-toggle="tooltip" 
+                                                            data-bs-placement="top" 
+                                                            title="Programmer un TS"
+                                                            class="btn btn-sm btn-warning btn-icon waves-effect waves-light">
+                                                            <i class="ri-edit-line"></i>
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ route('cours_.show', ['departement_id'=>$departement->id, 'classe' => encryptid($classe->id)]) }}" 
+                                                            type="button"
+                                                            data-bs-toggle="tooltip" 
+                                                            data-bs-placement="top" 
+                                                            title="Voir le TS"
+                                                            class="btn btn-sm btn-info btn-icon waves-effect waves-light">
+                                                            <i class="ri-eye-line"></i>
+                                                        </a>
+
+                                                        <a href="{{ route('cours_.edit', ['departement_id'=>$departement->id, 'classe' => encryptid($classe->id)]) }}" 
+                                                            type="button"
+                                                            data-bs-toggle="tooltip" 
+                                                            data-bs-placement="top" 
+                                                            title="Programmer un TS"
+                                                            class="btn btn-sm btn-warning btn-icon waves-effect waves-light">
+                                                            <i class="ri-edit-line"></i>
+                                                        </a>
+                                                    @endif
+                                                    
                                                 </div>
                                             </td>
                                         </tr>

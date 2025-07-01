@@ -30,7 +30,7 @@ class Presence extends Model
 
     protected $casts = [
         'user_id' => 'int',
-        'cour_id' => 'int',
+        'cours_id' => 'int',
         'date_presence' => 'datetime',
         'est_validee' => 'bool'
     ];
@@ -38,16 +38,12 @@ class Presence extends Model
     protected $fillable = [
         'user_id',
         'session_id',
-        'cour_id',
+        'cours_id',
         'date_presence',
         'est_validee',
         'localisation',
     ];
 
-    public function cour()
-    {
-        return $this->belongsTo(Cour::class);
-    }
 
     public function user()
     {
@@ -55,8 +51,11 @@ class Presence extends Model
     }
     public function etudiant()
 {
-    return $this->belongsTo(User::class, 'etudiant_id')->where('role', 'etudiant');
-    
+    return $this->belongsTo(Etudiant::class, 'etudiant_id');
+   
 }
-
+public function cour()
+{
+    return $this->belongsTo(Cour::class, 'cours_id');
+}
 }

@@ -40,6 +40,7 @@
 
     <form action="{{ route('cours_.copier') }}" method="POST">
         @csrf
+        <input type="hidden" name="departement_id" value="{{$departement->id}}">
         <input type="hidden" name="classe" value="{{ $classe->id }}" />
         <div class="border card rounded-0">
             <div class="card-body">
@@ -48,7 +49,7 @@
                     <div class="col-12">
                         <div class="d-flex align-items-lg-center flex-lg-row flex-column">
                             <div class="flex-grow-1">
-                                <select style="height: 40px; padding-left: 10px; font-size: small;" class="select2-classe" style="height: 43px; font-size: small;" name="source_classe"
+                                <select style="height: 40px; padding-left: 10px; font-size: small;" class="select2-classe form-control" style="height: 43px; font-size: small;" name="source_classe"
                                     required>
                                     <option value="">Selectionner une classe</option>
                                     @foreach ($classes as $c)

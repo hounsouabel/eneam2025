@@ -194,7 +194,7 @@
                         <div class="search-box">
                             <div class="position-relative">
                                 <input type="text" class="form-control" id="searchEnseignant" placeholder="Rechercher un enseignant..." autocomplete="off">
-                                <i class="bx bx-search search-icon"></i>
+                                {{-- <i class="bx bx-search search-icon"></i> --}}
                             </div>
                         </div>
                     </div>
