@@ -44,6 +44,7 @@ Route::get('/user', function (Request $request) {
 Route::post('/login', action: [UserController::class, 'login'])->name('login'); // mk 
 Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum'); // mk 
 
+
 Route::prefix('/admin')->group(function () {
 
     // Routes pour Users
