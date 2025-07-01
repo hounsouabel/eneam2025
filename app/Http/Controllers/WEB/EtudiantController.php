@@ -10,15 +10,19 @@ use App\Models\Document;
 use App\Models\Etudiant;
 use App\Models\Fichier;
 use App\Models\GestionMemoires\Binome;
+use App\Models\GestionMemoires\Entreprise;
 use App\Models\GestionMemoires\Memoire;
+use App\Models\GestionMemoires\Stage;
 use App\Models\ThesisAssignment;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
+use Str;
 
 class EtudiantController extends Controller
 {
@@ -269,25 +273,13 @@ class EtudiantController extends Controller
     //     return view('etudiant.dashboard', compact('etudiant', 'defense', 'documents', 'thesisAssignment'));
     // }
 
+   
+
     /**
-     * Gère l'upload de documents par l'étudiant.
-     *
+     * Summary of depotMemoireLicence
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    // public function uploadDocument(Request $request)
-    // {
-    //     $request->validate(['file' => 'required|file|mimes:pdf|max:10240']);
-    //     $etudiant = User::findOrFail(session('etudiant_id'));
-
-    //     $file = $request->file('file')->store('documents');
-    //     Document::create([
-    //         'student_id' => $etudiant->id,
-    //         'file_path' => $file,
-    //         'type' => $request->input('type', 'memoire') // Valeur par défaut
-    //     ]);
-
-    //     return back()->with('success', 'Document soumis');
-    // }
     public function depotMemoireLicence(Request $request)
     {
         // Validation des champs
@@ -296,14 +288,21 @@ class EtudiantController extends Controller
                 'required',
                 'string',
                 'max:255',
-                Rule::exists('users', 'matricule'),
+                Rule::exists('etudiants', 'matricule'),
             ],
             'matricule_etudiant2' => [
                 'nullable',
                 'string',
                 'max:255',
-                Rule::exists('users', 'matricule'),
+                Rule::exists('etudiants', 'matricule'),
             ],
+            'maitre_stage' => 'required|string|max:255',
+            'contact_maitre_stage' => 'required|string|max:255',
+            'service' => 'required|string|max:255',
+            'date_debut' => 'required|date',
+            'date_fin' => 'required|date|after_or_equal:date_debut',
+            'entreprise_nom' => 'required|string|max:255',
+            'entreprise_adresse' => 'required|string|max:255',
             'theme' => 'required|string|max:255',
             'resume' => 'required|string|max:5000', // Approx. 500 mots
             'mots_cles' => 'required|string|max:255',
@@ -311,24 +310,25 @@ class EtudiantController extends Controller
         ], [
             'matricule_etudiant1.exists' => 'Le matricule de l\'étudiant 1 est invalide.',
             'matricule_etudiant2.exists' => 'Le matricule de l\'étudiant 2 est invalide.',
+            'date_fin.after_or_equal' => 'La date de fin doit être postérieure ou égale à la date de début.',
         ]);
 
-        // Récupérer les utilisateurs correpondants
-        $etudiant1 = User::where('matricule', $request->matricule_etudiant1)->first();
-        $etudiant2 = $request->matricule_etudiant2 ? User::where('matricule', $request->matricule_etudiant2)->first() : null;
+        // // Récupérer les utilisateurs correspondants
+        $etudiant1 = Etudiant::where('matricule', $request->matricule_etudiant1)->first();
+        $etudiant2 = $request->matricule_etudiant2 ? Etudiant::where('matricule', $request-> matricule_etudiant2)->first() : null;
 
-        // Vérifier le rôle des utilisateurs
-        if (! $etudiant1 || ! $etudiant1->hasRole('Etudiant')) {
-            return back()->withErrors([
-                'matricule_etudiant1' => 'Le matricule de l\'étudiant 1 est invalide ou n\'appartient pas à un étudiant.',
-            ])->withInput();
-        }
+        // // Vérifier le rôle des utilisateurs
+        // if (!$etudiant1 || !$etudiant1->hasRole('Etudiant')) {
+        //     return back()->withErrors([
+        //         'matricule_etudiant1' => 'Le matricule de l\'étudiant 1 est invalide ou n\'appartient pas à un étudiant.',
+        //     ])->withInput();
+        // }
 
-        if ($request->matricule_etudiant2 && (! $etudiant2 || ! $etudiant2->hasRole('student'))) {
-            return back()->withErrors([
-                'matricule_etudiant2' => 'Le matricule de l\'étudiant 2 est invalide ou n\'appartient pas à un étudiant.',
-            ])->withInput();
-        }
+        // if ($request->matricule_etudiant2 && (!$etudiant2 || !$etudiant2->hasRole('Etudiant'))) {
+        //     return back()->withErrors([
+        //         'matricule_etudiant2' => 'Le matricule de l\'étudiant 2 est invalide ou n\'appartient pas à un étudiant.',
+        //     ])->withInput();
+        // }
 
         // Vérifier que les deux étudiants sont en binôme
         $binome = Binome::where('etudiant1_id', $etudiant1->id)
@@ -341,7 +341,7 @@ class EtudiantController extends Controller
             })
             ->first();
 
-        if (! $binome) {
+        if (!$binome) {
             return back()->withErrors([
                 'matricule_etudiant1' => 'Les étudiants ne font pas partie du même binôme.',
                 'matricule_etudiant2' => 'Les étudiants ne font pas partie du même binôme.',
@@ -361,20 +361,45 @@ class EtudiantController extends Controller
         }
 
         try {
+            $memoire = DB::transaction(function () use ($request, $binome, $etudiant1) {
+                // Check for existing enterprise or create new
+                $entreprise = Entreprise::where('nom', $request->entreprise_nom)
+                    ->where('adresse', $request->entreprise_adresse)
+                    ->first();
 
-            $memoire = DB::transaction(function () use ($request, $binome) {
+                if (!$entreprise) {
+                    $entreprise = Entreprise::create([
+                        'nom' => $request->entreprise_nom,
+                        'adresse' => $request->entreprise_adresse,
+                        'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
+                    ]);
+                }
 
-                // Stocker le fichier dans storage
-                $path = $request->file('fichier')->store('memoires', 'public');
+                // Create stage
+                $stage = Stage::create([
+                    'maitre_stage' => $request->maitre_stage,
+                    'contact_maitre_stage' => $request->contact_maitre_stage,
+                    'service' => $request->service,
+                    'date_debut' => $request->date_debut,
+                    'date_fin' => $request->date_fin,
+                    'etudiant_id' => $etudiant1->id,
+                    'entreprise_id' => $entreprise->id,
+                    'annee_id' => getAnnee()->id,
+                    'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
+                ]);
 
-                // Enregistrer le path dans fichier
+                // Store the file
+                $request->file('fichier')->getSize();
+                $path = $request->file('fichier')->store('memoires', 'local');
+
+                // Create fichier record
                 $fichier = Fichier::create([
                     'chemin' => $path,
                     'type_document' => 'memoire',
                     'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
                 ]);
 
-                // Enregistrer le mémoire dans la table mémoire
+                // Create mémoire record
                 $memoire = Memoire::create([
                     'theme' => $request->theme,
                     'resume' => $request->resume,
@@ -382,25 +407,115 @@ class EtudiantController extends Controller
                     'statut' => 'soumis',
                     'fichier_id' => $fichier->id,
                     'binome_id' => $binome->id,
+                    'stage_id' => $stage->id, // Link to stage
                     'created_by' => Auth::id() ?? session()->pull('etudiant_id', null),
                 ]);
 
                 return $memoire;
             });
 
-            // Message de succès de l'opération
+            // Message de succès
             return redirect()->route('depot-memoire')->with('success', 'Mémoire soumis avec succès !');
         } catch (\Exception $e) {
-            // Enregistrement des erreurs dans les logs
-            Log::error('Erreur lors de la soumission du mémoire: '.$e->getMessage(), [
+            // Log the error
+            Log::error('Erreur lors de la soumission du mémoire: ' . $e->getMessage(), [
                 'request' => $request->all(),
                 'user_id' => Auth::id() ?? session()->get('etudiant_id'),
             ]);
 
-            // Return error response to user
+            // Return error response
             return back()->withErrors([
                 'general' => 'Une erreur est survenue lors de la soumission. Veuillez réessayer ou contacter l\'administrateur.',
             ])->withInput();
         }
     }
+
+        public function downloadMemoire($encriptedID) {
+
+            try {
+                $id = decryptid($encriptedID);
+
+            if (is_null($id)) {
+                abort(404, 'Lien de téléchargement invalide.');
+            }
+
+            $memoire = Memoire::with('fichier')->findOrFail($id);
+            if ($memoire->statut !== 'Publié') {
+                abort(403, 'Accès non autorisé.');
+            }
+
+            $fichier = $memoire->fichier;
+            if (!$fichier || !Storage::disk('local')->exists($fichier->chemin)){
+                abort(404, message: 'Lien de téléchargement invalide.');
+            }
+
+            $fichier->telechargements++;
+            $fichier->save;
+
+            return Storage::download($fichier->chemin, $memoire->theme);
+            } catch (\Exception $e) {
+                Log::error('Erreur lors du téléchargement du mémoire: ' . $id . $e->getMessage());
+                // Return error response
+            return back()->withErrors([
+                'general' => 'Echec du téléchargement. Veuillez réessayer plus tard.',
+            ])->withInput();
+            }
+        }
+
+        /**
+     * Affiche la première page d'un PDF de mémoire comme image.
+     */
+    // public function showMemoirePreview($encriptedID)
+    // {
+    //     $id = decryptid($encriptedID);
+
+    //     $memoire = Memoire::findOrFail($id);
+
+    //     if (!$memoire->fichier || !Storage::disk('private')->exists($memoire->fichier->chemin)) {
+    //         abort(404, 'Fichier de mémoire introuvable ou non lié sur le disque privé.');
+    //     }
+
+    //     // --- Récupérer le chemin absolu du fichier depuis le disque 'private' ---
+    //     $pdfFilePath = Storage::disk('private')->path($memoire->fichier->chemin);
+
+    //     // 2. Définir le chemin de stockage pour les prévisualisations d'images
+    //     // Ces images DOIVENT être sur un disque public pour être affichées dans le navigateur.
+    //     $previewDisk = Storage::disk('public'); // Utilise le disque 'public' pour l'accès web
+    //     $previewDir = 'memoire_previews'; // Dossier où les images de prévisualisation seront stockées
+
+    //     // Assurez-vous que le dossier de prévisualisation existe
+    //     if (!$previewDisk->exists($previewDir)) {
+    //         $previewDisk->makeDirectory($previewDir);
+    //     }
+
+    //     // 3. Générer un nom unique pour l'image de prévisualisation
+    //     $imageFileName = Str::slug($memoire->theme) . '-' . $memoire->id . '.jpg';
+    //     $imagePath = $previewDir . '/' . $imageFileName;
+    //     $absoluteImagePath = $previewDisk->path($imagePath);
+
+    //     // 4. Vérifier si l'image de prévisualisation existe déjà
+    //     if (!$previewDisk->exists($imagePath)) {
+    //         try {
+    //             // Créer une instance de Pdf avec le chemin du fichier PDF sur le disque privé
+    //             $pdf = new Pdf($pdfFilePath);
+
+    //             // Définir la résolution (optionnel)
+    //             $pdf->setResolution(300);
+
+    //             // Enregistrer la première page sous forme d'image sur le disque public
+    //             $pdf->saveImage($absoluteImagePath);
+
+    //         } catch (\Exception $e) {
+    //             // Gérer les erreurs de conversion
+    //             return redirect()->back()->with('error', 'Impossible de générer l\'aperçu du PDF : ' . $e->getMessage());
+    //         }
+    //     }
+
+    //     // 5. Passer l'URL de l'image à la vue
+    //     $imageUrl = $previewDisk->url($imagePath);
+
+    //     return view('memoires.preview', compact('memoire', 'imageUrl'));
+    // }
+
+
 }

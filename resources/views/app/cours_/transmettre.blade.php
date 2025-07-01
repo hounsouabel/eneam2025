@@ -182,7 +182,7 @@
                                         @endphp
                                         <tr>
                                             <td>{{ $classe->filiere->nom }}</td>
-                                            <td>{{ $classe->nom }}</td>
+                                            <td><strong>{{ $classe->nom }}</strong></td>
                                             <td>
                                                 <span style="font-size: 12px;" class="badge bg-success-subtle text-success">
                                                     {{ $stats_s1 }} cours
@@ -195,7 +195,7 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="{{ route('cours_.show', ['classe' => encryptid($classe->id)]) }}" type="button"
+                                                    <a href="{{ route('cours_.show', ['departement_id'=>$departement->id ,'classe' => encryptid($classe->id)]) }}" type="button"
                                                         data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir le TS"
                                                         class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"><i
                                                             class="ri-eye-line"></i></a>

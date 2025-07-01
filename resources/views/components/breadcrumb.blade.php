@@ -1,8 +1,8 @@
 <!-- start page title -->
 
 <div class="mb-10">
-    <div class="d-sm-flex align-items-center justify-content-between">
-        <h4 class="mb-10" style="margin-bottom: 20px;margin-top:20px">@yield('title')</h4>
+    <div class="d-sm-flex align-items-center justify-content-between" style="padding-bottom: 15px">
+        <h4 class="">@yield('title')</h4>
 
         <div class="page-title-right">
             <ol class="breadcrumb m-0">

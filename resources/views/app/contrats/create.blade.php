@@ -35,7 +35,7 @@ Etablissement d'un nouveau contrat
                 <div class="py-2 row">
                     <div class="col-md-12">
                         <h6>Sélectionner un enseignant</h6>
-                        <select style="height: 38px; font-size: small; padding-left: 5px;" class="select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
+                        <select style="height: 38px; font-size: small; padding-left: 5px;" class="select2-enseignant form-control" name="enseignant" onchange="selectEnseignant(this)">
                             <option value="">Sélectionner un enseignant</option>
                             @foreach ($enseignants as $e)
                                 <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenom}}</option>
