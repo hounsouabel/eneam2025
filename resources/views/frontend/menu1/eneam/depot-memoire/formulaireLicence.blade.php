@@ -6,13 +6,37 @@
 @endsection
 
 @section('top-image')
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
     <style>
         .haut {
-            background-image: url('{{ asset('images/img_bolore2.jpg') }}');
+            background-image: url('{{ asset('images/bibliothèque/depot-memoire.jpg') }}');
             background-repeat: no-repeat;
             background-size: cover;
-            background-position: center;
+            background-position: center;        }
+    </style>
+    <style>
+        @keyframes checkmark {
+            0% { height: 0; width: 0; opacity: 0; }
+            50% { height: 0; width: 6px; opacity: 0.5; }
+            100% { height: 20px; width: 6px; opacity: 1; }
         }
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .animate-checkmark {
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+            width: 6px;
+            height: 20px;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform-origin: bottom left;
+            animation: checkmark 0.3s ease-out forwards;
+        }
+        
     </style>
 @endsection
 
@@ -21,148 +45,23 @@
 @endsection
 
 @section('content')
-    <div class="px-5 md:px-10 lg:px-20 mb-10 md:text-lg font-normal leading-8 text-justify">
-        <p class="text-center text-gray-600 dark:text-gray-300 mb-8">Remplissez soigneusement le formulaire ci-dessous pour soumettre votre mémoire.</p>
-
-        <!-- Form for collecting binome, mémoire details, and file upload -->
-        <form action="{{ route('upload-licence') }}" method="POST" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md border border-gray-200 dark:border-gray-700">
-            @csrf
-
-            <!-- I. Informations sur le binome -->
-            <div class="mb-8">
-                <h3 class="text-xl md:text-2xl font-bold text-bleu dark:text-blue-300 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">1. Informations sur le Binôme</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-                    <!-- Matricule Etudiant 1 -->
-                    <div>
-                        <label for="matricule_etudiant1" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Matricule Étudiant 1 <span class="text-red-500">*</span> </label>
-                        <input type="text" name="matricule_etudiant1" id="matricule_etudiant1" 
-                               class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                               placeholder="Ex: 10960000" required>
-                        @error('matricule_etudiant1')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <!-- Matricule Etudiant 2 -->
-                    <div>
-                        <label for="matricule_etudiant2" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Matricule Étudiant 2</label>
-                        <input type="text" name="matricule_etudiant2" id="matricule_etudiant2" 
-                               class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                               placeholder="Ex: 20L0002">
-                        @error('matricule_etudiant2')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-            </div>
-
-            <!-- II. Informations sur le mémoire -->
-            <div class="mb-8">
-                <h3 class="text-xl md:text-2xl font-bold text-bleu dark:text-blue-300 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">2. Informations sur le Mémoire</h3>
-                <div class="space-y-6">
-                    <!-- Thème -->
-                    <div class="mb-4">
-                        <label for="theme" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Thème du Mémoire <span class="text-red-500">*</span> </label>
-                        <input type="text" name="theme" id="theme" 
-                               class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                               placeholder="Ex: Système de gestion des mémoires en ligne" required>
-                        @error('theme')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <!-- Résumé -->
-                    <div class="mb-4">
-                        <label for="resume" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Résumé <span class="text-red-500">*</span> </label>
-                        <textarea name="resume" id="resume" rows="5" 
-                                  class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                                  placeholder="Résumé de 200 à 300 mots" required></textarea>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Minimum 200 caractères</p>
-                        @error('resume')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <!-- Mots-clés -->
-                    <div>
-                        <label for="mots_cles" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Mots-clés <span class="text-red-500">*</span> </label>
-                        <input type="text" name="mots_cles" id="mots_cles" 
-                               class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                               placeholder="Ex: mémoire, dépôt, université, numérique" required>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Séparez les mots-clés par des virgules</p>
-                        @error('mots_cles')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-            </div>
-
-            <!-- III. Dépôt du Fichier -->
-            <div class="mb-8">
-                <h3 class="text-xl md:text-2xl font-bold text-bleu dark:text-blue-300 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">3. Dépôt du Mémoire</h3>
-                
-                <div class="space-y-4">
-                    <div class="relative">
-                        <!-- Hidden File Input -->
-                        <input type="file" name="fichier" id="fichier" accept=".pdf" class="hidden" required aria-describedby="fichier_error" />
-                        
-                        <!-- Custom File Upload Area -->
-                        <label for="fichier" class="flex flex-col items-center justify-center w-full h-52 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-300 group" id="dropzone">
-                            <div class="flex flex-col items-center justify-center pt-5 pb-6 px-4 text-center">
-                                <svg class="w-10 h-10 my-4 text-gray-500 dark:text-gray-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                                </svg>
-                                <p class="mb-2 text-lg text-gray-500 dark:text-gray-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition duration-200">
-                                    <span class="font-semibold">Cliquez pour sélectionner</span> ou glissez-déposez
-                                </p>
-                                <p class="text-sm text-gray-400 dark:text-gray-500">Fichier PDF uniquement (max. 2MB)</p>
-                                <p id="file-name" class="mt-3 text-sm font-medium text-blue-600 dark:text-blue-400 hidden"></p>
-                                <div id="file-progress" class="w-full bg-gray-200 rounded-full h-2.5 mt-3 hidden">
-                                    <div class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
-                                </div>
-                            </div>
-                        </label>
-                        
-                        @error('fichier')
-                            <p id="fichier_error" class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    
-                    <div class="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                        <h4 class="font-medium text-blue-800 dark:text-blue-200 mb-2 flex items-center">
-                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9z" clip-rule="evenodd"></path>
-                            </svg>
-                            Instructions importantes
-                        </h4>
-                        <ul class="text-sm text-blue-700 dark:text-blue-300 list-disc pl-5 space-y-1">
-                            <li class="ml-4">Le fichier doit être au format PDF</li>
-                            <li class="ml-4">Taille maximale : 2 Mo</li>
-                            <li class="ml-4">Nommez votre fichier avec vos matricules (ex: 10960000_10960001.pdf)</li>
-                            <li class="ml-4">Vérifiez que le document est complet avant soumission</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Submit and Return Buttons -->
-            <div class="flex  sm:flex-row justify-between items-center gap-4 mt-8">
-                <div class="flex font-Poppins my-5">
-                    <a href=" {{ route('welcome') }} "
-                        class="bg-bleu text-white text-center rounded-sm px-6 py-3 transition duration-500 ease select-none hover:bg-blue-600 focus:outline-none focus:shadow-outline">
-                        Retour
-                    </a>
-                </div>
-                
-                <button type="submit" class=" sm:w-auto flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 
-                text-white bg-green-500 hover:bg-green-400 font-bold
-                {{-- text-gray-700 dark:text-gray-300  --}}
-                rounded-md font-medium hover:bg-green-50 dark:hover:bg-gray-700 transition duration-200">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
-                    </svg>
-                    Soumettre le mémoire
-                </button>
-            </div>
-        </form>
+    <!-- resources/views/success-alert.blade.php ou dans une vue existante -->
+    <div id="successDialog" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden" aria-hidden="true">
+        <div id="successAlert" class="bg-white p-6 rounded-lg shadow-xl relative max-w-sm w-full text-center transition-opacity duration-300 opacity-0" role="alert">
+            <div class="mb-4">
+                <span class="inline-block border-green-500 border-2 p-8 rounded-full text-green-500">
+                    <span class="fas fa-check "></span>
+                </span>
+            </div>  
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Succès !</h3>
+            <p class="text-sm text-gray-600 mb-4">{{ session('success') }}</p>
+            <button type="button" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 focus:outline-none" onclick="closeDialog()">OK</button>
+        </div>
     </div>
+
+    
+
+
 @endsection
 
 @section('scripts')
@@ -222,7 +121,7 @@
                 let progress = 0;
                 const interval = setInterval(() => {
                     progress += 5;
-                    progressBar.style.width = `${progress}%`;
+                    progressBar.style.width = ${progress}%;
                     
                     if (progress >= 100) {
                         clearInterval(interval);
@@ -283,4 +182,33 @@
             });
         });
     </script>
+
+<script>
+    window.onload = function() {
+        if (document.getElementById('successDialog')) {
+            showDialog();
+        }
+    };
+
+    function showDialog() {
+        const dialog = document.getElementById('successDialog');
+        const alert = document.getElementById('successAlert');
+        dialog.classList.remove('hidden');
+        alert.classList.remove('opacity-0');
+        alert.classList.add('opacity-100');
+        // Réinitialise et relance l'animation de la coche
+        const checkmark = alert.querySelector('.animate-checkmark');
+        checkmark.style.height = '0';
+        checkmark.style.width = '0';
+        checkmark.style.opacity = '0';
+        void checkmark.offsetWidth; // Force un reflow
+        checkmark.classList.add('animate-checkmark');
+        alert.querySelector('span').classList.add('animate-bounce');
+    }
+
+    function closeDialog() {
+        const dialog = document.getElementById('successDialog');
+        dialog.classList.add('hidden');
+    }
+</script>
 @endsection

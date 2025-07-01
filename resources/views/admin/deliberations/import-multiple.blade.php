@@ -166,14 +166,14 @@
     <div class="row">
         <div class="col-12">
             <div class="card shadow-sm border-primary mb-4">
-                <div class="card-header bg-primary text-white">
+                <div class="card-header  text-white">
                     <h4 class="card-title mb-0">
                         <i class="ri-upload-cloud-2-line me-2"></i>
                         Importation Multiple de Délibérations
                     </h4>
                 </div>
                 
-                <div class="card-body">
+                <div class="card-body bg-light">
                     @if ($errors->any())
                         <div class="alert alert-danger alert-dismissible fade show">
                             <strong>Erreurs détectées :</strong>

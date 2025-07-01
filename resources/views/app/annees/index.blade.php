@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des années académiques
@@ -13,18 +18,18 @@
 
 @section('content')
     @component('components.breadcrumb')
-        @slot('title')
-            {{ $titlepage ?? 'Gestion des années académiques' }}
-        @endslot
-        @slot('li_1')
-            {{ $title ?? 'Années académiques' }}
-        @endslot
-        @slot('route')
-            {{ route('annees.index') }}
-        @endslot
-        @slot('subtitle')
-            {{ $titlepage ?? 'Liste' }}
-        @endslot
+    @slot('title')
+    {{ $titlepage ?? 'Gestion des années académiques' }}
+    @endslot
+    @slot('li_1')
+    {{ $title ?? 'Années académiques' }}
+    @endslot
+    @slot('route')
+    {{ route('annees.index') }}
+    @endslot
+    @slot('subtitle')
+    {{ $titlepage ?? 'Liste' }}
+    @endslot
     @endcomponent
 
     <div class="row">
@@ -35,9 +40,11 @@
                         Liste des années académiques
                     </div>
                     <div class="">
-                        <a href="{{ route('annees.create') }}" class="btn btn-secondary">
-                            Créer une année académique
-                        </a>
+                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                            <a href="{{ route('annees.create') }}" class="btn btn-secondary">
+                                Créer une année académique
+                            </a>
+                        @endif
                     </div>
                 </div>
                 <div class="card-body">
@@ -48,32 +55,40 @@
                                 <th>Nom</th>
                                 <th>Date début</th>
                                 <th>Date fin</th>
-                                
-                                <th width="20px">Actions</th>
+                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                                    <th width="20px">Actions</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($annees as $annee)
                                 <tr>
                                     <td>{{ $annee->nom }}</td>
-                                    <td>{{ $annee->debut ? \Carbon\Carbon::parse($annee->debut)->format('d/m/Y') : 'Non renseigné' }}</td>
-                                    <td>{{ $annee->fin ? \Carbon\Carbon::parse($annee->fin)->format('d/m/Y') : 'Non renseigné' }}</td>
-                                   
-                                    <td>
-                                        <div class="btn-group" role="group">
-                                            <div style="margin-right: 5px;">
-                                                <a href="{{ route('annees.edit', $annee->id) }}"
-                                                    class="btn btn-sm btn-warning btn-icon" title="Modifier">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-danger rounded-1 mb-1 ms-1 btn-icon" title="Supprimer"
-                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $annee->id }}">
-                                                <i class="ri-delete-bin-line"></i>
-                                            </button>
-                                        </div>
+                                    <td>{{ $annee->debut ? \Carbon\Carbon::parse($annee->debut)->format('d/m/Y') : 'Non renseigné' }}
                                     </td>
+                                    <td>{{ $annee->fin ? \Carbon\Carbon::parse($annee->fin)->format('d/m/Y') : 'Non renseigné' }}
+                                    </td>
+                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <div style="margin-right: 5px;">
+                                                    <a href="{{ route('annees.edit', $annee->id) }}"
+                                                        class="btn btn-sm btn-warning btn-icon" title="Modifier">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                </div>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn btn-sm btn-danger rounded-1 mb-1 ms-1 btn-icon"
+                                                        title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $annee->id }}">
+                                                        <i class="ri-delete-bin-line"></i>
+                                                    </button>
+                                                @endif
+
+                                            </div>
+                                        </td>
+                                    @endif
+
                                 </tr>
                             @endforeach
                         </tbody>
@@ -126,8 +141,8 @@
 
     <!-- Script pour gérer la suppression avec modal -->
     <script>
-        $(document).ready(function() {
-            $('#confirmDeleteModal').on('show.bs.modal', function(event) {
+        $(document).ready(function () {
+            $('#confirmDeleteModal').on('show.bs.modal', function (event) {
                 var button = $(event.relatedTarget);
                 var id = button.data('id');
                 var form = $('#deleteForm');

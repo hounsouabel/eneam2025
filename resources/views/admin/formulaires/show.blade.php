@@ -1,3 +1,10 @@
+{{-- Formulaire de détails --}}
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+
 @php
     $layout = 'layouts.master';
 

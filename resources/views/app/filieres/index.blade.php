@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des filières
@@ -37,9 +42,12 @@
                         Liste des filières
                     </div>
                     <div class="">
-                        <a href="{{ route('filieres.create') }}" class="btn btn-secondary">
-                            Créer une filière
-                        </a>
+                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                            <a href="{{ route('filieres.create') }}" class="btn btn-secondary">
+                                Créer une filière
+                            </a>
+                        @endif
+
                     </div>
                 </div>
                 <div class="card-body">
@@ -51,7 +59,7 @@
                                 <th>Département</th>
                                 <th>Nom de la filière</th>
                                 <th>Nombre de classes</th>
-                                @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                                     <th width="20px">Actions</th>
                                 @endif
                             </tr>
@@ -63,7 +71,7 @@
                                     <td>{{ $filiere->departement->nom ?? 'Non défini' }}</td>
                                     <td>{{ $filiere->nom }}</td>
                                     <td>{{ count($filiere->classes) }}</td>
-                                    @if (Auth::user()->hasRole('Manager') or Auth::user()->hasRole('Administrateur'))
+                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
                                         <td>
                                             <div class="btn-group rounded-0" role="group">
                                                 <div style="margin-right: 5px;">
@@ -72,11 +80,13 @@
                                                         <i class="mdi mdi-pencil"></i>
                                                     </a>
                                                 </div>
-                                                <button type="button" class="btn rounded-1 ms-1 btn-sm btn-icon btn-danger"
-                                                    title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                    data-id="{{ $filiere->id }}">
-                                                    <i class="ri-delete-bin-2-line"></i>
-                                                </button>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn rounded-1 ms-1 btn-sm btn-icon btn-danger"
+                                                        title="Supprimer" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $filiere->id }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                @endif
                                             </div>
                                         </td>
                                     @endif

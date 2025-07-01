@@ -29,8 +29,11 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif', 'max:1024'],
-            'ufr_id' => ['exists:ufrs,id', 'required'],
+            /* 'ufr_id' => ['exists:ufrs,id', 'required'], */
+            'departement_id' => ['nullable', 'exists:departements,id'],
             'classe_id' => ['exists:classes'],
+            'role_id' => ['required', 'array'],
+            'role_id.*' => ['exists:roles,id'],
         ];
     }
 }

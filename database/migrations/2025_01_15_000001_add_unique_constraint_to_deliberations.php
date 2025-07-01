@@ -12,13 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('deliberations', function (Blueprint $table) {
-            // Ajouter une contrainte unique pour éviter les doublons par classe/année/semestre/type
-            // mais permettre l'écrasement programmatique
-            $table->index(['annee_id', 'semestre'], 'deliberations_annee_semestre_index');
+            // Logique de migration
         });
-        
-        // Nous gérerons l'unicité en code plutôt qu'en contrainte DB 
-        // pour permettre l'écrasement contrôlé
     }
 
     /**
@@ -27,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('deliberations', function (Blueprint $table) {
-            $table->dropIndex('deliberations_annee_semestre_index');
+            // Logique de rollback
         });
     }
 };

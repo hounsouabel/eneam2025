@@ -225,11 +225,27 @@ class User extends Authenticatable
         return $this->hasMany(Contrat::class, 'user_id');
     }
 
+    public function cours()
+    {
+        return $this->hasMany(Cour::class, 'enseignant');
+    }
+
     public function programmations()
     {
         return $this->hasMany(Programmation::class, 'enseignant');
     }
 
+    public function getRoleByName(string $roleName): ?Role {
+        return Role::where('name', $roleName)->first();
+    }
+
+    public function hasRole( $roleName) {
+        $roles = $this->getRoleNames()->toArray();
+        if (in_array($roleName, $roles)){
+            return true;
+        }
+        return false;
+    }
     /**
      * Relation avec les délibérations créées
      */

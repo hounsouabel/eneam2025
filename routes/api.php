@@ -41,6 +41,8 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::post('/login', action: [UserController::class, 'login'])->name('login'); // mk 
+Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum'); // mk 
 
 Route::prefix('/admin')->group(function () {
 
@@ -84,7 +86,7 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::get('/programmation/show', [ProgrammationController::class, 'getAllProgrammations'])->name('programmation.index');
     Route::get('/programmation/{id}', [ProgrammationController::class, 'getOneProgrammation'])->name('programmation.show');
     Route::post('/programmation/create', [ProgrammationController::class, 'create'])->name('programmation.create');
-    Route::put('/programmation/{id}', [ProgrammationController::class, 'update'])->name('programmation.update');
+    /* Route::put('/programmation/{id}', [ProgrammationController::class, 'update'])->name('programmation.update'); */
     Route::delete('/programmation/{id}', [ProgrammationController::class, 'destroy'])->name('programmation.delete');
 
     // Routes pour Cahier
@@ -126,14 +128,14 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
 
     // Cours
-    Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
-    Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
-    Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
-    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
-    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
+    // Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
+    // Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
+    // Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
+    // Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
+    // Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
     // Responsable de classe (sénateur)
-    Route::get('/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('cours_du_jour');
+    Route::get('/cours-du-jour', [ResponsableController::class, 'CoursDuJour'])->name('cours_du_jour'); // mk
     Route::put('/cours/{id}/statut', [ResponsableController::class, 'mettreAJourStatutCours'])->name('mettre_a_jour_statut');
     // Admin
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
@@ -145,7 +147,7 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     // Impression liste des présences 
     Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
     // Routes pour Cours
-    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
+    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index'); // mk 
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
     Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
     Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');

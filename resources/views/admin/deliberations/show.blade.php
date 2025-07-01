@@ -5,7 +5,6 @@
         $layout = 'layouts.master-other';
     }
 @endphp
-
 @extends($layout)
 
 @section('title')

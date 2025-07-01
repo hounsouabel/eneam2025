@@ -4,18 +4,111 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Classe;
+use App\Models\Etudiant;
 use App\Models\Exercer;
 use App\Models\User;
+use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    public function getAuthenticatedUser(Request $request)
+    {
+        try {
+            $user = Auth::user();
+            return response()->json([
+                'suscess' => true,
+                'data' => $user,
+                'message' => 'Utilisateur récup\u00e9r\u00e9 avec succ\u00e8s'
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => env('APP_ENV') == 'production' ? 'Erreur lors de la r\u00e9cupération des données' : $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function login(Request $request)
+    {
+        // try {
+            //vérification email et mot de passe
+            $validator = Validator::make($request->all(), [
+                'email' => 'required|email',
+                'password' => 'required|string|min:8',
+            ], [
+                'email.required' => 'L\'adresse e-mail est requise.',
+                'email.email' => 'L\'adresse e-mail doit être valide.',
+                'password.required' => 'Le mot de passe est requis.',
+                'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
+            ]);
+
+            if ($validator->fails()) {
+                throw new HttpResponseException(response()->json($validator->errors()));
+            }
+
+            // $credentials = $request->only('email', 'password');
+            // $remember = $request->has('remember');
+            $user = Etudiant::where('email', $request->email)->first();
+
+            if ($user || Hash::check($request->password, $user->password))
+            // (Auth::guard('api')->attempt($credentials)) 
+            {
+                // Création d'un Bearer Token à prendre en compte dans les requêtes vers les routes protégées
+                $token = $user->createToken('auth_token');
+
+                return response()->json([
+                    'success' => true,
+                    'message' => "Connect\u00e9 avec succ\u00e8s !",
+                    'user' => $user,
+                    'token' => $token->plainTextToken,
+                ]);
+            }
+            return response()->json([
+                'success' => false,
+                'error' => 'Identifiants incorrectes',
+                'message' => "Echec de la connexion",
+            ]);
+        // } catch (Exception $e) {
+        //     return response()->json([
+        //         'success' => false,
+        //         'error' => 'Erreur générale',
+        //         'message' => env('APP_ENV') == 'production' ? 'Erreur lors de la connexion' : $e->getMessage()
+        //     ], 500);
+        // }
+    }
+
+    public function logout(Request $request)
+    {
+        try {
+            Auth::logout();
+
+            //suppression du token 
+            $request->user()->tokens()->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'D\u00e9connect\u00e9 avec succ\u00e8s !',
+                'user' =>  Auth::user()
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Erreur générale',
+                'message' => env('APP_ENV') == 'production' ? 'Erreur lors de la d\u00e9connexion' : $e->getMessage()
+            ], 500);
+        }
+    }
     /**
      * Display a listing of users.
      *
@@ -130,7 +223,6 @@ class UserController extends Controller
                     'created_by' => $validated['created_by'],
                     'updated_by' => $validated['updated_by'] ?? null,
                 ]);
-
             }
 
             // Charger toutes les relations
@@ -143,7 +235,6 @@ class UserController extends Controller
                 'data' => $user,
                 'message' => 'Utilisateur créé avec succès.'
             ], 201);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
@@ -317,7 +408,6 @@ class UserController extends Controller
                 'data' => $user,
                 'message' => 'Utilisateur mis à jour avec succès.'
             ], 200);
-
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
@@ -336,7 +426,7 @@ class UserController extends Controller
                 'error' => 'Erreur de base de données',
                 'message' => $e->getMessage()
             ], 500);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json([
                 'success' => false,
                 'error' => 'Erreur générale',
@@ -404,7 +494,6 @@ class UserController extends Controller
                 'data' => $usersWithRoles,
                 'message' => 'Liste des utilisateurs avec le rôle ' . $role . ' récupérée avec succès.'
             ], 200);
-
         } catch (QueryException $e) {
             return response()->json([
                 'success' => false,
@@ -447,7 +536,6 @@ class UserController extends Controller
                 'data' => $usersWithRoles,
                 'message' => 'Liste des utilisateurs du département récupérée avec succès.'
             ], 200);
-
         } catch (QueryException $e) {
             return response()->json([
                 'success' => false,
@@ -497,7 +585,6 @@ class UserController extends Controller
                 ],
                 'message' => 'Liste des utilisateurs de la classe récupérée avec succès.'
             ], 200);
-
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
@@ -544,7 +631,6 @@ class UserController extends Controller
                 'success' => true,
                 'message' => 'Mot de passe modifié avec succès.'
             ], 200);
-
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
@@ -565,5 +651,4 @@ class UserController extends Controller
             ], 500);
         }
     }
-
 }

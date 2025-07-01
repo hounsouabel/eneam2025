@@ -53,9 +53,10 @@ class StoreEnseignantRequest extends FormRequest
             'specialite_diplome_recrutement' => ['required', 'max:191', 'string'],
             'diplome_actuel' => ['required', 'max:191', 'string'],
             'specialite_diplome_actuel' => ['required', 'max:191', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'password_confirmation' => ['required'],
+            /* 'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password_confirmation' => ['required'], */
             'ufr_id' => 'nullable|exists:ufrs,id',
+            'departement_id' => 'nullable|exists:departements,id',
         ];
 
     }
