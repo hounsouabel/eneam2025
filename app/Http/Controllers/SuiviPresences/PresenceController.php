@@ -17,12 +17,25 @@ class PresenceController extends Controller
         $user = Auth::user();
 
         $presences = Presence::where('etudiant_id', $user->id)
+            ->with('cours.ue')
             ->with('cours')
             ->latest()
             ->get();
 
         return response()->json($presences);
     }
+    public function presencesEtudiant($etudiantId)
+{
+    $presences = Presence::with('cours.ue')
+        ->where('etudiant_id', $etudiantId)
+        ->orderBy('date_presence', 'desc')
+        ->get();
+
+    return response()->json([
+        'success' => true,
+        'data' => $presences,
+    ]);
+}
 
     // Enregistrement d'une présence après scan QR + géolocalisation
     public function store(Request $request)
