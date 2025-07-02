@@ -58,4 +58,10 @@ public function cour()
 {
     return $this->belongsTo(Cour::class, 'cours_id');
 }
+public function cours()
+{
+    return $this->belongsTo(Cour::class, 'cours_id');
+}
+
+
 }
