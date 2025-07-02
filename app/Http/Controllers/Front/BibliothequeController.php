@@ -8,6 +8,9 @@ use App\Models\Departement;
 use App\Models\Filiere;
 use App\Models\GestionMemoires\Memoire;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Spatie\PdfToImage\Pdf;
 
 class BibliothequeController extends Controller
 {
@@ -21,32 +24,6 @@ class BibliothequeController extends Controller
         $filieres = Filiere::all();
         $departements = Departement::all();
         $cycles = Cycle::all();
-
-        // $query = Memoire::query();
-
-        // if ($search = $request->input('search')) {
-        //     $query->where('theme', 'like', "%{$search}%")
-        //         ->orWhere('mots_cles', 'like', "%{$search}%");
-        // }
-        // if ($filiere = $request->input('filiere')) {
-        //     $query->where('filiere_id', $filiere);
-        // }
-        // if ($cycle = $request->input('cycle')) {
-        //     $query->where('cycle', $cycle);
-        // }
-        // if ($annee = $request->input('annee')) {
-        //     $query->where('annee', $annee);
-        // }
-        // if ($mention = $request->input('mention')) {
-        //     $query->where('mention', $mention);
-        // }
-        // if ($statut = $request->input('statut')) {
-        //     $query->where('statut', $statut);
-        // }
-
-        // $memoires = $query->paginate(12); // Adjust per-page as needed
-
-
 
         $query = Memoire::with(['binome.etudiant1', 'binome.etudiant2', 'binome.maitre_memoire_attribue']);
 
@@ -93,13 +70,10 @@ class BibliothequeController extends Controller
             $query->orderBy('created_at', 'desc');
         }
 
+        $query->where('statut', 'Publié');
+
         $memoires = $query->paginate(9);
         $memoires->appends($request->all()); // Pour conserver les filtres dans les liens
-
-         // ⚠️ Vérifie si la requête est AJAX (avec fetch, on envoie l’en-tête 'X-Requested-With: XMLHttpRequest')
-    if ($request->ajax()) {
-        return response()->view('frontend.pages.memoires.index', compact('memoires', 'filieres', 'departements', 'cycles'))->render();
-    }
 
         return view('frontend.menu1.eneam.bibliothèque.memoires', compact('memoires', 'filieres', 'departements', 'cycles'));
     }
@@ -107,11 +81,44 @@ class BibliothequeController extends Controller
     public function detailsMemoire($encryptId)
     {
         $id = decryptid($encryptId);
-        
-        $memoire = Memoire::findOrFail($id);
+
         $filieres = Filiere::all();
         $relatedMemoires = Memoire::limit(3)->get();
+        
+        $memoire = Memoire::findOrFail($id);
+        $fichier = $memoire->fichier;
+        if (!$fichier || !Storage::disk('local')->exists($fichier->chemin)) {
+            abort(404, message: 'Fichier introuvable.');
+        }
+        
+        $absoluteFilePath = Storage::disk('local')->path($memoire->fichier->chemin);
+        $previewDir = 'memoires_previews';
+        if (!Storage::disk('public')->exists($previewDir)) {
+            Storage::disk('public')->makeDirectory($previewDir);
+        }
 
-        return view('frontend.menu1.eneam.bibliothèque.detailsmemoire', compact('memoire', 'relatedMemoires'));
+        $imageFileName = Str::slug($memoire->theme) . '-' . $memoire->created_at . '.png';
+        $imagePath = $previewDir . '/' . $imageFileName;
+        $absoluteImagePath = Storage::disk('public')->path($imagePath);
+        if (!Storage::disk('public')->exists($imagePath)) {
+            try {
+                // Créer une instance de Pdf avec le chemin du fichier PDF sur le disque privé
+                $pdf = new Pdf($absoluteFilePath);
+
+                // Définir la résolution (optionnel)
+                $pdf->setResolution(400);
+
+                // $pdf->setOutputFormat('png');
+
+                // Enregistrer la première page sous forme d'image sur le disque public
+                $pdf->saveImage($absoluteImagePath);
+            } catch (\Exception $e) {
+                // Gérer les erreurs de conversion
+                return redirect()->back()->with('error', 'Impossible de générer l\'aperçu du PDF : ' . $e->getMessage());
+            }
+        }
+
+        $imageUrl = Storage::url($imagePath);
+        return view('frontend.menu1.eneam.bibliothèque.detailsmemoire', compact('memoire', 'relatedMemoires', 'imageUrl'));
     }
 }

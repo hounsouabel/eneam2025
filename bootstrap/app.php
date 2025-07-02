@@ -22,6 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'session.check' => \App\Http\Middleware\CheckSessionExpiration::class,
         ]);
     })
+    ->withMiddleware(function (Middleware $middleware) {
+        $middleware->validateCsrfTokens(except: [    
+        'auth/send-code', 
+        'auth/verify-code',
+        ]);
+    
+    })
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();

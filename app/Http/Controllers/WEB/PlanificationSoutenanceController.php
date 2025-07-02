@@ -57,8 +57,7 @@ $plannedSoutenances = Soutenance::with(['binome.etudiant1', 'binome.etudiant2'])
                 'binome_id' => $soutenance->binome_id,
                 'soutenance_id' => $soutenance->id
             ],
-            'backgroundColor' => '#0d6efd',
-            'borderColor' => '#0d6efd'
+
         ];
     });
 
