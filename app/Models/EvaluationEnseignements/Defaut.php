@@ -4,46 +4,34 @@
  * Created by Reliese Model.
  */
 
-namespace App\Models;
+namespace App\Models\EvaluationEnseignements;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Class EvaluationQuestion
+ * Class Defaut
  * 
  * @property int $id
- * @property int $evaluation_id
  * @property int $question_id
- * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * 
- * @property Evaluation $evaluation
  * @property Question $question
  *
  * @package App\Models
  */
-class EvaluationQuestion extends Model
+class Defaut extends Model
 {
-	protected $table = 'evaluation_question';
+	protected $table = 'defauts';
 
 	protected $casts = [
-		'evaluation_id' => 'int',
-		'question_id' => 'int',
-		'position' => 'int'
+		'question_id' => 'int'
 	];
 
 	protected $fillable = [
-		'evaluation_id',
-		'question_id',
-		'position'
+		'question_id'
 	];
-
-	public function evaluation()
-	{
-		return $this->belongsTo(Evaluation::class);
-	}
 
 	public function question()
 	{

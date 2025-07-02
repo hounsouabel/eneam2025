@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des rôles
@@ -37,9 +42,12 @@
                         Liste des rôles
                     </div>
                     <div class="">
-                        <a href="{{ route('roles.create') }}" class="btn btn-secondary">
-                            Créer un rôle
-                        </a>
+                        @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                            <a href="{{ route('roles.create') }}" class="btn btn-secondary">
+                                Créer un rôle
+                            </a>
+                        @endif
+
                     </div>
                 </div>
                 <div class="card-body">
@@ -48,28 +56,35 @@
                         <thead>
                             <tr>
                                 <th>Nom du role</th>
-                                <th width="20px">Actions</th>
+                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                                    <th width="20px">Actions</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($roles as $role)
                                 <tr>
                                     <td>{{ $role->name }}</td>
-                                    <td>
-                                        <div class="btn-group rounded-0" role="group">
-                                            <div style="margin-right: 5px;">
-                                                <a href="{{ route('roles.edit', $role->id) }}"
-                                                    class="btn rounded-0 btn-sm btn-warning" title="Modifier">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
+                                    @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                                        <td>
+                                            <div class="btn-group rounded-0" role="group">
+                                                <div style="margin-right: 5px;">
+                                                    <a href="{{ route('roles.edit', $role->id) }}"
+                                                        class="btn rounded-0 btn-sm btn-warning" title="Modifier">
+                                                        <i class="mdi mdi-pencil"></i>
+                                                    </a>
+                                                </div>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
+                                                        data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $role->id }}">
+                                                        <i class="ri-delete-bin-2-line"></i>
+                                                    </button>
+                                                @endif
                                             </div>
-                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $role->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                                        </td>
+                                    @endif
+
                                 </tr>
                             @endforeach
                         </tbody>

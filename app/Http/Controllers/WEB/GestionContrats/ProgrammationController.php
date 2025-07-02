@@ -33,9 +33,9 @@ class ProgrammationController extends Controller
 {
     public function index(Request $request): View
     {
-        /* $user = Auth::user(); */
-        $user = User::first(); // Pour les tests, utilisez un utilisateur fixe
-        if ($user->hasRole('Administrateur')) {
+        $user = Auth::user();
+        /* $user = User::first(); */ // Pour les tests, utilisez un utilisateur fixe
+        if ($user->hasRole('ROLE_ADMINISTRATEUR') || $user->hasRole('ROLE_PROGRAMMATION') ) {
             $classes = Classe::get();
         } else if ($user->hasRole('Ufr')) {
             $classes = Classe::with('filiere.departement.ufr')->whereHas('filiere.departement', function ($query) use ($user) {
@@ -43,6 +43,7 @@ class ProgrammationController extends Controller
             })->get();
         } else {
             $classes = null;
+            $classes = Classe::get();
         }
         return view('app.programmation.index', compact('classes'));
     }
@@ -76,6 +77,7 @@ class ProgrammationController extends Controller
 
     public function update(ProgrammationUpdateRequest $request): RedirectResponse
     {
+        /* dd($request); */
         $cours = Programmation::find($request->cours);
         if (!$cours) {
             /* notyf()->addError("Cours introuvable."); */
@@ -124,7 +126,7 @@ class ProgrammationController extends Controller
                     ? Carbon::createFromFormat('d/m/Y H:i', $request->date_composition[$ecueId])->format('Y-m-d H:i')
                     : null;
                 $coursProgrammation->salle = $request->salle[$ecueId] ?? null;
-                /* $coursProgrammation->etat = 1; */
+                $coursProgrammation->etat = 1;
 
                 $coursProgrammation->save();
             }

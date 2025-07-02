@@ -8,6 +8,8 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Models\EvaluationEnseignements\Soumission;
+use App\Models\EvaluationEnseignements\Evaluation;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Traits\HasPermissions;
 use Spatie\Permission\Traits\HasRoles;
@@ -222,6 +224,18 @@ class User extends Authenticatable
     public function programmations()
     {
         return $this->hasMany(Programmation::class, 'enseignant');
+    }
+
+    public function getRoleByName(string $roleName): ?Role {
+        return Role::where('name', $roleName)->first();
+    }
+
+    public function hasRole( $roleName) {
+        $roles = $this->getRoleNames()->toArray();
+        if (in_array($roleName, $roles)){
+            return true;
+        }
+        return false;
     }
 }
 

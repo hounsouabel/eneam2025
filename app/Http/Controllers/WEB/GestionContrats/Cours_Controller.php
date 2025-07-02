@@ -22,11 +22,11 @@ class Cours_Controller extends Controller
 {
     public function index(Request $request): View
     {
-        /* $user = Auth::user();
-        $departement = $user->departement;*/
+        $user = Auth::user();
+        $departement = $user->departement;
 
-        // Pour les tests, utilisez un ID de département fixe
-        $departement = DB::table('departements')->first(); // Prend le premier département
+        // /* // Pour les tests, utilisez un ID de département fixe
+        $departement = DB::table('departements')->first();  
 
         $classes = Classe::with('filiere')->whereHas('filiere', function ($query) use ($departement) {
             $query->where('departement_id', $departement->id);
@@ -51,7 +51,7 @@ class Cours_Controller extends Controller
     {
         $classe = Classe::find($request->classe);
         $source = $request->source_classe;
-
+        
         if ($classe && $source) {
             // Supprimer les anciens cours de la classe cible
             Cour::where('classe_id', $classe->id)->delete();
@@ -74,7 +74,7 @@ class Cours_Controller extends Controller
             }
 
             /* notyf()->addSuccess('Table de spécification copiée avec succès.'); */
-            return redirect()->route('cours_.edit', ['classe' => $classe->id])->with('success', 'Table de spécification copiée avec succès.');
+            return redirect()->route('cours_.edit', ['classe' => encryptid($classe->id)])->with('success', 'Table de spécification copiée avec succès.');
         } else {
             /* notyf()->addError("Une erreur s'est produite. Veuillez réessayer."); */
             return redirect()->route('cours_.edit', ['classe' => $classe->id]);
@@ -141,9 +141,9 @@ class Cours_Controller extends Controller
             return view('app.index');
         }
         $classe = Classe::findOrFail($classe_id);
-        /* $user = Auth::user();
-        $departement = $user->departement; */
-        $departement = DB::table('departements')->first(); // Prend le premier département
+        $user = Auth::user();
+        $departement = $user->departement;
+        /* $departement = DB::table('departements')->first(); */ // Prend le premier département
 
         $classes = Classe::with('filiere')->whereHas('filiere', function ($query) use ($departement) {
             $query->where('departement_id', $departement->id);
@@ -187,9 +187,9 @@ class Cours_Controller extends Controller
 
     public function transmettre(): View
     {
-        /* $user = Auth::user();
-        $departement = $user->departement; */
-        $departement = DB::table('departements')->first(); // Prend le premier département
+        $user = Auth::user();
+        $departement = $user->departement;
+        /* $departement = DB::table('departements')->first(); */ // Prend le premier département
 
         $classes = Classe::with('filiere')->whereHas('filiere', function ($query) use ($departement) {
             $query->where('departement_id', $departement->id);
@@ -200,10 +200,10 @@ class Cours_Controller extends Controller
 
     public function post_transmettre(): RedirectResponse
     {
-        /* $user = Auth::user();
-        $departement = $user->departement; */
-        $user = \App\Models\User::first();
-        $departement = DB::table('departements')->first();
+        $user = Auth::user();
+        $departement = $user->departement;
+        /* $user = \App\Models\User::first();
+        $departement = DB::table('departements')->first(); */
 
         // 1. Supprimer les anciennes programmations du département
         DB::table('programmations')

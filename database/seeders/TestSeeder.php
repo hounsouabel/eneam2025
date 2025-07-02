@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 
 use App\Model\GestionMemoires\Binome;
+use App\Models\Etudiant;
 use App\Models\Exercer;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -22,8 +23,8 @@ class TestSeeder extends Seeder
         $faker = Faker::create('fr_FR');
 
         // Ensure roles exist
-        Role::firstOrCreate(['name' => 'Enseignant']);
-        Role::firstOrCreate(['name' => 'Etudiant']);
+        Role::firstOrCreate(['name' => 'ROLE_ENSEIGNANT', 'display_name' => 'Enseignant']);
+        Role::firstOrCreate(['name' => 'ROLE_ETUDIANT', 'display_name' => 'Étudiant']);
 
         // Fetch existing data from external tables
         $ufrIds = \App\Models\Ufr::pluck('id')->toArray();
@@ -82,7 +83,7 @@ class TestSeeder extends Seeder
                 'banque_id' => $faker->randomElement($banqueIds),
             ]);
 
-            $teacher->assignRole('Enseignant');
+            $teacher->assignRole('ROLE_ENSEIGNANT');
 
             // Créer l'enregistrement dans la table exercer (comme dans ton contrôleur)
             Exercer::create([
@@ -99,15 +100,20 @@ class TestSeeder extends Seeder
         // Seed 60 students
         $students = [];
         for ($i = 0; $i < 60; $i++) {
-            $student = User::create([
+            $student = Etudiant::create([
+                'matricule' => $faker->unique()->numerify('MAT#####'),
                 'nom' => $faker->lastName,
-                'prenom' => $faker->firstName,
-                'telephone' => $faker->phoneNumber,
-                'sexe' => $faker->randomElement(['M', 'F']),
+                'prenoms' => $faker->firstName,
                 'email' => $faker->unique()->safeEmail,
-                'ufr_id' => $faker->randomElement($ufrIds),
-                'departement_id' => $faker->randomElement($departementIds),
+                'date_naissance' => $faker->dateTimeBetween('-25 years', '-18 years'),
+                'lieu_naissance' => $faker->city,
+                'sexe' => $faker->randomElement(['M', 'F']),
+                'telephone' => $faker->phoneNumber,
+                'nationalite' => $faker->country,
                 'classe_id' => $faker->randomElement($classeIds),
+                
+                /* 'ufr_id' => $faker->randomElement($ufrIds),
+                'departement_id' => $faker->randomElement($departementIds),
                 'email_verified_at' => now(),
                 'password' => Hash::make('password123'),
                 'avatar' => "",
@@ -115,15 +121,11 @@ class TestSeeder extends Seeder
                 'slug' => Str::slug($faker->unique()->userName),
                 'created_by' => null,
                 'updated_by' => null,
-                'deleted_by' => null,
+                'deleted_by' => null, */
                 // Student-specific fields
-                'matricule' => $faker->unique()->numerify('MAT#####'),
-                'date_naissance' => $faker->dateTimeBetween('-25 years', '-18 years'),
-                'lieu_naissance' => $faker->city,
-                'nationalite' => $faker->country,
             ]);
 
-            $student->assignRole('Etudiant');
+            /* $student->assignRole('ROLE_ETUDIANT'); */
             $students[] = $student;
         }
 

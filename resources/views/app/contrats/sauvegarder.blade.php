@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 @section('title')
     Sauvegarde d'un contrat
 @endsection
@@ -22,7 +27,8 @@
     @endslot
     @endcomponent
 
-    <form action="{{ route('contrats.sauvegarder_post', ['contrat_id' => encryptid($contrat->id)]) }}" method="post" enctype="multipart/form-data">
+    <form action="{{ route('contrats.sauvegarder_post', ['contrat_id' => encryptid($contrat->id)]) }}" method="post"
+        enctype="multipart/form-data">
         @csrf
         <div class="border card rounded-0">
             <div class="card-header" style="background-color: #e8effb !important;">
@@ -40,14 +46,16 @@
                             <div class="flex-grow-1">
                                 <h5 class="alert-heading">Téléversement du fichier du contrat</h5>
                                 <p class="mb-0">
-                                    Veuillez téléverser le fichier signé du contrat. Sans ce document, le contrat ne sera pas considéré comme valide.
+                                    Veuillez téléverser le fichier signé du contrat. Sans ce document, le contrat ne sera pas
+                                    considéré comme valide.
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div class="alert-content">
                         <p class="mb-0">
-                            Vérifiez que toutes les informations sont correctes et que les cours ont bien été programmés avant de continuer.
+                            Vérifiez que toutes les informations sont correctes et que les cours ont bien été programmés avant
+                            de continuer.
                         </p>
                     </div>
                 </div>
@@ -61,17 +69,14 @@
                             <div class="flex-grow-1">
                                 <h5 class="alert-heading">Remplacement du fichier du contrat</h5>
                                 <p class="mb-0">
-                                    Un fichier du contrat a déjà été téléversé. En sélectionnant un nouveau fichier, l’ancien
-                                    sera définitivement supprimé et remplacé.
-                                    Veuillez vous assurer que le nouveau fichier est bien le contrat signé et scanné à jour.
+                                    Un contrat existe déjà. En ajoutant un nouveau fichier, l'ancien sera supprimé et remplacé.
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div class="alert-content">
                         <p class="mb-0">
-                            Avant de procéder, vérifiez que toutes les informations du contrat sont correctes et que la
-                            programmation des cours de l’enseignant a été finalisée.
+                            Vérifiez que le nouveau fichier est bien le contrat signé à jour.
                         </p>
                     </div>
                 </div>
@@ -81,20 +86,35 @@
             <div class="card-body">
                 <div class="live-preview">
                     <div class="py-2 row">
-                        <div class="col-md-6">
-                            <label for="fichier_contrat" class="form-label">Téléverser le fichier du contrat signé (PDF)</label>
+
+                        <div class="col-md-4">
+                            <label for="" class="form-label">Numéro du contrat</label>
+                            <input required style="height: 40px; font-size: small;" type="texte" class="form-control"
+                                name="numero" value="{{ $contrat->numero }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="" class="form-label">Date du contrat</label>
+                            <input required style="height: 40px; font-size: small;" type="text"
+                                value="{{ \Carbon\Carbon::parse($contrat->date_contrat)->format('d/m/Y') }}"
+                                name="date_contrat" id="datepicker" class="form-control" data-provider="flatpickr"
+                                data-date-format="d/m/Y">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="fichier_contrat" class="form-label">Téléverser le fichier du contrat signé
+                                (PDF)</label>
                             <input type="file" class="form-control" id="fichier_contrat" name="fichier_contrat" required
                                 accept=".pdf">
-
-                            @if ($contrat->fichier)
-                                <small class="text-muted mt-1 d-block">
-                                    Fichier actuel :
-                                    <a href="{{ asset('storage/contrats_fichiers/' . $contrat->fichier) }}" target="_blank">
-                                        {{ $contrat->fichier }}
-                                    </a>
-                                </small>
-                            @endif
                         </div>
+                        <br>
+                        @if ($contrat->fichier)
+                            <small class="text-muted mt-1 d-block">
+                                Fichier actuel :
+                                <a href="{{ asset('storage/contrats_fichiers/' . $contrat->fichier) }}" target="_blank">
+                                    {{ $contrat->fichier }}
+                                </a>
+                            </small>
+                        @endif
+
                     </div>
                     <div class="py-2 row">
                         <div class="col-md-12">
@@ -127,21 +147,23 @@
                                                         <tr>
                                                             <th scope="row">
                                                                 <div class="form-check">
-                                                                    <input class="form-check-input fs-15" type="checkbox"
-                                                                        checked disabled
-                                                                        value="{{ $cours->cours_id }}_{{ $cours->ecue }}"
+                                                                    <input class="form-check-input fs-15" type="checkbox" checked
+                                                                        disabled value="{{ $cours->cours_id }}_{{ $cours->ecue }}"
                                                                         name="ecues[]">
                                                                 </div>
                                                             </th>
-                                                            <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}</td>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}
+                                                            </td>
                                                             <td>{{ rechercherClasse($cours->classe_id)->filiere->code }}</td>
                                                             <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
                                                             <td>{{ rechercherClasse($cours->classe_id)->cycle->nom }}</td>
                                                             <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
                                                             <td>{{ rechercherEcue($cours->ecue)->nom }}</td>
                                                             <td>{{ $cours->heure_theorique }}</td>
-                                                            <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : '' }}</td>
-                                                            <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) : '' }}</td>
+                                                            <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : '' }}
+                                                            </td>
+                                                            <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) : '' }}
+                                                            </td>
                                                         </tr>
                                                     @endif
                                                 @endforeach

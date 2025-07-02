@@ -35,11 +35,11 @@ function showEtat($etat)
 }
 function getUfr()
 {
-    /* $user = Auth::user(); */
-    $user = User::first();
-    if ($user->hasRole('Administrateur@')) {
+    $user = Auth::user();
+    /* $user = User::first(); */
+    if ($user->hasRole('ROLE_ADMINISTRATEUR@')) {
         return Ufr::find(session()->get('UFR_ID'));
-    } else if (!$user->hasRole('Responsable')) {
+    } else if (!$user->hasRole('ROLE_RESPONSABLE')) {
         return Ufr::find($user->ufr_id);
     } else {
         return null;
@@ -49,7 +49,7 @@ function getUfr()
 function getClasse()
 {
     $user = Auth::user();
-    if ($user->hasRole('Responsable')) {
+    if ($user->hasRole('ROLE_RESPONSABLE')) {
         return Classe::find($user->classe_id);
     } else {
         return Classe::find(session()->get('CLASSE_ID'));
@@ -570,6 +570,30 @@ function checkEtatCours($programmation_id, $ecue_id)
     }
 
     $cours->save();
+}
+
+function terminerCours($programmation_id, $ecue_id)
+{
+    $cours = Programmation::find($programmation_id);
+    
+    if (!$cours) {
+        return false; // Programmation non trouvée
+    }
+    
+    // Mettre l'état à 2 (Terminé)
+    $cours->etat = 2;
+    
+    // Optionnel : Mettre à jour les dates de début et fin basées sur le cahier
+    $params = ['programmation_id' => $programmation_id, 'ecue_id' => $ecue_id];
+    $dateDebut = Cahier::where($params)->min('date');
+    $dateFin = Cahier::where($params)->max('date');
+    
+    if ($dateDebut && $dateFin) {
+        $cours->date_debut = $dateDebut;
+        $cours->date_fin = $dateFin;
+    }
+    
+    return $cours->save();
 }
 
 function getCD($departement_id)

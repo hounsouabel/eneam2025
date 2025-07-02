@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+        ? $layout = 'layouts.master'
+        : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     Gestion des banques
@@ -37,9 +42,12 @@
                         Liste des banques
                     </div>
                     <div class="">
-                        <a href="{{ route('banques.create') }}" class="btn btn-secondary">
-                            Créer une banque
-                        </a>
+                        @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')))
+                            <a href="{{ route('banques.create') }}" class="btn btn-secondary">
+                                Créer une banque
+                            </a>
+                        @endif
+
                     </div>
                 </div>
                 <div class="card-body">
@@ -60,23 +68,27 @@
                                     <td>
                                         <div class="btn-group " role="group">
                                             <div style="margin-right: 5px;">
-                                                <a href="{{ route('banques.show', $banque->id) }}"
-                                                    class="btn  btn-sm btn-info" title="Voir">
+                                                <a href="{{ route('banques.show', $banque->id) }}" class="btn  btn-sm btn-info"
+                                                    title="Voir">
                                                     <i class="ri-eye-line"></i>
                                                 </a>
                                             </div>
-                                            @if (Auth::check() && (Auth::user()->hasRole('Concepteur') || Auth::user()->hasRole('Administrateur')))
+                                            @if (Auth::check() && (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')))
                                                 <div style="margin-right: 5px;">
                                                     <a href="{{ route('banques.edit', $banque->id) }}"
                                                         class="btn  btn-sm btn-warning" title="Modifier">
                                                         <i class="ri-edit-line"></i>
                                                     </a>
                                                 </div>
-                                                <button type="button" class="btn  btn-sm btn-danger" title="Supprimer"
-                                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                    data-id="{{ $banque->id }}">
-                                                    <i class="ri-delete-bin-line"></i>
-                                                </button>
+                                                @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR'))
+                                                    <button type="button" class="btn  btn-sm btn-danger" title="Supprimer"
+                                                        data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                                        data-id="{{ $banque->id }}">
+                                                        <i class="ri-delete-bin-line"></i>
+                                                    </button>
+
+                                                @endif
+
                                             @endif
                                         </div>
                                     </td>

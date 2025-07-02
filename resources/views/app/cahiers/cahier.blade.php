@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 @section('title')
     Cahier de texte - {{ $classe->nom }}
 @endsection
@@ -48,11 +53,16 @@
 
                     <div class="row">
                         {{-- @if(Auth::user()->hasRole('Responsable')) --}}
-                        <div class="mb-3">
+                        <div class="mb-3 d-flex justify-content-between">
                             <a
                                 href="{{ route('cahier.create', ['ecue' => $ecue->id, 'programmation_id' => encryptid($cours->id)]) }}">
                                 <button type="button" class="btn btn-success add-btn">
                                     <i class="align-bottom ri-add-line me-1"></i> Ajouter un cours au cahier de texte
+                                </button>
+                            </a>
+                            <a href="{{ route('cahier.create', ['ecue' => $ecue->id, 'programmation_id' => encryptid($cours->id)]) }}">
+                                <button type="button" class="btn btn-primary add-btn">
+                                    <i class="align-bottom ri-check-double-line me-1"></i> Terminer le cours
                                 </button>
                             </a>
                         </div>
