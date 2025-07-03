@@ -14,21 +14,55 @@
             </li>
 
             <li class="nav-item">
-                <a href="{{ route('defauts.index') }}"
-                    class="nav-link {{ request()->routeIs('defauts.index') ? 'active text-primary fw-bold' : '' }}"
+                @php
+                    $route = 'defauts.index';
+                @endphp
+
+                <a href="{{ route($route) }}"
+                    class="nav-link {{ request()->routeIs($route) ? 'active text-primary fw-bold' : '' }}"
                     data-key="t-nestable-list">
-                    <i class="mdi mdi-form-select {{ request()->routeIs('defauts.index') ? 'text-primary' : '' }}"></i>
-                    Formulaire d'évaluation des enseignements
+                    <i class="mdi mdi-form-select {{ request()->routeIs($route) ? 'text-primary' : '' }}"></i>
+                    <span data-key="t-dashboards">Formulaire d'évaluation des enseignements</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a href="{{ route('evaluations.afficher') }}"
-                    class="nav-link {{ request()->routeIs('evaluations.afficher') ? 'active text-primary fw-bold' : '' }}"
+                @php
+                    $route = 'evaluations.afficher';
+                @endphp
+
+                <a href="{{ route($route) }}"
+                    class="nav-link {{ request()->routeIs($route) ? 'active text-primary fw-bold' : '' }}"
+                    data-key="t-nestable-list">
+                    <i class="mdi mdi-eye-outline {{ request()->routeIs($route) ? 'text-primary' : '' }}"></i>
+                    <span data-key="t-dashboards">Résultats d'évaluation</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                @php
+                    $route = 'evaluations.enseignant.detail';
+                @endphp
+
+                <a href="{{ route($route) }}"
+                    class="nav-link {{ request()->routeIs($route) ? 'active text-primary fw-bold' : '' }}"
                     data-key="t-nestable-list">
                     <i
-                        class="mdi mdi-eye-outline {{ request()->routeIs('evaluations.afficher') ? 'text-primary' : '' }}"></i>
-                    Voir
+                        class="mdi mdi-account-search-outline {{ request()->routeIs($route) ? 'text-primary' : '' }}"></i>
+                    <span data-key="t-dashboards">Voir enseignant</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                @php
+                    $route = 'evaluations.enseignants';
+                @endphp
+
+                <a href="{{ route($route) }}"
+                    class="nav-link {{ request()->routeIs($route) ? 'active text-primary fw-bold' : '' }}"
+                    data-key="t-nestable-list">
+                    <i class="mdi mdi-account-tie {{ request()->routeIs($route) ? 'text-primary' : '' }}"></i>
+                    <span data-key="t-dashboards">Liste des enseignants</span>
                 </a>
             </li>
 

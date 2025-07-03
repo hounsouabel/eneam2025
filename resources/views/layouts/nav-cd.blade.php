@@ -1,8 +1,5 @@
 <div id="scrollbar">
     <div class="container-fluid">
-
-        <div id="two-column-menu">
-        </div>
         <ul class="navbar-nav" id="navbar-nav">
             <li class="menu-title"><span data-key="t-menu">Menu</span></li>
             <li class="nav-item">
@@ -33,17 +30,32 @@
                 </div>
             </li>
             <li class="nav-item">
-                <a class="nav-link menu-link {{ request()->is('admin/cours_*') ? 'active' : '' }}" href="{{ route('cours_.index') }}">
+                <a class="nav-link menu-link {{ Route::is('cours_.index') ? 'active' : '' }}" href="{{ route('cours_.index') }}">
                     <i class="mdi mdi-table-edit"></i> <span data-key="t-authentication">Tables de spécifications</span>
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link menu-link {{ request()->is('admin/cours_/transmettre*') ? 'active' : '' }}" href="{{ route('cours_.transmettre') }}">
+                <a class="nav-link menu-link {{ Route::is('cours_.transmettre') ? 'active' : '' }}" href="{{ route('cours_.transmettre') }}">
                     <i class="mdi mdi-transfer-right"></i> <span data-key="t-authentication">Transféré les TS</span>
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link menu-link {{ request()->is('admin/enseignants*') ? 'active' : '' }}" href="{{route('enseignants.index')}}" role="button" aria-expanded="false"
+                <a class="nav-link menu-link {{ Route::is('cahier') ? 'active' : '' }}" href="{{ route('cahier') }}">
+                    <i class="mdi mdi-book-open-page-variant"></i> <span data-key="t-authentication">Cahiers</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link menu-link {{ Route::is('cahier.show') ? 'active' : '' }}" href="{{ route('cahier.show') }}">
+                    <i class="mdi mdi-chart-line"></i> <span data-key="t-authentication">Nos cours</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link menu-link {{ Route::is('responsable.index') ? 'active' : '' }}" href="{{ route('responsable.index') }}">
+                    <i class="mdi mdi-account-star"></i> <span data-key="t-authentication">Nommer un responsable</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link menu-link {{ Route::is('enseignants.index') ? 'active' : '' }}" href="{{route('enseignants.index')}}" role="button" aria-expanded="false"
                     aria-controls="sidebarDashboards">
                     <i class="mdi mdi-account-tie"></i> <span>
                         Enseignants

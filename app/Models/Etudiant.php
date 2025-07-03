@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\EvaluationEnseignements\Soumission;
 use stdClass;
 
 /**
@@ -42,11 +43,13 @@ class Etudiant extends Model
 	protected $casts = [
 		'date_naissance' => 'date',
 		'date_verification' => 'date',
+		'is_responsable' => 'boolean',
 		'created_by' => 'int',
 		'updated_by' => 'int',
 		'deleted_by' => 'int'
 	];
 
+	// autoriser le remplissage en masse de ces colonnes
 	protected $fillable = [
 		'classe_id',
 		'matricule',
@@ -54,10 +57,12 @@ class Etudiant extends Model
 		'prenoms',
 		'email',
 		'date_naissance',
+		'lieu_naissance',
 		'sexe',
-		'nationalite',
 		'telephone',
+		'nationalite',
 		'annee_etude',
+		'is_responsable',
 		'date_validation',
 		'created_by',
 		'updated_by',
@@ -68,4 +73,13 @@ class Etudiant extends Model
 	{
 		return $this->belongsTo(Classe::class);
 	}
+
+	/**
+	 * Relation avec les soumissions d'évaluation
+	 */
+	public function soumissions()
+	{
+		return $this->hasMany(Soumission::class, 'etudiant_id');
+	}
+	
 }

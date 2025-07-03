@@ -1,7 +1,9 @@
 @php
-    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-    ? $layout = 'layouts.master'
-    : $layout = 'layouts.master-other'
+    $layout = 'layouts.master';
+
+    if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
+        $layout = 'layouts.master-other';
+    }
 @endphp
 @extends($layout)
 @section('title')
@@ -40,9 +42,14 @@
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des délibérations</h4>
-                        <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
-                            <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
-                        </a>
+                        <div class="d-flex" style="gap: 0.5rem;">
+                            <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
+                                <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
+                            </a>
+                            <a href="{{ route('deliberations.import-multiple') }}" class="btn btn-success">
+                                <i class="ri-upload-cloud-2-line align-middle me-1"></i> Import multiple
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -67,10 +74,9 @@
                                 <tr>
                                     <th>ID</th>
                                     <th>Nom</th>
-                                    <th>Type</th>
-                                    <th>Date</th>
                                     <th>Classe</th>
-                                    <th>Année</th>
+                                    <th>Période de reclammation</th>
+                                    <th>Année académique</th>
                                     <th>Statut</th>
                                     <th class="text-center" data-sort="action" style="width: 120px;">Actions</th>
                                 </tr>
@@ -79,13 +85,25 @@
                                 @forelse ($deliberations as $deliberation)
                                     <tr>
                                         <td>{{ $deliberation->id }}</td>
-                                        <td>{{ $deliberation->nom }}</td>
-                                        <td>{{ $deliberation->type ?? 'Non spécifié' }}</td>
-                                        <td>{{ $deliberation->date->format('d/m/Y') }}</td>
-                                        <td>{{ $deliberation->class->nom }}</td>
-                                        <td>{{ $deliberation->annee->nom }}</td>
                                         <td>
-                                            @if ($deliberation->isfinal)
+                                            @if (str_contains($deliberation->nom, 'Délibération Finale'))
+                                                <span class="badge bg-danger">{{ $deliberation->nom }}</span>
+                                                <small class="text-muted d-block">DÉFINITIVE</small>
+                                            @else
+                                                {{ $deliberation->nom }}
+                                            @endif
+                                        </td>
+                                        <td>{{ $deliberation->classes->first() ? $deliberation->classes->first()->nom : 'N/A' }}</td>
+                                        <td>
+                                            @if($deliberation->debut_reclamation && $deliberation->fin_reclamation)
+                                                {{ $deliberation->debut_reclamation->format('d/m/Y') }} au {{ $deliberation->fin_reclamation->format('d/m/Y') }}
+                                            @else
+                                                N/A
+                                            @endif
+                                        </td>
+                                        <td>{{ $deliberation->annee ? $deliberation->annee->nom : 'N/A' }}</td>
+                                        <td>
+                                            @if ($deliberation->isPublier)
                                                 <span class="badge bg-success">Publiée</span>
                                             @else
                                                 <span class="badge bg-warning">En attente</span>
@@ -93,22 +111,21 @@
                                         </td>
                                         <td>
                                             <div class="d-flex justify-content-center">
-                                                <a href="{{ route('deliberations.show', $deliberation) }}"
+                                               <a href="{{ route('deliberations.show', $deliberation) }}"
                                                     class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir">
-                                                    <i class="ri-eye-line"></i>
+                                                    <i class="ri-eye-line"></i> 
                                                 </a>
-                                                <a href="{{ route('deliberations.download', $deliberation) }}"
+                                              <!--  <a href="{{ route('deliberations.download', $deliberation) }}"
                                                     class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Télécharger">
                                                     <i class="ri-download-line"></i>
-                                                </a>
-                                      <!--          <a href="{{ route('deliberations.edit', $deliberation) }}"
+                                                </a>-->
+                                      <!--        <a href="{{ route('deliberations.edit', $deliberation) }}"
                                                     class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
                                                     <i class="ri-edit-line"></i>
-                                                </a> -->
-                                                @if (!$deliberation->isfinal)
+                                                </a> -->                                                @if (!$deliberation->isPublier)
                                                     <form action="{{ route('deliberations.publish', $deliberation) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         @method('PUT')
@@ -119,21 +136,30 @@
                                                         </button>
                                                     </form>
                                                 @endif
-                                                <form action="{{ route('deliberations.destroy', $deliberation) }}" method="POST" class="d-inline delete-form">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                        class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
-                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
+                                                @if (!str_contains($deliberation->nom, 'Délibération Finale'))
+                                                    <form action="{{ route('deliberations.destroy', $deliberation) }}" method="POST" class="d-inline delete-form">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
+                                                            data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
+                                                            <i class="ri-delete-bin-line"></i>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <button type="button"
+                                                        class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Délibération finale - Suppression interdite"
+                                                        disabled>
                                                         <i class="ri-delete-bin-line"></i>
                                                     </button>
-                                                </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" class="text-center">Aucune délibération disponible</td>
+                                        <td colspan="7" class="text-center">Aucune délibération disponible</td>
                                     </tr>
                                 @endforelse
                             </tbody>

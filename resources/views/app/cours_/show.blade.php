@@ -98,7 +98,7 @@
         <a href="{{ route('cours_.index') }}" type="button"
             class="btn btn-info rounded-0 btn-label waves-effect waves-light"><i
                 class="align-middle ri-arrow-drop-left-line label-icon fs-16 me-2"></i> Annuler </a>
-        <a href="{{ route('cours_.edit', ['classe' => encryptid($classe->id)]) }}">
+        <a href="{{ route('cours_.edit', ['departement_id'=>$departement_id, 'classe' => encryptid($classe->id)]) }}">
             <button type="submit" class="btn btn-success rounded-0 btn-label waves-effect waves-light"><i
                     class="align-middle ri-check-line label-icon fs-16 me-2"></i> Modifier</button>
         </a>

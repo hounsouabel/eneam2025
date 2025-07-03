@@ -1,8 +1,8 @@
 @php
-    $layout = 'layouts.master';
+    $layout = 'layouts.master-other';
 
-    if (Auth::check() && Auth::user()->hasRole('Evaluation')) {
-        $layout = 'layouts.master-other';
+    if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')) {
+        $layout = 'layouts.master';
     }
 @endphp
 

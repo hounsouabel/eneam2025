@@ -13,6 +13,9 @@ use App\Models\EvaluationEnseignements\Evaluation;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Traits\HasPermissions;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * Class User
@@ -71,6 +74,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class User extends Authenticatable
 {
+    use HasApiTokens, HasFactory, Notifiable;
     use HasPermissions, HasRoles;
     use SoftDeletes;
 
@@ -221,6 +225,11 @@ class User extends Authenticatable
         return $this->hasMany(Contrat::class, 'user_id');
     }
 
+    public function cours()
+    {
+        return $this->hasMany(Cour::class, 'enseignant');
+    }
+
     public function programmations()
     {
         return $this->hasMany(Programmation::class, 'enseignant');
@@ -236,6 +245,29 @@ class User extends Authenticatable
             return true;
         }
         return false;
+    }
+    /**
+     * Relation avec les délibérations créées
+     */
+    public function createdDeliberations()
+    {
+        return $this->hasMany(Deliberation::class, 'created_by');
+    }
+
+    /**
+     * Relation avec les délibérations modifiées
+     */
+    public function updatedDeliberations()
+    {
+        return $this->hasMany(Deliberation::class, 'updated_by');
+    }
+
+    /**
+     * Relation avec les délibérations supprimées
+     */
+    public function deletedDeliberations()
+    {
+        return $this->hasMany(Deliberation::class, 'deleted_by');
     }
 }
 

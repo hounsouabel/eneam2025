@@ -40,6 +40,7 @@
 
     <form action="{{ route('cours_.copier') }}" method="POST">
         @csrf
+        <input type="hidden" name="departement_id" value="{{$departement->id}}">
         <input type="hidden" name="classe" value="{{ $classe->id }}" />
         <div class="border card rounded-0">
             <div class="card-body">

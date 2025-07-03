@@ -17,8 +17,8 @@ return new class extends Migration
             $table->timestamp('accessed_at')->nullable();
             $table->string('action');
 
-            $table->foreignId('user_id')
-                ->constrained('users')
+            $table->foreignId('etudiant_id')
+                ->constrained('etudiants')
                 ->restrictOnUpdate()
                 ->restrictOnDelete();
 

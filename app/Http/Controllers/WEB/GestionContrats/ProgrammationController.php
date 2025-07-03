@@ -31,21 +31,55 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ProgrammationController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, $departement_id = null): View
     {
         $user = Auth::user();
-        /* $user = User::first(); */ // Pour les tests, utilisez un utilisateur fixe
-        if ($user->hasRole('ROLE_ADMINISTRATEUR') || $user->hasRole('ROLE_PROGRAMMATION') ) {
-            $classes = Classe::get();
-        } else if ($user->hasRole('Ufr')) {
-            $classes = Classe::with('filiere.departement.ufr')->whereHas('filiere.departement', function ($query) use ($user) {
-                $query->where('ufr_id', $user->ufr_id);
-            })->get();
+        $ufr = $user->ufr;
+
+        // Récupérer tous les départements selon le rôle de l'utilisateur
+        if ($user->hasRole('ROLE_ADMINISTRATEUR') || $user->hasRole('ROLE_MANAGER') || $user->hasRole('ROLE_PROGRAMMATION') || $user->hasRole('ROLE_ASSISTANT_PROGRAMMATION')) {
+            // Admin/Manager/Programmation : tous les départements de l'UFR
+            $departements = Departement::with('ufr')
+                ->where('ufr_id', $ufr->id)
+                ->orderBy('nom')
+                ->get();
+        } elseif ($user->hasRole('ROLE_CD')) {
+            // Chef de département : uniquement son département
+            $departements = collect([$user->departement]);
+            $departement_id = $user->departement->id; // Forcer son département
+        } elseif ($user->hasRole('Ufr')) {
+            $departements = Departement::with('ufr')
+                ->where('ufr_id', $user->ufr_id)
+                ->orderBy('nom')
+                ->get();
         } else {
-            $classes = null;
-            $classes = Classe::get();
+            $departements = collect();
         }
-        return view('app.programmation.index', compact('classes'));
+
+        $departement = null;
+        $classes = collect();
+
+        // Si un département est sélectionné
+        if ($departement_id) {
+            if (is_string($departement_id)) {
+                $departement_id = decryptid($departement_id);
+            }
+            $departement = Departement::find($departement_id);
+
+            if ($departement) {
+                $classes = Classe::with('filiere.departement')
+                    ->whereHas('filiere', function ($query) use ($departement) {
+                        $query->where('departement_id', $departement->id);
+                    })
+                    ->orderBy('nom')
+                    ->get();
+            }
+        }
+
+        $titlepage = "Programmation des cours";
+        $title = "Programmations";
+
+        return view('app.programmation.index', compact('classes', 'departements', 'departement', 'titlepage', 'title'));
     }
     public function show(string $classe): View
     {
@@ -89,12 +123,12 @@ class ProgrammationController extends Controller
             // Vérifier les dates avant de continuer
             $dateDebutStr = $request->date_debut[$ecueId] ?? null;
             $dateFinStr = $request->date_fin[$ecueId] ?? null;
-    
+
             if ($dateDebutStr && $dateFinStr) {
                 try {
                     $dateDebut = Carbon::createFromFormat('d/m/Y', $dateDebutStr);
                     $dateFin = Carbon::createFromFormat('d/m/Y', $dateFinStr);
-    
+
                     if ($dateFin->lessThanOrEqualTo($dateDebut)) {
                         $ecueNom = rechercherEcue($ecueId)->nom ?? "ECUE inconnu";
                         /* return back()->with('error', "La date de fin doit être postérieure à la date de début pour l'ECUE ID : $ecueNom."); */

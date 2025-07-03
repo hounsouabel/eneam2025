@@ -87,7 +87,7 @@
                             </div>
                             <div class="card-body">
 
-                                    <a href="{{ route('sessions.index') }}" class="btn btn-light">
+                                    <a href="{{ route('presences.index') }}" class="btn btn-light">
                                         <i class="ri-arrow-left-line me-1"></i> Retour à la liste
                                     </a>
                                 </div>

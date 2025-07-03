@@ -1,8 +1,8 @@
 @php
-    $layout = 'layouts.master';
+    $layout = 'layouts.master-other';
 
-    if (Auth::check() && Auth::user()->hasRole('Evaluation')) {
-        $layout = 'layouts.master-other';
+    if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')) {
+        $layout = 'layouts.master';
     }
 @endphp
 
@@ -11,7 +11,7 @@
 @section('title', 'Gestion des évaluations d\'enseignements')
 
 @section('css')
-    <link href="{{ asset('assets/libs/choices.js/public/assets/styles/choices.min.css') }}" rel="stylesheet" type="text/css">
+    <link href="{{ asset('assets/libs/choices.js/choices.js.min.css') }}" rel="stylesheet" type="text/css">
     <style>
         .progress-bar {
             transition: width 1s ease-in-out;
@@ -136,126 +136,130 @@
         </div>
 
         {{-- Questions --}}
-        @foreach ($questionStats as $question)
-            @if ($question['type'] === 'checkbox' && count($question['stats']) > 0)
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="card-title mb-0">{{ $question['intitule'] }}</h4>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
+        @if ($submissionCount > 0)
+            @foreach ($questionStats as $question)
+                @if ($question['type'] === 'checkbox' && count($question['stats']) > 0)
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title mb-0">{{ $question['intitule'] }}</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
 
-                            {{-- Graphique remplie via javascript --}}
-                            <div class="col-lg-6">
-                                <div class="mt-4">
-                                    <div id="chart-{{ $question['id'] }}"></div>
+                                {{-- Graphique remplie via javascript --}}
+                                <div class="col-lg-6">
+                                    <div class="mt-4">
+                                        <div id="chart-{{ $question['id'] }}"></div>
+                                    </div>
                                 </div>
-                            </div>
 
-                            {{-- Tableau de statistiques --}}
-                            <div class="col-lg-6">
-                                <div class="table-responsive">
-                                    <table class="table table-borderless table-centered align-middle">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>Option</th>
-                                                <th>Nombre de Réponses</th>
-                                                <th>Pourcentage</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($question['stats'] as $stat)
+                                {{-- Tableau de statistiques --}}
+                                <div class="col-lg-6">
+                                    <div class="table-responsive">
+                                        <table class="table table-borderless table-centered align-middle">
+                                            <thead class="table-light">
                                                 <tr>
-                                                    <td>{{ $stat['choice'] }}</td>
-                                                    <td class="text-center">{{ $stat['count'] }}</td>
-                                                    <td>
-                                                        <div class="d-flex align-items-center">
-                                                            <div class="flex-grow-1"
-                                                                style="min-width: 50px; margin-right: 10px;">
-                                                                <div class="progress progress-sm">
-                                                                    <div class="progress-bar bg-primary" role="progressbar"
-                                                                        style="width: {{ $stat['percentage'] }}%"
-                                                                        aria-valuenow="{{ $stat['percentage'] }}"
-                                                                        aria-valuemin="0" aria-valuemax="100"></div>
+                                                    <th>Option</th>
+                                                    <th>Nombre de Réponses</th>
+                                                    <th>Pourcentage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($question['stats'] as $stat)
+                                                    <tr>
+                                                        <td>{{ $stat['choice'] }}</td>
+                                                        <td class="text-center">{{ $stat['count'] }}</td>
+                                                        <td>
+                                                            <div class="d-flex align-items-center">
+                                                                <div class="flex-grow-1"
+                                                                    style="min-width: 50px; margin-right: 10px;">
+                                                                    <div class="progress progress-sm">
+                                                                        <div class="progress-bar bg-primary"
+                                                                            role="progressbar"
+                                                                            style="width: {{ $stat['percentage'] }}%"
+                                                                            aria-valuenow="{{ $stat['percentage'] }}"
+                                                                            aria-valuemin="0" aria-valuemax="100"></div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="flex-shrink-0"
+                                                                    style="min-width: 40px; text-align: right;">
+                                                                    <span>{{ $stat['percentage'] }}%</span>
                                                                 </div>
                                                             </div>
-                                                            <div class="flex-shrink-0"
-                                                                style="min-width: 40px; text-align: right;">
-                                                                <span>{{ $stat['percentage'] }}%</span>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @else
-                <div class="card">
-                    @php
-                        $count = count($question['reponses']);
-                    @endphp
-                    <div class="accordion" id="question-accordion-{{ $question['id'] }}">
-                        <div class="accordion-item">
-                            <h2 class="accordion-header" id="question-heading-{{ $question['id'] }}">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                    data-bs-target="#question-collapse-{{ $question['id'] }}" aria-expanded="false"
-                                    aria-controls="question-collapse-{{ $question['id'] }}">
-                                    {{ $question['intitule'] }}
-                                    <span class="text-muted ms-2">({{ $count }} réponse{{ $count > 1 ? 's' : '' }}
-                                        reçue{{ $count > 1 ? 's' : '' }})</span>
-                                </button>
-                            </h2>
-                            <div id="question-collapse-{{ $question['id'] }}" class="accordion-collapse collapse"
-                                aria-labelledby="question-heading-{{ $question['id'] }}"
-                                data-bs-parent="#question-accordion-{{ $question['id'] }}">
-                                <div class="accordion-body">
-                                    <div class="accordion accordion-flush" id="accordion-{{ $question['id'] }}">
-                                        @foreach ($question['reponses'] as $index => $response)
-                                            <div class="accordion-item">
-                                                <h2 class="accordion-header"
-                                                    id="heading-{{ $question['id'] }}-{{ $index }}">
-                                                    <button class="accordion-button collapsed" type="button"
-                                                        data-bs-toggle="collapse"
-                                                        data-bs-target="#collapse-{{ $question['id'] }}-{{ $index }}"
-                                                        aria-expanded="false"
-                                                        aria-controls="collapse-{{ $question['id'] }}-{{ $index }}">
-                                                        Réponse {{ $index + 1 }}
-                                                        <span
-                                                            class="text-muted ms-2">({{ Str::limit($response, 50) }})</span>
-                                                    </button>
-                                                </h2>
-                                                <div id="collapse-{{ $question['id'] }}-{{ $index }}"
-                                                    class="accordion-collapse collapse"
-                                                    aria-labelledby="heading-{{ $question['id'] }}-{{ $index }}"
-                                                    data-bs-parent="#accordion-{{ $question['id'] }}">
-                                                    <div class="accordion-body">
-                                                        <div class="bg-light p-3 rounded">
-                                                            {{ $response }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endforeach
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            @endif
-        @endforeach
+                @else
+                    <div class="card">
+                        @php
+                            $count = count($question['reponses']);
+                        @endphp
+                        <div class="accordion" id="question-accordion-{{ $question['id'] }}">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="question-heading-{{ $question['id'] }}">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#question-collapse-{{ $question['id'] }}" aria-expanded="false"
+                                        aria-controls="question-collapse-{{ $question['id'] }}">
+                                        {{ $question['intitule'] }}
+                                        <span class="text-muted ms-2">({{ $count }}
+                                            réponse{{ $count > 1 ? 's' : '' }}
+                                            reçue{{ $count > 1 ? 's' : '' }})</span>
+                                    </button>
+                                </h2>
+                                <div id="question-collapse-{{ $question['id'] }}" class="accordion-collapse collapse"
+                                    aria-labelledby="question-heading-{{ $question['id'] }}"
+                                    data-bs-parent="#question-accordion-{{ $question['id'] }}">
+                                    <div class="accordion-body">
+                                        <div class="accordion accordion-flush" id="accordion-{{ $question['id'] }}">
+                                            @foreach ($question['reponses'] as $index => $response)
+                                                <div class="accordion-item">
+                                                    <h2 class="accordion-header"
+                                                        id="heading-{{ $question['id'] }}-{{ $index }}">
+                                                        <button class="accordion-button collapsed" type="button"
+                                                            data-bs-toggle="collapse"
+                                                            data-bs-target="#collapse-{{ $question['id'] }}-{{ $index }}"
+                                                            aria-expanded="false"
+                                                            aria-controls="collapse-{{ $question['id'] }}-{{ $index }}">
+                                                            Réponse {{ $index + 1 }}
+                                                            <span
+                                                                class="text-muted ms-2">({{ Str::limit($response, 50) }})</span>
+                                                        </button>
+                                                    </h2>
+                                                    <div id="collapse-{{ $question['id'] }}-{{ $index }}"
+                                                        class="accordion-collapse collapse"
+                                                        aria-labelledby="heading-{{ $question['id'] }}-{{ $index }}"
+                                                        data-bs-parent="#accordion-{{ $question['id'] }}">
+                                                        <div class="accordion-body">
+                                                            <div class="bg-light p-3 rounded">
+                                                                {{ $response }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            @endforeach
+        @endif
     @endif
 @endsection
 
 
 
 @section('script')
-    <script src="{{ asset('assets/libs/choices.js/public/assets/scripts/choices.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/choices.js/choices.js.min.js') }}"></script>
     <script src="{{ asset('assets/libs/apexcharts/apexcharts.min.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -276,14 +280,14 @@
 
             // Store all cours data with their classe_id attributes
             // {{-- blade-formatter-disable --}}
-    const allCours = @json($cours->map(function($cour) {
-        return [
-            'id' => $cour->id,
-            'nom' => $cour->ue->nom,
-            'classe_id' => $cour->classe_id
-        ];
-    }));
-    // {{-- blade-formatter-enable --}}
+            const allCours = @json($cours->map(function($cour) {
+                return [
+                    'id' => $cour->id,
+                    'nom' => $cour->ue->nom,
+                    'classe_id' => $cour->classe_id
+                ];
+            }));
+            // {{-- blade-formatter-enable --}}
 
             // Function to update cours options based on selected classe
             function updateCoursOptions(selectedClasseId, preselectedCourId = null) {

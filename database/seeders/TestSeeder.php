@@ -2,8 +2,7 @@
 
 namespace Database\Seeders;
 
-
-use App\Model\GestionMemoires\Binome;
+use App\Models\GestionMemoires\Binome;
 use App\Models\Etudiant;
 use App\Models\Exercer;
 use App\Models\User;
@@ -22,11 +21,18 @@ class TestSeeder extends Seeder
     {
         $faker = Faker::create('fr_FR');
 
-        // Ensure roles exist
-        Role::firstOrCreate(['name' => 'ROLE_ENSEIGNANT', 'display_name' => 'Enseignant']);
-        Role::firstOrCreate(['name' => 'ROLE_ETUDIANT', 'display_name' => 'Étudiant']);
+        // ✅ Crée les rôles si pas existants (sans display_name)
+        Role::firstOrCreate(
+            ['name' => 'ROLE_ENSEIGNANT'],
+            ['guard_name' => 'web']
+        );
 
-        // Fetch existing data from external tables
+        Role::firstOrCreate(
+            ['name' => 'ROLE_ETUDIANT'],
+            ['guard_name' => 'web']
+        );
+
+        // Fetch données existantes
         $ufrIds = \App\Models\Ufr::pluck('id')->toArray();
         $departementIds = \App\Models\Departement::pluck('id')->toArray();
         $classeIds = \App\Models\Classe::pluck('id')->toArray();
@@ -34,7 +40,7 @@ class TestSeeder extends Seeder
         $banqueIds = \App\Models\Banque::pluck('id')->toArray();
         $statusIds = \App\Models\Status::pluck('id')->toArray();
 
-        // Seed 20 teachers
+        // ✅ Seed 20 enseignants
         $teachers = [];
         for ($i = 0; $i < 20; $i++) {
             $teacher = User::create([
@@ -53,7 +59,7 @@ class TestSeeder extends Seeder
                 'created_by' => null,
                 'updated_by' => null,
                 'deleted_by' => null,
-                // Teacher-specific fields
+                // Champs spécifiques
                 'npi' => $faker->unique()->numerify('NPI#####'),
                 'civilite' => $faker->randomElement(['Monsieur', 'Madame', 'Docteur', 'Professeur']),
                 'adresse' => $faker->address,
@@ -85,19 +91,19 @@ class TestSeeder extends Seeder
 
             $teacher->assignRole('ROLE_ENSEIGNANT');
 
-            // Créer l'enregistrement dans la table exercer (comme dans ton contrôleur)
+            // Enregistrer aussi dans Exercer
             Exercer::create([
                 'user_id' => $teacher->id,
-                'ufr_id' => $teacher->ufr_id, // Utiliser l'UFR de l'enseignant créé
-                'annee_id' => getAnnee()->id, // Utiliser la fonction getAnnee() si elle existe
-                'created_by' => null, // Pas d'utilisateur connecté dans le seeder
+                'ufr_id' => $teacher->ufr_id,
+                'annee_id' => getAnnee()->id, // Attention : veille à ce que getAnnee() existe
+                'created_by' => null,
                 'updated_by' => null,
             ]);
 
             $teachers[] = $teacher;
         }
 
-        // Seed 60 students
+        // ✅ Seed 60 étudiants
         $students = [];
         for ($i = 0; $i < 60; $i++) {
             $student = Etudiant::create([
@@ -111,30 +117,17 @@ class TestSeeder extends Seeder
                 'telephone' => $faker->phoneNumber,
                 'nationalite' => $faker->country,
                 'classe_id' => $faker->randomElement($classeIds),
-                
-                /* 'ufr_id' => $faker->randomElement($ufrIds),
-                'departement_id' => $faker->randomElement($departementIds),
-                'email_verified_at' => now(),
-                'password' => Hash::make('password123'),
-                'avatar' => "",
-                'remember_token' => Str::random(10),
-                'slug' => Str::slug($faker->unique()->userName),
-                'created_by' => null,
-                'updated_by' => null,
-                'deleted_by' => null, */
-                // Student-specific fields
             ]);
 
-            /* $student->assignRole('ROLE_ETUDIANT'); */
             $students[] = $student;
         }
 
-        // Create binomes (30 binomes from 60 students)
-        $shuffledStudents = collect($students)->shuffle(); // Remove ->toArray()
+        // ✅ Créer 30 binômes
+        $shuffledStudents = collect($students)->shuffle();
         for ($i = 0; $i < 30; $i += 2) {
-            $binome = \App\Models\GestionMemoires\Binome::create([
+            Binome::create([
                 'statut_attribution' => $faker->randomElement(['en attente', 'attribué']),
-                'etudiant1_id' => $shuffledStudents[$i]->id, // Now works because $shuffledStudents[$i] is a User object
+                'etudiant1_id' => $shuffledStudents[$i]->id,
                 'etudiant2_id' => $shuffledStudents[$i + 1]->id,
                 'choix_professeur_1_id' => $faker->randomElement($teachers)->id,
                 'choix_professeur_2_id' => $faker->randomElement($teachers)->id,

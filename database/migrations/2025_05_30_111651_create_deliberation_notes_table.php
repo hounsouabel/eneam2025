@@ -10,17 +10,24 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('deliberation_notes', function (Blueprint $table) {
+    {        Schema::create('deliberation_notes', function (Blueprint $table) {
             $table->id();
             $table->json('notes')->nullable();
-            $table->unsignedBigInteger('matricule_id')->nullable();
+            $table->string('matricule')->nullable();
             $table->unsignedBigInteger('annee_id')->nullable();
             $table->unsignedBigInteger('deliberation_id')->nullable();
 
-            $table->foreign('matricule_id')->references('id')->on('users')->onDelete('restrict');
-            $table->foreign('annee_id')->references('id')->on('users')->onDelete('restrict');
+            $table->foreign('matricule')->references('matricule')->on('etudiants')->onDelete('restrict');
+            $table->foreign('annee_id')->references('id')->on('annees')->onDelete('restrict');
             $table->foreign('deliberation_id')->references('id')->on('deliberations')->onDelete('restrict');
+            
+            // Index pour optimiser les performances
+            $table->index('matricule');
+            $table->index('deliberation_id');
+            $table->index('annee_id');
+            
+            // Un étudiant ne peut avoir qu'un seul enregistrement par délibération
+            $table->unique(['matricule', 'deliberation_id']);
             
             $table->timestamps();
         });
