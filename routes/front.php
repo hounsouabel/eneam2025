@@ -64,10 +64,10 @@ Route::post('/dépots/memoires/master', [EtudiantController::class, 'depotMemoir
 Route::middleware('etudiant.acces')->group(function () {
     Route::get('/evaluations', [EvaluationController::class, 'index'])->name('front-evaluations');
     Route::get('/evaluations/remplies', [EvaluationController::class, 'showSubmittedFormulaire'])->name('show-submitted-formulaire');
-    Route::get('/evaluations/{courId}', [EvaluationController::class, 'showFormulaire'])
-        ->where('courId', '[0-9]+')
-        ->name('show-formulaire');
     Route::post('/soumission', [EvaluationController::class, 'createSoumission'])->name('create-soumission');
+    Route::get('/evaluations/{courId}', [EvaluationController::class, 'showFormulaire'])
+        // ->where('courId', '[0-9]+')
+        ->name('show-formulaire');
 });
 
 Route::get('/dépots/plaintes', [DepotController::class, 'plainte'])->name('depot-plainte');
