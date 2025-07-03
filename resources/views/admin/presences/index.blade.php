@@ -117,16 +117,9 @@
             {{ $etudiant ? $etudiant->nom . ' ' . $etudiant->prenoms : 'N/A' }}
         </td>
         <td>
-            @php
-                $coursActuel = App\Models\Cour::find($presence->cours_id);
-            @endphp
-            {{ $coursActuel->ue->nom ?? 'N/A' }}
+            {{ $presence->cour->ue->nom ?? 'N/A' }}
         </td>
-        <td>
-            @php
-                $classeActuelle = $etudiant->classe ?? null;
-            @endphp
-            {{ $classeActuelle->nom ?? 'Aucune classe' }}
+        <td>{{ $etudiant->classe->nom ?? 'N/A' }}
         </td>
         <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
         <td>

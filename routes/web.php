@@ -70,6 +70,7 @@ Route::prefix('auth')->group(function () {
     //Pour Api
     Route::post('/send-code', [ApiUserController::class, 'sendCode'])->name('auth.send-code')->withoutMiddleware('csr'); //mk
     Route::post('/verify-code', [ApiUserController::class, 'verifyCode'])->name('auth.verify-code'); //mk
+    
 
 });
 

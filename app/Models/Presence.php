@@ -62,6 +62,10 @@ public function cours()
 {
     return $this->belongsTo(Cour::class, 'cours_id');
 }
+public function session()
+{
+    return $this->belongsTo(SessionPresence::class, 'session_id', 'session_id');
+}
 
 
 }

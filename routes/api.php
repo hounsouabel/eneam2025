@@ -158,6 +158,13 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
 
 });
 
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/valider', [PresenceController::class, 'validerPresence']);
+    // or just
+    // Route::post('/valider', [PresenceController::class, 'validerPresence'])->middleware('auth:sanctum');
+});
+
+
 
 Route::prefix('/evaluation-enseignements')->group(function () {
 
