@@ -24,51 +24,42 @@ use App\Mail\CodeVerificationEtudiant;
 class UserController extends Controller
 {
     public function verifyCode(Request $request)
-{
-    $validator = Validator::make($request->all(), [
-        'code' => 'required',
-    ]);
+    {
+        $validator = Validator::make($request->all(), [
+            'code' => 'required',
+        ],);
 
-    if ($validator->fails()) {
-        throw new HttpResponseException(response()->json($validator->errors()));
-    }
-
-    $session = $request->session();
-    $code = $request->code;
-
-    if ($session->get('reclam_code') === true || $code == $session->get('reclam_code_attendu')) {
-        if ($session->get('reclam_code') !== true) {
-            $session->put('reclam_code', true);
+        if ($validator->fails()) {
+            throw new HttpResponseException(response()->json($validator->errors()));
         }
+        $session = $request->session();
+        $code = $request->code;
 
-        $etudiant = $session->get('student');
+        if ($session->get('reclam_code') === true || $code == $session->get('reclam_code_attendu')) {
+            if ($session->get('reclam_code') !== true) {
+                $session->put('reclam_code', true);
+            }
+            // Récupérer l'utilisateur depuis la session (adapter selon ton code)
+    $userData = $session->get('student');
 
-        if (!$etudiant) {
+    // Exemple : si $userData contient juste les données, il faut retrouver le modèle Etudiant
+    // Suppose que tu as un champ 'id' dans $userData
+    $user = \App\Models\Etudiant::find($userData['id']);
+
+    // Créer un token
+    $token = $user->createToken('auth_token');
             return response()->json([
-                'success' => false,
-                'message' => "Étudiant non trouvé en session."
-            ], 404);
+                'success' => true,
+                'message' => "Succ\u00e8s de l'authentification",
+                'data' => $session->get('student'),
+                'token' => $token->plainTextToken
+            ]);
+        } else {
+            return response()->json([
+                'error' => 'Code de v\u00e9rification erron\u00e9. Veuillez r\u00e9essayer.'
+            ], 422);
         }
-
-        // Création du token personnel avec Sanctum (ou autre système)
-        $token = $etudiant->createToken('auth_token');
-
-        return response()->json([
-            'success' => true,
-            'message' => "Succès de l'authentification",
-            'data' => [
-                'etudiant' => $etudiant,
-                'token' => $token->plainTextToken,
-            ],
-        ]);
-    } else {
-        return response()->json([
-            'success' => false,
-            'error' => 'Code de vérification erroné. Veuillez réessayer.'
-        ], 422);
     }
-}
-
 
     public function sendCode(Request $request)
     {

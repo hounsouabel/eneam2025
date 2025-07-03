@@ -19,7 +19,7 @@ class PresenceController extends Controller
     public function __construct(PresenceValidationService $presenceValidationService)
     {
         $this->presenceValidationService = $presenceValidationService;
-        $this->middleware('auth:api'); // Utiliser le guard api
+        $this->middleware('auth:api')->except(['presencesEtudiant']);; // Utiliser le guard api
     }
 
     // Lister les présences de l'utilisateur connecté
@@ -37,17 +37,18 @@ class PresenceController extends Controller
     }
 
     public function presencesEtudiant($etudiantId)
-    {
-        $presences = Presence::with('cours.ue')
-            ->where('etudiant_id', $etudiantId)
-            ->orderBy('date_presence', 'desc')
-            ->get();
+{
+    $presences = Presence::with('cours.ue')
+        ->where('etudiant_id', $etudiantId)
+        ->orderBy('date_presence', 'desc')
+        ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $presences,
-        ]);
-    }
+    return response()->json([
+        'success' => true,
+        'data' => $presences,
+    ]);
+}
+
 
     public function validerPresence(Request $request)
     {
