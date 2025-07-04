@@ -66,6 +66,11 @@ public function session()
 {
     return $this->belongsTo(SessionPresence::class, 'session_id', 'session_id');
 }
+public function ue()
+{
+    return $this->belongsTo(Ue::class, 'ue_id');
+}
+
 
 
 }

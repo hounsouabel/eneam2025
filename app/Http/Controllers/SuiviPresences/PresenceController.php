@@ -112,7 +112,7 @@ class PresenceController extends Controller
         }
 
         $existingPresence = Presence::where('etudiant_id', $etudiant->id)
-            ->where('cours_id', $programmation->ue_id)
+            ->where('ue_id', $programmation->ue_id)
             ->whereDate('date_presence', now()->toDateString())
             ->first();
 
@@ -126,7 +126,8 @@ class PresenceController extends Controller
         $presence = new Presence();
         $presence->session_id = $session->id;
         $presence->etudiant_id = $etudiant->id;
-        $presence->cours_id = $programmation->ue_id;
+        $presence->cours_id = $programmation->id;
+        $presence->ue_id = $programmation->ue_id;
         $presence->date_presence = now();
         $presence->status = 'present';
         $presence->qr_code = $request->qr_code;
@@ -138,7 +139,7 @@ class PresenceController extends Controller
         Log::info('Présence créée avec succès', [
             'presence_id' => $presence->id,
             'etudiant_id' => $etudiant->id,
-            'cours_id' => $programmation->ue_id
+            'ue_id' => $programmation->ue_id
         ]);
 
         return response()->json([
