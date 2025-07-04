@@ -13,30 +13,45 @@ class PresenceSeeder extends Seeder
     public function run(): void
     {
         $etudiants = Etudiant::all();
-        $cours = Cour::take(3)->get();
+        $cours = Cour::with('ue')->take(3)->get();
 
         if ($etudiants->isEmpty() || $cours->isEmpty()) {
             $this->command->warn("⚠️ Aucune donnée trouvée dans `etudiants` ou `cours`.");
             return;
         }
 
+        // Coordonnées de l’ENEAM
+        $eneamLat = 6.364319;
+        $eneamLng = 2.408477;
+        $radius = 0.1; // Rayon en degrés
+
         foreach ($etudiants as $etudiant) {
             foreach ($cours as $cour) {
+                $randomDate = Carbon::create(2025, 7, 1)
+                    ->addDays(rand(0, 180))
+                    ->setTime(rand(8, 12), rand(0, 59));
+
+                // Localisation dans un rayon de 100m
+                $latitude = $eneamLat + ((rand(-100, 100) / 1000) * $radius);
+                $longitude = $eneamLng + ((rand(-100, 100) / 1000) * $radius);
+
                 Presence::create([
+                    'session_id'    => 11,
                     'etudiant_id'   => $etudiant->id,
                     'cours_id'      => $cour->id,
-                    'date_presence' => Carbon::now()->subDays(rand(1, 15))->setTime(rand(8, 12), rand(0, 59)),
-                    'status'        => ['present', 'absent'][rand(0, 1)],
+                    'ue_id'         => rand(1, 63),
+                    'date_presence' => $randomDate,
+                    'status'        => 'present',
                     'qr_code'       => fake()->uuid,
-                    'localisation'  => fake()->latitude . ',' . fake()->longitude,
-                    'valide'        => rand(0, 1),
-                    'created_by'    => null,
+                    'localisation'  => "$latitude,$longitude",
+                    'valide'        => true,
+                    'created_by'    => $etudiant->id,
                     'updated_by'    => null,
                     'deleted_by'    => null,
                 ]);
             }
         }
 
-        $this->command->info("✅ Données de présence des étudiants générées avec succès !");
+        $this->command->info("✅ Présences générées de juillet à décembre 2025 !");
     }
 }

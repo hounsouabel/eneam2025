@@ -116,13 +116,13 @@ class PresenceController extends Controller
         $presence = new Presence();
         $presence->session_id = $session->id;
         $presence->etudiant_id = $etudiant->id;
-        $presence->cours_id = $programmation->id; // toujours utile pour la traçabilité
+        $presence->cours_id = $programmation->id; 
         $presence->ue_id = $programmation->ue_id;
         $presence->date_presence = now();
         $presence->status = 'present';
         $presence->qr_code = $request->qr_code;
         $presence->localisation = $request->latitude . ',' . $request->longitude;
-        $presence->valide = 0;
+        $presence->valide = 1;
         $presence->created_by = $etudiant->id;
         $presence->save();
 
