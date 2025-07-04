@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\SuiviPresences;
 
 use App\Http\Controllers\Controller;
-use App\Models\Cour;
 use App\Models\Presence;
-use App\Models\Etudiant;
-use App\Services\PresenceValidationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use App\Services\PresenceValidationService;
 
 class PresenceController extends Controller
 {
@@ -19,47 +17,44 @@ class PresenceController extends Controller
     public function __construct(PresenceValidationService $presenceValidationService)
     {
         $this->presenceValidationService = $presenceValidationService;
-        $this->middleware('auth:api')->except(['presencesEtudiant']);; // Utiliser le guard api
+        $this->middleware('auth:api')->except(['presencesEtudiant']);
     }
 
-    // Lister les présences de l'utilisateur connecté
+    // Lister les présences de l'étudiant connecté
     public function index()
     {
         $etudiant = Auth::guard('api')->user();
 
-        $presences = Presence::where('etudiant_id', $etudiant->id)
-            ->with('cours.ue')
-            ->with('cours')
+        $presences = Presence::with('ue')
+            ->where('etudiant_id', $etudiant->id)
             ->latest()
             ->get();
 
         return response()->json($presences);
     }
 
+    // Lister les présences par ID d'étudiant
     public function presencesEtudiant($etudiantId)
-{
-    $presences = Presence::with('cours.ue')
-        ->where('etudiant_id', $etudiantId)
-        ->orderBy('date_presence', 'desc')
-        ->get();
+    {
+        $presences = Presence::with('ue')
+            ->where('etudiant_id', $etudiantId)
+            ->orderBy('date_presence', 'desc')
+            ->get();
 
-    return response()->json([
-        'success' => true,
-        'data' => $presences,
-    ]);
-}
-
+        return response()->json([
+            'success' => true,
+            'data' => $presences,
+        ]);
+    }
 
     public function validerPresence(Request $request)
     {
-        // Debug avec le bon guard
         Log::info('Début validation présence', [
             'user_id' => Auth::guard('api')->id(),
-            'user_check' => Auth::guard('api')->check(),
             'qr_code' => $request->qr_code,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
-            'bearer_token' => $request->bearerToken() ? 'Present' : 'Absent'
+            'bearer_token' => $request->bearerToken() ? 'Présent' : 'Absent'
         ]);
 
         $request->validate([
@@ -71,11 +66,7 @@ class PresenceController extends Controller
         $etudiant = Auth::guard('api')->user();
 
         if (!$etudiant) {
-            Log::error('Étudiant non authentifié', [
-                'auth_check' => Auth::guard('api')->check(),
-                'bearer_token' => $request->bearerToken()
-            ]);
-            
+            Log::error('Étudiant non authentifié');
             return response()->json([
                 'success' => false,
                 'message' => 'Étudiant non authentifié'
@@ -83,8 +74,7 @@ class PresenceController extends Controller
         }
 
         Log::info('Étudiant authentifié', [
-            'etudiant_id' => $etudiant->id,
-            'nom' => $etudiant->nom,
+            'id' => $etudiant->id,
             'classe_id' => $etudiant->classe_id
         ]);
 
@@ -119,14 +109,14 @@ class PresenceController extends Controller
         if ($existingPresence) {
             return response()->json([
                 'success' => false,
-                'message' => 'Présence déjà validée pour ce cours aujourd\'hui'
+                'message' => 'Présence déjà validée pour cette UE aujourd\'hui'
             ], 409);
         }
 
         $presence = new Presence();
         $presence->session_id = $session->id;
         $presence->etudiant_id = $etudiant->id;
-        $presence->cours_id = $programmation->id;
+        $presence->cours_id = $programmation->id; // toujours utile pour la traçabilité
         $presence->ue_id = $programmation->ue_id;
         $presence->date_presence = now();
         $presence->status = 'present';
@@ -136,10 +126,9 @@ class PresenceController extends Controller
         $presence->created_by = $etudiant->id;
         $presence->save();
 
-        Log::info('Présence créée avec succès', [
-            'presence_id' => $presence->id,
-            'etudiant_id' => $etudiant->id,
-            'ue_id' => $programmation->ue_id
+        Log::info('Présence enregistrée', [
+            'id' => $presence->id,
+            'ue_id' => $presence->ue_id
         ]);
 
         return response()->json([
@@ -149,30 +138,30 @@ class PresenceController extends Controller
         ]);
     }
 
-    // Méthodes privées conservées pour compatibilité
+    // Méthode privée de distance (non utilisée ici mais utile pour tests manuels)
     private function isInEneamZone($latitude, $longitude)
     {
         $eneamLat = 6.364319;
         $eneamLng = 2.408477;
-        $radius   = 0.1;
+        $radius = 0.1; // 100 mètres
 
-        $distance = $this->haversineDistance($latitude, $longitude, $eneamLat, $eneamLng);
-
-        return $distance <= $radius;
+        return $this->haversineDistance($latitude, $longitude, $eneamLat, $eneamLng) <= $radius;
     }
 
     private function haversineDistance($latFrom, $lonFrom, $latTo, $lonTo, $earthRadius = 6371)
     {
         $latFrom = deg2rad($latFrom);
         $lonFrom = deg2rad($lonFrom);
-        $latTo   = deg2rad($latTo);
-        $lonTo   = deg2rad($lonTo);
+        $latTo = deg2rad($latTo);
+        $lonTo = deg2rad($lonTo);
 
         $latDelta = $latTo - $latFrom;
         $lonDelta = $lonTo - $lonFrom;
 
-        $angle = 2 * asin(sqrt(pow(sin($latDelta / 2), 2) +
-            cos($latFrom) * cos($latTo) * pow(sin($lonDelta / 2), 2)));
+        $angle = 2 * asin(sqrt(
+            pow(sin($latDelta / 2), 2) +
+            cos($latFrom) * cos($latTo) * pow(sin($lonDelta / 2), 2)
+        ));
 
         return $angle * $earthRadius;
     }

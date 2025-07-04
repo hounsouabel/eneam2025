@@ -13,43 +13,30 @@ class PresenceSeeder extends Seeder
     public function run(): void
     {
         $etudiants = Etudiant::all();
-        $cours = Cour::with('ue')->take(3)->get();
+        $cours = Cour::take(3)->get();
 
         if ($etudiants->isEmpty() || $cours->isEmpty()) {
             $this->command->warn("⚠️ Aucune donnée trouvée dans `etudiants` ou `cours`.");
             return;
         }
 
-        // Coordonnées de l’ENEAM
-        $eneamLat = 6.364319;
-        $eneamLng = 2.408477;
-        $radius = 0.1; // Rayon en degrés
-
         foreach ($etudiants as $etudiant) {
             foreach ($cours as $cour) {
-                $randomDate = Carbon::create(2025, 7, 1)->addDays(rand(0, 180)) // entre juillet et décembre 2025
-                    ->setTime(rand(8, 12), rand(0, 59));
-
-                // Localisation dans le rayon de 0.1 degré autour de l'ENEAM
-                $latitude = $eneamLat + ((rand(-100, 100) / 1000) * $radius);
-                $longitude = $eneamLng + ((rand(-100, 100) / 1000) * $radius);
-
                 Presence::create([
                     'etudiant_id'   => $etudiant->id,
                     'cours_id'      => $cour->id,
-                    'ue_id'         => $cour->ue_id,
-                    'date_presence' => $randomDate,
-                    'status'        => 'present', // uniquement présent
+                    'date_presence' => Carbon::now()->subDays(rand(1, 15))->setTime(rand(8, 12), rand(0, 59)),
+                    'status'        => ['present', 'absent'][rand(0, 1)],
                     'qr_code'       => fake()->uuid,
-                    'localisation'  => "$latitude,$longitude",
-                    'valide'        => true,
-                    'created_by'    => $etudiant->id,
+                    'localisation'  => fake()->latitude . ',' . fake()->longitude,
+                    'valide'        => rand(0, 1),
+                    'created_by'    => null,
                     'updated_by'    => null,
                     'deleted_by'    => null,
                 ]);
             }
         }
 
-        $this->command->info("✅ Présences générées de juillet à décembre 2025 dans le rayon de l’ENEAM !");
+        $this->command->info("✅ Données de présence des étudiants générées avec succès !");
     }
 }
