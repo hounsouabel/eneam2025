@@ -260,13 +260,13 @@
                     <i class="ri-record-circle-line"></i>
                 </button>
             </div>
-            
+
             <div id="scrollbar">
                 <div class="container-fluid">
                     <div id="two-column-menu"></div>
                     <ul class="navbar-nav" id="navbar-nav">
                         <li class="menu-title"><span data-key="t-menu">Menu</span></li>
-                        
+
                         <!-- Dashboard -->
                         <li class="nav-item">
                             <a class="nav-link menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
@@ -281,7 +281,8 @@
                             <li class="nav-item">
                                 <a class="nav-link {{ (str_contains(request()->path(), 'annees')) ? 'active' : '' }} menu-link"
                                     href="{{route('annees.index')}}">
-                                    <i class="mdi mdi-calendar-month"></i><span data-key="t-advance-ui">Année Académique</span>
+                                    <i class="mdi mdi-calendar-month"></i><span data-key="t-advance-ui">Année
+                                        Académique</span>
                                 </a>
                             </li>
 
@@ -392,6 +393,12 @@
                                                 data-key="t-nestable-list">Cahiers</a>
                                         </li>
                                         <li class="nav-item">
+                                            <a href="{{ route('cahier.show') }}"
+                                                class="nav-link {{ request()->routeIs('cahier.show') ? 'active' : '' }}">
+                                                <span data-key="t-nestable-list">Nos cours</span>
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
                                             <a href="{{ route('responsable.index') }}"
                                                 class="nav-link {{ Route::is('responsable*') ? 'active' : '' }}"
                                                 data-key="t-nestable-list">Nommer un responsable</a>
@@ -407,11 +414,15 @@
 
                             <!-- Gestion de suivi des présences -->
                             <li class="nav-item">
-                                <a class="nav-link menu-link {{ request()->is('presences*') || request()->is('qrCode*') || request()->is('sessions*') ? 'active' : '' }}" href="#sidebarPresences" data-bs-toggle="collapse"
-                                    role="button" aria-expanded="{{ request()->is('presences*') || request()->is('qrCode*') || request()->is('sessions*') ? 'true' : 'false' }}" aria-controls="sidebarPresences">
-                                    <i class="ri-group-line"></i> <span data-key="t-presences">Gestion de suivi des présences</span>
+                                <a class="nav-link menu-link {{ request()->is('presences*') || request()->is('qrCode*') || request()->is('sessions*') ? 'active' : '' }}"
+                                    href="#sidebarPresences" data-bs-toggle="collapse" role="button"
+                                    aria-expanded="{{ request()->is('presences*') || request()->is('qrCode*') || request()->is('sessions*') ? 'true' : 'false' }}"
+                                    aria-controls="sidebarPresences">
+                                    <i class="ri-group-line"></i> <span data-key="t-presences">Gestion de suivi des
+                                        présences</span>
                                 </a>
-                                <div class="collapse menu-dropdown {{ request()->is('presences*') || request()->is('qrCode*') || request()->is('sessions*') ? 'show' : '' }}" id="sidebarPresences">
+                                <div class="collapse menu-dropdown {{ request()->is('presences*') || request()->is('qrCode*') || request()->is('sessions*') ? 'show' : '' }}"
+                                    id="sidebarPresences">
                                     <ul class="nav nav-sm flex-column">
                                         <li class="nav-item">
                                             <a href="{{ route('presences.index') }}"
@@ -438,7 +449,8 @@
                                     href="#sidebarEvaluationEnseignement" data-bs-toggle="collapse" role="button"
                                     aria-expanded="{{ request()->is('*evaluations*') ? 'true' : 'false' }}"
                                     aria-controls="sidebarEvaluationEnseignement">
-                                    <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des enseignements</span>
+                                    <i class="mdi mdi-clipboard-text"></i> <span data-key="t-advance-ui">Évaluations des
+                                        enseignements</span>
                                 </a>
                                 <div class="collapse menu-dropdown {{ request()->is('*evaluations*') ? 'show' : '' }}"
                                     id="sidebarEvaluationEnseignement">
@@ -447,7 +459,8 @@
                                             <a href="{{ route('defauts.index') }}"
                                                 class="nav-link {{ request()->routeIs('defauts.index') ? 'active text-primary fw-bold' : '' }}"
                                                 data-key="t-nestable-list">
-                                                <i class="mdi mdi-form-select {{ request()->routeIs('defauts.index') ? 'text-primary' : '' }}"></i>
+                                                <i
+                                                    class="mdi mdi-form-select {{ request()->routeIs('defauts.index') ? 'text-primary' : '' }}"></i>
                                                 <span data-key="t-dashboards">Formulaire d'évaluation</span>
                                             </a>
                                         </li>
@@ -455,7 +468,8 @@
                                             <a href="{{ route('evaluations.afficher') }}"
                                                 class="nav-link {{ request()->routeIs('evaluations.afficher') ? 'active text-primary fw-bold' : '' }}"
                                                 data-key="t-nestable-list">
-                                                <i class="mdi mdi-eye-outline {{ request()->routeIs('evaluations.afficher') ? 'text-primary' : '' }}"></i>
+                                                <i
+                                                    class="mdi mdi-eye-outline {{ request()->routeIs('evaluations.afficher') ? 'text-primary' : '' }}"></i>
                                                 <span data-key="t-dashboards">Résultats d'évaluation</span>
                                             </a>
                                         </li>
@@ -463,7 +477,8 @@
                                             <a href="{{ route('evaluations.enseignant.detail') }}"
                                                 class="nav-link {{ request()->routeIs('evaluations.enseignant.detail') ? 'active text-primary fw-bold' : '' }}"
                                                 data-key="t-nestable-list">
-                                                <i class="mdi mdi-account-search-outline {{ request()->routeIs('evaluations.enseignant.detail') ? 'text-primary' : '' }}"></i>
+                                                <i
+                                                    class="mdi mdi-account-search-outline {{ request()->routeIs('evaluations.enseignant.detail') ? 'text-primary' : '' }}"></i>
                                                 <span data-key="t-dashboards">Voir enseignant</span>
                                             </a>
                                         </li>
@@ -471,7 +486,8 @@
                                             <a href="{{ route('evaluations.enseignants') }}"
                                                 class="nav-link {{ request()->routeIs('evaluations.enseignants') ? 'active text-primary fw-bold' : '' }}"
                                                 data-key="t-nestable-list">
-                                                <i class="mdi mdi-account-tie {{ request()->routeIs('evaluations.enseignants') ? 'text-primary' : '' }}"></i>
+                                                <i
+                                                    class="mdi mdi-account-tie {{ request()->routeIs('evaluations.enseignants') ? 'text-primary' : '' }}"></i>
                                                 <span data-key="t-dashboards">Liste des enseignants</span>
                                             </a>
                                         </li>
@@ -485,7 +501,8 @@
                                     href="#sidebarGestionDeliberation" data-bs-toggle="collapse" role="button"
                                     aria-expanded="{{ request()->is('*deliberations*') ? 'true' : 'false' }}"
                                     aria-controls="sidebarGestionDeliberation">
-                                    <i class="mdi mdi-television-guide"></i> <span data-key="t-advance-ui">Gestion des délibérations</span>
+                                    <i class="mdi mdi-television-guide"></i> <span data-key="t-advance-ui">Gestion des
+                                        délibérations</span>
                                 </a>
                                 <div class="collapse menu-dropdown {{ request()->is('*deliberations*') ? 'show' : '' }}"
                                     id="sidebarGestionDeliberation">
@@ -493,17 +510,20 @@
                                         <li class="nav-item">
                                             <a href="{{ route('deliberations.index') }}"
                                                 class="nav-link {{ request()->routeIs('deliberations.index') ? 'active' : '' }}"
-                                                data-key="t-nestable-list"><i class="mdi mdi-gavel"></i> Liste des délibérations</a>
+                                                data-key="t-nestable-list"><i class="mdi mdi-gavel"></i> Liste des
+                                                délibérations</a>
                                         </li>
                                         <li class="nav-item">
                                             <a href="{{ route('deliberations.create') }}"
                                                 class="nav-link {{ request()->routeIs('deliberations.create') ? 'active' : '' }}"
-                                                data-key="t-nestable-list"><i class="mdi mdi-plus-circle"></i> Nouvelle délibération</a>
+                                                data-key="t-nestable-list"><i class="mdi mdi-plus-circle"></i> Nouvelle
+                                                délibération</a>
                                         </li>
                                         <li class="nav-item">
                                             <a href="{{ route('deliberations.import-multiple') }}"
                                                 class="nav-link {{ request()->routeIs('deliberations.import-multiple') ? 'active' : '' }}"
-                                                data-key="t-nestable-list"><i class="mdi mdi-upload-multiple"></i> Import multiple</a>
+                                                data-key="t-nestable-list"><i class="mdi mdi-upload-multiple"></i> Import
+                                                multiple</a>
                                         </li>
                                     </ul>
                                 </div>
@@ -511,14 +531,19 @@
 
                             <!-- Gestion des réclamations -->
                             <li class="nav-item">
-                                <a class="nav-link menu-link {{ request()->is('*reclamations*') ? 'active' : '' }}" href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
-                                    aria-expanded="{{ request()->is('*reclamations*') ? 'true' : 'false' }}" aria-controls="sidebarGestionReclamations">
-                                    <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion des réclamations</span>
+                                <a class="nav-link menu-link {{ request()->is('*reclamations*') ? 'active' : '' }}"
+                                    href="#sidebarGestionReclamations" data-bs-toggle="collapse" role="button"
+                                    aria-expanded="{{ request()->is('*reclamations*') ? 'true' : 'false' }}"
+                                    aria-controls="sidebarGestionReclamations">
+                                    <i class="mdi mdi-file-document-edit-outline"></i> <span data-key="t-advance-ui">Gestion
+                                        des réclamations</span>
                                 </a>
-                                <div class="collapse menu-dropdown {{ request()->is('*reclamations*') ? 'show' : '' }}" id="sidebarGestionReclamations">
+                                <div class="collapse menu-dropdown {{ request()->is('*reclamations*') ? 'show' : '' }}"
+                                    id="sidebarGestionReclamations">
                                     <ul class="nav nav-sm flex-column">
                                         <li class="nav-item">
-                                            <a class="nav-link menu-link {{ request()->is('*reclamations/formulaires*') ? 'active' : '' }}" href="{{ route('reclamations.formulaires.index') }}">
+                                            <a class="nav-link menu-link {{ request()->is('*reclamations/formulaires*') ? 'active' : '' }}"
+                                                href="{{ route('reclamations.formulaires.index') }}">
                                                 <i class="mdi mdi-form-select"></i>
                                                 <span data-key="t-nestable-list">Réclamations</span>
                                             </a>
@@ -533,7 +558,8 @@
                                     href="#sidebarUtiliateur" data-bs-toggle="collapse" role="button"
                                     aria-expanded="{{ request()->is('*users*') || request()->is('*roles*') ? 'true' : 'false' }}"
                                     aria-controls="sidebarUtiliateur">
-                                    <i class="mdi mdi-account-outline"></i> <span data-key="t-advance-ui">Utilisateurs</span>
+                                    <i class="mdi mdi-account-outline"></i> <span
+                                        data-key="t-advance-ui">Utilisateurs</span>
                                 </a>
                                 <div class="collapse menu-dropdown {{ request()->is('*users*') || request()->is('*roles*') ? 'show' : '' }}"
                                     id="sidebarUtiliateur">
@@ -693,7 +719,8 @@
                                             <a href="{{ route('defauts.index') }}"
                                                 class="nav-link {{ request()->routeIs('defauts.index') ? 'active text-primary fw-bold' : '' }}"
                                                 data-key="t-nestable-list">
-                                                <i class="mdi mdi-form-select {{ request()->routeIs('defauts.index') ? 'text-primary' : '' }}"></i>
+                                                <i
+                                                    class="mdi mdi-form-select {{ request()->routeIs('defauts.index') ? 'text-primary' : '' }}"></i>
                                                 <span data-key="t-dashboards">Formulaire d'évaluation</span>
                                             </a>
                                         </li>
@@ -701,7 +728,8 @@
                                             <a href="{{ route('evaluations.afficher') }}"
                                                 class="nav-link {{ request()->routeIs('evaluations.afficher') ? 'active text-primary fw-bold' : '' }}"
                                                 data-key="t-nestable-list">
-                                                <i class="mdi mdi-eye-outline {{ request()->routeIs('evaluations.afficher') ? 'text-primary' : '' }}"></i>
+                                                <i
+                                                    class="mdi mdi-eye-outline {{ request()->routeIs('evaluations.afficher') ? 'text-primary' : '' }}"></i>
                                                 <span data-key="t-dashboards">Résultats d'évaluation</span>
                                             </a>
                                         </li>
@@ -709,7 +737,8 @@
                                             <a href="{{ route('evaluations.enseignant.detail') }}"
                                                 class="nav-link {{ request()->routeIs('evaluations.enseignant.detail') ? 'active text-primary fw-bold' : '' }}"
                                                 data-key="t-nestable-list">
-                                                <i class="mdi mdi-account-search-outline {{ request()->routeIs('evaluations.enseignant.detail') ? 'text-primary' : '' }}"></i>
+                                                <i
+                                                    class="mdi mdi-account-search-outline {{ request()->routeIs('evaluations.enseignant.detail') ? 'text-primary' : '' }}"></i>
                                                 <span data-key="t-dashboards">Voir enseignant</span>
                                             </a>
                                         </li>
@@ -717,7 +746,8 @@
                                             <a href="{{ route('evaluations.enseignants') }}"
                                                 class="nav-link {{ request()->routeIs('evaluations.enseignants') ? 'active text-primary fw-bold' : '' }}"
                                                 data-key="t-nestable-list">
-                                                <i class="mdi mdi-account-tie {{ request()->routeIs('evaluations.enseignants') ? 'text-primary' : '' }}"></i>
+                                                <i
+                                                    class="mdi mdi-account-tie {{ request()->routeIs('evaluations.enseignants') ? 'text-primary' : '' }}"></i>
                                                 <span data-key="t-dashboards">Liste des enseignants</span>
                                             </a>
                                         </li>
@@ -727,24 +757,14 @@
                         @endif
 
                         {{-- Navigation commune pour les utilisateurs avec classe assignée --}}
-                        @php
-                            $user = Auth::user();
-                        @endphp
-                        @if ($user && $user->classe)
-                            <li class="nav-item">
-                                <a href="{{ route('cahier.show', ['class_id' => encryptid($user->classe->id)]) }}"
-                                class="nav-link {{ request()->routeIs('cahier.show') ? 'active' : '' }}">
-                                    <i class="mdi mdi-book-open"></i>
-                                    <span data-key="t-nestable-list">Nos cours</span>
-                                </a>
-                            </li>
-                        @endif
+
+                        
+
 
                         {{-- Navigation commune pour Cahiers --}}
                         @if (!Auth::user()->hasRole('ROLE_INSCRIPTION') && !Auth::user()->hasRole('ROLE_BIBLIOTHECAIRE'))
                             <li class="nav-item">
-                                <a href="{{ route('cahier') }}"
-                                    class="nav-link {{ Route::is('cahier') ? 'active' : '' }}">
+                                <a href="{{ route('cahier') }}" class="nav-link {{ Route::is('cahier') ? 'active' : '' }}">
                                     <i class="mdi mdi-notebook"></i>
                                     <span data-key="t-nestable-list">Cahiers</span>
                                 </a>

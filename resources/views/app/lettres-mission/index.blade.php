@@ -512,7 +512,129 @@
         }
 
         function filterEnseignants(searchTerm) {
-            const $enseignants = $('[data-nom]'); // Sélectionner tous les enseignants avec data-nom
+    const $enseignantsContainer = $('#enseignantsContainer');
+    const $hiddenEnseignants = $('#hiddenEnseignants');
+    const $noResults = $('#noResults');
+    const $loadMoreSection = $('#loadMoreSection');
+    let visibleCount = 0;
+
+    $('#searchTermDisplay').text(searchTerm);
+
+    if (searchTerm === '') {
+        // Réinitialiser l'affichage
+        $enseignantsContainer.find('.enseignant-item').show();
+        $hiddenEnseignants.find('.enseignant-item').hide();
+        $noResults.hide();
+
+        // Réafficher le bouton si nécessaire
+        if (totalEnseignants > enseignantsLoaded) {
+            $loadMoreSection.show();
+        }
+        return;
+    }
+
+    // Masquer le bouton "Charger plus" pendant la recherche
+    $loadMoreSection.hide();
+
+    // Rechercher dans TOUS les enseignants (visibles et cachés)
+    const allEnseignants = $enseignantsContainer.find('.enseignant-item').add($hiddenEnseignants.find('.enseignant-item'));
+    
+    allEnseignants.each(function() {
+        const $item = $(this);
+        const nom = $item.data('nom') || '';
+        const prenom = $item.data('prenom') || '';
+        const email = $item.data('email') || '';
+        const profession = $item.data('profession') || '';
+
+        const isMatch = nom.includes(searchTerm) ||
+                       prenom.includes(searchTerm) ||
+                       email.includes(searchTerm) ||
+                       profession.includes(searchTerm);
+
+        if (isMatch) {
+            // Si l'enseignant est dans la section cachée, le déplacer temporairement
+            if ($item.parent().is('#hiddenEnseignants')) {
+                $item.appendTo($enseignantsContainer).addClass('temp-visible');
+            }
+            $item.show();
+            visibleCount++;
+        } else {
+            $item.hide();
+        }
+    });
+
+    // Afficher/masquer le message "aucun résultat"
+    if (visibleCount === 0) {
+        $noResults.fadeIn();
+    } else {
+        $noResults.hide();
+    }
+}
+
+        function clearSearch() {
+            // Remettre les enseignants temporairement visibles dans leur section cachée
+            $('.temp-visible').each(function() {
+                $(this).removeClass('temp-visible').hide().appendTo($('#hiddenEnseignants'));
+            });
+            
+            // Réinitialiser le champ de recherche
+            $('#searchEnseignant').val('');
+            
+            // Rétablir l'affichage initial avec seulement les enseignants chargés
+            resetToInitialState();
+        }
+
+        // Nouvelle fonction pour rétablir l'état initial
+        function resetToInitialState() {
+            const $enseignantsContainer = $('#enseignantsContainer');
+            const $hiddenEnseignants = $('#hiddenEnseignants');
+            const $noResults = $('#noResults');
+            const $loadMoreSection = $('#loadMoreSection');
+            
+            // Masquer le message "aucun résultat"
+            $noResults.hide();
+            
+            // Compter les enseignants actuellement dans le conteneur principal
+            const currentVisible = $enseignantsContainer.find('.enseignant-item').length;
+            
+            // Si on a plus d'enseignants que prévu, remettre les excédentaires dans la section cachée
+            if (currentVisible > enseignantsLoaded) {
+                $enseignantsContainer.find('.enseignant-item').each(function(index) {
+                    if (index >= enseignantsLoaded) {
+                        $(this).hide().appendTo($hiddenEnseignants);
+                    }
+                });
+            }
+            
+            // Afficher seulement les enseignants qui devraient être visibles
+            $enseignantsContainer.find('.enseignant-item').each(function(index) {
+                if (index < enseignantsLoaded) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+            
+            // Réafficher le bouton "Charger plus" si nécessaire
+            if (totalEnseignants > enseignantsLoaded) {
+                $loadMoreSection.show();
+                
+                // Mettre à jour le texte du bouton
+                const remaining = totalEnseignants - enseignantsLoaded;
+                $('#loadMoreBtn').html(`
+                    <i class="bx bx-down-arrow-alt me-2"></i>
+                    Afficher ${Math.min(6, remaining)} enseignants supplémentaires
+                    <span class="badge bg-primary ms-2">${remaining} restants</span>
+                `).prop('disabled', false).removeClass('btn-success').addClass('btn-outline-primary');
+            } else {
+                $loadMoreSection.hide();
+            }
+        }
+
+        // Modifier aussi la fonction filterEnseignants pour bien gérer le cas de recherche vide
+        function filterEnseignants(searchTerm) {
+            const $enseignantsContainer = $('#enseignantsContainer');
+            const $hiddenEnseignants = $('#hiddenEnseignants');
             const $noResults = $('#noResults');
             const $loadMoreSection = $('#loadMoreSection');
             let visibleCount = 0;
@@ -520,23 +642,18 @@
             $('#searchTermDisplay').text(searchTerm);
 
             if (searchTerm === '') {
-                // Réinitialiser l'affichage
-                $enseignants.each(function() {
-                    $(this).show();
-                });
-                $noResults.hide();
-
-                // Réafficher le bouton si nécessaire
-                if (totalEnseignants > enseignantsLoaded) {
-                    $loadMoreSection.show();
-                }
+                // Rétablir l'état initial au lieu de tout afficher
+                resetToInitialState();
                 return;
             }
 
             // Masquer le bouton "Charger plus" pendant la recherche
             $loadMoreSection.hide();
 
-            $enseignants.each(function() {
+            // Rechercher dans TOUS les enseignants (visibles et cachés)
+            const allEnseignants = $enseignantsContainer.find('.enseignant-item').add($hiddenEnseignants.find('.enseignant-item'));
+            
+            allEnseignants.each(function() {
                 const $item = $(this);
                 const nom = $item.data('nom') || '';
                 const prenom = $item.data('prenom') || '';
@@ -544,11 +661,15 @@
                 const profession = $item.data('profession') || '';
 
                 const isMatch = nom.includes(searchTerm) ||
-                               prenom.includes(searchTerm) ||
-                               email.includes(searchTerm) ||
-                               profession.includes(searchTerm);
+                            prenom.includes(searchTerm) ||
+                            email.includes(searchTerm) ||
+                            profession.includes(searchTerm);
 
                 if (isMatch) {
+                    // Si l'enseignant est dans la section cachée, le déplacer temporairement
+                    if ($item.parent().is('#hiddenEnseignants')) {
+                        $item.appendTo($enseignantsContainer).addClass('temp-visible');
+                    }
                     $item.show();
                     visibleCount++;
                 } else {
@@ -562,11 +683,6 @@
             } else {
                 $noResults.hide();
             }
-        }
-
-        function clearSearch() {
-            $('#searchEnseignant').val('');
-            filterEnseignants('');
         }
 
         // Navigation clavier
