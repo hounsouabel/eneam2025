@@ -98,15 +98,19 @@ class ProcessDeliberationFile implements ShouldQueue
 
         // Envoyer les notifications si la délibération est publiée
         if ($deliberation->isPublier) {
-            $etudiants = Etudiant::where('classe_id', $classeId)
-                ->whereNotNull('email')
-                ->where('email', '!=', '')
-                ->get();
+            $matricules = $import->getProcessedMatricules();
+            if (!empty($matricules)) {
+                $etudiants = Etudiant::whereIn('matricule', $matricules)
+                    ->whereNotNull('email')
+                    ->where('email', '!=', '')
+                    ->where('email', 'not like', '%@example.%')
+                    ->get();
 
-            foreach ($etudiants as $etudiant) {
-                Mail::to($etudiant->email)->send(new DeliberationCreated($etudiant, $deliberation));
+                foreach ($etudiants as $etudiant) {
+                    Mail::to($etudiant->email)->send(new DeliberationCreated($etudiant, $deliberation));
+                }
+                Log::info("Notifications envoyées pour la délibération: {$deliberation->nom}");
             }
-            Log::info("Notifications envoyées pour la délibération: {$deliberation->nom}");
         }
 
         Log::info("Délibération traitée avec succès: {$nomDeliberation} (ID: {$deliberation->id})");

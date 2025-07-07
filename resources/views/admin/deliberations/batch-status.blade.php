@@ -63,14 +63,14 @@
             const batchFinishedContainer = document.getElementById('batch-finished-container');
 
             const interval = setInterval(function () {
-                fetch(`/api/batch/${batchId}`)
+                fetch(`{{ route('deliberations.batch-status-json', ['batchId' => $batch->id]) }}`)
                     .then(response => response.json())
                     .then(data => {
                         progressBar.style.width = data.progress + '%';
                         progressBar.innerText = data.progress + '%';
                         processedJobs.innerText = data.processedJobs;
 
-                        if (data.finished) {
+                        if (data.finishedAt) {
                             clearInterval(interval);
                             batchStatus.innerText = 'Terminé';
                             batchStatusContainer.style.display = 'none';

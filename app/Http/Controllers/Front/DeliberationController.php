@@ -791,6 +791,7 @@ class DeliberationController extends Controller
             $etudiants = Etudiant::where('classe_id', $classeId)
                 ->whereNotNull('email')
                 ->where('email', '!=', '')
+                ->where('email', 'not like', '%@example.%')
                 ->get();
             
             Log::info("Nombre d'étudiants trouvés avec email pour la classe {$classeId}: " . $etudiants->count());
@@ -961,14 +962,21 @@ class DeliberationController extends Controller
             })->name('Importation de délibérations')
             ->dispatch();
 
-        // Rediriger vers une page de suivi de lot
-        return redirect()->route('deliberations.batch-status', ['batchId' => $batch->id]);
+        session()->flash('batch_id', $batch->id);
+
+        return redirect()->route('deliberations.index')->with('success', 'L\'importation des délibérations a commencé. Vous serez notifié lorsque le processus sera terminé.');
     }
 
     public function batchStatus($batchId)
     {
         $batch = \Illuminate\Support\Facades\Bus::findBatch($batchId);
         return view('admin.deliberations.batch-status', compact('batch'));
+    }
+
+    public function batchStatusJson($batchId)
+    {
+        $batch = \Illuminate\Support\Facades\Bus::findBatch($batchId);
+        return response()->json($batch);
     }
 
     /**
