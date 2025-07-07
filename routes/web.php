@@ -189,6 +189,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     Route::get('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminImportMultiple'])->name('deliberations.import-multiple');
     Route::post('deliberations/analyze-files', [App\Http\Controllers\Front\DeliberationController::class, 'analyzeFiles'])->name('deliberations.analyze-files');
     Route::post('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminStoreMultiple'])->name('deliberations.store-multiple');
+    Route::get('deliberations/batch-status/{batchId}', [App\Http\Controllers\Front\DeliberationController::class, 'batchStatus'])->name('deliberations.batch-status');
     Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');
     Route::get('deliberations/check-finale/{classe}', [App\Http\Controllers\Front\DeliberationController::class, 'checkDeliberationFinale'])->name('deliberations.check-finale');
     Route::get('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminShow'])->name('deliberations.show');
