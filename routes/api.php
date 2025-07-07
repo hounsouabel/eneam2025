@@ -12,6 +12,7 @@ use App\Http\Controllers\EvaluationEnseignements\SoumissionController;
 use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\AnneeController;
 use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\EtatCourController;
 use App\Http\Controllers\GestionContrats\CahierController;
 use App\Http\Controllers\GestionContrats\ExercerController;
 use App\Http\Controllers\GestionContrats\ProgrammationController;
@@ -164,6 +165,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Route::post('/valider', [PresenceController::class, 'validerPresence'])->middleware('auth:sanctum');
 });
 
+Route::post('/etat-cours', [EtatCourController::class, 'statuer']);
 
 
 Route::prefix('/evaluation-enseignements')->group(function () {

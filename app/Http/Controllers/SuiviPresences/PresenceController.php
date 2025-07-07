@@ -100,6 +100,16 @@ class PresenceController extends Controller
                 'message' => 'Aucun cours actif trouvé pour votre classe à cette heure'
             ], 404);
         }
+        $etatCours = \App\Models\EtatCour::where('programmation_id', $programmation->id)
+    ->where('date', now()->toDateString())
+    ->first();
+
+if ($etatCours && $etatCours->statut === 'annule') {
+    return response()->json([
+        'success' => false,
+        'message' => 'Le cours est annulé aujourd\'hui, vous ne pouvez pas valider de présence.'
+    ], 403);
+}
 
         $existingPresence = Presence::where('etudiant_id', $etudiant->id)
             ->where('ue_id', $programmation->ue_id)
