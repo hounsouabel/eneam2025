@@ -1,85 +1,378 @@
 @extends('frontend.front-layout')
 @extends('frontend.components.top-page')
-{{-- titre de la page dans le lien --}}
+
 @section('top-title')
-    Dépot de mémoire
+   Accès - Dépôt Mémoire 
 @endsection
-{{-- titre de la page dans le lien --}}
+
 @section('top-image')
-    <style>
-        /* @media (min-width: 768px) {
-                .md\:h-96 {
-                    height: 100vh;
-                }
-                } */
-        .haut {
-            background-image: url(' {{ asset('images/img_bolore2.jpg') }} ');
-            background-repeat: no-repeat;
-            background-size: cover;
-            background-position: center;
-        }
-    </style>
+<style>
+    .haut {
+        background-image: url('{{ asset('images/bibliothèque/depot-memoiref.jpg') }}');
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: center;
+    }
+</style>
 @endsection
 
-{{-- titre de la page dans le lien --}}
 @section('title')
-    Dépots-Mémoires
+Accès sécurisé - Dépôt Mémoire 
 @endsection
 
-{{-- liens --}}
-@section('links')
-@endsection
-
-{{-- styles --}}
 @section('styles')
+<style>
+    .step-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+    }
+    .step {
+        display: flex;
+        align-items: center;
+    }
+    .step-number {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.875rem;
+        margin-right: 0.5rem;
+    }
+    .step-active .step-number {
+        background-color: #02195e;
+        color: white;
+    }
+    .step-completed .step-number {
+        background-color: #10b981;
+        color: white;
+    }
+    .step-inactive .step-number {
+        background-color: #e5e7eb;
+        color: #6b7280;
+    }
+    .step-title {
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .step-active .step-title {
+        color: #111827;
+    }
+    .step-inactive .step-title {
+        color: #6b7280;
+    }
+    .step-completed .step-title {
+        color: #38a169;
+    }
+    .progress-bar {
+        flex: 1;
+        height: 0.25rem;
+        background-color: #e5e7eb;
+        margin: 0 1rem;
+        border-radius: 0.125rem;
+        position: relative;
+    }
+    .progress-fill {
+        position: absolute;
+        height: 100%;
+        background-color: #02195e;
+        transition: width 0.3s ease-in-out;
+        border-radius: 0.125rem;
+    }
+    .form-container {
+        max-width: 32rem;
+        margin: 0 auto;
+    }
+    .spinner {
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 2px solid white;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    .form-input {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #111827;
+        background-color: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+    .form-input:focus {
+        border-color: #02195e;
+        outline: 0;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+    .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        font-size: 1rem;
+        border-radius: 0.375rem;
+        transition: all 0.15s ease-in-out;
+        cursor: pointer;
+    }
+    .btn-primary {
+        background-color: #02195e;
+        color: white;
+    }
+    .btn-primary:hover {
+        background-color: #1e40af;
+    }
+    .btn-secondary {
+        background-color: #e5e7eb;
+        color: #374151;
+    }
+    .btn-secondary:hover {
+        background-color: #d1d5db;
+    }
+    .btn-disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+</style>
 @endsection
 
-
-{{-- contenu de la page --}}
 @section('content')
-    <div class="">
-        <div class="px-5 md:px-10 lg:px-20 mb-10 md:text-lg font-normal leading-8 text-justify">
-            {{-- <div class="my-5">
-            <h3 class="text-lg md:text-3xl font-bold text-bleu">Cette page arrive bientôt</h3>
-            <div class="w-20 h-2 md:h-4  my-2 bg-bleu" data-aos="fade-down" data-aos-duration="3000"> </div>
-        </div> --}}
-            <div class="flex-col justify-around items-center ">
-                <a href="{{ route('form-licence') }}"
-                    class="inline-block px-4 w-full text-center mx-4 my-3 py-4 bg-green-500 text-white md:text-xl text-xs font-bold  leading-tight uppercase rounded shadow-md  hover:shadow-lg  focus:shadow-lg focus:outline-none focus:ring-0  active:shadow-lg transition duration-150 ease-in-out"
-                    data-mdb-ripple="true" data-mdb-ripple-color="light">
-                    Mémoire de Licence
-                </a>
-                <a href=" {{ route('form-master') }} "
-                    class="inline-block px-4  w-full text-center mx-4 my-3 py-4 bg-bleu_jaune text-white md:text-xl text-xs font-bold leading-tight uppercase rounded shadow-md  hover:shadow-lg  focus:shadow-lg focus:outline-none focus:ring-0  active:shadow-lg transition duration-150 ease-in-out"
-                    data-mdb-ripple="true" data-mdb-ripple-color="light">
-                    Mémoire de Master
-                </a>
-            </div>
-            {{-- <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
-                <div class="flex items-center justify-center pl-4 rounded border border-gray-200 dark:border-gray-700">
-                    <input id="bordered-radio-1" type="radio" value="" name="bordered-radio"
-                        class="w-8 h-8 text-bleu bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
-                    <label for="bordered-radio-1" class="py-4 ml-2 w-full text-xl font-medium dark:text-gray-300">Default
-                        radio</label>
-                </div>
-                <div class="flex items-center pl-4 rounded border border-gray-200 dark:border-gray-700">
-                    <input checked="" id="bordered-radio-2" type="radio" value="" name="bordered-radio"
-                        class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
-                    <label for="bordered-radio-2"
-                        class="py-4 ml-2 w-full text-sm font-medium text-gray-900 dark:text-gray-300">Checked state</label>
-                </div>
-            </div> --}}
 
-            <div class="flex font-Poppins my-5">
-                <a href=" {{ route('welcome') }} "
-                    class="bg-bleu text-white text-center rounded-sm px-6 py-3 transition duration-500 ease select-none hover:bg-blue-600 focus:outline-none focus:shadow-outline">
-                    Retour
-                </a>
-            </div>
+<div class="px-5 md:px-10 lg:px-20 py-8">
+    <div class="md:text-lg font-normal leading-8 text-justify mb-8">
+        <span class="uppercase font-bold text-bleu">Bienvenue sur la plateforme de dépôt de mémoires.</span>
+        <br>
+        Pour commencer le processus de dépôt, veuillez saisir votre matricule étudiant dans le champ ci-dessous. Un code de confirmation vous sera immédiatement envoyé à l’adresse mail renseignée lors de votre inscription afin de sécuriser l’accès au formulaire.
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+        <div class="step step-active" id="step1-indicator">
+            <div class="step-number">1</div>
+            <div class="step-title">Matricule</div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-bar" style="width: 0%"></div>
+        </div>
+        <div class="step step-inactive" id="step2-indicator">
+            <div class="step-number">2</div>
+            <div class="step-title">Code de vérification</div>
         </div>
     </div>
+
+    <!-- Step 1: Matricule Form -->
+    <div class="form-container" id="matricule-form">
+        <form id="check-matricule-form" onsubmit="checkMatricule(event)">
+            <div class="mb-6 ">
+                <label for="matricule" class="block font-bold text-bleu mb-2">Numéro matricule</label>
+                <input type="text" id="matricule" name="matricule" autofocus required
+                    class="form-input"
+                    placeholder="Ex: 10960000">
+            </div>
+            <div class="flex justify-end">
+                <button id="matricule-submit-btn" type="submit" class="btn btn-primary">
+                    <span id="spinner-matricule" class="spinner mr-2 hidden"></span>
+                    <span>Continuer</span>
+                </button>
+            </div>
+            <p id="matricule-error" class="text-red-500 text-sm mt-3 hidden"></p>
+        </form>
+    </div>
+
+    <!-- Step 2: Code Form -->
+    <div class="form-container hidden" id="code-form">
+        <div id="email-display" class="mb-4 text-sm text-gray-600"></div>
+        <form id="verify-code-form" onsubmit="verifyCode(event)">
+            <div class="mb-6">
+                <label for="code" class="block font-bold text-bleu mb-2">Code reçu par mail</label>
+                <input type="text" id="code" name="code" required
+                    class="form-input"
+                    placeholder="Ex: 123456">
+                <input type="hidden" id="origin" name="origin_route" value="depot-memoire"> 
+
+            </div>
+            <div class="flex justify-between">
+                <button type="button" onclick="goBackToStep1()" class="btn btn-secondary">
+                    Retour
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <span id="spinner-code" class="spinner mr-2 hidden"></span>
+                    <span>Valider</span>
+                </button>
+            </div>
+            <p id="code-error" class="text-red-500 text-sm mt-3 hidden"></p>
+        </form>
+    </div>
+</div>
 @endsection
 
-{{-- styles --}}
 @section('scripts')
+<script>
+    const matriculeForm = document.getElementById('matricule-form');
+    const codeForm = document.getElementById('code-form');
+    const step1Indicator = document.getElementById('step1-indicator');
+    const step2Indicator = document.getElementById('step2-indicator');
+    const progressBar = document.getElementById('progress-bar');
+    const emailDisplay = document.getElementById('email-display');
+    
+    // Pour masquer partiellement l'adresse email
+    function maskEmail(email) {
+        const atIndex = email.indexOf('@');
+        if (atIndex === -1) return email;
+        const firstPart = email.substring(0, 2); 
+        const lastPart = email.substring(atIndex - 1, atIndex);
+        const domain = email.substring(atIndex);
+        const maskedMiddle = '*'.repeat(Math.max(0, atIndex - 3));
+        return `${firstPart}${maskedMiddle}${lastPart}${domain}`;
+    }
+    
+    function updateStepIndicator(currentStep) {
+        if (currentStep === 1) {
+            step1Indicator.className = 'step step-active';
+            step2Indicator.className = 'step step-inactive'; 
+            progressBar.style.width = '0%';
+        } else if (currentStep === 2) {
+            step1Indicator.className = 'step step-completed';
+            step2Indicator.className = 'step step-active';
+            progressBar.style.width = '100%';
+        }
+    }
+    
+    function goBackToStep1() {
+        matriculeForm.classList.remove('hidden');
+        codeForm.classList.add('hidden');
+        document.getElementById('matricule-error').classList.add('hidden');
+        document.getElementById('code-error').classList.add('hidden');
+        document.getElementById('code').value = '';
+        updateStepIndicator(1);
+    }
+    
+    function checkMatricule(event) {
+        event.preventDefault();
+        const matricule = document.getElementById('matricule').value;
+        const btn = document.getElementById('matricule-submit-btn');
+        const spinner = document.getElementById('spinner-matricule');
+        const errorElement = document.getElementById('matricule-error');
+        if (!matricule) {
+            errorElement.textContent = 'Veuillez entrer votre matricule';
+            errorElement.classList.remove('hidden');
+            return;
+        }
+        btn.disabled = true;
+        btn.classList.add('btn-disabled');
+        spinner.classList.remove('hidden');
+        errorElement.classList.add('hidden');
+        // Création des données de formulaire pour une compatibilité optimale
+        const formData = new FormData();
+        formData.append('matricule', matricule);
+        formData.append('_token', '{{ csrf_token() }}');
+        fetch("{{ route('reclamation.postMatricule') }}", {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw response;
+            }
+            return response.json();
+        })
+        .then(data => {
+            matriculeForm.classList.add('hidden');
+            codeForm.classList.remove('hidden');
+            if (data.email) {
+                emailDisplay.innerHTML = `Un code a été envoyé à <strong>${maskEmail(data.email)}</strong>`;
+            }
+            updateStepIndicator(2);
+            setTimeout(() => {
+                document.getElementById('code').focus();
+            }, 100);
+        })
+        .catch(async error => {
+            try {
+                const data = await error.json();
+                errorElement.textContent = data.error || 'Matricule invalide ou introuvable';
+            } catch (e) {
+                errorElement.textContent = 'Une erreur s\'est produite. Veuillez réessayer.';
+            }
+            errorElement.classList.remove('hidden');
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.classList.remove('btn-disabled');
+            spinner.classList.add('hidden');
+        });
+    }
+    
+    function verifyCode(event) {
+        event.preventDefault();
+        const code = document.getElementById('code').value;
+        const origin_route = document.getElementById('origin').value;
+        const btn = event.target.querySelector('button[type="submit"]');
+        const spinner = document.getElementById('spinner-code');
+        const errorElement = document.getElementById('code-error');
+        if (!code) {
+            errorElement.textContent = 'Veuillez entrer le code reçu par email';
+            errorElement.classList.remove('hidden');
+            return;
+        }
+        btn.disabled = true;
+        btn.classList.add('btn-disabled');
+        spinner.classList.remove('hidden');
+        errorElement.classList.add('hidden');
+        // Création des données de formulaire pour une compatibilité optimale
+        const formData = new FormData();
+        formData.append('code', code);
+        formData.append('origin_route', origin_route);
+        formData.append('_token', '{{ csrf_token() }}');
+        formData.append(origin)
+        fetch("{{ route('reclamation.verifyCode') }}", {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw response;
+            }
+            return response.json();
+        })
+        .then(data => {
+            window.location.href = data.redirect || "{{ route('form-licence') }}";
+        })
+        .catch(async error => {
+            try {
+                const data = await error.json();
+                errorElement.textContent = data.error || 'Code invalide. Veuillez réessayer.';
+            } catch (e) {
+                errorElement.textContent = 'Une erreur s\'est produite. Veuillez réessayer.';
+            }
+            errorElement.classList.remove('hidden');
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.classList.remove('btn-disabled');
+            spinner.classList.add('hidden');
+        });
+    }
+    // Initialize with step 1
+    updateStepIndicator(1);
+</script>
 @endsection

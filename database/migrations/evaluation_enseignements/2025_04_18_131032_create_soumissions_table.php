@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('soumissions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained();
+            $table->foreignId('etudiant_id')->constrained('etudiants');
             /* $table->foreignId('evaluation_id')->constrained(); */
             $table->foreignId('cour_id')->constrained();
             $table->timestamps();

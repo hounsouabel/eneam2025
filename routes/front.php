@@ -54,7 +54,7 @@ Route::get('/consultations/reclamations/suivie', [ReclamationController::class,'
 
 // ACCUEIL
 Route::get('/', [AccueilController::class, 'index'])->name('welcome');
-Route::get('/dépots/memoires', [DepotController::class, 'index'])->name('depot-memoire')->middleware('etudiant.acces');
+Route::get('/dépots/memoires', [DepotController::class, 'index'])->name('depot-memoire');
 Route::get('/dépots/memoires/licence', [DepotController::class, 'licence'])->name('form-licence');
 Route::get('/dépots/memoires/master', [DepotController::class, 'master'])->name('form-master');
 Route::get('/choix/maitres-memoires/licence', [DepotController::class, 'master'])->name('form-choix');
@@ -85,6 +85,9 @@ Route::get('/service', [ServiceController::class,'index'])->name('service');
 Route::get('/administration', [AdministrationController::class,'index'])->name('administration');
 Route::get('/enseignants-permanents', [EnseignantController::class,'index'])->name('enseignant');
 Route::get('/bibliothèque', [BibliothequeController::class,'index'])->name('bibliothèque');
+Route::get('/bibliothèque/memoires',[BibliothequeController::class,'memoires'])->name('bibliothèque-memoires');
+Route::get('memoires/download/{encriptedID}', [EtudiantController::class, 'downloadMemoire'])->name('memoires.download');
+Route::get('/bibliothèque/memoires/details/{encryptId}',[BibliothequeController::class,'detailsMemoire'])->name('bibliothèque-details-memoire')->where('encryptId', '.*');
 Route::get('/partenaires', [PartenaireController::class,'index'])->name('partenaire');
 Route::get('/contacts', [ContactController::class,'index'])->name('contact');
 Route::get('/admission', [AdmissionController::class,'index'])->name('admission');

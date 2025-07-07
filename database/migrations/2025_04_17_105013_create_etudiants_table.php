@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('nom')->nullable();
             $table->string('prenoms')->nullable();
             $table->string('email')->nullable();
+            $table->string('password')->nullable();
             $table->string('date_naissance')->nullable();
             $table->string('lieu_naissance')->nullable();
             $table->string('sexe')->nullable();
@@ -24,6 +25,7 @@ return new class extends Migration
             $table->string('telephone')->nullable();
             $table->string('annee_etude')->nullable();
             $table->string('date_validation')->nullable();
+            $table->boolean('is_responsable')->nullable();
 
 
             $table->unsignedBigInteger('classe_id');

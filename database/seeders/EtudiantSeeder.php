@@ -96,9 +96,9 @@ class EtudiantSeeder extends Seeder
             ],
             [
                 'matricule' => '10012347',
-                'nom' => 'Etudiant',
-                'prenoms' => '°3',
-                'email' => 'etudiant3@gmail.com',
+                'nom' => 'Happy',
+                'prenoms' => 'Man',
+                'email' => 'fxmakerman@gmail.com',
                 'date_naissance' => '2002-11-28',
                 'lieu_naissance' => 'Cotonou',
                 'sexe' => 'M',

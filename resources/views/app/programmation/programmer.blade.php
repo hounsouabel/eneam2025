@@ -1,11 +1,17 @@
 <!-- filepath: /home/aureltchn/Documents/PROJET_AIP_2025/eneam2025/resources/views/app/programmation/programmer.blade.php -->
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 @section('title')
     Programmation - {{ $cours->classe->nom }} - Semestre {{ $cours->semestre }}
 @endsection
 @section('css')
     <link rel="stylesheet" href="{{ URL::asset('build/css/flatpickr.min.css')}}">
     <link href="{{ URL::asset('build/css/select2.min.css') }}" rel="stylesheet" type="text/css" />
+    
 @endsection
 @section('content')
     @component('components.breadcrumb')
@@ -23,7 +29,7 @@
     @endslot
     @endcomponent
 
-    <form action="{{ route('programmation.update') }}" method="post">
+    <form id="programmation-form" action="{{ route('programmation.update') }}" method="post">
         @csrf
         <input type="hidden" name="cours" value="{{ $cours->id }}">
         
@@ -240,17 +246,18 @@
     </form>
 
 @endsection
-    <script>
-        console.log('Bloc content exists:', $('#programmation-bloc-content').length);
-        console.log('ECUE content exists:', $('#programmation-ecue-content').length);
-        console.log('ECUE count:', {{ $ecues->count() ?? 0 }});
-    </script>
+    
     <!-- filepath: /home/aureltchn/Documents/PROJET_AIP_2025/eneam2025/resources/views/app/programmation/programmer.blade.php -->
 @section('script')
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="{{ URL::asset('assets/js/pages/select2.min.js') }}"></script>
+    
+    
 
     <script>
+        $('form').on('submit', function (e) {
+            console.log('Form submitted');
+        });
     $(document).ready(function() {
         console.log('Document ready'); // Debug
         

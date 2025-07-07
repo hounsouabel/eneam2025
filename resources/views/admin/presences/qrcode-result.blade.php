@@ -1,4 +1,9 @@
-@extends('layouts.master')
+@php
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
+@endphp
+@extends($layout)
 
 @section('title')
     QR Code généré
@@ -82,7 +87,7 @@
                             </div>
                             <div class="card-body">
 
-                                    <a href="{{ route('sessions.index') }}" class="btn btn-light">
+                                    <a href="{{ route('presences.index') }}" class="btn btn-light">
                                         <i class="ri-arrow-left-line me-1"></i> Retour à la liste
                                     </a>
                                 </div>

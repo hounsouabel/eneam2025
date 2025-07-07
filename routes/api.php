@@ -12,6 +12,7 @@ use App\Http\Controllers\EvaluationEnseignements\SoumissionController;
 use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\AnneeController;
 use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\EtatCourController;
 use App\Http\Controllers\GestionContrats\CahierController;
 use App\Http\Controllers\GestionContrats\ExercerController;
 use App\Http\Controllers\GestionContrats\ProgrammationController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\SuiviPresences\AdminController;
 use App\Http\Controllers\GestionReclamations\FormulaireApiController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
 use App\Models\GestionReclamation\Formulaire;
+use App\Http\Controllers\UserController as ApiUserController;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +46,9 @@ Route::get('/batch/{batchId}', function ($batchId) {
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+Route::post('/login', action: [UserController::class, 'login'])->name('login'); // mk 
+Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum'); // mk 
 
 
 Route::prefix('/admin')->group(function () {
@@ -88,7 +93,7 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::get('/programmation/show', [ProgrammationController::class, 'getAllProgrammations'])->name('programmation.index');
     Route::get('/programmation/{id}', [ProgrammationController::class, 'getOneProgrammation'])->name('programmation.show');
     Route::post('/programmation/create', [ProgrammationController::class, 'create'])->name('programmation.create');
-    Route::put('/programmation/{id}', [ProgrammationController::class, 'update'])->name('programmation.update');
+    /* Route::put('/programmation/{id}', [ProgrammationController::class, 'update'])->name('programmation.update'); */
     Route::delete('/programmation/{id}', [ProgrammationController::class, 'destroy'])->name('programmation.delete');
 
     // Routes pour Cahier
@@ -127,17 +132,18 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::get('/presences', [PresenceController::class, 'index'])->name('presences.index');
     Route::post('/presences', [PresenceController::class, 'store'])->name('presences.store');
     Route::put('/presences/valider/{id}', [PresenceController::class, 'validerPresence'])->name('presences.valider');
-    Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
+    Route::get('/presences/etudiant/{id}', [PresenceController::class, 'presencesEtudiant']);
+
 
     // Cours
-    Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
-    Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
-    Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
-    Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
-    Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
+    // Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
+    // Route::post('/cours', [CoursController::class, 'store'])->name('cours.store');
+    // Route::get('/cours/{id}', [CoursController::class, 'show'])->name('cours.show');
+    // Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
+    // Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
     // Responsable de classe (sénateur)
-    Route::get('/cours-du-jour', [ResponsableController::class, 'coursDuJour'])->name('cours_du_jour');
+    Route::get('/cours-du-jour', [ResponsableController::class, 'CoursDuJour'])->name('cours_du_jour'); // mk
     Route::put('/cours/{id}/statut', [ResponsableController::class, 'mettreAJourStatutCours'])->name('mettre_a_jour_statut');
     // Admin
     //Route::post('/admin/nommer-responsable/{userId}', [AdminController::class, 'nommerResponsable'])->name('admin.nommer');
@@ -149,13 +155,21 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     // Impression liste des présences 
     Route::post('/liste-presence', [PresenceController::class, 'imprimerListePresence'])->name('liste.presence');
     // Routes pour Cours
-    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index');
+    Route::get('/cours/show', [CoursController::class, 'getAllCours'])->name('cours.index'); // mk 
     Route::get('/cours/{id}', [CoursController::class, 'getOneCours'])->name('cours.show');
     Route::post('/cours/create', [CoursController::class, 'create'])->name('cours.create');
     Route::put('/cours/{id}', [CoursController::class, 'update'])->name('cours.update');
     Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
 });
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/valider', [PresenceController::class, 'validerPresence']);
+    // or just
+    // Route::post('/valider', [PresenceController::class, 'validerPresence'])->middleware('auth:sanctum');
+});
+
+Route::post('/etat-cours', [EtatCourController::class, 'statuer']);
 
 
 Route::prefix('/evaluation-enseignements')->group(function () {
@@ -202,19 +216,21 @@ Route::prefix('/gestionreclamation')->group(function () {
 Route::get('/reclamation/by-code/{code}', function($code) {
     $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
     if ($formulaire) {
-        $matieres = array_map('trim', explode(',', $formulaire->matiere));
-        $types = array_map('trim', explode(',', $formulaire->type_reclamation));
-        $problemes = array_map('trim', explode(',', $formulaire->probleme));
-        $notes_avant = $formulaire->note_avant ? array_map('trim', explode(',', $formulaire->note_avant)) : [];
-        $notes_apres = $formulaire->note_apres ? array_map('trim', explode(',', $formulaire->note_apres)) : [];
-        $decisions = $formulaire->decision_jury ? array_map('trim', explode(';', $formulaire->decision_jury)) : [];
-        $statuts = $formulaire->statut ? array_map('trim', explode(',', $formulaire->statut)) : [];
-        $is_publies = $formulaire->is_publie ? array_map('trim', explode(',', $formulaire->is_publie)) : [];
+        $matieres = array_map('trim', explode(',', (string) $formulaire->matiere));
+        $types = array_map('trim', explode(',', (string) $formulaire->type_reclamation));
+        $problemes = array_map('trim', explode(',', (string) $formulaire->probleme));
+        $notes_avant = $formulaire->note_avant ? array_map('trim', explode(',', (string) $formulaire->note_avant)) : [];
+        $notes_apres = $formulaire->note_apres ? array_map('trim', explode(',', (string) $formulaire->note_apres)) : [];
+        $decisions = $formulaire->decision_jury ? array_map('trim', explode(';', (string) $formulaire->decision_jury)) : [];
+        $statuts = $formulaire->statut ? array_map('trim', explode(',', (string) $formulaire->statut)) : [];
+        $is_publies = $formulaire->is_publie ? array_map('trim', explode(',', (string) $formulaire->is_publie)) : [];
 
         // Harmonise la taille des tableaux
         $count = count($matieres);
-        foreach ([$types, $problemes, $notes_avant, $notes_apres, $decisions, $statuts, $is_publies] as &$arr) {
+        $fields = [&$types, &$problemes, &$notes_avant, &$notes_apres, &$decisions, &$statuts, &$is_publies];
+        foreach ($fields as &$arr) {
             while (count($arr) < $count) $arr[] = '';
+            if (count($arr) > $count) $arr = array_slice($arr, 0, $count);
         }
 
         $reclamations = [];
@@ -288,6 +304,19 @@ Route::get('/reclamation/by-code/{code}', function($code) {
     Route::delete('/reclamations/{id}', [ReclamationController::class, 'destroy'])->name('reclamations.destroy');
 });
     
+/// AUTHENTIFICATION
+Route::prefix('auth')->group(function () {
+    
+        // Route::middleware('student.access')->group(function () {
+    //     Route::get('/etudiant/consultation', [EtudiantController::class, 'dashboard'])->name('etudiant.dashboard');
+    //     Route::post('/etudiant/soumettre', [EtudiantController::class, 'uploadDocument'])->name('etudiant.upload');
+    // });
+
+    //Pour Api
+    Route::post('/send-code', [ApiUserController::class, 'sendCode'])->name('auth.send-code')->withoutMiddleware('csr'); //mk
+    Route::post('/verify-code', [ApiUserController::class, 'verifyCode'])->name('auth.verify-code'); //mk
+
+});
 
 // Routes pour les Banques
 Route::apiResource('banques', BanqueController::class);

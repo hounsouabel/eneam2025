@@ -1,9 +1,9 @@
 <nav class="">
     <div class=" sm:px-10 md:px-8 lg:py-0 lg:pl-0 flex items-center bg-gray-200  md:bg-white  w-full shadow-md z-50 text-bleu top-0 fixed">
         <div class="flex flex-wrap md:flex-nowrap items-center justify-between py-5  md:py-0 w-full">
-            <div class="lg:hidden">
+            {{-- <div class="lg:hidden">
                 <a href="{{ route('welcome') }}" class="bg-bleu py-6 text-white font-bold px-4">ENEAM</a>
-            </div>
+            </div> --}}
             <div class="hidden w-full lg:block  bg-bleu text-white font-bold text-base  justify-center items-center">
                 <div class="py-6 pl-2">
                     <a href="{{ route('welcome') }}" class="mb-1">Ecole Nationale D'Economie Appliquée et de

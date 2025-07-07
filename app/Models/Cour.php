@@ -6,6 +6,8 @@
 
 namespace App\Models;
 
+use App\Models\EvaluationEnseignements\Evaluation;
+use App\Models\EvaluationEnseignements\Soumission;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -95,6 +97,11 @@ class Cour extends Model
 		return $this->belongsTo(Ue::class);
 	}
 
+	public function classe()
+	{
+		return $this->belongsTo(Classe::class, 'classe_id');
+	}
+
 	public function evaluations()
 	{
 		return $this->hasMany(Evaluation::class);
@@ -109,4 +116,9 @@ class Cour extends Model
 	{
 		return $this->hasMany(Soumission::class);
 	}
+	public function programmation()
+{
+    return $this->hasOne(Programmation::class, 'ue_id', 'ue_id');
+}
+
 }

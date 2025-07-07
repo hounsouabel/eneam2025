@@ -497,10 +497,10 @@
                         </button>
                     </div>
                     <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
-                        <button class="btn btn-outline-warning w-100" onclick="gestionReclamations()">
+                        <a href="{{ route('reclamations.formulaires.index') }}" class="btn btn-outline-warning w-100">
                             <i class="ri-message-2-line d-block mb-2"></i>
                             <span class="small">Réclamations</span>
-                        </button>
+                        </a>
                     </div>
                     <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
                         <button class="btn btn-outline-secondary w-100" onclick="archiveAnnuelle()">

@@ -25,7 +25,7 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->foreignId('etudiant_id')
-                    ->constrained('users')
+                    ->constrained('etudiants')
                     ->onUpdate('restrict')
                     ->onDelete('restrict');
 

@@ -1,10 +1,11 @@
 @php
-    $layout = 'layouts.master';
+    (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other';
     if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
         $layout = 'layouts.master-other';
     }
 @endphp
-
 @extends($layout)
 
 @section('title')

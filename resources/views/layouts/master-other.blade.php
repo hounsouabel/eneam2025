@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="light" data-sidebar-size="lg">
 
 <head>
@@ -24,10 +24,10 @@
     <!-- Begin page -->
     <div id="layout-wrapper">
 
-        <header id="page-topbar">
+        <header id="page-topbar" style="border-bottom: 10px solid white">
             <div class="layout-width">
                 <div class="navbar-header" style="background : #f3f3f9;">
-                    <div class="d-flex">
+                    <div class="d-flex align-items-center">
                         <!-- LOGO -->
                         <div class="navbar-brand-box horizontal-logo">
                             <a href="index.html" class="logo logo-dark">
@@ -49,7 +49,7 @@
                             </a>
                         </div>
 
-                        <!--<button type="button"
+                      <!--  <button type="button"
                             class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger shadow-none"
                             id="topnav-hamburger-icon">
                             <span class="hamburger-icon">
@@ -57,15 +57,19 @@
                                 <span></span>
                                 <span></span>
                             </span>
-                        </button>-->
-
+                        </button> -->
+                        
                         <!-- App Search-->
                         <div data-toggle="tooltip" data-placement="top"
                             class="d-flex  text-left justify-items-start align-items-center">
                             <h3 class="mb-0 " style="font-weight: bold; font-size: 20px; text-transform: uppercase">
-                                Plateforme d'administration numérique des services de l'ENEAM
+                                ÉCOLE NATIONALE D'ÉCONOMIE APPLIQUÉE ET DE MANAGEMENT
                             </h3>
                         </div>
+                    </div>
+
+
+                    <div class="d-flex align-items-center">
                         <form class="app-search d-none d-md-block">
                             <div class="position-relative">
                                 <input type="hidden" class="form-control" placeholder="Search..." autocomplete="off"
@@ -74,11 +78,20 @@
                                     id="search-close-options"></span>
                             </div>
                         </form>
-                    </div>
 
-                    <div class="d-flex align-items-center">
+                        <div class="dropdown header-item topbar-user">
 
-                        <div class="dropdown ms-sm-3 header-item topbar-user">
+                            <div class="me-3" style="width: 150px">
+                                <select hx-post="" hx-target="#year" hx-trigger="change"
+                                    class="form-control w-100" data-choices data-choices-search-false
+                                    name="annee" id="annee">
+                                    @for($i = now()->year; $i >= 2024; $i--)
+                                        <option @selected(old('annee', session('year')) == $i) value="{{$i}}">{{ $i }}
+                                        </option>
+                                    @endfor
+                                </select>
+                            </div>
+
                             <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
                                 data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="d-flex align-items-center">
@@ -88,65 +101,66 @@
                                             $user = Auth::user();
                                             $nom_complet = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? ''));
                                         }
-                                        $nom_complet = $nom_complet ?: 'IBGS';
+                                        $nom_complet = $nom_complet ?: 'Utilisateur';
                                         $nom_encoded = urlencode($nom_complet);
+
                                     @endphp
+
+                                    {{----}}
                                     <img class="rounded-circle header-profile-user"
                                         src="{{ Auth::check() && Auth::user()->avatar ? asset('storage/' . Auth::user()->avatar) : "https://ui-avatars.com/api/?name={$nom_encoded}&background=random&color=ffffff&size=40" }}"
-                                        alt="Avatar de {{ $nom_complet }}">
+                                        alt="Avatar de {{ $nom_complet }}" style="width: 32px; height: 32px;">
                                     <span class="text-start ms-xl-2">
                                         <span
-                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "IBGS" }}</span>
-                                        <span class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
-                                            @if(Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION'))
-                                                Service Déliberation
-                                            @else
-                                                {{ Auth::user() ? (Auth::user()->getRoleNames()->first() ?? 'Utilisateur') : 'Utilisateur' }}
-                                            @endif
-                                        </span>
-                                    </span>
+                                            class="d-none d-xl-inline-block ms-1 fw-medium user-name-text">{{ Auth::user() ? Auth::user()->prenom . " " . Auth::user()->nom : "ENEAM" }}</span>
+                                        @auth
+                                            <span
+                                                class="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
+                                                {{ Auth::user() && Auth::user()->roles->first() ? Auth::user()->roles->first()->display_name : 'Aucun rôle' }}
+                                            </span>
+                                        @endauth </span>
                                 </span>
                             </button>
                             <div class="dropdown-menu dropdown-menu-end">
                                 <!-- item-->
                                 <h6 class="dropdown-header">Bienvenue
-                                    {{ Auth::user() ? Auth::user()->prenom : 'IBGS'}}!</h6>
+                                    {{ Auth::user() ? Auth::user()->prenom : 'ENEAM'}}
+                                    !
+                                </h6>
                                 <a class="dropdown-item" href="pages-profile.html"><i
-                                        class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i> <span
-                                        class="align-middle">Profile</span></a>
+                                        class="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
+                                    <span class="align-middle">Profile</span></a>
                                 <div class="dropdown-divider"></div>
-                                <form action="{{ route('logout') }}" method="POST" style="display: inline;">
-                                    @csrf
-                                    <a class="dropdown-item" href="#" onclick="event.preventDefault(); this.closest('form').submit();"><i
-                                            class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i> <span
-                                            class="align-middle" data-key="t-logout">Déconnexion</span></a>
-                                </form>
+                                <a class="dropdown-item" href="#" id="logout-btn">
+                                    <i class="mdi mdi-logout text-muted fs-16 align-middle me-1"></i>
+                                    <span class="align-middle" data-key="t-logout">Déconnexion</span>
+                                </a>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
         </header>
+        <hr>
         <!-- ========== App Menu ========== -->
         <div class="app-menu navbar-menu">
             <!-- LOGO -->
             <div class="navbar-brand-box" style="background : #f3f3f9;">
                 <!-- Dark Logo-->
-                <a href="" class="logo logo-dark">
+                <a href="{{ route('dashboard') }}" class="logo logo-dark">
                     <span class="logo-sm">
-                        <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                     <span class="logo-lg">
-                        <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 </a>
                 <!-- Light Logo-->
-                <a href="" class="logo logo-light">
-                    <span class="logo-sm">
-                        <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
+                <a href="{{ route('dashboard') }}" class="logo logo-light">
+                    <span class="logo-sm">logo
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                     <span class="logo-lg">
-                        <img src="{{ URL::asset('logo/logo.png')}}" alt="" height="50">
+                        <img src="{{ URL::asset('images/logo.png')}}" alt="" height="50">
                     </span>
                 </a>
                 <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover"
@@ -155,13 +169,34 @@
                 </button>
             </div>
 
+            @if (Auth::user()->hasRole('ROLE_CD'))
+                @include('layouts.nav-cd')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_PERSONNEL') || Auth::user()->hasRole('ROLE_ASSISTANT_PERSONNEL'))
+                @include('layouts.nav-personnel')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_PROGRAMMATION') || Auth::user()->hasRole('ROLE_ASSISTANT_PROGRAMMATION'))
+                @include('layouts.nav-programmation')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_INSCRIPTION'))
+                @include('layouts.nav-inscription')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_BIBLIOTHECAIRE'))
+                @include('layouts.nav-bibliothecaire')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_EVALUATION'))
+                @include('layouts.nav-evaluation')
+            @endif
+            @if (Auth::user()->hasRole('ROLE_SECRETAIRE_DES_DEPARTEMENTS'))
+                @include('layouts.nav-resultat')
+            @endif
 
             @if(Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION'))
 
                 @include('layouts.nav-resultat')
 
             @endif
-            <!--    <div id="scrollbar">
+            {{--    <div id="scrollbar">
             
                 <div class="container-fluid">
             
@@ -280,7 +315,7 @@
                     </ul>
                 </div>
                 
-            </div> -->
+            </div> --}}
         </div>
         <!-- Left Sidebar End -->
         <!-- Vertical Overlay-->
@@ -289,7 +324,10 @@
         <!-- ============================================================== -->
         <!-- Start right Content here -->
         <!-- ============================================================== -->
-        <div class="main-content">
+
+
+
+        <div class="main-content" style="margin-top: -20px">
 
             <div class="page-content">
                 <div class="container-fluid">
@@ -308,7 +346,7 @@
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-sm-6">
-                            <script>document.write(new Date().getFullYear())</script> © Velzon.
+                            <script>document.write(new Date().getFullYear())</script> © Eneam.
                         </div>
                         <div class="col-sm-6">
                             <div class="text-sm-end d-none d-sm-block">
@@ -334,13 +372,15 @@
 
     <!-- JAVASCRIPT -->
     <div id="removeNotificationModal"></div>
+
+
     @include('layouts.vendor-scripts')
 
-    {{-- Scripts personnalisés des pages --}}
+    {{--@livewireScripts--}}
+
+     {{-- Scripts personnalisés des pages --}}
     @yield('scripts')
     @stack('scripts')
-
-    {{--@livewireScripts--}}
 
 
     <script type="text/javascript">
@@ -372,6 +412,55 @@
                 setTimeout(() => alertElement.remove(), 2000);
             }
         }, 5000);
+    </script>
+
+    <form id="logout-form-alt" action="{{ route('logout') }}" method="POST" style="display: none;">
+        @csrf
+    </form>
+
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('DOM chargé');
+
+            const logoutBtn = document.getElementById('logout-btn');
+            const logoutForm = document.getElementById('logout-form-alt');
+
+            console.log('Bouton logout trouvé:', logoutBtn);
+            console.log('Formulaire logout trouvé:', logoutForm);
+
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    console.log('Clic sur le bouton de déconnexion');
+
+                    const form = document.getElementById('logout-form-alt');
+                    console.log('Formulaire au moment du clic:', form);
+
+                    if (form) {
+                        console.log('Soumission du formulaire');
+                        form.submit();
+                    } else {
+                        console.error('Formulaire non trouvé au moment du clic');
+                        // Solution de secours : créer le formulaire dynamiquement
+                        const newForm = document.createElement('form');
+                        newForm.method = 'POST';
+                        newForm.action = '{{ route("logout") }}';
+
+                        const csrfToken = document.createElement('input');
+                        csrfToken.type = 'hidden';
+                        csrfToken.name = '_token';
+                        csrfToken.value = '{{ csrf_token() }}';
+
+                        newForm.appendChild(csrfToken);
+                        document.body.appendChild(newForm);
+                        newForm.submit();
+                    }
+                });
+            } else {
+                console.error('Bouton logout non trouvé');
+            }
+        });
     </script>
 </body>
 

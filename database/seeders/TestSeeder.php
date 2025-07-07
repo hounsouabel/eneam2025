@@ -2,8 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\GestionMemoires\Entreprise;
+use App\Models\GestionMemoires\Stage;
+use App\Models\GestionMemoires\Memoire;
 
 use App\Model\GestionMemoires\Binome;
+use App\Models\Etudiant;
 use App\Models\Exercer;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -11,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Faker\Factory as Faker;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Str;
+use App\Models\Annee;
 
 class TestSeeder extends Seeder
 {
@@ -22,8 +27,8 @@ class TestSeeder extends Seeder
         $faker = Faker::create('fr_FR');
 
         // Ensure roles exist
-        Role::firstOrCreate(['name' => 'Enseignant']);
-        Role::firstOrCreate(['name' => 'Etudiant']);
+        Role::firstOrCreate(['name' => 'ROLE_ENSEIGNANT', 'display_name' => 'Enseignant']);
+        Role::firstOrCreate(['name' => 'ROLE_ETUDIANT', 'display_name' => 'Étudiant']);
 
         // Fetch existing data from external tables
         $ufrIds = \App\Models\Ufr::pluck('id')->toArray();
@@ -82,7 +87,7 @@ class TestSeeder extends Seeder
                 'banque_id' => $faker->randomElement($banqueIds),
             ]);
 
-            $teacher->assignRole('Enseignant');
+            $teacher->assignRole('ROLE_ENSEIGNANT');
 
             // Créer l'enregistrement dans la table exercer (comme dans ton contrôleur)
             Exercer::create([
@@ -99,15 +104,20 @@ class TestSeeder extends Seeder
         // Seed 60 students
         $students = [];
         for ($i = 0; $i < 60; $i++) {
-            $student = User::create([
+            $student = Etudiant::create([
+                'matricule' => $faker->unique()->numerify('MAT#####'),
                 'nom' => $faker->lastName,
-                'prenom' => $faker->firstName,
-                'telephone' => $faker->phoneNumber,
-                'sexe' => $faker->randomElement(['M', 'F']),
+                'prenoms' => $faker->firstName,
                 'email' => $faker->unique()->safeEmail,
-                'ufr_id' => $faker->randomElement($ufrIds),
-                'departement_id' => $faker->randomElement($departementIds),
+                'date_naissance' => $faker->dateTimeBetween('-25 years', '-18 years'),
+                'lieu_naissance' => $faker->city,
+                'sexe' => $faker->randomElement(['M', 'F']),
+                'telephone' => $faker->phoneNumber,
+                'nationalite' => $faker->country,
                 'classe_id' => $faker->randomElement($classeIds),
+                
+                /* 'ufr_id' => $faker->randomElement($ufrIds),
+                'departement_id' => $faker->randomElement($departementIds),
                 'email_verified_at' => now(),
                 'password' => Hash::make('password123'),
                 'avatar' => "",
@@ -115,24 +125,21 @@ class TestSeeder extends Seeder
                 'slug' => Str::slug($faker->unique()->userName),
                 'created_by' => null,
                 'updated_by' => null,
-                'deleted_by' => null,
+                'deleted_by' => null, */
                 // Student-specific fields
-                'matricule' => $faker->unique()->numerify('MAT#####'),
-                'date_naissance' => $faker->dateTimeBetween('-25 years', '-18 years'),
-                'lieu_naissance' => $faker->city,
-                'nationalite' => $faker->country,
             ]);
 
-            $student->assignRole('Etudiant');
+            /* $student->assignRole('ROLE_ETUDIANT'); */
             $students[] = $student;
         }
 
         // Create binomes (30 binomes from 60 students)
-        $shuffledStudents = collect($students)->shuffle(); // Remove ->toArray()
+        $shuffledStudents = collect($students)->shuffle();
+        $binomes = [];
         for ($i = 0; $i < 30; $i += 2) {
             $binome = \App\Models\GestionMemoires\Binome::create([
                 'statut_attribution' => $faker->randomElement(['en attente', 'attribué']),
-                'etudiant1_id' => $shuffledStudents[$i]->id, // Now works because $shuffledStudents[$i] is a User object
+                'etudiant1_id' => $shuffledStudents[$i]->id,
                 'etudiant2_id' => $shuffledStudents[$i + 1]->id,
                 'choix_professeur_1_id' => $faker->randomElement($teachers)->id,
                 'choix_professeur_2_id' => $faker->randomElement($teachers)->id,
@@ -142,6 +149,81 @@ class TestSeeder extends Seeder
                 'updated_by' => null,
                 'deleted_by' => null,
             ]);
+            $binomes[] = $binome;
         }
+
+        // Seed 10 entreprises
+        $entreprisesReal = [
+            [
+                'Bénin Digital',
+                
+            ],
+            [
+                'Open SI',
+            ],
+            [
+                'KAMGOKO'
+            ],
+            [
+                'Romas Technlogie'
+            ],
+            [
+                'QCT Group'
+            ],
+            [
+                'Numerica Tech'
+            ],
+            [
+                'Techma'
+            ],
+            [
+                'TechnoServe'
+            ],
+            [
+                'Nautilus'
+            ],
+            [
+                'InnovaTech'
+            ],
+            [
+                'Almighty technology'
+            ],
+        ];
+
+        $entreprises = [];
+        for ($i = 0; $i < 10; $i++) {
+            $entreprise = Entreprise::create([
+                'nom' => $faker->company,
+                'adresse' => $faker->address,
+                'created_by' => null,
+                'updated_by' => null,
+                'deleted_by' => null,
+            ]);
+            $entreprises[] = $entreprise;
+        }
+
+        // Seed stages (one per student in a binome)
+        foreach ($shuffledStudents->chunk(2) as $chunk) {
+            if ($chunk->count() === 2) {
+                $etudiant = $chunk->first();
+                $entreprise = $faker->randomElement($entreprises);
+                
+                Stage::create([
+                    'maitre_stage' => $faker->name,
+                    'date_debut' => $faker->dateTimeBetween('-6 months', '-3 months'),
+                    'date_fin' => $faker->dateTimeBetween('-2 months', '+1 month'),
+                    'service' => $faker->randomElement(['IT', 'RH', 'Marketing', 'Finance']),
+                    'contact_maitre_stage' => $faker->phoneNumber,
+                    'created_by' => null,
+                    'updated_by' => null,
+                    'deleted_by' => null,
+                    'etudiant_id' => $etudiant->id,
+                    'entreprise_id' => $entreprise->id,
+                    'annee_id' => 2,
+                ]);
+            }
+        }
+
+        
     }
 }

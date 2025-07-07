@@ -1,4 +1,12 @@
-@extends('layouts.master')
+@php
+    $layout = 'layouts.master-other';
+
+    if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER')) {
+        $layout = 'layouts.master';
+    }
+@endphp
+
+@extends($layout)
 
 @section('title', 'Gestion des évaluations d\'enseignements')
 

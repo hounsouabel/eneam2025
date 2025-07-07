@@ -5,6 +5,7 @@ namespace App\Http\Controllers\WEB\EvaluationEnseignements;
 use App\Http\Controllers\Controller;
 use App\Models\Classe;
 use App\Models\Cour;
+use App\Models\Etudiant;
 use App\Models\EvaluationEnseignements\Choice;
 use App\Models\EvaluationEnseignements\Defaut;
 use App\Models\EvaluationEnseignements\Evaluation;
@@ -131,6 +132,290 @@ class EvaluationController extends Controller
         }
     }
 
+    public function enseignants(Request $request)
+    {
+        $titlepage = 'Liste des enseignants';
+        $title = "Evaluation d'enseignements";
+
+        // Get all teachers with their relationships in one query
+        // $enseignants = User::role('Enseignant')
+        $enseignants = User::role('ROLE_ENSEIGNANT')
+            ->select(['id', 'nom', 'prenom'])
+            ->with([
+                'cours.ue:id,nom',
+                'cours.class:id,nom',
+                'cours.soumissions.etudiant:id,matricule,classe_id',
+                'cours.soumissions.reponses.choice:id,valeur',
+                'cours.soumissions.reponses.question:id',
+            ])
+            ->get();
+
+        // Pré-charger les questions d'évalutaion de type checkbox
+        $ratingQuestions = Question::whereIn('id', Defaut::pluck('question_id'))
+            ->whereHas('type', function ($query) {
+                $query->where('nom', 'checkbox');
+            })
+            ->pluck('id')
+            ->toArray();
+
+        // Rating map for efficiency
+        $ratingMap = [
+            'Pas du tout satisfaisant' => 1,
+            'Peu satisfaisant' => 2,
+            'Satisfaisant' => 3,
+            'Très satisfaisant' => 4,
+        ];
+
+        // Nombre d'étudiants
+        // $classeStudentCounts = User::whereNotNull('matricule')
+        $classeStudentCounts = Etudiant::groupBy('classe_id')
+            ->selectRaw('classe_id, COUNT(*) as student_count')
+            ->pluck('student_count', 'classe_id');
+
+        $enseignants = $enseignants->map(function ($enseignant) use ($classeStudentCounts, $ratingQuestions, $ratingMap) {
+            $totalSubmissions = 0;
+            $totalStudents = 0;
+            $coursEvaluated = 0;
+            $evaluationDetails = [];
+            $allCourseRatings = [];
+
+            foreach ($enseignant->cours as $cours) {
+                // Filter valid submissions
+                $validSoumissions = $cours->soumissions->filter(function ($soumission) use ($cours) {
+                    return $soumission->etudiant &&
+                           ! is_null($soumission->etudiant->matricule) &&
+                           $soumission->etudiant->classe_id == $cours->classe_id;
+                });
+
+                $soumissionsCount = $validSoumissions->count();
+                $studentsInClass = $classeStudentCounts[$cours->classe_id] ?? 0;
+
+                if ($soumissionsCount > 0) {
+                    $coursEvaluated++;
+                    $participationRate = $studentsInClass > 0
+                        ? round(($soumissionsCount / $studentsInClass) * 100, 2)
+                        : 0;
+
+                    $evaluationDetails[] = [
+                        'cours_nom' => $cours->ue->nom ?? 'N/A',
+                        'classe_nom' => $cours->class->nom ?? 'N/A',
+                        'submissions' => $soumissionsCount,
+                        'total_students' => $studentsInClass,
+                        'participation_rate' => $participationRate,
+                    ];
+
+                    // Calculate course rating
+                    $courseRating = $this->calculateCourseRating($validSoumissions, $ratingQuestions, $ratingMap);
+                    if ($courseRating !== null) {
+                        $allCourseRatings[] = $courseRating;
+                    }
+                }
+
+                $totalSubmissions += $soumissionsCount;
+                $totalStudents += $studentsInClass;
+            }
+
+            // Calculate overall statistics
+            $overallParticipationRate = $totalStudents > 0
+                ? round(($totalSubmissions / $totalStudents) * 100, 2)
+                : 0;
+
+            $teacherRating = ! empty($allCourseRatings)
+                ? round(array_sum($allCourseRatings) / count($allCourseRatings), 2)
+                : null;
+
+            $enseignant->total_cours = $enseignant->cours->count();
+            $enseignant->cours_evaluated = $coursEvaluated;
+            $enseignant->total_submissions = $totalSubmissions;
+            $enseignant->total_students = $totalStudents;
+            $enseignant->overall_participation_rate = $overallParticipationRate;
+            $enseignant->teacher_rating = $teacherRating;
+            $enseignant->evaluation_details = $evaluationDetails;
+
+            return $enseignant;
+        });
+
+        // Calculer les statistiques globales
+        $globalStats = [
+            'total_teachers' => $enseignants->count(),
+            'teachers_with_evaluations' => $enseignants->where('cours_evaluated', '>', 0)->count(),
+            'total_submissions' => $enseignants->sum('total_submissions'),
+            'average_participation_rate' => $enseignants->where('total_students', '>', 0)->avg('overall_participation_rate'),
+        ];
+
+        return view('admin.evaluations.enseignants', compact('enseignants', 'title', 'titlepage', 'globalStats'));
+    }
+
+    private function calculateCourseRating($validSoumissions, $ratingQuestions, $ratingMap)
+    {
+        /*
+         * Pour un seul cour.
+         * - Parcours chaque soumission, fait la moyenne des ratings donnés. (moyenne pour une soumission)
+         * - Calcule la moyenne des moyennes. (moyenne du cours)
+         * */
+        $submissionRatings = [];
+
+        foreach ($validSoumissions as $submission) {
+            $submissionTotal = 0;
+            $questionCount = 0;
+
+            // Group responses by question for efficiency
+            $responsesByQuestion = $submission->reponses
+                ->whereIn('question_id', $ratingQuestions)
+                ->whereNotNull('choice_id')
+                ->groupBy('question_id');
+
+            foreach ($ratingQuestions as $questionId) {
+                $responses = $responsesByQuestion->get($questionId, collect());
+
+                foreach ($responses as $response) {
+                    if ($response->choice && isset($ratingMap[$response->choice->valeur])) {
+                        $submissionTotal += $ratingMap[$response->choice->valeur];
+                        $questionCount++;
+                        break; // Take first valid response per question
+                    }
+                }
+            }
+
+            // Calculer la moyenne pour une soumission
+            if ($questionCount > 0) {
+                // Si toutes les reponses donnaient la note maximal (4), alors la moyenne donnerait 4.
+                // 4 étant la note maximal, c'est équivalent à 10.
+                // Si on divise par 4, on obtient 1, et multiplié par 10 nous ramène donc aux notes sur 10.
+                $submissionAverage = ($submissionTotal / $questionCount / 4) * 10;
+                $submissionRatings[] = $submissionAverage;
+            }
+        }
+
+        // Retourner la moyenne des moyennes
+        return ! empty($submissionRatings)
+            ? round(array_sum($submissionRatings) / count($submissionRatings), 2)
+            : null;
+    }
+
+    public function enseignantDetail(Request $request)
+    {
+        $titlepage = 'Statistiques des Évaluations';
+        $title = "Évaluations d'enseignements";
+        $enseignants = User::role('ROLE_ENSEIGNANT')
+            ->select('id', 'nom', 'prenom')
+            ->get();
+
+        $enseignantData = null;
+        $coursDetail = [];
+        $enseignantId = $request->enseignant_id ?? null;
+
+        if ($request->has('enseignant_id')) {
+
+            $enseignant = User::role('ROLE_ENSEIGNANT')
+                ->where('id', $enseignantId)
+                ->select(['id', 'nom', 'prenom'])
+                ->with([
+                    'cours.ue:id,nom',
+                    'cours.class:id,nom',
+                    'cours.soumissions.etudiant:id,matricule,classe_id',
+                    'cours.soumissions.reponses.choice:id,valeur',
+                    'cours.soumissions.reponses.question:id',
+                ])
+                ->first();
+
+            if (! $enseignant) {
+                return redirect()->route('evaluations.enseignant.detail')->with('error', 'Enseignant introuvable');
+            }
+
+            $ratingQuestions = Question::whereIn('id', Defaut::pluck('question_id'))
+                ->whereHas('type', function ($query) {
+                    $query->where('nom', 'checkbox');
+                })
+                ->pluck('id')
+                ->toArray();
+
+            $ratingMap = [
+                'Pas du tout satisfaisant' => 1,
+                'Peu satisfaisant' => 2,
+                'Satisfaisant' => 3,
+                'Très satisfaisant' => 4,
+            ];
+
+            // $classeStudentCounts = User::whereNotNull('matricule')
+            $classeStudentCounts = Etudiant::groupBy('classe_id')
+                ->selectRaw('classe_id, count(*) as student_count')
+                ->pluck('student_count', 'classe_id');
+
+            $allCourseRatings = [];
+            $totalSubmissions = 0;
+            $totalStudents = 0;
+            $coursEvaluated = 0;
+
+            foreach ($enseignant->cours as $cours) {
+                $validSoumissions = $cours->soumissions->filter(function ($soumission) use ($cours) {
+                    return $soumission->etudiant && ! is_null($soumission->etudiant->matricule) && $soumission->etudiant->classe_id == $cours->classe_id;
+                });
+
+                $soumissionsCount = $validSoumissions->count();
+                $studentsInClass = $classeStudentCounts[$cours->classe_id] ?? 0;
+
+                $participationRate = $studentsInClass > 0
+                ? round(($soumissionsCount / $studentsInClass) * 100, 2)
+                : 0;
+
+                $courseRating = $this->calculateCourseRating($validSoumissions, $ratingQuestions, $ratingMap);
+
+                if ($soumissionsCount > 0) {
+                    $coursEvaluated++;
+                    if ($courseRating !== null) {
+                        $allCourseRatings[] = $courseRating;
+                    }
+                }
+
+                $coursDetail[] = [
+                    'cours_id' => $cours->id,
+                    'cours_nom' => $cours->ue->nom ?? 'N/A',
+                    'classe_nom' => $cours->class->nom ?? 'N/A',
+                    'classe_id' => $cours->class->id,
+                    'submissions' => $soumissionsCount,
+                    'total_students' => $studentsInClass,
+                    'participation_rate' => $participationRate,
+                    'course_rating' => $courseRating,
+                    'has_evaluations' => $soumissionsCount > 0,
+                ];
+
+                $totalSubmissions += $soumissionsCount;
+                $totalStudents += $studentsInClass;
+            }
+
+            $overallParticipationRate = $totalStudents > 0
+            ? round(($totalSubmissions / $totalStudents) * 100, 2)
+            : 0;
+
+            $teacherRating = ! empty($allCourseRatings)
+                ? round(array_sum($allCourseRatings) / count($allCourseRatings), 2)
+                : null;
+
+            $enseignantData = [
+                'id' => $enseignant->id,
+                'nom' => $enseignant->nom,
+                'prenom' => $enseignant->prenom,
+                'total_cours' => $enseignant->cours->count(),
+                'cours_evaluated' => $coursEvaluated,
+                'total_submissions' => $totalSubmissions,
+                'total_students' => $totalStudents,
+                'overall_participation_rate' => $overallParticipationRate,
+                'teacher_rating' => $teacherRating,
+            ];
+
+        }
+
+        return view('admin.evaluations.enseignant-detail', compact(
+            'title',
+            'titlepage',
+            'enseignants',
+            'enseignantId',
+            'coursDetail',
+            'enseignantData'
+        ));
+    }
+
     public function show(Evaluation $evaluation)
     {
         $evaluation->load('questions.choices');
@@ -164,14 +449,14 @@ class EvaluationController extends Controller
         if ($request->has('cour_id')) {
             $soumissions = Soumission::with('reponses')
                 ->where('cour_id', $request->cour_id)
-                ->whereHas('user', function ($query) use ($request) {
+                ->whereHas('etudiant', function ($query) use ($request) {
                     $query->whereNotNull('matricule')
                         ->where('classe_id', $request->classe_id);
                 })
                 ->get();
 
             // Nombre d'étudiants dans la classe
-            $totalStudents = User::where('classe_id', $request->classe_id)
+            $totalStudents = Etudiant::where('classe_id', $request->classe_id)
                 ->count();
 
             $submissionCount = $soumissions->count();
