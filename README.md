@@ -1,93 +1,156 @@
-# Eneam2025
+# Projet de Gestion Académique ENEAM 2025
 
+Ce projet est une application web complète développée avec le framework Laravel 12. Elle a pour but de numériser et d'automatiser les processus de gestion académique et administrative d'un établissement d'enseignement supérieur.
 
+## Table des matières
 
-## Getting started
+- [Fonctionnalités principales](#fonctionnalités-principales)
+- [Technologies et Dépendances](#technologies-et-dépendances)
+- [Prérequis](#prérequis)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Utilisation](#utilisation)
+- [Structure des Rôles](#structure-des-rôles)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Fonctionnalités principales
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+L'application est divisée en deux parties principales : un portail public et un panneau d'administration sécurisé.
 
-## Add your files
+### Portail Public
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+-   **Accueil et Actualités** : Présentation de l'établissement et des dernières nouvelles.
+-   **Informations Académiques** : Détails sur les départements, les filières et les programmes.
+-   **Consultation des Délibérations** : Interface sécurisée pour que les étudiants puissent consulter leurs résultats après vérification par e-mail.
+-   **Gestion des Réclamations** : Permet aux étudiants de soumettre des réclamations sur leurs notes.
+-   **Dépôt de Mémoires** : Formulaires pour le dépôt des mémoires de licence et de master.
+-   **Évaluation des Enseignements** : Espace permettant aux étudiants d'évaluer les cours suivis.
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/kantegilchrist/eneam2025.git
-git branch -M main
-git push -uf origin main
-```
+### Panneau d'Administration
 
-## Integrate with your tools
+-   **Tableau de Bord** : Vue d'ensemble des activités clés en fonction du rôle de l'utilisateur.
+-   **Gestion des Utilisateurs** : Création, modification et assignation de rôles et permissions.
+-   **Structure Académique** : Gestion des années, cycles, UFR, départements, filières, classes, UE et ECUE.
+-   **Gestion des Enseignants** : Suivi des enseignants et de leurs contrats.
+-   **Gestion des Cours** : Programmation des cours, gestion du cahier de textes numérique.
+-   **Gestion des Délibérations** :
+    -   Importation en masse des notes via des fichiers Excel.
+    -   Traitement asynchrone des fichiers pour ne pas impacter les performances.
+    -   Publication des résultats et envoi de notifications par e-mail.
+-   **Suivi des Présences** : Génération de QR codes pour marquer la présence aux cours.
+-   **Gestion des Soutenances** : Organisation des jurys, planification des soutenances et validation des mémoires.
 
-- [ ] [Set up project integrations](https://gitlab.com/kantegilchrist/eneam2025/-/settings/integrations)
+## Technologies et Dépendances
 
-## Collaborate with your team
+### Backend (PHP / Laravel)
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+-   **PHP** : ^8.2
+-   **Framework** : Laravel 12
+-   **Base de données** : MySQL (configurable)
+-   **Dépendances clés** :
+    -   `spatie/laravel-permission` : Gestion des rôles et permissions.
+    -   `maatwebsite/excel` : Importation et exportation de données Excel.
+    -   `barryvdh/laravel-dompdf` : Génération de documents PDF.
+    -   `simplesoftwareio/simple-qrcode` : Création de QR Codes.
 
-## Test and Deploy
+### Frontend
 
-Use the built-in continuous integration in GitLab.
+-   **Bootstrap 5** : Framework CSS pour le design..
+-   **Tailwind CSS** : Framework CSS pour le design.
+-   **JavaScript** : Pour l'interactivité côté client.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Prérequis
 
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+-   PHP >= 8.2
+-   Composer
+-   Node.js et npm
+-   Un serveur web (Nginx, Apache) ou un serveur local
+-   Une base de données (MySQL, MariaDB, etc.)
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+1.  **Cloner le dépôt**
+    ```bash
+    git clone https://votre-repository/eneam2025.git
+    cd eneam2025
+    ```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+2.  **Installer les dépendances PHP**
+    ```bash
+    composer install
+    ```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+3.  **Installer les dépendances JavaScript**
+    ```bash
+    npm install
+    ```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+4.  **Créer le fichier d'environnement**
+    Copiez le fichier `.env.example` et nommez-le `.env`.
+    ```bash
+    cp .env.example .env
+    ```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+5.  **Générer la clé d'application**
+    ```bash
+    php artisan key:generate
+    ```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Configuration
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+1.  **Configurer la base de données**
+    Modifiez les variables `DB_*` dans votre fichier `.env` pour correspondre à votre configuration de base de données.
+    ```
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=eneam2025
+    DB_USERNAME=root
+    DB_PASSWORD=
+    ```
 
-## License
-For open source projects, say how it is licensed.
+2.  **Configurer le serveur de messagerie**
+    Configurez vos identifiants de messagerie dans le fichier `.env` pour permettre l'envoi d'e-mails (notifications, vérification, etc.).
+    ```
+    MAIL_MAILER=smtp
+    MAIL_HOST=smtp.mailtrap.io
+    MAIL_PORT=2525
+    MAIL_USERNAME=...
+    MAIL_PASSWORD=...
+    MAIL_ENCRYPTION=tls
+    MAIL_FROM_ADDRESS="no-reply@eneam.test"
+    MAIL_FROM_NAME="${APP_NAME}"
+    ```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+3.  **Lancer les migrations et les seeders**
+    Pour créer la structure de la base de données et la remplir avec des données initiales (rôles, permissions, etc.) :
+    ```bash
+    php artisan migrate:fresh --seed
+    ```
+
+## Utilisation
+
+1.  **Démarrer le serveur de développement Laravel**
+    ```bash
+    php artisan serve
+    ```
+
+2.  **Démarrer le worker de la file d'attente**
+    Pour traiter les tâches en arrière-plan comme l'importation des délibérations et l'envoi d'e-mails, le worker doit être en cours d'exécution.
+    ```bash
+    php artisan queue:work
+    ```
+
+3.  **Accéder à l'application**
+    -   **Portail public** : `http://127.0.0.1:8000`
+    -   **Panneau d'administration** : `http://127.0.0.1:8000/admin` 
+    
+## Structure des Rôles
+
+Le système est doté d'une gestion des rôles flexible. Voici les principaux rôles préconfigurés :
+
+-   `ROLE_ADMINISTRATEUR` : Accès complet à toutes les fonctionnalités.
+-   `ROLE_MANAGER` : Accès étendu à la gestion académique.
+-   `ROLE_CD` (Chef de Département) : Gère les informations spécifiques à son département.
+-   `ROLE_PERSONNEL` : Accès aux fonctionnalités de gestion du personnel.
+-   `ROLE_PROGRAMMATION` : Gère la planification des cours.
+-   `Responsable` : Rôle probablement lié à la gestion d'une classe ou d'un groupe d'étudiants.
