@@ -127,14 +127,10 @@
             </div>
         </div>
     @else
-    {{-- Espacement entre la section info et l'animation --}}
-    <div class="mt-12 mb-8"></div>
-    
-    {{-- Container pour l'animation avec une hauteur fixe --}}
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6 border border-gray-100 flex flex-col items-center justify-center" style="min-height: 400px; position: relative;">
-        {{-- Animation des bougies --}}
-        <div style="height: 200px; width: 100%; position: relative; display: flex; align-items: center; justify-content: center;">
-            <div class="wrapper" style="position: relative; transform: none; scale: 1.2;">
+        {{-- Animation et texte directement après la section infos --}}
+        <div class="mt-8 flex flex-col items-center">
+            {{-- Animation des bougies --}}
+            <div class="wrapper" style="position:relative;left:auto;top:auto;transform:none;scale:1.2;">
                 <div class="candles">
                     <div class="light__wave"></div>
                     <div class="candle1">
@@ -164,14 +160,30 @@
                 </div>
                 <div class="floor"></div>
             </div>
-            
-        </div>
-        {{-- Texte d'information --}}
-            <div class="text-center text-lg font-semibold text-gray-700">
-                La période de réclamation n'est pas ouverte ou aucune délibération n'est publiée pour votre classe.
+        
+            {{-- Texte d'information --}}
+            <div class="text-center text-lg font-semibold text-gray-700 mt-1 max-w-4xl px-4" id="message-info">
+                @if(isset($deliberation) && $deliberation)
+                    @php
+                        $now = \Carbon\Carbon::now();
+                        $debutReclamation = \Carbon\Carbon::parse($deliberation->debut_reclamation);
+                        $finReclamation = \Carbon\Carbon::parse($deliberation->fin_reclamation);
+                    @endphp
+                    @if($now->lt($debutReclamation))
+                        La période de réclamation n'a pas encore commencé. 
+                        Elle débutera le {{ $debutReclamation->format('d/m/Y à H:i') }}.
+                    @elseif($now->gt($finReclamation))
+                        La période de réclamation est terminée. 
+                        Elle s'est achevée le {{ $finReclamation->format('d/m/Y à H:i') }}.
+                    @else
+                        La période de réclamation n'est pas ouverte pour votre classe.
+                    @endif
+                @else
+                    Aucune délibération n'a été publiée.
+                @endif
             </div>
-    </div>
-@endif
+        </div>
+    @endif
     {{-- Summary Page --}}
     <div id="summary-page" class="hidden bg-white p-6 mb-6 border border-gray-100">
         <div class="flex justify-between items-center mb-6">
