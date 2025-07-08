@@ -59,4 +59,14 @@ class Ue extends Model
 	{
 		return $this->hasMany(Programmation::class);
 	}
+	public function ue()
+    {
+        return $this->belongsTo(UE::class, 'ue_id');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'enseignant');
+    }
+	
 }

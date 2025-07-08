@@ -12,6 +12,7 @@ use App\Http\Controllers\EvaluationEnseignements\SoumissionController;
 use App\Http\Controllers\GestionContrats\ContratController;
 use App\Http\Controllers\AnneeController;
 use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\EtatCourController;
 use App\Http\Controllers\GestionContrats\CahierController;
 use App\Http\Controllers\GestionContrats\ExercerController;
 use App\Http\Controllers\GestionContrats\ProgrammationController;
@@ -33,16 +34,22 @@ use App\Http\Controllers\SuiviPresences\AdminController;
 use App\Http\Controllers\GestionReclamations\FormulaireApiController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
 use App\Models\GestionReclamation\Formulaire;
+use App\Http\Controllers\UserController as ApiUserController;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
+Route::get('/batch/{batchId}', function ($batchId) {
+    return \Illuminate\Support\Facades\Bus::findBatch($batchId);
+});
+
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
-})->middleware('auth:sanctum');
+});
 
 Route::post('/login', action: [UserController::class, 'login'])->name('login'); // mk 
 Route::get('/user', action: [UserController::class, 'getAuthenticatedUser'])->name('auth-user')->middleware('auth:sanctum'); // mk 
+
 
 Route::prefix('/admin')->group(function () {
 
@@ -125,7 +132,8 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::get('/presences', [PresenceController::class, 'index'])->name('presences.index');
     Route::post('/presences', [PresenceController::class, 'store'])->name('presences.store');
     Route::put('/presences/valider/{id}', [PresenceController::class, 'validerPresence'])->name('presences.valider');
-    Route::get('/presences/user/{userId}', [PresenceController::class, 'byUser'])->name('presences.byUser');
+    Route::get('/presences/etudiant/{id}', [PresenceController::class, 'presencesEtudiant']);
+
 
     // Cours
     // Route::get('/cours', [CoursController::class, 'index'])->name('cours.index');
@@ -154,6 +162,14 @@ Route::prefix('suivi-presence')->name('suivi-presence.')->group(function () {
     Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
 });
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/valider', [PresenceController::class, 'validerPresence']);
+    // or just
+    // Route::post('/valider', [PresenceController::class, 'validerPresence'])->middleware('auth:sanctum');
+});
+
+Route::post('/etat-cours', [EtatCourController::class, 'statuer']);
 
 
 Route::prefix('/evaluation-enseignements')->group(function () {
@@ -290,6 +306,19 @@ Route::prefix('/gestionreclamation')->group(function () {
     Route::delete('/reclamations/{id}', [ReclamationController::class, 'destroy'])->name('reclamations.destroy');
 });
     
+/// AUTHENTIFICATION
+Route::prefix('auth')->group(function () {
+    
+        // Route::middleware('student.access')->group(function () {
+    //     Route::get('/etudiant/consultation', [EtudiantController::class, 'dashboard'])->name('etudiant.dashboard');
+    //     Route::post('/etudiant/soumettre', [EtudiantController::class, 'uploadDocument'])->name('etudiant.upload');
+    // });
+
+    //Pour Api
+    Route::post('/send-code', [ApiUserController::class, 'sendCode'])->name('auth.send-code')->withoutMiddleware('csr'); //mk
+    Route::post('/verify-code', [ApiUserController::class, 'verifyCode'])->name('auth.verify-code'); //mk
+
+});
 
 // Routes pour les Banques
 Route::apiResource('banques', BanqueController::class);

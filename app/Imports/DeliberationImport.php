@@ -20,6 +20,7 @@ class DeliberationImport implements ToCollection
     private string $filePath;
     private array $ueAndEcueData = []; // collecte des données UE–ECUE pour structuration
     private ?Worksheet $sheet = null;
+    public array $processedMatricules = [];
     
     private const MOYENNE_UE_IDENTIFIER = 'Moy';
     private const GLOBAL_RESULT_COLUMNS = [
@@ -469,6 +470,8 @@ class DeliberationImport implements ToCollection
                 continue;
             }
 
+            $this->processedMatricules[] = $matriculeEtudiant;
+
             $student = Etudiant::where('matricule', $matriculeEtudiant)->first();
             
             if (!$student) {
@@ -668,6 +671,11 @@ class DeliberationImport implements ToCollection
         $string = preg_replace('/_+/', '_', $string);
         $string = trim($string, '_');
         return $string;
+    }
+
+    public function getProcessedMatricules(): array
+    {
+        return array_unique($this->processedMatricules);
     }
 
 }

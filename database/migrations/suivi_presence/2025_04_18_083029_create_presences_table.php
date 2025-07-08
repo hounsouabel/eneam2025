@@ -30,7 +30,7 @@ return new class extends Migration {
 
             $table->foreign('etudiant_id')
                 ->references('id')
-                ->on('users') 
+                ->on('etudiants') 
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
 

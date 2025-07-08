@@ -112,23 +112,30 @@
                     <table id="example" class="table table-bordered dt-responsive wrap table-striped align-middle" style="width:100%">
                         <thead>
                             <tr>
-                                <th width=200px>Auteur(s)</th>
+                                <th width=175px>Auteur(s)</th>
                                 <th width=250px>Thème</th>
-                                <th>Encadreur</th>
+                                <th >Encadreur</th>
                                 <th>Statut</th>
                                 <th>Cycle</th>
-                                <th>Actions</th>
+                                <th width="70px">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($memoires as $memoire)
                                 <tr>
                                     <td>
-                                        {{ $memoire->binome->etudiant1 ? $memoire->binome->etudiant1->nom .' '. $memoire->binome->etudiant1->prenoms : 'Indisponible' }}
-                                        {{ $memoire->binome->etudiant2 ? '& '. $memoire->binome->etudiant2->nom .' '. $memoire->binome->etudiant2->prenom : '' }}
+                                        <i class="ri-user-line label-icon align-middle fs-5"></i>
+                                        {{ $memoire->binome->etudiant1 ? ( $memoire->binome->etudiant1->nom ?? 'N/A' ).' '. ( $memoire->binome->etudiant1->prenoms ?? '' ) : '' }} <br/>
+                                        <i class="ri-user-line label-icon align-middle fs-5"></i>
+                                        {{ $memoire->binome->etudiant2 ? ( $memoire->binome->etudiant2->nom ?? 'N/A' ).' '. ( $memoire->binome->etudiant2->prenoms ?? '' ) : '' }}
                                     </td>
                                     <td>{{ $memoire->theme ?? 'Indisponible' }}</td>
-                                    <td>{{ $memoire->binome->maitre_memoire_attribue ?? 'Indisponible' }}</td>
+                                    <td> 
+                                        <i class="ri-user-line label-icon align-middle fs-5"></i>
+                                        {{ ($memoire->binome->maitre_memoire_attribue->nom ?? 'N/A') 
+                                        . ' ' . 
+                                        ($memoire->binome->maitre_memoire_attribue->prenom ?? '')}}
+                                    </td>
                                     <td style="text-align: center">
                                         @php
                                             $badgeClass = [
@@ -145,44 +152,32 @@
                                         </span>
                                     </td>
                                     <td style="text-align: center">
-                                        @php
-                                            $isValidCycle = in_array($memoire->cycle, ['Licence', 'Master']);
-                                            $randomCycle = rand(0, 1) ? 'Licence' : 'Master'; // Choisir aléatoirement si cycle non valide
-                                            $cycleClass = [
-                                                'Licence' => 'cycle-licence',
-                                                'Master' => 'cycle-master',
-                                            ][$isValidCycle ? $memoire->cycle : $randomCycle];
-                                            $cycleLabel = ($isValidCycle ? $memoire->cycle : $randomCycle) === 'Licence' ? 'L' : 'M';
-                                        @endphp
-                                        <span class="cycle-circle {{ $cycleClass }}">
-                                            {{ $cycleLabel }}
+                        
+                                        <span class="cycle-circle cycle-licence ">
+                                            {{ $memoire->binome->etudiant1->classe->cycle->code }}
                                         </span>
                                     </td>
                                     <td>
                                         <div class="d-flex gap-2">
                                             @if($memoire->fichier)
-                                                <a href="{{ route('fichiers.download', $memoire->fichier->id) }}"
-                                                    class="btn btn-sm btn-success" title="Télécharger">
-                                                    <i class="ri-download-line"></i>
+                                                <a href="{{ route('memoires.download', $memoire->fichier->id) }}"
+                                                    class="btn btn-sm btn-success" title="Valider dépôt">
+                                                    <i class="ri-check-double-line"></i>
                                                 </a>
                                             @else
                                                 <button class="btn btn-sm download-button" title="Télécharger" disabled>
                                                     <i class="ri-download-line"></i>
                                                 </button>
                                             @endif
-                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="popover"
+                                            {{-- <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="popover"
                                                 title="Résumé" data-bs-content="{{ $memoire->resume }}">
                                                 <i class="ri-eye-line"></i>
-                                            </button>
-                                            <a href="{{ route('memoires.edit', $memoire->id) }}" class="btn btn-sm btn-warning"
+                                            </button> --}}
+                                            {{-- <a href="{{ route('memoires.edit', $memoire->id) }}" class="btn btn-sm btn-warning"
                                                 title="Modifier">
                                                 <i class="ri-pencil-line"></i>
-                                            </a>
-                                            <button type="button" class="btn rounded-0 btn-sm btn-danger" title="Supprimer"
-                                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
-                                                data-id="{{ $memoire->id }}">
-                                                <i class="ri-delete-bin-2-line"></i>
-                                            </button>
+                                            </a> --}}
+
                                         </div>
                                     </td>
                                 </tr>
@@ -194,7 +189,6 @@
         </div>
     </div>
 
-    <!-- Modal de confirmation de suppression -->
     <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel"
         aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -233,29 +227,4 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
     <script src="{{ URL::asset('assets/js/pages/datatables.init.js') }}"></script>
 
-    <script>
-        $(document).ready(function () {
-            $('#confirmDeleteModal').on('show.bs.modal', function (event) {
-                var button = $(event.relatedTarget);
-                var id = button.data('id');
-                var form = $('#deleteForm');
-                form.attr('action', '/admin/memoires/' + id);
-            });
-
-            $('[data-bs-toggle="popover"]').popover({
-                trigger: 'hover',
-                placement: 'top'
-            });
-
-            // Redimensionner les cercles en fonction du curseur
-            $('#circleSize').on('input', function () {
-                var size = $(this).val() + 'px';
-                $('.cycle-circle').css({
-                    'width': size,
-                    'height': size,
-                    'font-size': parseInt(size) * 0.4 + 'px'
-                });
-            });
-        });
-    </script>
 @endsection

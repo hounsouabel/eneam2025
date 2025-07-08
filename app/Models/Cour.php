@@ -116,4 +116,9 @@ class Cour extends Model
 	{
 		return $this->hasMany(Soumission::class);
 	}
+	public function programmation()
+{
+    return $this->hasOne(Programmation::class, 'ue_id', 'ue_id');
+}
+
 }

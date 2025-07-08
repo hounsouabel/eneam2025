@@ -791,6 +791,7 @@ class DeliberationController extends Controller
             $etudiants = Etudiant::where('classe_id', $classeId)
                 ->whereNotNull('email')
                 ->where('email', '!=', '')
+                ->where('email', 'not like', '%@example.%')
                 ->get();
             
             Log::info("Nombre d'étudiants trouvés avec email pour la classe {$classeId}: " . $etudiants->count());
@@ -937,124 +938,45 @@ class DeliberationController extends Controller
             'files_data.*.temp_path' => 'required|string',
             'files_data.*.classe_id' => 'required|exists:classes,id',
             'files_data.*.original_name' => 'required|string',
-            'isPublier' => 'nullable|string|in:true,false' // Changé pour accepter les chaînes boolean JavaScript
+            'isPublier' => 'nullable|string|in:true,false'
         ]);
 
-        Log::info("Début de l'importation multiple pour " . count($validatedData['files_data']) . " fichiers");
-        Log::info("isPublier reçu: " . json_encode($request->input('isPublier')));
+        $globalConfig = $request->only('type_deliberation', 'semestres', 'debut_reclamation', 'fin_reclamation', 'isPublier');
+        $globalConfig['user_id'] = Auth::id();
 
-        // Récupérer l'année académique
-        $annee = Annee::orderBy('id', 'desc')->firstOrFail();
-        $tempFiles = session('temp_deliberation_files', []);
-
-        DB::beginTransaction();
-        $storedFilePaths = [];
-        $createdDeliberations = [];
-
-        try {
-            foreach ($validatedData['files_data'] as $index => $fileData) {
-                $classeId = $fileData['classe_id'];
-                $tempPath = $fileData['temp_path'];
-                $originalName = $fileData['original_name'];
-
-                // Vérifier que le fichier temporaire existe avec le bon chemin
-                $absoluteTempPath = Storage::disk('local')->path($tempPath);
-                if (!file_exists($absoluteTempPath)) {
-                    throw new \Exception("Fichier temporaire non trouvé: {$originalName} (chemin: {$absoluteTempPath})");
-                }
-
-                $classe = Classe::findOrFail($classeId);
-
-                // Vérification des délibérations finales
-                if ($this->hasDeliberationFinale($classeId, $annee->id)) {
-                    throw new \Exception("Impossible d'importer pour la classe {$classe->nom}: une Délibération Finale existe déjà.");
-                }
-
-                // Écrasement des délibérations existantes pour cette classe
-                $this->findAndDeleteExistingDeliberations($classeId, $annee->id);
-
-                // Construire le nom de la délibération
-                $semestreInfo = $this->getSemestreInfo($validatedData['semestres']);
-                $nomDeliberation = "{$classe->nom} - {$validatedData['type_deliberation']} - {$semestreInfo}";
-
-                // Déplacer le fichier vers le stockage permanent
-                $filename = time() . '_' . uniqid() . '_' . $originalName;
-                $permanentPath = 'deliberations/' . $filename;
-                
-                // Utiliser le chemin absolu pour lire le contenu
-                $tempContent = file_get_contents($absoluteTempPath);
-                Storage::disk('public')->put($permanentPath, $tempContent);
-                $storedFilePaths[] = $permanentPath;
-
-                $absoluteFilePath = Storage::disk('public')->path($permanentPath);
-
-                // Créer la délibération
-                $deliberation = Deliberation::create([
-                    'nom' => $nomDeliberation,
-                    'semestre' => $this->convertSemestresToEnum($validatedData['semestres']),
-                    'debut_reclamation' => $validatedData['debut_reclamation'] ?? null,
-                    'fin_reclamation' => $validatedData['fin_reclamation'] ?? null,
-                    'isPublier' => $validatedData['isPublier'] === 'true', // Conversion correcte
-                    'annee_id' => $annee->id,
-                    'created_by' => Auth::id(),
-                ]);
-
-                // Créer la relation classe-délibération
-                ClasseDeliberation::create([
-                    'document' => $permanentPath,
-                    'deliberation_id' => $deliberation->id,
-                    'classe_id' => $classeId,
-                ]);
-
-                // Importer les données Excel en utilisant DeliberationImport existant
-                $import = new DeliberationImport($deliberation->id, $absoluteFilePath);
-                Excel::import($import, $absoluteFilePath);
-
-                $createdDeliberations[] = $deliberation;
-                Log::info("Délibération créée avec succès: {$nomDeliberation} (ID: {$deliberation->id})");
-            }
-
-            // Nettoyer les fichiers temporaires
-            foreach ($tempFiles as $tempFile) {
-                if (Storage::disk('local')->exists($tempFile)) {
-                    Storage::disk('local')->delete($tempFile);
-                }
-            }
-            session()->forget('temp_deliberation_files');
-
-            DB::commit();
-
-            // Envoyer les notifications si des délibérations sont publiées
-            $deliberationsPubliees = array_filter($createdDeliberations, fn($d) => $d->isPublier);
-            if (!empty($deliberationsPubliees)) {
-                foreach ($deliberationsPubliees as $deliberation) {
-                    $classeId = $deliberation->classes->first()->id;
-                    $this->sendDeliberationNotifications($classeId, [], $deliberation);
-                }
-            }
-
-            $message = count($createdDeliberations) . ' délibération(s) importée(s) avec succès.';
-            if (!empty($deliberationsPubliees)) {
-                $message .= ' Les étudiants ont été notifiés des délibérations publiées.';
-            }
-
-            return redirect()->route('deliberations.index')->with('success', $message);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error("Erreur lors de l'importation multiple: " . $e->getMessage());
-
-            // Nettoyer les fichiers stockés en cas d'erreur
-            foreach ($storedFilePaths as $path) {
-                if (Storage::disk('public')->exists($path)) {
-                    Storage::disk('public')->delete($path);
-                }
-            }
-
-            return redirect()->back()
-                ->with('error', 'Erreur lors de l\'importation: ' . $e->getMessage())
-                ->withInput();
+        $jobs = [];
+        foreach ($validatedData['files_data'] as $fileData) {
+            $jobs[] = new \App\Jobs\ProcessDeliberationFile($fileData, $globalConfig);
         }
+
+        $batch = \Illuminate\Support\Facades\Bus::batch($jobs)
+            ->then(function (\Illuminate\Bus\Batch $batch) {
+                // Tout les jobs ont été exécutés avec succès...
+                Log::info("Batch {$batch->id} terminé avec succès.");
+            })->catch(function (\Illuminate\Bus\Batch $batch, \Throwable $e) {
+                // Un job du lot a échoué...
+                Log::error("Batch {$batch->id} a échoué. Erreur: " . $e->getMessage());
+            })->finally(function (\Illuminate\Bus\Batch $batch) {
+                // Le lot est terminé (avec ou sans erreur)...
+                Log::info("Batch {$batch->id} est terminé.");
+            })->name('Importation de délibérations')
+            ->dispatch();
+
+        session()->flash('batch_id', $batch->id);
+
+        return redirect()->route('deliberations.index')->with('success', 'L\'importation des délibérations a commencé. Vous serez notifié lorsque le processus sera terminé.');
+    }
+
+    public function batchStatus($batchId)
+    {
+        $batch = \Illuminate\Support\Facades\Bus::findBatch($batchId);
+        return view('admin.deliberations.batch-status', compact('batch'));
+    }
+
+    public function batchStatusJson($batchId)
+    {
+        $batch = \Illuminate\Support\Facades\Bus::findBatch($batchId);
+        return response()->json($batch);
     }
 
     /**
