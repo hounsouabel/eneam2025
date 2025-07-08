@@ -107,7 +107,25 @@ public function verifyCode(Request $request)
 
         $matricule = session('reclam_matricule');
         $etudiant = Etudiant::where('matricule', $matricule)->first();
-        $deliberation = Deliberation::where('isPublier', true)->latest()->first();
+
+        // Recherche de la délibération publiée pour la classe de l'étudiant
+        $deliberation = null;
+        $canReclamer = false;
+        if ($etudiant && $etudiant->classe_id) {
+            $deliberation = Deliberation::where('isPublier', true)
+                ->whereHas('classes', function($q) use ($etudiant) {
+                    $q->where('classes.id', $etudiant->classe_id);
+                })
+                ->latest('debut_reclamation')
+                ->first();
+
+            if ($deliberation) {
+                $now = \Carbon\Carbon::now();
+                if ($now->between($deliberation->debut_reclamation, $deliberation->fin_reclamation)) {
+                    $canReclamer = true;
+                }
+            }
+        }
 
         // Préparer le nom de la classe
         $classeNom = '';
@@ -124,8 +142,9 @@ public function verifyCode(Request $request)
         return view('frontend.menu1.eneam.reclamation.formulaireReclamation', [
             'deliberation_id' => $deliberation ? $deliberation->id : null,
             'etudiant' => $etudiant,
-            'classeNom' => $classeNom, // Nouvelle variable
-            'hide_matricule' => true
+            'classeNom' => $classeNom,
+            'hide_matricule' => true,
+            'canReclamer' => $canReclamer // <-- Ajout de la variable à la vue
         ]);
     }
 }
