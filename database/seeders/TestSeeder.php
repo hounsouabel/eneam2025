@@ -93,7 +93,7 @@ class TestSeeder extends Seeder
             Exercer::create([
                 'user_id' => $teacher->id,
                 'ufr_id' => $teacher->ufr_id, // Utiliser l'UFR de l'enseignant créé
-                'annee_id' => getAnnee()->id, // Utiliser la fonction getAnnee() si elle existe
+                'annee_id' => 1, // Utiliser la fonction getAnnee() si elle existe
                 'created_by' => null, // Pas d'utilisateur connecté dans le seeder
                 'updated_by' => null,
             ]);

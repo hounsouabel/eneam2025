@@ -70,7 +70,7 @@ return [
         ],
         'etudiants' => [
             'driver' => 'eloquent',
-            'model' => env( App\Models\Etudiant::class),
+            'model' =>  App\Models\Etudiant::class,
         ],
 
         // 'users' => [

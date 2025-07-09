@@ -105,7 +105,7 @@
                         <div id="external-events">
                             @foreach($unplannedBinomes as $binome)
                                 <div class="external-event" data-id="{{ $binome->id }}">
-                                    {{ $binome->etudiant1->nom }} & {{ $binome->etudiant2->nom }}
+                                    {{ $binome->etudiant1->nom }} & {{ $binome->etudiant2 ? $binome->etudiant2->nom : ' '}}
                                 </div>
                             @endforeach
                         </div>

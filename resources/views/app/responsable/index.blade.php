@@ -109,7 +109,7 @@
                             <div class="position-relative">
                                 <input type="text" class="form-control" id="searchClasse"
                                     placeholder="Rechercher une classe..." autocomplete="off">
-                                <i class="bx bx-search search-icon"></i>
+                                {{-- <i class="bx bx-search search-icon"></i> --}}
                             </div>
                         </div>
                     </div>

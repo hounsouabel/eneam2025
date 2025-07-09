@@ -178,4 +178,15 @@ class Programmation extends Model
 	{
 		return $this->hasMany(Cahier::class);
 	}
+	public function ecue()
+{
+    return $this->belongsTo(Ecue::class, 'ecue_id'); 
+}
+public function etats()
+{
+    return $this->hasMany(EtatCour::class, 'programmation_id');
+}
+
+
+
 }

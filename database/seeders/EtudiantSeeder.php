@@ -96,9 +96,9 @@ class EtudiantSeeder extends Seeder
             ],
             [
                 'matricule' => '10012347',
-                'nom' => 'Etudiant',
-                'prenoms' => '°3',
-                'email' => 'etudiant3@gmail.com',
+                'nom' => 'Happy',
+                'prenoms' => 'Man',
+                'email' => 'fxmakerman@gmail.com',
                 'date_naissance' => '2002-11-28',
                 'lieu_naissance' => 'Cotonou',
                 'sexe' => 'M',
@@ -107,6 +107,20 @@ class EtudiantSeeder extends Seeder
                 'annee_etude' => '2024-2025',
                 'date_validation' => '2025-03-15',
                 'classe_id' => 3,
+            ],
+            [
+                'matricule' => '12221823',
+                'nom' => 'HOUNSOU',
+                'prenoms' => 'Abel',
+                'email' => 'hounsouabel24@gmail.com',
+                'date_naissance' => '2005-08-05',
+                'lieu_naissance' => 'Cotonou',
+                'sexe' => 'M',
+                'telephone' => '58187442',
+                'nationalite' => 'BJ',
+                'annee_etude' => '2024-2025',
+                'date_validation' => '2025-03-15',
+                'classe_id' => 5,
             ],
             
             
