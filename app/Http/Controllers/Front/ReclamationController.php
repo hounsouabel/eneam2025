@@ -113,33 +113,53 @@ class ReclamationController extends Controller
         }
     }
 
-    public function showFormulaire(Request $request)
-    {
-        if (!$request->session()->get('reclam_code')) {
-            return redirect()->route('reclamation.matricule');
-        }
+public function showFormulaire(Request $request)
+{
+    if (!$request->session()->get('reclam_code')) {
+        return redirect()->route('reclamation.matricule');
+    }
 
-        $matricule = session('reclam_matricule');
-        $etudiant = Etudiant::where('matricule', $matricule)->first();
-        $deliberation = Deliberation::where('isPublier', true)->latest()->first();
+    $matricule = session('reclam_matricule');
+    $etudiant = Etudiant::where('matricule', $matricule)->first();
 
-        // Préparer le nom de la classe
-        $classeNom = '';
-        if ($etudiant && $etudiant->classe) {
-            if (is_object($etudiant->classe)) {
-                $classeNom = $etudiant->classe->nom ?? '';
-            } elseif (is_array($etudiant->classe)) {
-                $classeNom = $etudiant->classe['nom'] ?? '';
-            } else {
-                $classeNom = $etudiant->classe ?? '';
+    // Recherche de la délibération publiée pour la classe de l'étudiant
+    $deliberation = null;
+    $canReclamer = false;
+    if ($etudiant && $etudiant->classe_id) {
+        $deliberation = Deliberation::where('isPublier', true)
+            ->whereHas('classes', function($q) use ($etudiant) {
+                $q->where('classes.id', $etudiant->classe_id);
+            })
+            ->latest('debut_reclamation')
+            ->first();
+
+        if ($deliberation) {
+            $now = \Carbon\Carbon::now();
+            if ($now->between($deliberation->debut_reclamation, $deliberation->fin_reclamation)) {
+                $canReclamer = true;
             }
         }
-
-        return view('frontend.menu1.eneam.reclamation.formulaireReclamation', [
-            'deliberation_id' => $deliberation ? $deliberation->id : null,
-            'etudiant' => $etudiant,
-            'classeNom' => $classeNom, // Nouvelle variable
-            'hide_matricule' => true
-        ]);
     }
+
+    // Préparer le nom de la classe
+    $classeNom = '';
+    if ($etudiant && $etudiant->classe) {
+        if (is_object($etudiant->classe)) {
+            $classeNom = $etudiant->classe->nom ?? '';
+        } elseif (is_array($etudiant->classe)) {
+            $classeNom = $etudiant->classe['nom'] ?? '';
+        } else {
+            $classeNom = $etudiant->classe ?? '';
+        }
+    }
+
+    return view('frontend.menu1.eneam.reclamation.formulaireReclamation', [
+        'deliberation_id' => $deliberation ? $deliberation->id : null,
+        'deliberation' => $deliberation, // <-- Ajout de la variable délibération
+        'etudiant' => $etudiant,
+        'classeNom' => $classeNom,
+        'hide_matricule' => true,
+        'canReclamer' => $canReclamer
+    ]);
+}
 }
