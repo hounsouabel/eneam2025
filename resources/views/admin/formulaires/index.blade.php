@@ -57,25 +57,31 @@
 
 <div class="row">
     <div class="col-lg-12">
-
         <div class="card">
             <div class="card-header py-3 d-sm-flex align-items-center justify-content-between">
                 <div class="card-title mb-0">
                     <form id="selectClasseForm" method="GET" action="{{ route('reclamations.formulaires.index') }}">
                         <div class="row align-items-center">
                             <div class="col-auto">
-                                <label for="classeSelect" class="form-label mb-0">Choisissez une classe :</label>
+                                <label for="classeSelect" class="form-label fw-bold mb-0" style="font-size: 1.1rem;">
+                                    <i class="mdi mdi-school-outline"></i> Choisissez une classe :
+                                </label>
                             </div>
                             <div class="col-auto">
-                                <select name="classe" id="classeSelect" class="form-select form-select-sm" required>
-                                    <option value="">Sélectionnez une classe</option>
-                                    @foreach($classesMenu as $classeItem)
-                                        <option value="{{ $classeItem->classe ?? $classeItem->nom }}"
-                                            @if(isset($classe) && $classe == ($classeItem->classe ?? $classeItem->nom)) selected @endif>
-                                            {{ $classeItem->classe ?? $classeItem->nom }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light">
+                                        <i class="mdi mdi-format-list-bulleted"></i>
+                                    </span>
+                                    <select name="classe" id="classeSelect" class="form-select form-select-sm custom-select-classe" required>
+                                        <option value="">Sélectionnez une classe</option>
+                                        @foreach($classesMenu as $classeItem)
+                                            <option value="{{ $classeItem->classe ?? $classeItem->nom }}"
+                                                @if(isset($classe) && $classe == ($classeItem->classe ?? $classeItem->nom)) selected @endif>
+                                                {{ $classeItem->classe ?? $classeItem->nom }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </form>
@@ -101,59 +107,59 @@
                             </tr>
                         </thead>
                         <tbody>
-@foreach($reclamationsGroupes as $matricule => $reclamations)
-    @php $rowspan = count($reclamations); $first = true; @endphp
-    @foreach($reclamations as $rec)
-        <tr>
-            @if($first)
-                <td rowspan="{{ $rowspan }}">{{ $rec['matricule'] }}</td>
-                <td rowspan="{{ $rowspan }}">{{ $rec['nom'] }}</td>
-                <td rowspan="{{ $rowspan }}">{{ $rec['prenom'] }}</td>
-                @php $first = false; @endphp
-            @endif
-            <td>{{ $rec['matiere'] }}</td>
-            <td>{{ $rec['note_avant'] ?? '-' }}</td>
-            <td>{{ $rec['note_apres'] ?? '-' }}</td>
-            <td>{{ $rec['type'] }}</td>
-            <td>{{ $rec['probleme'] }}</td>
-            <td>
-                @php
-                    $isTraite = in_array(strtolower(trim($rec['statut'])), ['traité', 'traite', 'traitée', 'traitee']);
-                @endphp
-                <span class="badge-statut{{ $isTraite ? ' traite' : '' }}">
-                    {{ ucfirst($isTraite ? 'Traitée' : $rec['statut']) }}
-                </span>
-            </td>
-            <td>
-                <input type="checkbox" {{ $rec['is_publie'] ? 'checked' : '' }} disabled>
-            </td>
-            <td>
-                <div class="btn-group rounded-0" role="group">
-                    @if(!$rec['is_publie'])
-                        <a href="{{ route('reclamations.formulaires.show', [$rec['id'], 'matiere' => $rec['index']]) }}" class="btn rounded-0 btn-sm btn-info me-2" title="Traiter la réclamation">
-                            <i class="mdi mdi-clipboard-check-outline"></i>
-                        </a>
-                    @else
-                        <button class="btn rounded-0 btn-sm btn-info me-2" title="Déjà publié" disabled>
-                            <i class="mdi mdi-clipboard-remove-outline"></i>
-                        </button>
-                    @endif
-                    <a href="{{ route('reclamations.formulaires.recap', $rec['id']) }}" class="btn rounded-0 btn-sm btn-primary me-2" title="Voir le récapitulatif">
-                        <i class="mdi mdi-file-document-outline"></i>
-                    </a>
-                    <button type="button"
-                        class="btn rounded-0 btn-sm btn-danger"
-                        title="Supprimer"
-                        data-bs-toggle="modal"
-                        data-bs-target="#confirmDeleteModal"
-                        data-id="{{ $rec['id'] }}">
-                        <i class="ri-delete-bin-2-line"></i>
-                    </button>
-                </div>
-            </td>
-        </tr>
-    @endforeach
-@endforeach
+                            @foreach($reclamationsGroupes as $matricule => $reclamations)
+                                @php $rowspan = count($reclamations); $first = true; @endphp
+                                @foreach($reclamations as $rec)
+                                    <tr>
+                                        @if($first)
+                                            <td rowspan="{{ $rowspan }}">{{ $rec['matricule'] }}</td>
+                                            <td rowspan="{{ $rowspan }}">{{ $rec['nom'] }}</td>
+                                            <td rowspan="{{ $rowspan }}">{{ $rec['prenom'] }}</td>
+                                            @php $first = false; @endphp
+                                        @endif
+                                        <td>{{ $rec['matiere'] }}</td>
+                                        <td>{{ $rec['note_avant'] ?? '-' }}</td>
+                                        <td>{{ $rec['note_apres'] ?? '-' }}</td>
+                                        <td>{{ $rec['type'] }}</td>
+                                        <td>{{ $rec['probleme'] }}</td>
+                                        <td>
+                                            @php
+                                                $isTraite = in_array(strtolower(trim($rec['statut'])), ['traité', 'traite', 'traitée', 'traitee']);
+                                            @endphp
+                                            <span class="badge-statut{{ $isTraite ? ' traite' : '' }}">
+                                                {{ ucfirst($isTraite ? 'Traitée' : $rec['statut']) }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <input type="checkbox" {{ $rec['is_publie'] ? 'checked' : '' }} disabled>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group rounded-0" role="group">
+                                                @if(!$rec['is_publie'])
+                                                    <a href="{{ route('reclamations.formulaires.show', [$rec['id'], 'matiere' => $rec['index']]) }}" class="btn rounded-0 btn-sm btn-info me-2" title="Traiter la réclamation">
+                                                        <i class="mdi mdi-clipboard-check-outline"></i>
+                                                    </a>
+                                                @else
+                                                    <button class="btn rounded-0 btn-sm btn-info me-2" title="Déjà publié" disabled>
+                                                        <i class="mdi mdi-clipboard-remove-outline"></i>
+                                                    </button>
+                                                @endif
+                                                <a href="{{ route('reclamations.formulaires.recap', $rec['id']) }}" class="btn rounded-0 btn-sm btn-primary me-2" title="Voir le récapitulatif">
+                                                    <i class="mdi mdi-file-document-outline"></i>
+                                                </a>
+                                                <button type="button"
+                                                    class="btn rounded-0 btn-sm btn-danger"
+                                                    title="Supprimer"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#confirmDeleteModal"
+                                                    data-id="{{ $rec['id'] }}">
+                                                    <i class="ri-delete-bin-2-line"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
@@ -239,4 +245,21 @@ $(document).ready(function() {
     @endif
 });
 </script>
+@endsection
+
+@section('style')
+<style>
+    .custom-select-classe {
+        border-radius: 20px !important;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        min-width: 180px;
+        font-weight: 500;
+        background-color: #f8f9fa;
+        transition: border-color 0.2s;
+    }
+    .custom-select-classe:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.15rem rgba(0,123,255,.15);
+    }
+</style>
 @endsection

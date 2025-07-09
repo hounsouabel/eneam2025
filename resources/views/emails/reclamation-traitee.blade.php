@@ -8,11 +8,11 @@
     <div style="max-width: 650px; margin: auto; background: #fff; border-radius: 10px; padding: 32px; box-shadow: 0 2px 8px #0001;">
         <h2 style="color: #1a56db; margin-bottom: 10px;">Votre réclamation a été traitée</h2>
         <p style="font-size: 16px; margin-bottom: 10px;">
-            Bonjour <strong style="color: #7c2d8a;">{{ $formulaire->nom }} {{ $formulaire->prenom }}</strong>,
+            Bonjour <strong style="color:rgb(158, 85, 171);">{{ $formulaire->nom }} {{ $formulaire->prenom }}</strong>,
         </p>
         <p style="margin-bottom: 18px;">
             Votre réclamation (code de suivi <b>{{ $formulaire->code_suivi }}</b>) a été traitée par le service académique.<br>
-            Vous pouvez consulter le détail de la décision en cliquant sur le bouton ci-dessous.
+            Vous pouvez immédiatement consulter le détail de la décision en cliquant sur le bouton ci-dessous.
         </p>
 
         <div style="text-align: center; margin: 30px 0;">
@@ -24,4 +24,4 @@
             ENEAM - Service académique
         </p>
     </div>
-</body
+</body>

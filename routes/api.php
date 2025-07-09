@@ -213,72 +213,74 @@ Route::prefix('/gestionreclamation')->group(function () {
     Route::get('/etudiant-by-matricule/{matricule}', [FormulaireApiController::class, 'getEtudiantByMatricule']);
     Route::post('/enregistrer-reclamations', [FormulaireApiController::class, 'enregistrerReclamations'])->name('formulaires.enregistrerReclamations');
     Route::get('/ecues-par-deliberation/{deliberation_id}', [\App\Http\Controllers\GestionReclamations\FormulaireApiController::class, 'ecuesParDeliberation']);
-Route::get('/reclamation/by-code/{code}', function($code) {
-    $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
-    if ($formulaire) {
-        $matieres = array_map('trim', explode(',', (string) $formulaire->matiere));
-        $types = array_map('trim', explode(',', (string) $formulaire->type_reclamation));
-        $problemes = array_map('trim', explode(',', (string) $formulaire->probleme));
-        $notes_avant = $formulaire->note_avant ? array_map('trim', explode(',', (string) $formulaire->note_avant)) : [];
-        $notes_apres = $formulaire->note_apres ? array_map('trim', explode(',', (string) $formulaire->note_apres)) : [];
-        $decisions = $formulaire->decision_jury ? array_map('trim', explode(';', (string) $formulaire->decision_jury)) : [];
-        $statuts = $formulaire->statut ? array_map('trim', explode(',', (string) $formulaire->statut)) : [];
-        $is_publies = $formulaire->is_publie ? array_map('trim', explode(',', (string) $formulaire->is_publie)) : [];
+    Route::get('/can-reclamer', [FormulaireApiController::class, 'canReclamer']);
+    Route::get('/reclamation/by-code/{code}', function($code) {
+        $formulaire = \App\Models\GestionReclamation\Formulaire::where('code_suivi', $code)->first();
+        if ($formulaire) {
+            $matieres = array_map('trim', explode(',', (string) $formulaire->matiere));
+            $types = array_map('trim', explode(',', (string) $formulaire->type_reclamation));
+            $problemes = array_map('trim', explode(',', (string) $formulaire->probleme));
+            $notes_avant = $formulaire->note_avant ? array_map('trim', explode(',', (string) $formulaire->note_avant)) : [];
+            $notes_apres = $formulaire->note_apres ? array_map('trim', explode(',', (string) $formulaire->note_apres)) : [];
+            $decisions = $formulaire->decision_jury ? array_map('trim', explode(';', (string) $formulaire->decision_jury)) : [];
+            $statuts = $formulaire->statut ? array_map('trim', explode(',', (string) $formulaire->statut)) : [];
+            $is_publies = $formulaire->is_publie ? array_map('trim', explode(',', (string) $formulaire->is_publie)) : [];
 
-        // Harmonise la taille des tableaux
-        $count = count($matieres);
-        $fields = [&$types, &$problemes, &$notes_avant, &$notes_apres, &$decisions, &$statuts, &$is_publies];
-        foreach ($fields as &$arr) {
-            while (count($arr) < $count) $arr[] = '';
-            if (count($arr) > $count) $arr = array_slice($arr, 0, $count);
+            // Harmonise la taille des tableaux
+            $count = count($matieres);
+            $fields = [&$types, &$problemes, &$notes_avant, &$notes_apres, &$decisions, &$statuts, &$is_publies];
+            foreach ($fields as &$arr) {
+                while (count($arr) < $count) $arr[] = '';
+                if (count($arr) > $count) $arr = array_slice($arr, 0, $count);
+            }
+
+            $reclamations = [];
+            $resolved = 0;
+            $processing = 0;
+            for ($i = 0; $i < $count; $i++) {
+                $isResolved = (
+                    in_array(strtolower($statuts[$i]), ['traitée', 'traitee', 'traité', 'traite'])
+                    && ($is_publies[$i] ?? 0)
+                );
+                if ($isResolved) $resolved++;
+                else $processing++;
+
+                $reclamations[] = [
+                    'id' => $formulaire->id,
+                    'code_suivi' => $formulaire->code_suivi,
+                    'statut' => $statuts[$i] ?? 'En cours de révision',
+                    'is_publie' => $is_publies[$i] ?? 0,
+                    'date_demande' => $formulaire->date_demande,
+                    'type_reclamation' => $types[$i] ?? '',
+                    'matiere' => $matieres[$i] ?? '',
+                    'probleme' => $problemes[$i] ?? '',
+                    'decision_jury' => $decisions[$i] ?? '',
+                    'note_avant' => $notes_avant[$i] ?? null,
+                    'note_apres' => $notes_apres[$i] ?? null,
+                ];
+            }
+
+            $total = count($reclamations);
+
+            return response()->json([
+                'success' => true,
+                'formulaire' => [
+                    'matricule' => $formulaire->matricule,
+                    'nom' => $formulaire->nom,
+                    'prenom' => $formulaire->prenom,
+                    'classe' => $formulaire->classe,
+                ],
+                'stats' => [
+                    'total' => $total,
+                    'processing' => $processing,
+                    'resolved' => $resolved,
+                ],
+                'reclamations' => $reclamations,
+            ]);
         }
+        return response()->json(['success' => false]);
+    });
 
-        $reclamations = [];
-        $resolved = 0;
-        $processing = 0;
-        for ($i = 0; $i < $count; $i++) {
-            $isResolved = (
-                in_array(strtolower($statuts[$i]), ['traitée', 'traitee', 'traité', 'traite'])
-                && ($is_publies[$i] ?? 0)
-            );
-            if ($isResolved) $resolved++;
-            else $processing++;
-
-            $reclamations[] = [
-                'id' => $formulaire->id,
-                'code_suivi' => $formulaire->code_suivi,
-                'statut' => $statuts[$i] ?? 'En cours de révision',
-                'is_publie' => $is_publies[$i] ?? 0,
-                'date_demande' => $formulaire->date_demande,
-                'type_reclamation' => $types[$i] ?? '',
-                'matiere' => $matieres[$i] ?? '',
-                'probleme' => $problemes[$i] ?? '',
-                'decision_jury' => $decisions[$i] ?? '',
-                'note_avant' => $notes_avant[$i] ?? null,
-                'note_apres' => $notes_apres[$i] ?? null,
-            ];
-        }
-
-        $total = count($reclamations);
-
-        return response()->json([
-            'success' => true,
-            'formulaire' => [
-                'matricule' => $formulaire->matricule,
-                'nom' => $formulaire->nom,
-                'prenom' => $formulaire->prenom,
-                'classe' => $formulaire->classe,
-            ],
-            'stats' => [
-                'total' => $total,
-                'processing' => $processing,
-                'resolved' => $resolved,
-            ],
-            'reclamations' => $reclamations,
-        ]);
-    }
-    return response()->json(['success' => false]);
-});
 
     // Routes pour les Historiques
     Route::get('/historiques', [HistoriqueController::class, 'index'])->name('historiques.index');

@@ -280,11 +280,11 @@
 
             // Store all cours data with their classe_id attributes
             // {{-- blade-formatter-disable --}}
-            const allCours = @json($cours->map(function($cour) {
+            const allCours = @json($programmations->map(function($programmation) {
                 return [
-                    'id' => $cour->id,
-                    'nom' => $cour->ue->nom,
-                    'classe_id' => $cour->classe_id
+                    'id' => $programmation->id,
+                    'nom' => $programmation->ecueRelation->nom,
+                    'classe_id' => $programmation->classe_id
                 ];
             }));
             // {{-- blade-formatter-enable --}}
