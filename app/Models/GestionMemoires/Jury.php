@@ -6,6 +6,7 @@
 
 namespace App\Models\GestionMemoires;
 
+use App\Models\Cycle;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
@@ -40,6 +41,7 @@ class Jury extends Model
 	protected $table = 'jurys';
 
 	protected $casts = [
+        'cycle_id' => 'int',
 		'president_id' => 'int',
 		'vice_president_id' => 'int',
 		'examinateur_id' => 'int',
@@ -52,6 +54,7 @@ class Jury extends Model
 	protected $fillable = [
 		'nom',
 		'statut',
+        'cycle_id',
 		'president_id',
 		'vice_president_id',
 		'examinateur_id',
@@ -99,5 +102,10 @@ class Jury extends Model
 	public function soutenances()
 	{
 		return $this->hasMany(Soutenance::class);
+	}
+
+	public function cycle()
+	{
+		return $this->belongsTo(Cycle::class);
 	}
 }

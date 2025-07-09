@@ -157,18 +157,18 @@
                                             {{ $memoire->binome->etudiant1->classe->cycle->code }}
                                         </span>
                                     </td>
-                                    <td>
-                                        <div class="d-flex gap-2">
-                                            @if($memoire->fichier)
-                                                <a href="{{ route('memoires.download', $memoire->fichier->id) }}"
+                                    <td style="text-align: center" >
+                                        <div >
+                                            {{-- @if($memoire->fichier) --}}
+                                                <a href=""
                                                     class="btn btn-sm btn-success" title="Valider dépôt">
                                                     <i class="ri-check-double-line"></i>
                                                 </a>
-                                            @else
+                                            {{-- @else
                                                 <button class="btn btn-sm download-button" title="Télécharger" disabled>
                                                     <i class="ri-download-line"></i>
                                                 </button>
-                                            @endif
+                                            @endif --}}
                                             {{-- <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="popover"
                                                 title="Résumé" data-bs-content="{{ $memoire->resume }}">
                                                 <i class="ri-eye-line"></i>

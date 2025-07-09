@@ -1,5 +1,12 @@
 <?php
 
+use App\Models\Cycle;
+use App\Models\Departement;
+use App\Models\User;
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+
 use App\Http\Controllers\DefautController;
 use App\Http\Controllers\WEB\GestionContrats\BanqueController;
 use App\Http\Controllers\WEB\GestionContrats\CahierController;
@@ -27,9 +34,6 @@ use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
 use App\Http\Controllers\WEB\SoutenanceController;
 use App\Http\Controllers\WEB\UserController;
-use App\Models\Cycle;
-use App\Models\Departement;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
 use App\Http\Controllers\WEB\MemoireController;
 use App\Http\Controllers\WEB\AuthController;
@@ -41,11 +45,10 @@ use App\Http\Controllers\WEB\MaitreMemoireController;
 use App\Http\Controllers\WEB\ProjetController;
 use App\Http\Controllers\WEB\StageController;
 use App\Http\Controllers\EtudiantController;
-use App\Http\Controllers\WEB\EtudiantController as WebEtuidantController;
+use App\Http\Controllers\WEB\EtudiantController as WebEtudiantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\UserController as ApiUserController;
-use Illuminate\Support\Facades\Auth;
 
 /// ROUTES FRONTEND
 require __DIR__ . '/front.php';
@@ -59,9 +62,9 @@ Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('auth.login')->middleware('throttle:5,1'); // 5 attempts per minute
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/etudiant', [WebEtuidantController::class, 'showAccessPage'])->name('etudiant.acces');
-    Route::get('/etudiant', [WebEtuidantController::class, 'showAccessPage'])->name('etudiant.acces');
-        Route::post('/resend-code', [WebEtuidantController::class, 'resendCode'])->name('resend-code');
+    Route::get('/etudiant', [WebEtudiantController::class, 'showAccessPage'])->name('etudiant.acces');
+    Route::get('/etudiant', [WebEtudiantController::class, 'showAccessPage'])->name('etudiant.acces');
+        Route::post('/resend-code', [WebEtudiantController::class, 'resendCode'])->name('resend-code');
         // Route::middleware('student.access')->group(function () {
     //     Route::get('/etudiant/consultation', [EtudiantController::class, 'dashboard'])->name('etudiant.dashboard');
     //     Route::post('/etudiant/soumettre', [EtudiantController::class, 'uploadDocument'])->name('etudiant.upload');
@@ -75,19 +78,19 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::middleware('throttle:5,1')->group(function () {
-    Route::post('/etudiant/check-matricule', [WebEtuidantController::class, 'checkMatricule'])->name('check-matricule');
-    Route::post('/etudiant/verify-answer', [WebEtuidantController::class, 'verifyAnswer'])->name('verify-answer');
-    Route::delete('/etudiant/logout', [WebEtuidantController::class, 'logout'])->name('etudiant.logout');
-    Route::post('/etudiant/check-matricule', [WebEtuidantController::class, 'checkMatricule'])->name('check-matricule');
-    Route::post('/etudiant/verify-answer', [WebEtuidantController::class, 'verifyAnswer'])->name('verify-answer');
-    Route::delete('/etudiant/logout', [WebEtuidantController::class, 'logout'])->name('etudiant.logout');
+    Route::post('/etudiant/check-matricule', [WebEtudiantController::class, 'checkMatricule'])->name('check-matricule');
+    Route::post('/etudiant/verify-answer', [WebEtudiantController::class, 'verifyAnswer'])->name('verify-answer');
+    Route::delete('/etudiant/logout', [WebEtudiantController::class, 'logout'])->name('etudiant.logout');
+    Route::post('/etudiant/check-matricule', [WebEtudiantController::class, 'checkMatricule'])->name('check-matricule');
+    Route::post('/etudiant/verify-answer', [WebEtudiantController::class, 'verifyAnswer'])->name('verify-answer');
+    Route::delete('/etudiant/logout', [WebEtudiantController::class, 'logout'])->name('etudiant.logout');
 });
 
 
 Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function () {
 
     Route::get('/', function () {
-        $user = Auth::user();
+        $user = User::find(Auth::id());
         if ($user->hasRole('ROLE_ADMINISTRATEUR')) {
             $ufr = $user->ufr;
             $cycles = Cycle::get();
@@ -221,11 +224,11 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::resources([
         'departements' => DepartementController::class,
     ]);
-    Route::get('etudiants/import', [EtudiantsController::class, 'import'])->name('admin.etudiants.import');
-    Route::post('etudiants/import', [EtudiantsController::class, 'postImport'])->name('admin.etudiants.import.post');
+    Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('admin.etudiants.import');
+    Route::post('etudiants/import', [EtudiantController::class, 'postImport'])->name('admin.etudiants.import.post');
 
     Route::resources([
-        'etudiants' => EtudiantsController::class,
+        'etudiants' => EtudiantController::class,
     ]);
     Route::resources([
         'salles' => SalleController::class,
@@ -334,9 +337,26 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::resource('binomes', BinomeController::class);
     Route::resource('projets', ProjetController::class);
     Route::resource('jurys', JuryController::class);
-    Route::resource('soutenances', SoutenanceController::class);
+    
+    //afficher les soutenances
+    Route::get('soutenances', [SoutenanceController::class, 'index'])->name('soutenances.index');
+    //afficher le planing
+    Route::get('soutenances/planning', [SoutenanceController::class, 'planning'])->name('soutenances.planning');
+    //recupérer soutenance par date
+    Route::get('soutenances/by-date', [SoutenanceController::class, 'byDate'])->name('soutenances.byDate');
+    //enregistrer des soutenances par date
+    Route::post('soutenances/store-planning', [SoutenanceController::class, 'storePlanning'])->name('soutenances.storePlanning');
+    //enregistrer une soutenance
+    Route::get('soutenances/create', [SoutenanceController::class, 'create'])->name('soutenances.create');
+    Route::post('soutenances/store', [SoutenanceController::class, 'store'])->name('soutenances.store');
+    //modifier une soutenance
+    Route::get('soutenances/{soutenanceID}/edit', [SoutenanceController::class, 'edit'])->name('soutenances.edit')->where('soutenanceID', '.*');
+    Route::put('soutenances/{soutenanceID}', [SoutenanceController::class, 'update'])->name('soutenances.update')->where('soutenanceID', '.*');
+
     Route::resource('memoires', MemoireController::class);
+    //liste des mémoires en attente de validation de version finale
     Route::get('memoires-à-valider', [MemoireController::class, 'index'])->name('memoires.soutenus');
+   
     // Attribution de maitre mémoire
     Route::get('/maitres-memoire', [MaitreMemoireController::class, 'index'])->name('attribution.index');
     Route::post('/attribution/automatique', [MaitreMemoireController::class, 'automatique'])->name('attribution.automatique');
@@ -345,7 +365,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
 
     // Plannification de soutenance
     Route::get('planning-soutenance', action: [PlanificationSoutenanceController::class, 'showPage'])->name('planning-soutenance');
-    Route::post('/soutenances/store-planning', [SoutenanceController::class, 'storePlanning'])->name('soutenances.store-planning');
+    //Route::post('/soutenances/store-planning', [SoutenanceController::class, 'store-planning'])->name('soutenances.store-planning');
     // Route::post('/soutenances', [SoutenanceController::class, 'store'])->name('soutenances.store');
     // Route::post('/soutenances/save-planning', [SoutenanceController::class, 'savePlanning'])->name('soutenances.save-planning');
     Route::get('test', [PlanificationSoutenanceController::class, 'test']);

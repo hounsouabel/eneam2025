@@ -219,11 +219,11 @@
                 </li>
                 <li>
                     <a href="#" class="nav-link menu-link {{ (request()->is('*rapports*')) ? 'activeshow' : '' }}">
-                        <i class="mdi mdi-printer-outline"></i>
+                        <i class="mdi mdi-school-outline"></i>
                         <span data-key="t-dashboards">Mémoires</span>
                     </a>
                     <ul class="dropdownhorizontal">
-                        <li><a href="">Jurys</a></li>
+                        <li><a href="{{route('jurys.index')}}">Jurys</a></li>
                         <li><a href="">Programmation</a></li>
                     </ul>
                 </li>
@@ -300,7 +300,7 @@
                                     role="button"
                                     aria-expanded="{{ (str_contains(request()->path(), 'enseignants') or str_contains(request()->path(), 'departements') or str_contains(request()->path(), 'filieres') or str_contains(request()->path(), 'cycles') or str_contains(request()->path(), 'classes') or str_contains(request()->path(), 'salles') or str_contains(request()->path(), 'banques')) ? 'true' : 'false' }}"
                                     aria-controls="sidebarPersonnel">
-                                    <i class="mdi mdi-school"></i> <span data-key="t-advance-ui">Paramètres de base</span>
+                                    <i class="mdi mdi-tune-vertical"></i> <span data-key="t-advance-ui">Paramètres de base</span>
                                 </a>
                                 <div class="collapse {{ (str_contains(request()->path(), 'enseignants') or str_contains(request()->path(), 'departements') or str_contains(request()->path(), 'filieres') or str_contains(request()->path(), 'cycles') or str_contains(request()->path(), 'classes') or str_contains(request()->path(), 'salles') or str_contains(request()->path(), 'banques')) ? 'show' : '' }} menu-dropdown"
                                     id="sidebarPersonnel">

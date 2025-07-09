@@ -45,10 +45,6 @@ class Etudiant extends Authenticatable
 	use SoftDeletes;
 	use HasApiTokens, HasFactory, Notifiable;
 
-	protected $guard = 'api';
-
-	protected $appends = [];
-
 	protected $table = 'etudiants';
 
 	protected $casts = [

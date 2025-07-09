@@ -76,37 +76,37 @@ class Memoire extends Model
 	}
 
 	public function creator()
-    {
-        return $this->belongsTo(\App\Models\User::class, 'created_by');
-    }
+	{
+		return $this->belongsTo(\App\Models\User::class, 'created_by');
+	}
 
-    public function updater()
-    {
-        return $this->belongsTo(\App\Models\User::class, 'updated_by');
-    }
+	public function updater()
+	{
+		return $this->belongsTo(\App\Models\User::class, 'updated_by');
+	}
 
-    public function deleter()
-    {
-        return $this->belongsTo(\App\Models\User::class, 'deleted_by');
-    }
+	public function deleter()
+	{
+		return $this->belongsTo(\App\Models\User::class, 'deleted_by');
+	}
 
-	protected static function booted()
-    {
-        static::saving(function (Memoire $memoire) {
-            if ($memoire->binome_id && $memoire->relationLoaded('binome')) {
-                $memoire->auteur = 
-					$memoire->binome->etudiant1->nom .
-					$memoire->binome->etudiant1->prenom .
-					$memoire->binome->etudiant2->nom .
-					$memoire->binome->etudiant2->prenom
-				; 
-				$memoire->encadreur = 
-					$memoire->binome->maitre_memoire_attribue->nom .
-					$memoire->binome->maitre_memoire_attribue->prenom
-				;
-            } else {
-                $memoire->binome_id = null; 
-            }
-        });
-    }
+	// 	protected static function booted()
+//     {
+//         static::saving(function (Memoire $memoire) {
+//             if ($memoire->binome_id && $memoire->relationLoaded('binome')) {
+//                 $memoire->auteur = 
+// 					$memoire->binome->etudiant1->nom .
+// 					$memoire->binome->etudiant1->prenom .
+// 					$memoire->binome->etudiant2->nom .
+// 					$memoire->binome->etudiant2->prenom
+// 				; 
+// 				$memoire->encadreur = 
+// 					$memoire->binome->maitre_memoire_attribue->nom .
+// 					$memoire->binome->maitre_memoire_attribue->prenom
+// 				;
+//             } else {
+//                 $memoire->binome_id = null; 
+//             }
+//         });
+//     }
 }

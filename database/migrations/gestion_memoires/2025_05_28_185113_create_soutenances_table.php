@@ -14,8 +14,9 @@ return new class extends Migration
         Schema::create('soutenances', function (Blueprint $table) {
             $table->id();
             $table->date('date');
-            $table->time('debut_creneau');
-            $table->time('fin_creneau');
+            $table->time('heure');
+            // $table->time('debut_creneau');
+            // $table->time('fin_creneau');
             $table->enum('statut', ['Planifiée', 'Confirmée', 'Terminée', 'Validée', 'Reportée', 'A Reprendre']);
 
             $table->foreignId('binome_id')
@@ -34,9 +35,28 @@ return new class extends Migration
                 ->restrictOnUpdate()
                 ->restrictOnDelete();
 
-            $table->foreignId('jury_id')
+        
+
+            $table->foreignId('president_id')
+                ->constrained('users', 'id')
+                ->restrictOnUpdate()
+                ->restrictOnDelete();
+
+                $table->foreignId('vice_president_id')
                 ->nullable()
-                ->constrained('jurys')
+                ->constrained('users', 'id')
+                ->restrictOnUpdate()
+                ->restrictOnDelete();
+
+                $table->foreignId('examinateur_id')
+                ->nullable()
+                ->constrained('users', 'id')
+                ->restrictOnUpdate()
+                ->restrictOnDelete();
+
+                $table->foreignId('rapporteur_id')
+                ->nullable()
+                ->constrained('users', 'id')
                 ->restrictOnUpdate()
                 ->restrictOnDelete();
 

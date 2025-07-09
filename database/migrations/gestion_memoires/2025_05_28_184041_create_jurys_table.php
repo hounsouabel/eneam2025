@@ -20,8 +20,13 @@ return new class extends Migration
                 'À valider'
             ]);
 
-            $table->foreignId('president_id')
+            $table->foreignId('cycle_id')
                 ->nullable()
+                ->constrained('cycles', 'id')
+                ->restrictOnUpdate()
+                ->restrictOnDelete();
+
+            $table->foreignId('president_id')
                 ->constrained('users', 'id')
                 ->restrictOnUpdate()
                 ->restrictOnDelete();

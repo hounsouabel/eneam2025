@@ -303,7 +303,7 @@
                                                 Étudiants Évalués
                                             </div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                {{ DeliberationNote::distinct('matricule')->count() }}
+                                                {{-- DeliberationNote::distinct('matricule')->count() --}}
                                             </div>
                                         </div>
                                         <div class="col-auto">

@@ -112,10 +112,10 @@
 
                         <div class="flex flex-row gap-4 sm:flex-row">
                             @if ($memoire->fichier)
-                                <a href="{{ asset('storage/' . $memoire->fichier->fil_chemin) }}" target="_blank"
-                                    class="flex items-center justify-center rounded-lg bg-green-100 px-4 py-2 text-green-600 transition duration-200 hover:bg-green-600 hover:text-white">
-                                    <i class="fas fa-download mr-2"></i> Télécharger le PDF
-                                </a>
+                                <a href="{{ route('memoires.download', encryptid($memoire->fichier_id)) }}"
+                                            class="px-3 py-1 bg-green-100 hover:bg-green-700 hover:text-white text-green-700 text-sm rounded-lg transition duration-200 flex items-center">
+                                            <i class="fas fa-download mr-1"></i> Télécharger le PDF
+                                        </a>
                             @endif
                             <a href="{{ route('memoires.index') }}"
                                 class="flex items-center justify-center rounded-lg px-4 py-2 text-gray-700 transition duration-200 hover:bg-gray-100">
@@ -134,7 +134,7 @@
                             <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
                                 @if (isset($imageUrl))
                                     {{-- <p>Première page :</p> --}}
-                                    <img src="{{ $imageUrl }}" alt="Aperçu de la première page du mémoire {{ $memoire->theme }}">
+                                    <img src="{{ asset($imageUrl) }}" alt="Aperçu de la première page du mémoire {{ $memoire->theme }}">
                                 @else
                                     <p>Aucun aperçu disponible.</p>
                                 @endif
@@ -179,7 +179,7 @@
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-700">
                                                 {{ $memoire->binome->etudiant1->nom ?? 'N/A' }}
-                                                {{ $memoire->binome->etudiant1->prenom ?? '' }}
+                                                {{ $memoire->binome->etudiant1->prenoms ?? '' }}
                                             </p>
                                         </div>
                                     </div>
@@ -193,7 +193,7 @@
                                             <div class="ml-3">
                                                 <p class="text-sm font-medium text-gray-700">
                                                     {{ $memoire->binome->etudiant2->nom }}
-                                                    {{ $memoire->binome->etudiant2->prenom }}
+                                                    {{ $memoire->binome->etudiant2->prenoms }}
                                                 </p>
 
                                             </div>
@@ -234,7 +234,7 @@
                                     <div class="flex justify-between">
                                         <span class="text-sm text-gray-600">Filière:</span>
                                         <span class="text-sm font-medium text-gray-700">
-                                            {{ $memoire->binome->etudiant1->filiere->nom ?? '-' }}
+                                            {{ $memoire->binome->etudiant1->classe->filiere->code ?? '-' }}
                                         </span>
                                     </div>
                                     <div class="flex justify-between">
@@ -321,10 +321,10 @@
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-700">
                                                 {{ $related->binome->etudiant1->nom ?? 'N/A' }}
-                                                {{ $related->binome->etudiant1->prenom ?? '' }}
+                                                {{ $related->binome->etudiant1->prenoms ?? '' }}
                                                 @if ($related->binome && $related->binome->etudiant2)
                                                     & {{ $related->binome->etudiant2->nom ?? '' }}
-                                                    {{ $related->binome->etudiant2->prenom ?? '' }}
+                                                    {{ $related->binome->etudiant2->prenoms ?? '' }}
                                                 @endif
                                             </p>
                                             <p class="text-xs text-gray-500">

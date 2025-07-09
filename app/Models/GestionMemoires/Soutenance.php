@@ -8,6 +8,7 @@ namespace App\Models\GestionMemoires;
 
 use App\Models\Annee;
 use App\Models\Salle;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -42,9 +43,8 @@ class Soutenance extends Model
 	protected $table = 'soutenances';
 
 	protected $casts = [
-		'date' => 'datetime',
-		'debut_creneau' => 'datetime',
-		'fin_creneau' => 'datetime',
+		'date' => 'date',
+		'heure' => 'datetime',
 		'binome_id' => 'int',
 		'salle_id' => 'int',
 		'annee_id' => 'int',
@@ -55,8 +55,7 @@ class Soutenance extends Model
 
 	protected $fillable = [
 		'date',
-		'debut_creneau',
-		'fin_creneau',
+		'heure',
 		'statut',
 		'binome_id',
 		'salle_id',
@@ -79,5 +78,25 @@ class Soutenance extends Model
 	public function salle()
 	{
 		return $this->belongsTo(Salle::class);
+	}
+
+	public function president()
+	{
+		return $this->belongsTo(User::class, 'president_id');
+	}
+
+	public function vicePresident()
+	{
+		return $this->belongsTo(User::class, 'vice_president_id');
+	}
+
+	public function examinateur()
+	{
+		return $this->belongsTo(User::class, 'examinateur_id');
+	}
+
+	public function rapporteur()
+	{
+		return $this->belongsTo(User::class, 'rapporteur_id');
 	}
 }
