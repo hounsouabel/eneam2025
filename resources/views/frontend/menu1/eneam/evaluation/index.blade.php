@@ -82,11 +82,11 @@
             </div>
 
             {{-- Liste des évaluations disponibles --}}
-            @if ($cours->count() > 0)
+            @if ($programmations->count() > 0)
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                    @foreach ($cours as $cour)
+                    @foreach ($programmations as $programmation)
                         @include('frontend.menu1.eneam.evaluation.components.evaluation-card', [
-                            'cour' => $cour,
+                            'programmation' => $programmation,
                         ])
                     @endforeach
                 </div>

@@ -224,7 +224,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
 
     Route::resource('classes', ClasseController::class);
     Route::get('evaluations/afficher', [EvaluationController::class, 'afficher'])->name('evaluations.afficher');
-    Route::resource('evaluations', EvaluationController::class)->except(['update', 'edit', 'show']);
+    // Route::resource('evaluations', EvaluationController::class)->except(['index', 'create', 'update', 'edit', 'show']);
     Route::get('evaluations/enseignants', [EvaluationController::class, 'enseignants'])->name('evaluations.enseignants');
     Route::get('evaluations/enseignant', [EvaluationController::class, 'enseignantDetail'])->name('evaluations.enseignant.detail');
 

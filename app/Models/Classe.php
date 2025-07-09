@@ -94,6 +94,12 @@ class Classe extends Model
 		return $this->hasMany(Cour::class, 'classe_id');
 	}
 
+	public function programmations()
+	{
+		return $this->hasMany(Programmation::class, 'classe_id');
+	}
+
+
     /**
      * Relation many-to-many avec les délibérations via la table pivot classe_deliberations
      */

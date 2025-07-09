@@ -12,6 +12,7 @@ use App\Models\EvaluationEnseignements\Evaluation;
 use App\Models\EvaluationEnseignements\Question;
 use App\Models\EvaluationEnseignements\Soumission;
 use App\Models\EvaluationEnseignements\Type;
+use App\Models\Programmation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -142,11 +143,11 @@ class EvaluationController extends Controller
         $enseignants = User::role('ROLE_ENSEIGNANT')
             ->select(['id', 'nom', 'prenom'])
             ->with([
-                'cours.ue:id,nom',
-                'cours.class:id,nom',
-                'cours.soumissions.etudiant:id,matricule,classe_id',
-                'cours.soumissions.reponses.choice:id,valeur',
-                'cours.soumissions.reponses.question:id',
+                'programmations.class:id,nom',
+                'programmations.ue:id,nom',
+                'programmations.ecueRelation.soumissions.etudiant:id,matricule,classe_id',
+                'programmations.ecueRelation.soumissions.reponses.choice:id,valeur',
+                'programmations.ecueRelation.soumissions.reponses.question:id',
             ])
             ->get();
 
@@ -179,16 +180,25 @@ class EvaluationController extends Controller
             $evaluationDetails = [];
             $allCourseRatings = [];
 
-            foreach ($enseignant->cours as $cours) {
+            foreach ($enseignant->programmations as $programmation) {
+                $nom = $programmation->ecueRelation->nom ?? '';
+
+                if (
+                    str_starts_with($nom, 'Stage de programmation') ||
+                    str_starts_with($nom, 'Attitude comportementale')
+                ) {
+                    continue;
+                }
+
                 // Filter valid submissions
-                $validSoumissions = $cours->soumissions->filter(function ($soumission) use ($cours) {
+                $validSoumissions = $programmation->ecueRelation->soumissions->filter(function ($soumission) use ($programmation) {
                     return $soumission->etudiant &&
                            ! is_null($soumission->etudiant->matricule) &&
-                           $soumission->etudiant->classe_id == $cours->classe_id;
+                           $soumission->etudiant->classe_id == $programmation->classe_id;
                 });
 
                 $soumissionsCount = $validSoumissions->count();
-                $studentsInClass = $classeStudentCounts[$cours->classe_id] ?? 0;
+                $studentsInClass = $classeStudentCounts[$programmation->classe_id] ?? 0;
 
                 if ($soumissionsCount > 0) {
                     $coursEvaluated++;
@@ -197,8 +207,8 @@ class EvaluationController extends Controller
                         : 0;
 
                     $evaluationDetails[] = [
-                        'cours_nom' => $cours->ue->nom ?? 'N/A',
-                        'classe_nom' => $cours->class->nom ?? 'N/A',
+                        'cours_nom' => $programmation->ecueRelation->nom ?? 'N/A',
+                        'classe_nom' => $programmation->class->nom ?? 'N/A',
                         'submissions' => $soumissionsCount,
                         'total_students' => $studentsInClass,
                         'participation_rate' => $participationRate,
@@ -224,7 +234,14 @@ class EvaluationController extends Controller
                 ? round(array_sum($allCourseRatings) / count($allCourseRatings), 2)
                 : null;
 
-            $enseignant->total_cours = $enseignant->cours->count();
+            $enseignant->total_cours = $enseignant->programmations
+                ->filter(function ($programmation) {
+                    $nom = $programmation->ecueRelation->nom ?? '';
+
+                    return ! str_starts_with($nom, 'Stage de programmation')
+                        && ! str_starts_with($nom, 'Attitude comportementale');
+                })
+                ->count();
             $enseignant->cours_evaluated = $coursEvaluated;
             $enseignant->total_submissions = $totalSubmissions;
             $enseignant->total_students = $totalStudents;
@@ -311,11 +328,11 @@ class EvaluationController extends Controller
                 ->where('id', $enseignantId)
                 ->select(['id', 'nom', 'prenom'])
                 ->with([
-                    'cours.ue:id,nom',
-                    'cours.class:id,nom',
-                    'cours.soumissions.etudiant:id,matricule,classe_id',
-                    'cours.soumissions.reponses.choice:id,valeur',
-                    'cours.soumissions.reponses.question:id',
+                    'programmations.class:id,nom',
+                    'programmations.ue:id,nom',
+                    'programmations.ecueRelation.soumissions.etudiant:id,matricule,classe_id',
+                    'programmations.ecueRelation.soumissions.reponses.choice:id,valeur',
+                    'programmations.ecueRelation.soumissions.reponses.question:id',
                 ])
                 ->first();
 
@@ -347,13 +364,22 @@ class EvaluationController extends Controller
             $totalStudents = 0;
             $coursEvaluated = 0;
 
-            foreach ($enseignant->cours as $cours) {
-                $validSoumissions = $cours->soumissions->filter(function ($soumission) use ($cours) {
-                    return $soumission->etudiant && ! is_null($soumission->etudiant->matricule) && $soumission->etudiant->classe_id == $cours->classe_id;
+            foreach ($enseignant->programmations as $programmation) {
+                $nom = $programmation->ecueRelation->nom ?? '';
+
+                if (
+                    str_starts_with($nom, 'Stage de programmation') ||
+                    str_starts_with($nom, 'Attitude comportementale')
+                ) {
+                    continue;
+                }
+
+                $validSoumissions = $programmation->ecueRelation->soumissions->filter(function ($soumission) use ($programmation) {
+                    return $soumission->etudiant && ! is_null($soumission->etudiant->matricule) && $soumission->etudiant->classe_id == $programmation->classe_id;
                 });
 
                 $soumissionsCount = $validSoumissions->count();
-                $studentsInClass = $classeStudentCounts[$cours->classe_id] ?? 0;
+                $studentsInClass = $classeStudentCounts[$programmation->classe_id] ?? 0;
 
                 $participationRate = $studentsInClass > 0
                 ? round(($soumissionsCount / $studentsInClass) * 100, 2)
@@ -369,10 +395,10 @@ class EvaluationController extends Controller
                 }
 
                 $coursDetail[] = [
-                    'cours_id' => $cours->id,
-                    'cours_nom' => $cours->ue->nom ?? 'N/A',
-                    'classe_nom' => $cours->class->nom ?? 'N/A',
-                    'classe_id' => $cours->class->id,
+                    'cours_id' => $programmation->id,
+                    'cours_nom' => $programmation->ecueRelation->nom ?? 'N/A',
+                    'classe_nom' => $programmation->class->nom ?? 'N/A',
+                    'classe_id' => $programmation->class->id,
                     'submissions' => $soumissionsCount,
                     'total_students' => $studentsInClass,
                     'participation_rate' => $participationRate,
@@ -396,7 +422,7 @@ class EvaluationController extends Controller
                 'id' => $enseignant->id,
                 'nom' => $enseignant->nom,
                 'prenom' => $enseignant->prenom,
-                'total_cours' => $enseignant->cours->count(),
+                'total_cours' => $enseignant->programmations->count(),
                 'cours_evaluated' => $coursEvaluated,
                 'total_submissions' => $totalSubmissions,
                 'total_students' => $totalStudents,
@@ -433,11 +459,9 @@ class EvaluationController extends Controller
         $title = "Évaluations d'enseignements";
 
         $classes = Classe::select('id', 'nom')->get();
-        $cours = Cour::select('id', 'classe_id', 'ue_id')
-            ->with(['ue:id,nom'])
-            ->whereHas('ue', function ($query) {
-                $query->whereNotIn('nom', ['Stage de programmation', 'Attitude comportementale']);
-            })
+
+        $programmations = Programmation::select('id', 'classe_id', 'ecue')
+            ->with(['ecueRelation:id,nom'])
             ->get();
 
         $soumissions = null;
@@ -447,8 +471,10 @@ class EvaluationController extends Controller
         $questionStats = [];
 
         if ($request->has('cour_id')) {
+            $programmation = Programmation::find($request->cour_id);
+
             $soumissions = Soumission::with('reponses')
-                ->where('cour_id', $request->cour_id)
+                ->where('ecue_id', $programmation->ecue)
                 ->whereHas('etudiant', function ($query) use ($request) {
                     $query->whereNotNull('matricule')
                         ->where('classe_id', $request->classe_id);
@@ -513,7 +539,8 @@ class EvaluationController extends Controller
         return view('admin.evaluations.afficher', compact(
             'title',
             'titlepage',
-            'cours',
+            // 'cours',
+            'programmations',
             'classes',
             'soumissions',
             'totalStudents',

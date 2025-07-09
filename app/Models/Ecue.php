@@ -6,6 +6,7 @@
 
 namespace App\Models;
 
+use App\Models\EvaluationEnseignements\Soumission;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +60,11 @@ class Ecue extends Model
 	public function cours()
 	{
 		return $this->hasMany(Cour::class, 'ecue2');
+	}
+
+	public function soumissions()
+	{
+		return $this->hasMany(Soumission::class);
 	}
 
 	public function programmations()

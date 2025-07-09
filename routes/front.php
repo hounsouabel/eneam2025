@@ -65,7 +65,7 @@ Route::middleware('etudiant.acces')->group(function () {
     Route::get('/evaluations', [EvaluationController::class, 'index'])->name('front-evaluations');
     Route::get('/evaluations/remplies', [EvaluationController::class, 'showSubmittedFormulaire'])->name('show-submitted-formulaire');
     Route::post('/soumission', [EvaluationController::class, 'createSoumission'])->name('create-soumission');
-    Route::get('/evaluations/{courId}', [EvaluationController::class, 'showFormulaire'])
+    Route::get('/evaluations/{programmationId}', [EvaluationController::class, 'showFormulaire'])
         // ->where('courId', '[0-9]+')
         ->name('show-formulaire');
 });
