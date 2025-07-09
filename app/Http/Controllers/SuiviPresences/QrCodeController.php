@@ -47,15 +47,7 @@ class QrCodeController extends Controller
     ]);
 
     // Préparer les données du QR code
-    $qrData = [
-        'session_id'   => $sessionId,
-        'titre'        => $request->titre,
-        'date_debut'   => $request->date_debut,
-        'date_fin'     => $request->date_fin,
-        'description'  => $request->description,
-        'enable_export'=> $session->enable_export,
-        'generated_at' => now()->toIso8601String(),
-    ];
+    $qrData = $sessionId;
 
     // Convertir les données en JSON
     $qrDataJson = json_encode($qrData);
