@@ -20,19 +20,26 @@
 @section('content')
     <div class="min-h-screen bg-gray-50">
 
-        {{-- Titre --}}
-        <div class="haut bg-white border-b border-gray-200 py-8">
-            <div class="max-w-6xl mx-auto px-4">
-                <div class="text-center">
-                    <h1 class="text-3xl font-bold text-gray-900 mb-3">
-                        Mes évaluations remplies
-                    </h1>
-                    <p class="text-gray-600 max-w-2xl mx-auto text-lg">
-                        Vous trouverez ici la liste des formulaires d'évaluation que vous avez déjà remplis.
-                    </p>
-                </div>
-            </div>
-        </div>
+        @include('frontend.menu1.eneam.evaluation.components.log-info', [
+            'titre' => 'Évaluation des Enseignements',
+            'etudiant' => $etudiant,
+        ])
+
+        <h3 class="mt-10 text-2xl font-semibold text-bleu text-center my-2">
+            Liste des évaluations déjà remplies
+        </h3>
+
+        @if ($programmations->count() > 0)
+            <a href="{{ route('front-evaluations') }}"
+                class="ml-12 mt-5 inline-flex items-center px-4 py-2 text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 font-medium rounded-lg transition-all duration-200 border border-indigo-200 hover:border-indigo-300">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                    </path>
+                </svg>
+                Revenir en arrière
+            </a>
+        @endif
+
 
         {{-- Contenu principal --}}
         <div class="max-w-6xl mx-auto px-4 py-8">
@@ -63,16 +70,16 @@
         </div>
 
         {{-- Bouton de retour en arrière --}}
-        <div class="flex justify-center pt-4">
-            <a href="{{ route('front-evaluations') }}"
-                class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-gray-50 text-gray-600 font-medium rounded-lg transition-colors duration-200 border border-gray-200 shadow-sm">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
-                    </path>
-                </svg>
-                Retour à l'accueil
-            </a>
-        </div>
+        {{-- <div class="flex justify-center pt-4"> --}}
+        {{--     <a href="{{ route('front-evaluations') }}" --}}
+        {{--         class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-gray-50 text-gray-600 font-medium rounded-lg transition-colors duration-200 border border-gray-200 shadow-sm"> --}}
+        {{--         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"> --}}
+        {{--             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"> --}}
+        {{--             </path> --}}
+        {{--         </svg> --}}
+        {{--         Retour à l'accueil --}}
+        {{--     </a> --}}
+        {{-- </div> --}}
 
     </div>
 @endsection

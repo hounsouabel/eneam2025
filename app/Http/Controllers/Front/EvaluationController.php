@@ -51,7 +51,7 @@ class EvaluationController extends Controller
             ->with(['ue', 'ecueRelation', 'enseignantRelation'])
             ->get();
 
-        return view('frontend.menu1.eneam.evaluation.submitted-index', compact('programmations'));
+        return view('frontend.menu1.eneam.evaluation.submitted-index', compact('etudiant','programmations'));
 
     }
 

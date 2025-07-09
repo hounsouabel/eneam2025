@@ -106,6 +106,10 @@ public function verifyCode(Request $request)
         }
 
         $matricule = session('reclam_matricule');
+
+        // $etudiantId = session('etudiant_id');
+        //$etudiant = Etudiant::with('classe')->where('id', $etudiantId)->firstOrFail();
+
         $etudiant = Etudiant::where('matricule', $matricule)->first();
         $deliberation = Deliberation::where('isPublier', true)->latest()->first();
 

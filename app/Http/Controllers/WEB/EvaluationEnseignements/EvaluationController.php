@@ -539,7 +539,6 @@ class EvaluationController extends Controller
         return view('admin.evaluations.afficher', compact(
             'title',
             'titlepage',
-            // 'cours',
             'programmations',
             'classes',
             'soumissions',

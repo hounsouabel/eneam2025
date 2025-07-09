@@ -41,7 +41,7 @@
                 </div>
                 <div>
                     <h3 class="text-base font-semibold text-gray-900">
-                        {{ $etudiant->nom ?? 'Étudiant' }} {{ $etudiant->prenom ?? '' }}
+                        {{ $etudiant->nom ?? 'Étudiant' }} {{ $etudiant->prenoms ?? '' }}
                     </h3>
                     <p class="text-sm text-gray-600">{{ $etudiant->classe->code ?? 'Classe non renseignée' }}
                     </p>
