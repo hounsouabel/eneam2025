@@ -49,7 +49,7 @@ class ProgrammationSeeder extends Seeder
                     'classe_id' => $cour->classe_id,
                     'semestre' => $cour->semestre,
                     'code_ue' => $ue->code,
-                    'ue_id' => $ue->id,
+                    'ue_id' => 1,
                     'credit' => $cour->credit,
                     'ecue' => $ecue->id,
                     'code_ecue' => $ecue->code,

@@ -75,39 +75,7 @@ class PresenceValidationService
         return $session;
     }
 
-    public function findActiveCourse(Etudiant $etudiant): ?Programmation
-{
-    $now = Carbon::now();
-    $currentDayOfWeek = $now->format('l'); // Exemple : "Thursday"
-    $currentTime = $now->format('H:i:s');
-
-    Log::info('Looking for active course', [
-        'etudiant_id' => $etudiant->id,
-        'classe_id' => $etudiant->classe_id,
-        'day' => $currentDayOfWeek,
-        'time' => $currentTime
-    ]);
-
-    $programmation = Programmation::where('classe_id', $etudiant->classe_id)
-        ->whereRaw('DAYNAME(plage_debut) = ?', [$currentDayOfWeek])
-        ->whereTime('plage_debut', '<=', $currentTime)
-        ->whereTime('plage_fin', '>=', $currentTime)
-        ->first();
-
-    if ($programmation) {
-        Log::info('Active course found', [
-            'cours_id' => $programmation->ue_id ?? null
-        ]);
-    } else {
-        Log::error('No active course found', [
-            'classe_id' => $etudiant->classe_id,
-            'day' => $currentDayOfWeek,
-            'time' => $currentTime
-        ]);
-    }
-
-    return $programmation;
-}
+  
 
 
     private function calculerDistance($lat1, $lon1, $lat2, $lon2): float

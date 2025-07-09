@@ -5,6 +5,7 @@ namespace App\Http\Controllers\WEB;
 use App\Http\Controllers\Controller;
 use App\Models\Presence;
 use App\Models\Classe;
+use App\Models\Ecue;
 use App\Models\Filiere;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -14,7 +15,7 @@ class PresenceController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Presence::with(['etudiant.classe', 'ue']);
+        $query = Presence::with(['etudiant.classe', 'ecue']);
 
         if ($request->filled('date')) {
             $query->whereDate('date_presence', Carbon::parse($request->date));
@@ -26,21 +27,21 @@ class PresenceController extends Controller
             });
         }
 
-        if ($request->filled('ue_id')) {
-            $query->where('ue_id', $request->ue_id);
+        if ($request->filled('ecue_id')) {
+            $query->where('ecue_id', $request->ecue_id);
         }
 
         $presences = $query->orderBy('date_presence', 'desc')->get();
 
         $filieres = Filiere::with('classes')->get();
-        $ues = Ue::all(); // liste des matières (UE)
+        $ecues = Ecue::all(); // liste des matières (UE)
 
-        return view('admin.presences.index', compact('presences', 'filieres', 'ues'));
+        return view('admin.presences.index', compact('presences', 'filieres', 'ecues'));
     }
 
     public function exportCSV(Request $request)
     {
-        $query = Presence::with(['etudiant.classe', 'ue']);
+        $query = Presence::with(['etudiant.classe', 'ecue']);
 
         if ($request->filled('date')) {
             $query->whereDate('date_presence', Carbon::parse($request->date));
@@ -52,8 +53,8 @@ class PresenceController extends Controller
             });
         }
 
-        if ($request->filled('ue_id')) {
-            $query->where('ue_id', $request->ue_id);
+        if ($request->filled('ecue_id')) {
+            $query->where('ecue_id', $request->ecue_id);
         }
 
         $presences = $query->orderBy('date_presence', 'desc')->get();
@@ -67,39 +68,48 @@ class PresenceController extends Controller
         ];
 
         $callback = function () use ($presences) {
-            $output = fopen('php://output', 'w');
-            fwrite($output, "\xEF\xBB\xBF"); // BOM UTF-8
+    $output = fopen('php://output', 'w');
+    fwrite($output, "\xEF\xBB\xBF"); // BOM UTF-8
 
-            fputcsv($output, [
-                'Matricule',
-                'Nom',
-                'Prénom',
-                'Matière (UE)',
-                'Classe',
-                'Date',
-                'Heure',
-                'Statut'
-            ], ';');
+    fputcsv($output, [
+        'Matricule',
+        'Nom',
+        'Prénom',
+        'Matière (UE)',
+        'Classe',
+        'Date',
+        'Heure',
+        'Statut'
+    ], ';');
 
-            foreach ($presences as $presence) {
-                $etudiant = $presence->etudiant;
-                $classe = $etudiant->classe ?? null;
-                $ue = $presence->ue;
+    foreach ($presences as $presence) {
+        $etudiant = $presence->etudiant;
+        $classe = $etudiant->classe ?? null;
+        $ecue = $presence->ecue;
 
-                fputcsv($output, [
-                    $etudiant->matricule ?? 'N/A',
-                    $etudiant->nom ?? 'N/A',
-                    $etudiant->prenoms ?? 'N/A',
-                    $ue->nom ?? 'N/A',
-                    $classe->nom ?? 'N/A',
-                    optional($presence->date_presence)->format('d/m/Y'),
-                    optional($presence->date_presence)->format('H:i'),
-                    $presence->status === 'present' ? 'Présent' : 'Absent'
-                ], ';');
-            }
-
-            fclose($output);
+        $statusLabel = match ($presence->status) {
+            'present' => 'Présent',
+            'retard' => 'Retard',
+            'absent' => 'Absent',
+            'en attente', null => 'En attente',
+            default => 'Inconnu',
         };
+
+        fputcsv($output, [
+            $etudiant->matricule ?? 'N/A',
+            $etudiant->nom ?? 'N/A',
+            $etudiant->prenoms ?? 'N/A',
+            $ecue->nom ?? 'N/A',
+            $classe->nom ?? 'N/A',
+            optional($presence->date_presence)->format('d/m/Y'),
+            optional($presence->date_presence)->format('H:i'),
+            $statusLabel
+        ], ';');
+    }
+
+    fclose($output);
+};
+
 
         return response()->stream($callback, 200, $headers);
     }

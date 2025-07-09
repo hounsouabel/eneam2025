@@ -12,14 +12,15 @@ return new class extends Migration {
     {
         Schema::create('presences', function (Blueprint $table) {
             $table->bigIncrements('id');
-            
+
             $table->unsignedBigInteger('etudiant_id');
-            $table->unsignedBigInteger('cours_id');
-            $table->dateTime('date_presence'); 
-            $table->string('status')->default('present'); 
-            $table->string('qr_code')->nullable(); 
-            $table->string('localisation')->nullable(); 
-            $table->boolean('valide')->default(true); 
+            $table->unsignedBigInteger('ecue_id')->nullable(); // <- Le cours est lié à l'ECUE dans le cahier
+            $table->unsignedBigInteger('session_id')->nullable();
+            $table->dateTime('date_presence');
+            $table->string('status')->nullable()->default('en attente');
+            $table->string('qr_code')->nullable();
+            $table->string('localisation')->nullable();
+            $table->boolean('valide')->default(false);
 
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -29,16 +30,12 @@ return new class extends Migration {
             $table->softDeletes();
 
             $table->foreign('etudiant_id')
-                ->references('id')
-                ->on('etudiants') 
-                ->onUpdate('cascade')
-                ->onDelete('cascade');
+                ->references('id')->on('etudiants')
+                ->onUpdate('cascade')->onDelete('cascade');
 
-            $table->foreign('cours_id')
-                ->references('id')
-                ->on('cours')
-                ->onUpdate('cascade')
-                ->onDelete('cascade');
+            $table->foreign('ecue_id')
+                ->references('id')->on('ecues')
+                ->onUpdate('cascade')->onDelete('cascade');
         });
     }
 
