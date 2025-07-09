@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use App\Models\Classe;
+use App\Models\Cahier;
+use App\Observers\CahierObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,5 +35,6 @@ class AppServiceProvider extends ServiceProvider
         \View::composer('*', function ($view) {
             $view->with('classesMenu', \App\Models\Classe::orderBy('nom')->get());
         });
+        Cahier::observe(CahierObserver::class);
     }
 }
