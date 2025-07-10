@@ -65,6 +65,13 @@
             color: white;
             background-color: #2563eb
         }
+
+        .memoire-card:hover {
+            scale: 1.05;
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
     </style>
 @endsection
 
@@ -304,7 +311,7 @@
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                         @foreach ($relatedMemoires as $related)
                             <div
-                                class="hover:scale-80 overflow-hidden rounded-lg bg-white shadow-md transition-shadow duration-300 hover:shadow-lg">
+                                class="memoire-card overflow-hidden rounded-lg bg-white shadow-md transition-shadow duration-300 hover:shadow-lg">
                                 <div class="p-6">
                                     <div class="mb-3 flex items-start justify-between">
                                         <h3 class="text-lg font-bold text-gray-800">{{ Str::limit($related->theme, 50) }}
