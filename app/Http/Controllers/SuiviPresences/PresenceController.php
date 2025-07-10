@@ -36,7 +36,7 @@ class PresenceController extends Controller
     // Lister les présences par ID d'étudiant
     public function presencesEtudiant($etudiantId)
     {
-        $presences = Presence::with('ue')
+        $presences = Presence::with('ecue')
             ->where('etudiant_id', $etudiantId)
             ->orderBy('date_presence', 'desc')
             ->get();
