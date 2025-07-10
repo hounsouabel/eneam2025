@@ -47,11 +47,11 @@ class StatuerPresenceService
                     // L'étudiant n'a pas scanné, on l'ajoute comme absent
                     Presence::create([
                         'etudiant_id' => $etudiant->id,
-                        'ue_id' => $cahier->ecue_id,
+                        'ecue_id' => $cahier->ecue_id,
                         'date_presence' => now(),
                         'status' => 'absent',
                         'valide' => true,
-                        'created_by' => 1, // À adapter selon les rôles
+                        'created_by' => $etudiant->id, // À adapter selon les rôles
                     ]);
                 }
             }
