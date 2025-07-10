@@ -23,7 +23,7 @@ class CahierSeeder extends Seeder
 
         // Données fixes ou réalistes
         $dateCours = Carbon::today();
-        $heureDebut = '09:30:00';
+        $heureDebut = '10:00:00';
         $duree = 2.0;
         $heureFin = Carbon::createFromFormat('H:i:s', $heureDebut)->copy()->addHours($duree)->format('H:i:s');
 

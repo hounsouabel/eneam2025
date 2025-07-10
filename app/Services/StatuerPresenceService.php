@@ -24,7 +24,7 @@ class StatuerPresenceService
 
             foreach ($etudiants as $etudiant) {
                 $presence = Presence::where('etudiant_id', $etudiant->id)
-                    ->where('ue_id', $cahier->ecue_id)
+                    ->where('ecue_id', $cahier->ecue_id)
                     ->whereDate('date_presence', $aujourdHui)
                     ->first();
 
@@ -70,31 +70,56 @@ class StatuerPresenceService
             ->first();
 
         if ($presence) {
-            // Déjà scanné → présent ou retard
-            $heureScan = Carbon::parse($presence->date_presence);
-            $heureDebut = Carbon::parse($cahier->heure_debut);
-            $retardMax = $heureDebut->copy()->addMinutes(15);
+    // Si session_id est null, considérer comme absence même si scan
+    if (is_null($presence->session_id)) {
+        $presence->status = 'absent';
+        $presence->valide = false;
+    } else {
+        $heureScan = Carbon::parse($presence->date_presence);
+        $heureDebut = Carbon::parse($cahier->heure_debut);
+        $retardMax = $heureDebut->copy()->addMinutes(15);
 
-            if ($heureScan->lessThanOrEqualTo($retardMax)) {
-                $presence->status = 'present';
-            } else {
-                $presence->status = 'retard';
-            }
-
-            $presence->ecue_id = $cahier->ecue_id;
-            $presence->save();
+        if ($heureScan->lessThanOrEqualTo($retardMax)) {
+            $presence->status = 'present';
         } else {
-            // Aucun scan → absent
-            Presence::create([
-                'etudiant_id' => $etudiant->id,
-                'ecue_id' => $cahier->ecue_id,
-                'date_presence' => Carbon::parse($cahier->date)->setTimeFromTimeString($cahier->heure_debut),
-                'status' => 'absent',
-                'valide' => false,
-                'created_by' => 1, // système ou admin
-            ]);
+            $presence->status = 'retard';
         }
+
+        $presence->valide = true;
+    }
+
+    $presence->ecue_id = $cahier->ecue_id;
+    $presence->save();
+}else {
+    // Vérifier s'il existe une présence brute sans session_id
+    $presenceSansSession = Presence::where('etudiant_id', $etudiant->id)
+        ->whereDate('date_presence', $cahier->date)
+        ->whereNull('session_id')
+        ->first();
+
+    if ($presenceSansSession) {
+        // Mettre à jour la présence existante comme "absent" (scan invalide)
+        $presenceSansSession->status = 'absent';
+        $presenceSansSession->valide = false;
+        $presenceSansSession->ecue_id = $cahier->ecue_id;
+        $presenceSansSession->save();
+
+        Log::info("Scan sans session trouvé → marqué absent pour l'étudiant ID {$etudiant->id}, cahier ID {$cahier->id}");
+    } else {
+        // Aucun scan du tout → créer une ligne d'absence
+        Presence::create([
+            'etudiant_id' => $etudiant->id,
+            'ecue_id' => $cahier->ecue_id,
+            'date_presence' => Carbon::parse($cahier->date)->setTimeFromTimeString($cahier->heure_debut),
+            'status' => 'absent',
+            'valide' => false,
+            'created_by' => 1, // système ou admin
+        ]);
+
+        Log::info("Aucune trace → absent créé pour étudiant ID {$etudiant->id}, cahier ID {$cahier->id}");
     }
 }
 
+
 }
+}}

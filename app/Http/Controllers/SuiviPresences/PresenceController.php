@@ -86,17 +86,7 @@ class PresenceController extends Controller
         ], 422);
     }
 
-    $dejaPresente = Presence::where('etudiant_id', $etudiant->id)
-        ->whereDate('date_presence', now()->toDateString())
-        ->where('session_id', $session->id)
-        ->first();
-
-    if ($dejaPresente) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Scan déjà effectué aujourd\'hui pour cette session.'
-        ], 409);
-    }
+    
 
     $presence = new Presence();
 $presence->etudiant_id = $etudiant->id;
