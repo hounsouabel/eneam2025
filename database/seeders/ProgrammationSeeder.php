@@ -3,12 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Annee;
-use App\Models\Cour;
+use App\Models\Classe;
 use App\Models\Ecue;
 use App\Models\Programmation;
 use App\Models\Ue;
 use App\Models\Ufr;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class ProgrammationSeeder extends Seeder
 {
@@ -17,53 +19,74 @@ class ProgrammationSeeder extends Seeder
      */
     public function run(): void
     {
+        // Récupération des données de base
         $ufr = Ufr::where('code', 'ENEAM')->first();
         $annee = Annee::first();
-        $cours = Cour::all();
+        $classes = Classe::all();
         $ues = Ue::all();
         $ecues = Ecue::all();
+        
 
-        // Shuffle ecues to ensure randomness
-        $availableEcues = $ecues->shuffle();
+        // Vérification que nous avons les données nécessaires
+        if (!$ufr || !$annee || $classes->isEmpty() || $ues->isEmpty() || $ecues->isEmpty()) {
+            $this->command->error('Données de base manquantes pour créer les programmations');
+            return;
+        }
 
-        foreach ($cours as $cour) {
-            $ue = Ue::find($cour->ue_id);
+        
 
-            if (! $ue || $availableEcues->isEmpty()) {
-                continue;
-            }
+        $programmations = [];
+        $ecuesUtilisees = [];
 
-            // Choisir aléatoirement si l'ue aura 1 ou 2 ecues
-            $numEcues = rand(1, 2);
-
-            // Vérifier qu'il nous reste assez d'ecues pour assigner le nombre choisi
-            $numEcues = min($numEcues, $availableEcues->count());
-
-            // Take ecues for this UE
-            $selectedEcues = $availableEcues->splice(0, $numEcues);
-
-            foreach ($selectedEcues as $ecue) {
-                Programmation::create([
+        // Créer des programmations pour chaque classe
+        foreach ($classes as $classe) {
+            // Créer 5-8 programmations par classe
+            $nbProgrammations = rand(5, 8);
+            
+            for ($i = 0; $i < $nbProgrammations; $i++) {
+                // Sélectionner une UE aléatoire
+                $ue = $ues->random();
+                
+                // Sélectionner une ECUE qui n'a pas encore été utilisée pour cette classe
+                $ecuesDisponibles = $ecues->whereNotIn('id', $ecuesUtilisees);
+                if ($ecuesDisponibles->isEmpty()) {
+                    $ecuesDisponibles = $ecues; // Reset si toutes sont utilisées
+                    $ecuesUtilisees = [];
+                }
+                
+                $ecue = $ecuesDisponibles->random();
+                $ecuesUtilisees[] = $ecue->id;
+               
+                
+                // Créer la programmation
+                $programmation = Programmation::create([
                     'ufr_id' => $ufr->id,
                     'annee_id' => $annee->id,
-                    'classe_id' => $cour->classe_id,
-                    'semestre' => $cour->semestre,
+                    'classe_id' => $classe->id,
+                    'semestre' => rand(1, 2),
                     'code_ue' => $ue->code,
-                    'ue_id' => 1,
-                    'credit' => $cour->credit,
-                    'ecue' => $ecue->id,
+                    'ue_id' => $ue->id,
+                    'credit' => rand(2, 6),
+                    'montant' => null,
+                    'contrat_id' => null,
                     'code_ecue' => $ecue->code,
-                    'enseignant' => $cour->enseignant,
-                    'heure_theorique' => $cour->heure_theorique,
+                    'ecue' => $ecue->id,
+                    'heure_theorique' => rand(20, 60),
                     'heure_execute' => 0,
-                    'etat' => 0,
+                    'etat' => 1, // Actif
+                    'plage_debut' => sprintf('%02d:00:00', rand(8, 14)),
+                    'plage_fin' => sprintf('%02d:00:00', rand(15, 18)),
+                    'date_debut' => now()->subDays(rand(0, 30)),
+                    'date_fin' => now()->addDays(rand(30, 90)),
+                    'salle' => 'Salle ' . chr(rand(65, 90)) . rand(1, 20),
+                    'slug' => Str::slug($ue->code . '-' . $ecue->code . '-' . $classe->nom),
+                    'created_by' => 1,
                 ]);
-            }
-
-            // Si nous n'avons plus assez d'ecues, arretez
-            if ($availableEcues->isEmpty()) {
-                break;
+                
+                $programmations[] = $programmation;
             }
         }
+
+        $this->command->info('Créé ' . count($programmations) . ' programmations');
     }
 }

@@ -81,13 +81,13 @@ class StatuerPresenceService
                 $presence->status = 'retard';
             }
 
-            $presence->cours_id = $cahier->ecue_id;
+            $presence->ecue_id = $cahier->ecue_id;
             $presence->save();
         } else {
             // Aucun scan → absent
             Presence::create([
                 'etudiant_id' => $etudiant->id,
-                'cours_id' => $cahier->ecue_id,
+                'ecue_id' => $cahier->ecue_id,
                 'date_presence' => Carbon::parse($cahier->date)->setTimeFromTimeString($cahier->heure_debut),
                 'status' => 'absent',
                 'valide' => false,
