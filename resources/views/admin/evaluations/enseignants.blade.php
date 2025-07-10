@@ -197,7 +197,7 @@
                                     </td>
                                     <td>
                                         <div class="d-flex align-items-center align-content-center gap-2">
-                                            <a href="{{ route('evaluations.enseignant.detail', ['enseignant_id' => $enseignant->id]) }}"
+                                            <a href="{{ route('evaluations.enseignant.detail', ['enseignant_id' => encryptid($enseignant->id)]) }}"
                                                 class="btn rounded-0 btn-sm btn-success" title="Voir">
                                                 <i class="mdi mdi-eye"></i>
                                             </a>

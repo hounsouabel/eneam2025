@@ -50,7 +50,7 @@ class DefautController extends Controller
      */
     public function update(Request $request)
     {
-        // dd($request->all());
+        dd($request->all());
 
         $validated = $request->validate([
             // Validation for questions and nested choices

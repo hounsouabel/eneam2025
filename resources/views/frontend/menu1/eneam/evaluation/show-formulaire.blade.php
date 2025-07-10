@@ -110,7 +110,7 @@
             @endif
 
             {{-- Section de questions --}}
-            <div class="rounded-xl py-8">
+            <div class="rounded-xl py-8 mx-5">
                 <div class="flex items-center mb-6">
                     {{-- SVG de point d'interrogation --}}
                     <svg class="w-6 h-6 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,7 +143,7 @@
                         </div>
 
                         {{-- Barre de progression --}}
-                        <div class="mb-8">
+                        <div class="mb-8 mx-2">
                             <div class="flex justify-between mb-6">
                                 @foreach ($categories as $index => $category)
                                     <div class="flex flex-col items-center">

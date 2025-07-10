@@ -186,7 +186,7 @@
                                 <table class="table table-striped table-hover">
                                     <thead>
                                         <tr>
-                                            <th style="max-width: 200px;">Cours (UE)</th>
+                                            <th style="max-width: 200px;">Cours (ECUE)</th>
                                             <th>Classe</th>
                                             <th class="text-center">Étudiants Total</th>
                                             <th class="text-center">Évaluations remplies</th>
@@ -233,7 +233,7 @@
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <a href="{{ route('evaluations.afficher', ['cour_id' => $cours['cours_id'], 'classe_id' => $cours['classe_id']]) }}"
+                                                    <a href="{{ route('evaluations.afficher', ['cour_id' => encryptid($cours['cours_id']), 'classe_id' => encryptid($cours['classe_id'])]) }}"
                                                         class="btn rounded-0 btn-sm btn-success" title="Voir">
                                                         <span class="mdi mdi-eye"></span>
                                                     </a>

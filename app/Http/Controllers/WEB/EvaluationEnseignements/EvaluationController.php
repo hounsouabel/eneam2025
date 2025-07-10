@@ -161,10 +161,10 @@ class EvaluationController extends Controller
 
         // Rating map for efficiency
         $ratingMap = [
-            'Pas du tout satisfaisant' => 1,
-            'Peu satisfaisant' => 2,
-            'Satisfaisant' => 3,
-            'Très satisfaisant' => 4,
+            'Pas du tout satisfaisant' => 0,
+            'Peu satisfaisant' => 1,
+            'Satisfaisant' => 2,
+            'Très satisfaisant' => 3,
         ];
 
         // Nombre d'étudiants
@@ -299,7 +299,7 @@ class EvaluationController extends Controller
                 // Si toutes les reponses donnaient la note maximal (4), alors la moyenne donnerait 4.
                 // 4 étant la note maximal, c'est équivalent à 10.
                 // Si on divise par 4, on obtient 1, et multiplié par 10 nous ramène donc aux notes sur 10.
-                $submissionAverage = ($submissionTotal / $questionCount / 4) * 10;
+                $submissionAverage = ($submissionTotal / $questionCount / 3) * 10;
                 $submissionRatings[] = $submissionAverage;
             }
         }
@@ -322,7 +322,13 @@ class EvaluationController extends Controller
         $coursDetail = [];
         $enseignantId = $request->enseignant_id ?? null;
 
+        if (is_numeric($enseignantId)) {
+            return redirect()->route('evaluations.enseignant.detail', ['enseignant_id' => encryptid($enseignantId)]);
+        }
+
         if ($request->has('enseignant_id')) {
+
+            $enseignantId = decryptid($enseignantId);
 
             $enseignant = User::role('ROLE_ENSEIGNANT')
                 ->where('id', $enseignantId)
@@ -348,10 +354,10 @@ class EvaluationController extends Controller
                 ->toArray();
 
             $ratingMap = [
-                'Pas du tout satisfaisant' => 1,
-                'Peu satisfaisant' => 2,
-                'Satisfaisant' => 3,
-                'Très satisfaisant' => 4,
+                'Pas du tout satisfaisant' => 0,
+                'Peu satisfaisant' => 1,
+                'Satisfaisant' => 2,
+                'Très satisfaisant' => 3,
             ];
 
             // $classeStudentCounts = User::whereNotNull('matricule')
@@ -470,19 +476,33 @@ class EvaluationController extends Controller
         $participationRate = 0;
         $questionStats = [];
 
+        $courId = null;
+        $classeId = null;
+
+
+        if (is_numeric($request->classe_id) && is_numeric($request->cour_id)) {
+            return redirect()->route('evaluations.afficher', [
+                'classe_id' => encryptid($request->classe_id),
+                'cour_id' => encryptid($request->cour_id)
+            ]);
+        }
+
         if ($request->has('cour_id')) {
-            $programmation = Programmation::find($request->cour_id);
+            $courId = decryptid($request->cour_id);
+            $classeId = decryptid($request->classe_id);
+
+            $programmation = Programmation::find($courId);
 
             $soumissions = Soumission::with('reponses')
                 ->where('ecue_id', $programmation->ecue)
-                ->whereHas('etudiant', function ($query) use ($request) {
+                ->whereHas('etudiant', function ($query) use ($classeId) {
                     $query->whereNotNull('matricule')
-                        ->where('classe_id', $request->classe_id);
+                        ->where('classe_id', $classeId);
                 })
                 ->get();
 
             // Nombre d'étudiants dans la classe
-            $totalStudents = Etudiant::where('classe_id', $request->classe_id)
+            $totalStudents = Etudiant::where('classe_id', $classeId)
                 ->count();
 
             $submissionCount = $soumissions->count();
@@ -545,7 +565,9 @@ class EvaluationController extends Controller
             'totalStudents',
             'submissionCount',
             'participationRate',
-            'questionStats'
+            'questionStats',
+            'courId',
+            'classeId'
         ));
     }
 

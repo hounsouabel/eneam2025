@@ -26,7 +26,7 @@
         ])
 
         <h3 class="mt-10 text-2xl font-semibold text-bleu text-center my-2">
-            Liste des évaluations déjà remplies
+            Liste des évaluations déjà remplies.
         </h3>
 
         @if ($programmations->count() > 0)

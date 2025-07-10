@@ -1,16 +1,26 @@
-<div class="category-section mb-5" data-category="__CATEGORY_NAME__">
-    <div class="category-header d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded">
-        <div class="d-flex align-items-center gap-2">
-            <textarea class="form-control form-control-sm border-0 bg-light category-name-input fw-bold"
-                style="font-size: 1rem; resize: none; white-space: pre-wrap; word-break: break-word; transition: min-height 0.2s ease; min-width: 400px; "
-                autocorrect="off" spellcheck="false" placeholder="Nom de la catégorie" oninput="autoResizeTextarea(this)"
+<div class="category-section mb-4 p-3 rounded-3" data-category="__CATEGORY_NAME__">
+    <div class="category-header d-flex justify-content-between align-items-center mb-3 p-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="category-order-controls d-flex">
+                <button type="button" class="btn btn-sm btn-outline-secondary move-category-up"
+                    title="Déplacer vers le haut">
+                    <i class="mdi mdi-arrow-up-bold"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary move-category-down"
+                    title="Déplacer vers le bas">
+                    <i class="mdi mdi-arrow-down-bold"></i>
+                </button>
+            </div>
+            <textarea class="form-control form-control-lg border-0 bg-transparent category-name-input fw-bold fs-4"
+                autocorrect="off" spellcheck="false" placeholder="Nom de la catégorie"
+                oninput="autoResizeTextarea(this)"
                 rows="1">__CATEGORY_NAME__</textarea>
-            <span class="badge bg-secondary category-count">0 question(s)</span>
+            <span class="badge bg-primary rounded-pill category-count">0 question(s)</span>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-sm btn-outline-danger remove-category"
                 data-category="__CATEGORY_NAME__">
-                <i class="mdi mdi-trash-can-outline me-1"></i>Supprimer catégorie
+                <i class="mdi mdi-trash-can-outline me-1"></i>Supprimer
             </button>
         </div>
     </div>
@@ -20,7 +30,7 @@
     </div>
 
     <div class="d-flex justify-content-center mt-3">
-        <button type="button" class="btn btn-sm btn-primary add-question-to-category"
+        <button type="button" class="btn btn-sm btn-soft-primary add-question-to-category d-flex align-items-center"
             data-category="__CATEGORY_NAME__">
             <i class="mdi mdi-plus me-1"></i>Ajouter une question
         </button>

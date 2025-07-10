@@ -112,6 +112,8 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
         } else if ($user->hasRole('Responsable')) {
             $classe = $user->classe;
             return view('app.index', compact('classe'));
+        } else if ($user->hasRole('ROLE_EVALUATION')) {
+            return redirect()->route('evaluations.enseignants');
         }
 
         return view('app.index');

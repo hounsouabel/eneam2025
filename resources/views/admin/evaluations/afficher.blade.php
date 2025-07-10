@@ -49,8 +49,7 @@
                                     <option value="" selected>Sélectionner une classe</option>
                                     @foreach ($classes as $classe)
                                         <option value="{{ $classe->id }}"
-                                            {{ request('classe_id') == $classe->id ? 'selected' : '' }}>{{ $classe->nom }}
-                                        </option>
+                                            {{ $classeId == $classe->id ? 'selected' : '' }}>{{ $classe->nom }} </option>
                                     @endforeach
                                 </select>
                             </div>
@@ -267,8 +266,8 @@
             const courSelect = document.getElementById('cour_id');
 
             // Get current request values
-            const currentClasseId = "{{ request('classe_id') }}";
-            const currentCourId = "{{ request('cour_id') }}";
+            const currentClasseId = "{{ $classeId }}";
+            const currentCourId = "{{ $courId }}";
 
             // Initialize Choices.js for cour_id select (after DOM is ready)
             const courChoices = new Choices(courSelect, {

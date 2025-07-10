@@ -154,6 +154,43 @@
                 </div>
             </div>
         @endif
+
+        @if (session('error'))
+            <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
+                <div class="bg-white rounded-lg shadow-xl max-w-sm w-full mx-4 transform transition-all duration-300">
+                    <!-- Modal Header -->
+                    <div class="flex items-center justify-between p-4">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-900">Erreur</h3>
+                        </div>
+                        <button id="close-modal" type="button" class="text-gray-400 hover:text-gray-600 focus:outline-none focus:text-gray-600 transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="p-4">
+                        <p class="text-gray-700 text-sm leading-relaxed">
+                            {{ session('error') }}
+                        </p>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="flex justify-end p-4">
+                        <button id="close-modal-btn" type="button" class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors duration-200">
+                            Fermer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
         @yield('content')
     </div>
 
@@ -226,7 +263,7 @@
             });
 
             // Auto-hide modal after 5 seconds (optional)
-            setTimeout(hideModal, 5000);
+            setTimeout(hideModal, 3000);
         }
     });
 </script>
