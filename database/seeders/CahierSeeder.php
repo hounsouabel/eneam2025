@@ -2,7 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Cahier;
+use App\Models\Cahier;;
+use App\Models\Etudiant;
 use App\Models\Programmation;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -22,7 +23,7 @@ class CahierSeeder extends Seeder
 
         // Données fixes ou réalistes
         $dateCours = Carbon::today();
-        $heureDebut = '08:30:00';
+        $heureDebut = '09:30:00';
         $duree = 2.0;
         $heureFin = Carbon::createFromFormat('H:i:s', $heureDebut)->copy()->addHours($duree)->format('H:i:s');
 
@@ -35,7 +36,7 @@ class CahierSeeder extends Seeder
             'duree' => $duree,
             'libelles' => 'Cours magistral - Test Observer',
             'slug' => Str::slug($programmation->code_ue . '-' . $dateCours->format('Y-m-d') . '-' . $heureDebut),
-            'created_by' => 1,
+            
         ]);
 
         $this->command->info("✅ Cahier créé : ID {$cahier->id} - {$dateCours->format('Y-m-d')} {$heureDebut}-{$heureFin}");
