@@ -48,8 +48,11 @@ Route::post('/reclamation/code', [ReclamationController::class, 'verifyCode'])->
 
 Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
 Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation');
-Route::get('/consultations/reclamations/suivie', [ReclamationController::class,'suivie'])->name('suivie-reclamation');
-
+Route::get('/consultations/reclamations/suivi', [ReclamationController::class, 'suivie'])->name('suivie-reclamation');
+// Route pour les QR codes - plus spécifique et prioritaire
+Route::get('/reclamation/suivi/{token}', [ReclamationController::class, 'suivreParToken'])
+    ->where('token', 'REC_.*')
+    ->name('reclamation.qr.suivi');
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 
 // ACCUEIL

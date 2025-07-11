@@ -29,7 +29,8 @@ return new class extends Migration
             $table->string('classe')->nullable();
             $table->string('statut', 255)->nullable()->default('En cours de révision');
             $table->string('is_publie', 255)->nullable()->default('0');
-            $table->string('code_suivi', 20)->nullable()->unique();
+            $table->string('qr_code_path')->nullable(); // Nouveau champ pour le QR code
+            $table->string('qr_code_token', 50)->nullable()->unique(); // Token unique pour le QR code
             $table->unsignedBigInteger('etudiant_id')->nullable(); // Clé étrangère vers la table users
             $table->unsignedBigInteger('user_id')->nullable(); // Clé étrangère vers la table users
             $table->unsignedBigInteger('deliberation_id')->nullable(); // Clé étrangère vers deliberations

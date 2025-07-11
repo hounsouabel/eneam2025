@@ -16,10 +16,40 @@ class ReclamationController extends Controller
         return view('frontend.menu1.eneam.reclamation.index');
     }
 
-    public function suivie()
-    {
-        return view('frontend.menu1.eneam.reclamation.suiviReclamation');
+
+public function suivie(Request $request)
+{
+    // Vérifier si un ID ou token est passé dans l'URL (depuis QR code)
+    $reclamationId = $request->get('id');
+    $qrToken = $request->get('token');
+    
+    // Extraire le token depuis l'URL si c'est un chemin QR
+    $pathParts = request()->segments();
+    $lastSegment = end($pathParts);
+    
+    if ($lastSegment && str_starts_with($lastSegment, 'REC_')) {
+        $qrToken = $lastSegment;
     }
+    
+    return view('frontend.menu1.eneam.reclamation.suiviReclamation', compact('reclamationId', 'qrToken'));
+}
+
+/**
+ * Afficher une réclamation via QR code token
+ */
+public function suivreParToken($token)
+{
+    // Vérifier si c'est un token QR valide
+    if (!str_starts_with($token, 'REC_')) {
+        return redirect()->route('suivie-reclamation')
+            ->with('error', 'QR code invalide');
+    }
+    
+    return view('frontend.menu1.eneam.reclamation.suiviReclamation', [
+        'qr_token' => $token,
+        'auto_load' => true // Pour charger automatiquement au load de la page
+    ]);
+}
 
     public function showMatriculeForm()
     {
