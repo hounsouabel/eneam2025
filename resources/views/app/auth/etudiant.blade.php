@@ -3,9 +3,20 @@
 @section('title', 'Accès Étudiant')
 
 @section('content')
+
+    <button onclick="goBack()"
+        class="fixed top-4 left-4 z-10 py-2 px-4 flex rounded-md shadow-lg sm:shadow-none  items-center bg-white space-x-1 text-gray-600 hover:text-gray-800 transition duration-300 group sm:static sm:mb-6">
+        <svg class="w-5 h-5 transform group-hover:-translate-x-1 transition duration-300" fill="none" stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        <span class="font-medium group-hover:underline underline-offset-8 transition duration-300">Page précédente</span>
+    </button>
+
     <div class="flex flex-col h-full border">
         <!-- Top Section - Welcome Content -->
         <div class="flex-1 flex flex-col items-center justify-center px-8 py-6">
+
             <div class="max-w-md text-center">
                 <h2 class="text-3xl font-bold text-gray-800 mb-4">Connexion Étudiant</h2>
                 <p class="text-gray-600 mb-6">Accédez à votre tableau de bord pour consulter votre planning, assignation et
@@ -118,6 +129,23 @@
 
         let resendTimer = null;
         let resendCountdown = 0;
+
+        function goBack() {
+            if (window.history.length > 2) {
+                window.history.back();
+            } else {
+                window.location.href = '/';
+            }
+        }
+
+        function updateButtonPosition() {
+            const backButton = document.querySelector('button[onclick="goBack()"]');
+            if (window.innerWidth >= 640) { // sm breakpoint
+                document.body.style.paddingTop = '0';
+            } else {
+                document.body.style.paddingTop = '40px'; // Space for fixed button
+            }
+        }
 
         function updateStepIndicator(currentStep) {
             if (currentStep === 1) {
@@ -324,5 +352,7 @@
 
         // Initialize with step 1
         updateStepIndicator(1);
+        updateButtonPosition();
+        window.addEventListener('resize', updateButtonPosition);
     </script>
 @endsection
