@@ -237,6 +237,10 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('evaluations/enseignants', [EvaluationController::class, 'enseignants'])->name('evaluations.enseignants');
     Route::get('evaluations/enseignant', [EvaluationController::class, 'enseignantDetail'])->name('evaluations.enseignant.detail');
 
+    Route::get('evaluations/enseignants/download', [EvaluationController::class, 'enseignantsDownload'])->name('evaluations.enseignants.download');
+    Route::get('evaluations/enseignant/download', [EvaluationController::class, 'enseignantDetailDownload'])->name('evaluations.enseignant.detail.download');
+    Route::get('evaluations/afficher/download', [EvaluationController::class, 'afficherDownload'])->name('evaluations.afficher.download');
+
     Route::get('defauts', [DefautController::class, 'index'])->name('defauts.index');
     Route::patch('defauts', [DefautController::class, 'update'])->name('defauts.update');
 

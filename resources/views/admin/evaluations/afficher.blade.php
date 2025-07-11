@@ -63,8 +63,12 @@
                             </div>
                         </div>
 
-                        <div class="col-12 text-end">
-                            <button type="submit" class="btn btn-primary">Afficher</button>
+                        <div class="col-12 d-flex gap-3 justify-content-end">
+                            <button type="submit" class="btn btn-primary"> <i class="mdi mdi-magnify"></i> Afficher</button>
+                            @if (request()->has('cour_id') && $submissionCount > 0)
+                                <a href="{{ route('evaluations.afficher.download', ['cour_id' => encryptid($courId), 'classe_id' => encryptid($classeId)]) }}"
+                                    class="btn btn-secondary"> <i class="mdi mdi-download"></i> Exporter PDF</a>
+                            @endif
                         </div>
                     </form>
                 </div>
@@ -218,29 +222,8 @@
                                     <div class="accordion-body">
                                         <div class="accordion accordion-flush" id="accordion-{{ $question['id'] }}">
                                             @foreach ($question['reponses'] as $index => $response)
-                                                <div class="accordion-item">
-                                                    <h2 class="accordion-header"
-                                                        id="heading-{{ $question['id'] }}-{{ $index }}">
-                                                        <button class="accordion-button collapsed" type="button"
-                                                            data-bs-toggle="collapse"
-                                                            data-bs-target="#collapse-{{ $question['id'] }}-{{ $index }}"
-                                                            aria-expanded="false"
-                                                            aria-controls="collapse-{{ $question['id'] }}-{{ $index }}">
-                                                            Réponse {{ $index + 1 }}
-                                                            <span
-                                                                class="text-muted ms-2">({{ Str::limit($response, 50) }})</span>
-                                                        </button>
-                                                    </h2>
-                                                    <div id="collapse-{{ $question['id'] }}-{{ $index }}"
-                                                        class="accordion-collapse collapse"
-                                                        aria-labelledby="heading-{{ $question['id'] }}-{{ $index }}"
-                                                        data-bs-parent="#accordion-{{ $question['id'] }}">
-                                                        <div class="accordion-body">
-                                                            <div class="bg-light p-3 rounded">
-                                                                {{ $response }}
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                                <div class="bg-light p-2 rounded mb-3">
+                                                    {{ $response }}
                                                 </div>
                                             @endforeach
                                         </div>
@@ -360,9 +343,8 @@
 
             // Initialiser les graphiques s'il y en a
             @if (isset($questionStats) && request()->has('cour_id'))
-                const colors = ["#3e60d5", "#6c757d", "#47ad77", "#fa5c7c", "#ffbc00", "#39afd1", "#e3eaef",
-                    "#313a46"
-                ];
+                const colors = ["#fa5c7c", "#ffbc00", "#3e60d5", "#00c853"];
+                //const colors = ["#3e60d5", "#6c757d", "#47ad77", "#fa5c7c", "#ffbc00", "#39afd1", "#e3eaef"];
 
                 @foreach ($questionStats as $question)
                     @if ($question['type'] === 'checkbox' && count($question['stats']) > 0)
