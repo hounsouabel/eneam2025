@@ -65,24 +65,25 @@
             <div id="code-form" class="hidden max-w-md mx-auto">
                 <h3 class="text-xl font-semibold text-gray-800 mb-4 text-center">Code de vérification</h3>
                 <p id="email-hint" class="text-sm text-gray-600 mb-6 text-center"></p>
-                
+
                 <form id="verify-code-form" onsubmit="verifyCode(event)">
                     <div class="mb-6">
-                        <label for="code" class="block text-sm font-medium text-gray-700 mb-2">Code de vérification (6 chiffres)</label>
+                        <label for="code" class="block text-sm font-medium text-gray-700 mb-2">Code de vérification (6
+                            chiffres)</label>
                         <input type="text" id="code" name="code" maxlength="6" pattern="[0-9]{6}"
                             class="w-full rounded-lg border shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 focus:ring-offset-white px-4 py-3 text-lg text-center tracking-widest"
                             required placeholder="000000">
                     </div>
-                    
+
                     <!-- Resend Code -->
                     <div class="mb-6 text-center">
-                        <button type="button" id="resend-btn" onclick="resendCode()" 
+                        <button type="button" id="resend-btn" onclick="resendCode()"
                             class="text-blue-600 hover:text-blue-800 text-sm font-medium disabled:text-gray-400 disabled:cursor-not-allowed">
                             Renvoyer le code
                         </button>
                         <span id="resend-timer" class="text-sm text-gray-500 hidden"></span>
                     </div>
-                    
+
                     <div class="flex space-x-3">
                         <button type="button" onclick="goBackToStep1()"
                             class="flex-1 bg-gray-200 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-300 transition duration-300">
@@ -90,7 +91,8 @@
                         </button>
                         <button type="submit" id="code-submit-btn"
                             class="flex-1 bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition duration-300 flex items-center justify-center space-x-2">
-                            <span class="spinner hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                            <span
+                                class="spinner hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                             <span>Valider</span>
                         </button>
                     </div>
@@ -150,7 +152,7 @@
             codeForm.classList.add('hidden');
             codeError.classList.add('hidden');
             document.getElementById('code').value = '';
-            
+
             clearResendTimer();
             updateStepIndicator(1);
         }
@@ -159,15 +161,15 @@
             resendCountdown = 60;
             const resendBtn = document.getElementById('resend-btn');
             const resendTimerEl = document.getElementById('resend-timer');
-            
+
             resendBtn.disabled = true;
             resendBtn.classList.add('disabled:text-gray-400', 'disabled:cursor-not-allowed');
             resendTimerEl.classList.remove('hidden');
-            
+
             resendTimer = setInterval(() => {
                 resendCountdown--;
                 resendTimerEl.textContent = `(${resendCountdown}s)`;
-                
+
                 if (resendCountdown <= 0) {
                     clearResendTimer();
                 }
@@ -179,10 +181,10 @@
                 clearInterval(resendTimer);
                 resendTimer = null;
             }
-            
+
             const resendBtn = document.getElementById('resend-btn');
             const resendTimerEl = document.getElementById('resend-timer');
-            
+
             resendBtn.disabled = false;
             resendBtn.classList.remove('disabled:text-gray-400', 'disabled:cursor-not-allowed');
             resendTimerEl.classList.add('hidden');
@@ -244,12 +246,12 @@
 
         function verifyCode(event) {
             event.preventDefault();
-            
+
             const code = document.getElementById('code').value;
             const btn = document.getElementById('code-submit-btn');
             const spinner = btn.querySelector('.spinner');
             const text = btn.querySelector('span:last-child');
-            
+
             btn.disabled = true;
             spinner.classList.remove('hidden');
             text.textContent = 'Vérification...';
@@ -271,7 +273,8 @@
                     return response.json();
                 })
                 .then(data => {
-                    window.location.href = data.redirect;
+                    // window.location.href = data.redirect;
+                    location.replace(data.redirect);
                 })
                 .catch(async error => {
                     const data = await error.json();
@@ -287,9 +290,9 @@
 
         function resendCode() {
             const resendBtn = document.getElementById('resend-btn');
-            
+
             if (resendBtn.disabled) return;
-            
+
             fetch("{{ route('resend-code') }}", {
                     method: 'POST',
                     headers: {
