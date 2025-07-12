@@ -114,7 +114,7 @@
             width: 100%;
             border-collapse: collapse;
             margin-top: 15px;
-            page-break-inside: avoid;
+            /*page-break-inside: avoid;*/
         }
 
         th,
@@ -162,7 +162,7 @@
 
         /* Page break utilities */
         .avoid-page-break {
-            page-break-inside: avoid;
+            /*page-break-inside: avoid;*/
         }
 
         /* Responsive adjustments for PDF */

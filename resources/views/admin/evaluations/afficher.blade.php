@@ -44,7 +44,7 @@
                             {{-- Select de classe --}}
                             <div class="col-md-6 mb-3">
                                 <label for="classe_id" class="form-label">Classe</label>
-                                <select name="classe_id" id="classe_id" class="form-select" autocomplete="off" data-choices
+                                <select name="classe_id" id="classe_id" class="form-select" autocomplete="off" data-choices required
                                     data-choices-search-true>
                                     <option value="" selected>Sélectionner une classe</option>
                                     @foreach ($classes as $classe)
@@ -57,7 +57,7 @@
                             {{-- Select de cours --}}
                             <div class="col-md-6 mb-3">
                                 <label for="cour_id" class="form-label">Cours</label>
-                                <select name="cour_id" id="cour_id" class="form-select" disabled>
+                                <select name="cour_id" id="cour_id" class="form-select" required disabled>
                                     <option value="">Sélectionner d'abord une classe</option>
                                 </select>
                             </div>
