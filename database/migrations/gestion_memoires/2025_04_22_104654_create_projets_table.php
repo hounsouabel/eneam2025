@@ -19,7 +19,7 @@ return new class extends Migration
             $table->text('objectifs')->nullable();
             $table->text('methodologie_envisagee')->nullable();
             $table->text('besoins_specifiques')->nullable();
-            $table->enum('statut_validation', ['en attente', 'valide', 'refuse'])->default('en attente'); 
+            $table->enum('statut_validation', ['En attente', 'Validé', 'Refusé'])->default('En attente'); 
             $table->timestamps();
 
             $table->softDeletes();

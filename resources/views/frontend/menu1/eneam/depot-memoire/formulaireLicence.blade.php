@@ -1,286 +1,208 @@
 @extends('frontend.front-layout')
 @extends('frontend.components.top-page')
-
+{{-- titre de la page dans le lien --}}
 @section('top-title')
-    Dépot de mémoire de Licence
+    Espace étudiant
 @endsection
-
+{{-- titre de la page dans le lien --}}
 @section('top-image')
     <style>
+        /* @media (min-width: 768px) {
+            .md\:h-96 {
+                height: 100vh;
+            }
+            } */
         .haut {
-            background-image: url('{{ asset('images/img_bolore2.jpg') }}');
+            background-image: url(' {{ asset('images/bibliothèque/chapeau.jpeg') }} ');
             background-repeat: no-repeat;
             background-size: cover;
-            background-position: center;
+            background-position: top;
         }
     </style>
 @endsection
 
+{{-- titre de la page dans le lien --}}
 @section('title')
-    Dépots-Mémoires-licence
+    Espace étudiant
 @endsection
 
+{{-- liens --}}
+@section('links')
+@endsection
+
+{{-- styles --}}
+@section('styles')
+    <style>
+
+    </style>
+@endsection
+
+
+{{-- contenu de la page --}}
 @section('content')
     <div class="px-5 md:px-10 lg:px-20 mb-10 md:text-lg font-normal leading-8 text-justify">
-        <p class="text-center text-gray-600 dark:text-gray-300 mb-8">Remplissez soigneusement le formulaire ci-dessous pour soumettre votre mémoire.</p>
+        <!-- Alpine.js -->
 
-        <!-- Form for collecting binome, mémoire details, and file upload -->
-        <form action="{{ route('upload-licence') }}" method="POST" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md border border-gray-200 dark:border-gray-700">
-            @csrf
+        <div class="" x-data="{ tab: 'dépôt mémoire' }">
 
-            <!-- I. Informations sur le binome -->
-            <div class="mb-8">
-                <h3 class="text-xl md:text-2xl font-bold text-bleu dark:text-blue-300 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">1. Informations sur le Binôme</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-                    <!-- Matricule Etudiant 1 -->
-                    <div>
-                        <label for="matricule_etudiant1" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Matricule Étudiant 1 <span class="text-red-500">*</span> </label>
-                        <input type="text" name="matricule_etudiant1" id="matricule_etudiant1" 
-                               class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                               placeholder="Ex: 10960000" required>
-                        @error('matricule_etudiant1')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <!-- Matricule Etudiant 2 -->
-                    <div>
-                        <label for="matricule_etudiant2" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Matricule Étudiant 2</label>
-                        <input type="text" name="matricule_etudiant2" id="matricule_etudiant2" 
-                               class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                               placeholder="Ex: 20L0002">
-                        @error('matricule_etudiant2')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
+            <!-- Tabs -->
+            <div class="grid grid-cols-1 md:grid-cols-3">
+                <template x-for="option in ['dépôt mémoire', 'soutenances', 'memoire corrigé']" :key="option">
+                    <button @click="tab = option" :class="tab === option 
+                                          ? 'bg-bleu text-white' 
+                                          : 'bg-blue-50 text-gray-700 hover:bg-gray-200 border-t-2'"
+                        class="px-3 py-5 text-sm font-medium transition-all duration-200 uppercase">
+                        <span x-text="option.replace('_', ' ')"></span>
+                    </button>
+                </template>
             </div>
 
-            <!-- II. Informations sur le mémoire -->
-            <div class="mb-8">
-                <h3 class="text-xl md:text-2xl font-bold text-bleu dark:text-blue-300 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">2. Informations sur le Mémoire</h3>
-                <div class="space-y-6">
-                    <!-- Thème -->
-                    <div class="mb-4">
-                        <label for="theme" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Thème du Mémoire <span class="text-red-500">*</span> </label>
-                        <input type="text" name="theme" id="theme" 
-                               class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                               placeholder="Ex: Système de gestion des mémoires en ligne" required>
-                        @error('theme')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <!-- Résumé -->
-                    <div class="mb-4">
-                        <label for="resume" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Résumé <span class="text-red-500">*</span> </label>
-                        <textarea name="resume" id="resume" rows="5" 
-                                  class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                                  placeholder="Résumé de 200 à 300 mots" required></textarea>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Minimum 200 caractères</p>
-                        @error('resume')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <!-- Mots-clés -->
-                    <div>
-                        <label for="mots_cles" class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Mots-clés <span class="text-red-500">*</span> </label>
-                        <input type="text" name="mots_cles" id="mots_cles" 
-                               class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200" 
-                               placeholder="Ex: mémoire, dépôt, université, numérique" required>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Séparez les mots-clés par des virgules</p>
-                        @error('mots_cles')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-            </div>
+            <!-- Content Grid -->
+            <div class="bg-gray-50">
 
-            <!-- III. Dépôt du Fichier -->
-            <div class="mb-8">
-                <h3 class="text-xl md:text-2xl font-bold text-bleu dark:text-blue-300 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">3. Dépôt du Mémoire</h3>
-                
-                <div class="space-y-4">
-                    <div class="relative">
-                        <!-- Hidden File Input -->
-                        <input type="file" name="fichier" id="fichier" accept=".pdf" class="hidden" required aria-describedby="fichier_error" />
-                        
-                        <!-- Custom File Upload Area -->
-                        <label for="fichier" class="flex flex-col items-center justify-center w-full h-52 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-300 group" id="dropzone">
-                            <div class="flex flex-col items-center justify-center pt-5 pb-6 px-4 text-center">
-                                <svg class="w-10 h-10 my-4 text-gray-500 dark:text-gray-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                                </svg>
-                                <p class="mb-2 text-lg text-gray-500 dark:text-gray-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition duration-200">
-                                    <span class="font-semibold">Cliquez pour sélectionner</span> ou glissez-déposez
-                                </p>
-                                <p class="text-sm text-gray-400 dark:text-gray-500">Fichier PDF uniquement (max. 2MB)</p>
-                                <p id="file-name" class="mt-3 text-sm font-medium text-blue-600 dark:text-blue-400 hidden"></p>
-                                <div id="file-progress" class="w-full bg-gray-200 rounded-full h-2.5 mt-3 hidden">
-                                    <div class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
-                                </div>
-                            </div>
-                        </label>
-                        
-                        @error('fichier')
-                            <p id="fichier_error" class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    
-                    <div class="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                        <h4 class="font-medium text-blue-800 dark:text-blue-200 mb-2 flex items-center">
-                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9z" clip-rule="evenodd"></path>
-                            </svg>
-                            Instructions importantes
-                        </h4>
-                        <ul class="text-sm text-blue-700 dark:text-blue-300 list-disc pl-5 space-y-1">
-                            <li class="ml-4">Le fichier doit être au format PDF</li>
-                            <li class="ml-4">Taille maximale : 2 Mo</li>
-                            <li class="ml-4">Nommez votre fichier avec vos matricules (ex: 10960000_10960001.pdf)</li>
-                            <li class="ml-4">Vérifiez que le document est complet avant soumission</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+                <!-- Text content -->
+                <div class="text-left">
+                    <template x-if="tab === 'soutenances'">
+                        @include('frontend.menu1.eneam.depot-memoire.planning')
+                    </template>
 
-            <!-- Submit and Return Buttons -->
-            <div class="flex  sm:flex-row justify-between items-center gap-4 mt-8">
-                <div class="flex font-Poppins my-5">
-                    <a href=" {{ route('welcome') }} "
-                        class="bg-bleu text-white text-center rounded-sm px-6 py-3 transition duration-500 ease select-none hover:bg-blue-600 focus:outline-none focus:shadow-outline">
-                        Retour
-                    </a>
+                    <template x-if="tab === 'dépôt mémoire'">
+                        @include('frontend.menu1.eneam.depot-memoire.form-depot')
+                    </template>
+
+                    <template x-if="tab === 'memoire corrigé'">
+                        @include('frontend.menu1.eneam.depot-memoire.memoire-final')
+                    </template>
                 </div>
-                
-                <button type="submit" class=" sm:w-auto flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 
-                text-white bg-green-500 hover:bg-green-400 font-bold
-                {{-- text-gray-700 dark:text-gray-300  --}}
-                rounded-md font-medium hover:bg-green-50 dark:hover:bg-gray-700 transition duration-200">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
-                    </svg>
-                    Soumettre le mémoire
-                </button>
+
             </div>
-        </form>
+        </div>
+    </div>
+
     </div>
 @endsection
-
 @section('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const fileInput = document.getElementById('fichier');
-            const dropzone = document.getElementById('dropzone');
-            const fileNameDisplay = document.getElementById('file-name');
-            const fileProgress = document.getElementById('file-progress');
-            const progressBar = fileProgress.querySelector('div');
-            const maxSize = 2 * 1024 * 1024; // 5MB
-            
-            // Update file name display and validate
-            function updateFileName(file) {
-                if (file) {
-                    // Validate file type
-                    if (file.type !== 'application/pdf') {
-                        showError('Veuillez sélectionner un fichier PDF.');
-                        return false;
-                    }
-                    
-                    // Validate file size
-                    if (file.size > maxSize) {
-                        showError('Le fichier dépasse la taille maximale de 2 Mo.');
-                        return false;
-                    }
-                    
-                    // Display file name
-                    fileNameDisplay.textContent = file.name;
-                    fileNameDisplay.classList.remove('hidden');
-                    dropzone.classList.add( 'bg-green-100', 'dark:bg-green-900/20');
-                    dropzone.classList.remove('border-red-500', 'bg-red-50', 'dark:bg-red-900/20');
-                    
-                    // Simulate upload progress (for demo)
-                    simulateUploadProgress();
-                    
-                    return true;
-                } else {
-                    fileNameDisplay.classList.add('hidden');
-                    dropzone.classList.remove('border-green-500', 'bg-green-50', 'dark:bg-green-900/20');
-                    return false;
-                }
-            }
-            
-            // Show error state
-            function showError(message) {
-                fileNameDisplay.textContent = message;
-                fileNameDisplay.classList.remove('hidden');
-                fileNameDisplay.classList.add('text-red-600', 'dark:text-red-400');
-                dropzone.classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-900/20');
-                fileInput.value = '';
-            }
-            
-            // Simulate upload progress (for demo purposes)
-            function simulateUploadProgress() {
-                fileProgress.classList.remove('hidden');
-                let progress = 0;
-                const interval = setInterval(() => {
-                    progress += 5;
-                    progressBar.style.width = `${progress}%`;
-                    
-                    if (progress >= 100) {
-                        clearInterval(interval);
-                        setTimeout(() => {
-                            fileProgress.classList.add('hidden');
-                        }, 500);
-                    }
-                }, 100);
-            }
-            
-            // Handle file selection via click
-            fileInput.addEventListener('change', (e) => {
-                updateFileName(e.target.files[0]);
-            });
-            
-            // Handle drag-and-drop
-            ['dragover', 'dragenter'].forEach(event => {
-                dropzone.addEventListener(event, (e) => {
-                    e.preventDefault();
-                    dropzone.classList.add('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
-                });
-            });
-            
-            ['dragleave', 'dragend'].forEach(event => {
-                dropzone.addEventListener(event, () => {
-                    dropzone.classList.remove('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
-                });
-            });
-            
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                dropzone.classList.remove('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
-                
-                if (e.dataTransfer.files.length) {
-                    const file = e.dataTransfer.files[0];
-                    fileInput.files = e.dataTransfer.files;
-                    updateFileName(file);
-                }
-            });
-            
-            // Form validation before submit
-            const form = document.querySelector('form');
-            form.addEventListener('submit', function(e) {
-                if (!fileInput.files.length) {
-                    e.preventDefault();
+    <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.js" defer></script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('fichier');
+        const dropzone = document.getElementById('dropzone');
+        const fileNameDisplay = document.getElementById('file-name');
+        const fileProgress = document.getElementById('file-progress');
+        const progressBar = fileProgress.querySelector('div');
+        const maxSize = 2 * 1024 * 1024; // 2MB
+
+        if (!fileInput || !dropzone || !fileNameDisplay || !fileProgress) {
+            console.error('Un ou plusieurs éléments sont introuvables.');
+            return;
+        }
+
+        function updateFileName(file) {
+            if (file) {
+                if (file.type !== 'application/pdf') {
                     showError('Veuillez sélectionner un fichier PDF.');
                     return false;
                 }
-                
-                if (!updateFileName(fileInput.files[0])) {
-                    e.preventDefault();
+                if (file.size > maxSize) {
+                    showError('Le fichier dépasse la taille maximale de 2 Mo.');
                     return false;
                 }
-                
-                // $('#preloader').fadeIn('fast');
-                // Additional validation can be added here
+                fileNameDisplay.textContent = file.name;
+                fileNameDisplay.classList.remove('hidden');
+                dropzone.classList.add('bg-green-100', 'dark:bg-green-900/20');
+                dropzone.classList.remove('border-red-500', 'bg-red-50', 'dark:bg-red-900/20');
+                simulateUploadProgress();
                 return true;
-            });
+            } else {
+                fileNameDisplay.classList.add('hidden');
+                dropzone.classList.remove('border-green-500', 'bg-green-50', 'dark:bg-green-900/20');
+                return false;
+            }
+        }
+
+        function showError(message) {
+            fileNameDisplay.textContent = message;
+            fileNameDisplay.classList.remove('hidden');
+            fileNameDisplay.classList.add('text-red-600', 'dark:text-red-400');
+            dropzone.classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-900/20');
+            fileInput.value = '';
+        }
+
+        function simulateUploadProgress() {
+            fileProgress.classList.remove('hidden');
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = `${progress}%`;
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        fileProgress.classList.add('hidden');
+                    }, 500);
+                }
+            }, 100);
+        }
+
+        fileInput.addEventListener('change', (e) => {
+            updateFileName(e.target.files[0]);
         });
-    </script>
+
+        // Événements de glisser-déposer (simplifiés)
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                updateFileName(e.dataTransfer.files[0]);
+            }
+        });
+
+        // Validation avant soumission
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            if (!fileInput.files.length || !updateFileName(fileInput.files[0])) {
+                e.preventDefault();
+                showError('Veuillez sélectionner un fichier PDF valide.');
+            }
+        });
+    });
+
+    // Gestion du dialogue de succès
+    window.onload = function() {
+        if (document.getElementById('successDialog')) {
+            showDialog();
+        }
+    };
+
+    function showDialog() {
+        const dialog = document.getElementById('successDialog');
+        const alert = document.getElementById('successAlert');
+        dialog.classList.remove('hidden');
+        alert.classList.remove('opacity-0');
+        alert.classList.add('opacity-100');
+        const checkmark = alert.querySelector('.animate-checkmark');
+        checkmark.style.height = '0';
+        checkmark.style.width = '0';
+        checkmark.style.opacity = '0';
+        void checkmark.offsetWidth;
+        checkmark.classList.add('animate-checkmark');
+        alert.querySelector('span').classList.add('animate-bounce');
+    }
+
+    function closeDialog() {
+        const dialog = document.getElementById('successDialog');
+        dialog.classList.add('hidden');
+    }
+</script>
 @endsection

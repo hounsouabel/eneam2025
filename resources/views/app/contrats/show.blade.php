@@ -38,7 +38,7 @@
                     <div class="py-2 row">
                         <div class="col-md-12">
                             <h6>Sélectionner un enseignant</h6>
-                            <select style="height: 40px; font-size: small; padding: 10px;" class="select2-enseignant"
+                            <select style="height: 40px; font-size: small; padding: 10px;" class="select2-enseignant form-control"
                                 name="enseignant" onchange="selectEnseignant(this)">
                                 <option value="">Sélectionner un enseignant</option>
                                 @foreach ($enseignants as $e)

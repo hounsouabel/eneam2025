@@ -15,10 +15,18 @@ class EvaluationSeeder extends Seeder
     public function run(): void
     {
         $choices = [
-            'Pas du tout satisfaisant',
-            'Peu satisfaisant',
-            'Satisfaisant',
-            'Très satisfaisant',
+            [
+                'valeur' => 'Pas du tout satisfaisant',
+            ],
+            [
+                'valeur' => 'Peu satisfaisant',
+            ],
+            [
+                'valeur' => 'Satisfaisant',
+            ],
+            [
+                'valeur' => 'Très satisfaisant',
+            ],
         ];
 
         $categories = [
@@ -28,9 +36,21 @@ class EvaluationSeeder extends Seeder
             '4. Présentation et interaction',
             '5. Appréciation globale',
         ];
+        $choiceIds = [];
+
+        foreach ($choices as $index => $choice) {
+            $choice = Choice::create([
+                'valeur' => $choice['valeur'],
+            ]);
+            $choiceIds[] = $choice->id;
+        }
 
         $questions = [
-            // ----------------- Catégorie 1 -----------------
+
+            //
+            // Première categorie
+            //
+
             [
                 'intitule' => "J'ai compris le programme du cours.",
                 'obligatoire' => true,
@@ -56,13 +76,16 @@ class EvaluationSeeder extends Seeder
                 'type_id' => 2,
             ],
             [
-                'intitule' => 'Les ressources nécessaires me semblent appropriées et disponibles.',
+                'intitule' => 'Les ressources nécessaires me sembles appropiées et disponibles',
                 'obligatoire' => true,
                 'categorie' => $categories[0],
                 'type_id' => 2,
             ],
 
-            // ----------------- Catégorie 2 -----------------
+            //
+            // Deuxième categorie
+            //
+
             [
                 'intitule' => 'Les objectifs du cours sont bien définis.',
                 'obligatoire' => true,
@@ -106,19 +129,22 @@ class EvaluationSeeder extends Seeder
                 'type_id' => 2,
             ],
             [
-                'intitule' => "Les modalités et critères d'évaluation ont été clairement expliqués (type d'évaluation, durée, documentation autorisée, barème, etc.).",
+                'intitule' => "Les modalités et critères d'évaluation ont été clairement expliqués (type d'évaluaton, durée, documentation autorisée, barème, etc.).",
                 'obligatoire' => true,
                 'categorie' => $categories[1],
                 'type_id' => 2,
             ],
             [
-                'intitule' => 'La charge de travail est adéquate par rapport au nombre de crédits ECTS accordés à ce cours.',
+                'intitule' => 'La charge de travail est adéquate par rapport au nombre de crédis ECTS accordés à ce cours (1 crédit ECTS = 20-30 heures de travail, y compris la présence en classe et la préparation des examens).',
                 'obligatoire' => true,
                 'categorie' => $categories[1],
                 'type_id' => 2,
             ],
 
-            // ----------------- Catégorie 3 -----------------
+            //
+            // Troisième categorie
+            //
+
             [
                 'intitule' => "Je sais quelles sont les activités que l'on attend de moi.",
                 'obligatoire' => true,
@@ -126,7 +152,7 @@ class EvaluationSeeder extends Seeder
                 'type_id' => 2,
             ],
             [
-                'intitule' => "J'ai compris quels sont les critères et directives de ces activités.",
+                'intitule' => "J'ai compris quels sont les critèes et directives de ces activités.",
                 'obligatoire' => true,
                 'categorie' => $categories[2],
                 'type_id' => 2,
@@ -144,15 +170,18 @@ class EvaluationSeeder extends Seeder
                 'type_id' => 2,
             ],
             [
-                'intitule' => 'Ces activités me permettent de vérifier ma progression.',
+                'intitule' => 'Ces activités me permettent de vérifier ma progession.',
                 'obligatoire' => true,
                 'categorie' => $categories[2],
                 'type_id' => 2,
             ],
 
-            // ----------------- Catégorie 4 -----------------
+            //
+            // Quatrième categorie
+            //
+
             [
-                'intitule' => 'Le cours est présenté de façon dynamique.',
+                'intitule' => 'Le cours est présenté de façcon dynamique.',
                 'obligatoire' => true,
                 'categorie' => $categories[3],
                 'type_id' => 2,
@@ -164,7 +193,7 @@ class EvaluationSeeder extends Seeder
                 'type_id' => 2,
             ],
             [
-                'intitule' => "L'expression orale de l'enseignant(e) est bonne (élocution, clarté, volume de voix, ton, débit).",
+                'intitule' => "L'expression orale de l'enseignat(e) est bonne (élocution, clarté, volume de voix, ton, débit).",
                 'obligatoire' => true,
                 'categorie' => $categories[3],
                 'type_id' => 2,
@@ -176,13 +205,16 @@ class EvaluationSeeder extends Seeder
                 'type_id' => 2,
             ],
             [
-                'intitule' => "L'enseignant(e) est suffisamment disponible pour répondre aux questions.",
+                'intitule' => "L'enseignant(e) est suffisament disponible pour répondre aux questions.",
                 'obligatoire' => true,
                 'categorie' => $categories[3],
                 'type_id' => 2,
             ],
 
-            // ----------------- Catégorie 5 -----------------
+            //
+            // Cinquième categorie
+            //
+
             [
                 'intitule' => 'Vous avez réalisé des apprentissages significatifs dans ce cours.',
                 'obligatoire' => true,
@@ -233,11 +265,8 @@ class EvaluationSeeder extends Seeder
             ]);
 
             if ($question['type_id'] === 2) {
-                foreach ($choices as $valeur) {
-                    Choice::create([
-                        'valeur' => $valeur,
-                        'question_id' => $createdQuestion->id,
-                    ]);
+                foreach ($choiceIds as $choiceId) {
+                    $createdQuestion->addChoice($choiceId);
                 }
             }
 
@@ -246,6 +275,8 @@ class EvaluationSeeder extends Seeder
             ]);
 
             $index++;
+
         }
+
     }
 }

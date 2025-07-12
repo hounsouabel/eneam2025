@@ -68,7 +68,23 @@ class CoursController extends Controller
     public function getAllCours()
     {
         try {
-            $cours = Cour::all();
+            $cours = Cour::with(
+                'classe:id,nom',
+                'professeur:id,nom'
+                )
+                ->select(
+                    'id',
+                    'classe_id',
+            		'semestre',
+            		'code_ue',
+            		'ue_id',
+            		'credit',
+            		'code_ecue',
+            		'ecue',
+            		'enseignant',
+            		'heure_theorique',
+                )
+                ->get();
 
             return response()->json([
                 'success' => true,
@@ -79,7 +95,7 @@ class CoursController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'Erreur générale',
-                'message' => $e->getMessage()
+                'message' => env('APP_ENV') == 'production' ? 'Erreur lors de la r\u00e9cupération des données': $e->getMessage() 
             ], 500);
         }
     }
@@ -104,7 +120,7 @@ class CoursController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => 'Erreur générale',
-                'message' => $e->getMessage()
+                'message' => env('APP_ENV') == 'production' ? 'Erreur lors de la r\u00e9cupération des données': $e->getMessage() 
             ], 500);
         }
     }

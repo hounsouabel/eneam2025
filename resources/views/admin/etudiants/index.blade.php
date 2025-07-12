@@ -26,7 +26,7 @@
             Administration
         @endslot
         @slot('route')
-            {{ route('admin.etudiants.index') }}
+            {{ route(name: 'admin.etudiants.index') }}
         @endslot
         @slot('subtitle')
             Liste des Étudiants

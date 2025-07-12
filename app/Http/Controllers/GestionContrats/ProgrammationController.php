@@ -103,6 +103,38 @@ class ProgrammationController
         }
     }
 
+    public function getProgrammationsByClasse(Request $request)
+{
+    try {
+        $user = Auth::user();
+
+        if (!$user->is_responsable) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Non autorisé : vous n\'êtes pas responsable.'
+            ], 403);
+        }
+
+        $programmations = Programmation::with(['annee', 'class', 'ue', 'ecue'])
+            ->where('classe_id', $user->classe_id)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $programmations,
+            'message' => 'Programmations filtrées pour la classe du responsable.'
+        ], 200);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'error' => 'Erreur générale',
+            'message' => $e->getMessage()
+        ], 500);
+    }
+}
+
+
     public function getOneProgrammation(string $id)
     {
         try {

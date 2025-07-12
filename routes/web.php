@@ -9,6 +9,9 @@ use App\Http\Controllers\WEB\CoursController;
 use App\Http\Controllers\WEB\CycleController;
 use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
+use App\Http\Controllers\GestionReclamations\FormulaireController;
+use App\Http\Controllers\GestionReclamations\QuittanceController;
+use App\Http\Controllers\WEB\PlanificationSoutenanceController;
 use App\Http\Controllers\WEB\GestionContrats\EnseignantController;
 use App\Http\Controllers\WEB\GestionContrats\LettreMissionController;
 use App\Http\Controllers\WEB\GestionContrats\ResponsableController;
@@ -18,30 +21,38 @@ use App\Http\Controllers\WEB\GestionContrats\ProgrammationController;
 use App\Http\Controllers\WEB\SalleController;
 use App\Http\Controllers\WEB\FiliereController;
 use App\Http\Controllers\WEB\PresenceController;
-use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
 use App\Http\Controllers\GestionDeliberation\DeliberationController;
-
-
-
+use App\Http\Controllers\WEB\SoutenanceController;
 use App\Http\Controllers\WEB\UserController;
 use App\Models\Cycle;
 use App\Models\Departement;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\AccueilController;
+use App\Http\Controllers\WEB\MemoireController;
 use App\Http\Controllers\WEB\AuthController;
+use App\Http\Controllers\WEB\BinomeController;
+use App\Http\Controllers\WEB\EncadrementController;
+use App\Http\Controllers\WEB\EntrepriseController;
+use App\Http\Controllers\WEB\JuryController;
+use App\Http\Controllers\WEB\MaitreMemoireController;
+use App\Http\Controllers\WEB\ProjetController;
+use App\Http\Controllers\WEB\StageController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\WEB\EtudiantController as WebEtuidantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AppController;
+use App\Http\Controllers\UserController as ApiUserController;
+use Illuminate\Support\Facades\Auth;
 
+/// ROUTES FRONTEND
 require __DIR__ . '/front.php';
 
 Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 
-//Authentification
+/// AUTHENTIFICATION
 Route::prefix('auth')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('auth.login')->middleware('throttle:5,1'); // 5 attempts per minute
@@ -55,6 +66,11 @@ Route::prefix('auth')->group(function () {
     //     Route::get('/etudiant/consultation', [EtudiantController::class, 'dashboard'])->name('etudiant.dashboard');
     //     Route::post('/etudiant/soumettre', [EtudiantController::class, 'uploadDocument'])->name('etudiant.upload');
     // });
+
+    //Pour Api
+    Route::post('/send-code', [ApiUserController::class, 'sendCode'])->name('auth.send-code')->withoutMiddleware('csr'); //mk
+    Route::post('/verify-code', [ApiUserController::class, 'verifyCode'])->name('auth.verify-code'); //mk
+
 });
 
 Route::middleware('throttle:5,1')->group(function () {
@@ -230,6 +246,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::resources([
         'filieres' => FiliereController::class,
     ]);
+    Route::get('/presences/export-csv', [PresenceController::class, 'exportCSV'])->name('presences.exportCSV');
 
     Route::resources([
         'presences' => PresenceController::class,
@@ -267,9 +284,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('qr-code/telecharger/{filename}', [QrCodeController::class, 'telecharger'])->name('qrCode.telecharger');
     Route::get('qr-code/export-presences', [QrCodeController::class, 'exportPresencesCSV'])->name('qrCode.exportPresencesCSV');
    
-    // Route pour l'export CSV des présences (à partir de la vue index)
-    Route::get('/presences/export-csv/{date?}/{classe_id?}/{cours_id?}', [PresenceController::class, 'exportCSV'])
-    ->name('presences.exportCSV');
+    
    
 
     Route::get('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminIndex'])->name('deliberations.index');
@@ -287,7 +302,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('deliberations/{deliberation}/download', [App\Http\Controllers\Front\DeliberationController::class, 'adminDownload'])->name('deliberations.download');
 
     // Routes pour la gestion des étudiants
-      // D'abord les routes spécifiques pour éviter les conflits
+    // D'abord les routes spécifiques pour éviter les conflits
     Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('admin.etudiants.import');
     Route::post('etudiants/import', [EtudiantController::class, 'postImport'])->name('admin.etudiants.import.post');
     
@@ -303,6 +318,29 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     ]);
 
 
+    /// Routes générales pour les soutenances
+    Route::resource('stages', StageController::class);
+    Route::resource('entreprises', EntrepriseController::class);
+    Route::resource('binomes', BinomeController::class);
+    Route::resource('projets', ProjetController::class);
+    Route::resource('jurys', JuryController::class);
+    Route::resource('soutenances', SoutenanceController::class);
+    Route::resource('memoires', MemoireController::class);
+    Route::get('memoires-à-valider', [MemoireController::class, 'index'])->name('memoires.soutenus');
+    // Attribution de maitre mémoire
+    Route::get('/maitres-memoire', [MaitreMemoireController::class, 'index'])->name('attribution.index');
+    Route::post('/attribution/automatique', [MaitreMemoireController::class, 'automatique'])->name('attribution.automatique');
+    Route::post('/attribution/reassigner/{binome_id}', [MaitreMemoireController::class, 'reassigner'])->name('attribution.reassigner');
+    Route::post('/attribution/valider', [MaitreMemoireController::class, 'valider'])->name('attribution.valider');
+
+    // Plannification de soutenance
+    Route::get('planning-soutenance', action: [PlanificationSoutenanceController::class, 'showPage'])->name('planning-soutenance');
+    Route::post('/soutenances/store-planning', [SoutenanceController::class, 'storePlanning'])->name('soutenances.store-planning');
+    // Route::post('/soutenances', [SoutenanceController::class, 'store'])->name('soutenances.store');
+    // Route::post('/soutenances/save-planning', [SoutenanceController::class, 'savePlanning'])->name('soutenances.save-planning');
+    Route::get('test', [PlanificationSoutenanceController::class, 'test']);
+
+    
     // Routes pour la gestion des formulaires de réclamation
     Route::prefix('reclamations')->name('reclamations.')->group(function () {
         Route::get('/formulaires', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'index'])->name('formulaires.index');
@@ -317,6 +355,10 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
 
 });
 
-//Route::get('/login', function () {
-//   return view('welcome');
-//})->name('login');
+Route::prefix('encadrement')->group(function () {
+    
+    Route::get('mes-étudiants', action: [EncadrementController::class, 'mesEtudiants'])->name('encadrement-mesEtudiants');
+    Route::get('projets-soumis', action: [EncadrementController::class, 'projets'])->name('encadrement-projets');
+
+
+});

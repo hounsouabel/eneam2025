@@ -7,157 +7,22 @@ use App\Models\Presence;
 use App\Models\Classe;
 use App\Models\Cour;
 use App\Models\Filiere;
+use App\Models\Etudiant;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
 class PresenceController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
-        $query = Presence::with(['user', 'cour.ue', 'user.classe']);
+        $query = Presence::with(['etudiant.classe', 'cour.ue']);
 
-        // Filtrer par date si fournie
         if ($request->has('date') && $request->date) {
-            $date = Carbon::parse($request->date);
-            $query->whereDate('date_presence', $date);
-        }
-
-
-        // Filtrer par cours si fourni
-        if ($request->has('cours_id') && $request->cours_id) {
-            $query->where('cours_id', $request->cours_id);
-        }
-
-        $presences = $query->orderBy('date_presence', 'desc')->get();
-        
-        // Récupérer les filières pour le formulaire de filtre
-        $filieres = Filiere::all();
-        
-        // Récupérer les cours pour le formulaire de filtre
-        $cours = Cour::all();
-        
-        // Récupérer les cours pour le formulaire de filtre
-        $classes = Classe::all();
-
-        return view('admin.presences.index', compact('presences', 'filieres', 'cours'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        $cours = Cour::all();
-        $classes = Classe::all();
-        
-        return view('admin.presences.create', compact('cours', 'classes'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'etudiant_id' => 'required|exists:users,id',
-            'cours_id' => 'required|exists:cours,id',
-            'date_presence' => 'required|date',
-            'status' => 'nullable|string',
-        ]);
-
-        Presence::create([
-            'etudiant_id' => $request->etudiant_id,
-            'cours_id' => $request->cours_id,
-            'date_presence' => $request->date_presence,
-            'status' => $request->status ?? 'present',
-            'valide' => $request->has('valide'),
-            'localisation' => $request->localisation,
-        ]);
-
-        return redirect()->route('presences.index')
-            ->with('success', 'Présence enregistrée avec succès');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        $presence = Presence::with(['user', 'cour'])->findOrFail($id);
-        return view('admin.presences.show', compact('presence'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        $presence = Presence::findOrFail($id);
-        $cours = Cour::all();
-        
-        return view('admin.presences.edit', compact('presence', 'cours'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $request->validate([
-            'etudiant_id' => 'required|exists:users,id',
-            'cours_id' => 'required|exists:cours,id',
-            'date_presence' => 'required|date',
-            'status' => 'nullable|string',
-        ]);
-
-        $presence = Presence::findOrFail($id);
-        $presence->update([
-            'etudiant_id' => $request->etudiant_id,
-            'cours_id' => $request->cours_id,
-            'date_presence' => $request->date_presence,
-            'status' => $request->status ?? 'present',
-            'valide' => $request->has('valide'),
-            'localisation' => $request->localisation,
-        ]);
-
-        return redirect()->route('presences.index')
-            ->with('success', 'Présence mise à jour avec succès');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        $presence = Presence::findOrFail($id);
-        $presence->delete();
-
-        return redirect()->route('presences.index')
-            ->with('success', 'Présence supprimée avec succès');
-    }
-
-    /**
-     * Export des présences au format CSV
-     */
-    public function exportCSV(Request $request, $date = null, $classe_id = null, $cours_id = null)
-{
-    // Use $request parameters or fall back to method parameters
-    $date = $request->input('date', $date);
-    $classe_id = $request->input('classe_id', $classe_id);
-    $cours_id = $request->input('cours_id', $cours_id);
-        $query = Presence::with(['user', 'cour.ue', 'user.classe']);
-
-        // Appliquer les filtres comme dans la méthode index
-        if ($request->has('date') && $request->date) {
-            $date = Carbon::parse($request->date);
-            $query->whereDate('date_presence', $date);
+            $query->whereDate('date_presence', Carbon::parse($request->date));
         }
 
         if ($request->has('classe_id') && $request->classe_id) {
-            $query->whereHas('user', function($q) use ($request) {
+            $query->whereHas('etudiant', function ($q) use ($request) {
                 $q->where('classe_id', $request->classe_id);
             });
         }
@@ -167,41 +32,100 @@ class PresenceController extends Controller
         }
 
         $presences = $query->orderBy('date_presence', 'desc')->get();
+        $filieres = Filiere::all();
+        $cours = Cour::all();
+        $classes = Classe::all();
 
-        // En-têtes CSV
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename=presences_' . date('Y-m-d') . '.csv',
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0'
-        ];
+        return view('admin.presences.index', compact('presences', 'filieres', 'cours'));
+    }
 
-        // Créer le fichier CSV
-        $callback = function() use ($presences) {
-            $file = fopen('php://output', 'w');
-            
-            // En-têtes des colonnes
-            fputcsv($file, ['Nom', 'Prénom', 'Cours', 'Classe', 'Date', 'Présent', 'Localisation']);
-            
-            // Données
-            foreach ($presences as $presence) {
-                $row = [
-                    $presence->user->name ?? 'N/A',
-                    $presence->user->prenom ?? 'N/A',
-                    $presence->cour->ue->libelle ?? 'N/A',
-                    $presence->user->classe->libelle ?? 'N/A',
-                    $presence->date_presence->format('d/m/Y H:i'),
-                    $presence->valide ? 'Oui' : 'Non',
-                    $presence->localisation ?? 'N/A'
-                ];
-                
-                fputcsv($file, $row);
+    public function exportCSV(Request $request)
+{
+    $query = Presence::with(['etudiant.classe', 'cour.ue']);
+
+    if ($request->has('date') && $request->date) {
+        $query->whereDate('date_presence', Carbon::parse($request->date));
+    }
+
+    if ($request->has('classe_id') && $request->classe_id) {
+        $query->whereHas('etudiant', function ($q) use ($request) {
+            $q->where('classe_id', $request->classe_id);
+        });
+    }
+
+    if ($request->has('cours_id') && $request->cours_id) {
+        $query->where('cours_id', $request->cours_id);
+    }
+
+    $presences = $query->orderBy('date_presence', 'desc')->get();
+
+    $headers = [
+        'Content-Type' => 'text/csv; charset=UTF-8',
+        'Content-Disposition' => 'attachment; filename=liste_presences_' . now()->format('Y-m-d_H-i-s') . '.csv',
+        'Pragma' => 'no-cache',
+        'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+        'Expires' => '0'
+    ];
+
+    $callback = function () use ($presences) {
+        $output = fopen('php://output', 'w');
+        
+        // Ajouter BOM UTF-8 pour une meilleure compatibilité avec Excel
+        fwrite($output, "\xEF\xBB\xBF");
+        
+        // Fonction pour nettoyer et formater les données
+        $cleanData = function($data, $maxLength = null) {
+            $cleaned = str_replace(['"', ';', "\n", "\r", "\t"], ['"', ',', ' ', ' ', ' '], (string)$data);
+            if ($maxLength && strlen($cleaned) > $maxLength) {
+                $cleaned = substr($cleaned, 0, $maxLength - 3) . '...';
             }
-            
-            fclose($file);
+            return $cleaned;
         };
 
-        return response()->stream($callback, 200, $headers);
-    }
+        // Préparer les données avec formatage
+        $csvData = [];
+        
+        // En-têtes avec séparateur point-virgule pour Excel français
+        $csvData[] = [
+            'Matricule',
+            'Nom',
+            'Prénom', 
+            'Cours',
+            'Classe',
+            'Date',
+            'Heure',
+            'Statut'
+        ];
+
+
+        foreach ($presences as $presence) {
+            $etudiant = $presence->etudiant;
+            $cour = $presence->cour;
+            $classe = $etudiant->classe ?? null;
+
+            // Formater les données avec largeurs fixes
+            $csvData[] = [
+                $cleanData($etudiant->matricule ?? 'N/A', 15),
+                $cleanData($etudiant->nom ?? 'N/A', 20),
+                $cleanData($etudiant->prenoms ?? 'N/A', 20),
+                $cleanData($cour->ue->nom ?? 'N/A', 30),
+                $cleanData($classe->nom ?? 'N/A', 15),
+                $presence->date_presence->format('d/m/Y'),
+                $presence->date_presence->format('H:i'),
+                $presence->status === 'present' ? 'Présent' : 'Absent'
+            ];
+        }
+
+        // Écrire toutes les données avec point-virgule comme séparateur
+        foreach ($csvData as $row) {
+            fputcsv($output, $row, ';', '"');
+        }
+
+        fclose($output);
+    };
+
+    return response()->stream($callback, 200, $headers);
+}
+    
+
 }

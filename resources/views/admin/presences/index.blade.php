@@ -81,11 +81,13 @@
                     
                     <div class="row mt-2">
                         <div class="col-md-6">
-                            <a href="{{ route('presences.exportCSV') }}?date={{ request('date') }}&classe_id={{ request('classe_id') }}&cours_id={{ request('cours_id') }}" class="btn btn-success"></i> Télécharger CSV
-                            </a>
+                            
                             <a href="{{ route('qrCode.form') }}" class="btn btn-info ms-2">
                                 <i class="ri-qr-code-line me-1"></i> Générer QR Code
                             </a>
+                            <a href="{{ route('presences.exportCSV') }}?{{ http_build_query(request()->query()) }}" class="btn btn-success ms-2">
+            <i class="ri-download-line me-1"></i> Télécharger CSV
+        </a>
                         </div>
                     </div>
                 </form>
@@ -95,7 +97,7 @@
                     style="width:100%">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>Matricule</th>
                             <th>Étudiant</th>
                             <th>Cours</th>
                             <th>Classe</th>
@@ -104,40 +106,40 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($presences as $presence)
-                        <tr>
-                            <td>{{ $presence->id }}</td>
-                            <td>
-                                @php
-                                    $etudiant = App\Models\User::find($presence->etudiant_id);
-                                @endphp
-                                {{ $etudiant ? $etudiant->nom.' '.$etudiant->prenom : 'N/A' }}
-                            </td>
-                            <td>
-                                @php
-                                    $coursActuel = App\Models\Cour::find($presence->cours_id);
-                                @endphp
-                                {{ $coursActuel->ue->nom ?? 'N/A' }}
-                            </td>
-                            <td>
-                                @php
-                                    $etudiantPourClasse = App\Models\User::find($presence->etudiant_id);
-                                    $classeActuelle = $etudiantPourClasse->classe ?? null;
-                                @endphp
-                                {{ $classeActuelle->nom ?? 'Aucune classe' }}
-                            </td>
-                            <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
-                            <td>
-                                @if($presence->status == 'present')
-                                    <span class="badge bg-success">Présent</span>
-                                @else
-                                    <span class="badge bg-danger">Absent</span>
-                                @endif
-                            </td>
+    @foreach($presences as $presence)
+    <tr>
+        <td>{{ $etudiant->matricule ?? 'N/A' }}</td>
 
-                        </tr>
-                        @endforeach
-                    </tbody>
+        <td>
+            @php
+                $etudiant = App\Models\Etudiant::find($presence->etudiant_id);
+            @endphp
+            {{ $etudiant ? $etudiant->nom . ' ' . $etudiant->prenoms : 'N/A' }}
+        </td>
+        <td>
+            @php
+                $coursActuel = App\Models\Cour::find($presence->cours_id);
+            @endphp
+            {{ $coursActuel->ue->nom ?? 'N/A' }}
+        </td>
+        <td>
+            @php
+                $classeActuelle = $etudiant->classe ?? null;
+            @endphp
+            {{ $classeActuelle->nom ?? 'Aucune classe' }}
+        </td>
+        <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
+        <td>
+            @if($presence->status == 'present')
+                <span class="badge bg-success">Présent</span>
+            @else
+                <span class="badge bg-danger">Absent</span>
+            @endif
+        </td>
+    </tr>
+    @endforeach
+</tbody>
+
                 </table>
             </div>
         </div>

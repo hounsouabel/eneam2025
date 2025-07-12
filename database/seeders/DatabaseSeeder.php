@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
             $this->call(TestProjetsSeeder::class);
             $this->call(ParametreSeeder::class);
             $this->call([
+                EtudiantSeeder::class,
                 SessionPresenceSeeder::class,
                 PresenceSeeder::class,
             ]);
@@ -48,10 +49,6 @@ class DatabaseSeeder extends Seeder
             $this->command->info('Tous les seeders ont été exécutés avec succès.');
 
        
-            //etudiants
-            $this->call([
-                EtudiantSeeder::class,
-            ]);
 
     }
 }
