@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Facades\View;
 use App\Models\Classe;
+use App\Models\Cahier;
+use App\Observers\CahierObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
+    public function boot(UrlGenerator $url): void
     {
         $this->loadMigrationsFrom([
             database_path('migrations'),
@@ -33,5 +36,10 @@ class AppServiceProvider extends ServiceProvider
         \View::composer('*', function ($view) {
             $view->with('classesMenu', \App\Models\Classe::orderBy('nom')->get());
         });
+         Cahier::observe(CahierObserver::class);
+
+         if (env('APP_ENV') == 'production') {
+            $url->forceScheme('https');
+        }
     }
 }

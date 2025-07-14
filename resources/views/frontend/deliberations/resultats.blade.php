@@ -1,30 +1,13 @@
 @extends('frontend.front-layout')
-@extends('frontend.components.top-page')
 
-@section('top-title')
-   Délibération - Résultats
-@endsection
-
-@section('top-image')
-<style>
-    .haut {
-        background-image: url('{{ asset('images/img_bolore2.jpg') }}');
-        background-repeat: no-repeat;
-        background-size: cover;
-        background-position: center;
-    }
-</style>
-@endsection
-
-@section('title')
-  Résultats
-@endsection
-
-@section('links')
-@endsection
 
 @section('styles')
 <style>
+    
+        .haut {
+            margin-block-start: 6rem;
+        }
+       
     /* Amélioration du conteneur principal */
     .main-container {
         max-width: 1200px;
@@ -276,8 +259,16 @@
 </style>
 @endsection
 
+
 @section('content')
-<div class="container py-5">
+    <div class="min-h-screen bg-gray-50">
+
+        @include('frontend.menu1.eneam.evaluation.components.log-info', [
+            'titre' => 'Résultats de la délibération',
+            'etudiant' => $etudiant,
+        ])
+
+        <div class="container py-5">
     <div class="main-container">
         @if(isset($etudiant) && isset($notes) && $notes->count() > 0)
             <!-- Informations de l'étudiant -->
