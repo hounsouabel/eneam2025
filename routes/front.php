@@ -45,7 +45,7 @@ Route::get('/reclamation/code', [ReclamationController::class, 'showCodeForm'])-
 Route::post('/reclamation/code', [ReclamationController::class, 'verifyCode'])->name('reclamation.verifyCode');
 
 Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
-Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation');
+Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation')->middleware('etudiant.acces');
 Route::get('/consultations/reclamations/suivi', [ReclamationController::class, 'suivie'])->name('suivie-reclamation');
 // Route pour les QR codes - plus spécifique et prioritaire
 Route::get('/reclamation/suivi/{token}', [ReclamationController::class, 'suivreParToken'])
