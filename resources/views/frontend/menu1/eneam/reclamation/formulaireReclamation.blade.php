@@ -1,5 +1,4 @@
 @extends('frontend.front-layout')
-@extends('frontend.components.top-page')
 
 @section('top-title')
    Réclamations Étudiantes
@@ -8,10 +7,7 @@
 @section('top-image')
 <style>
     .haut {
-        background-image: url(' {{ asset('images/img_bolore2.jpg') }} ');
-        background-repeat: no-repeat;
-        background-size: cover;
-        background-position: center;
+        margin-block-start: 6rem;
     }
 </style>
 @endsection
@@ -52,6 +48,11 @@
         </div>
     </div>
     @endif
+
+    @include('frontend.menu1.eneam.evaluation.components.log-info', [
+        'titre' => 'Formulaire de réclamation',
+        'etudiant' => $etudiant,
+    ])
 
     {{-- Student Info --}}
     @if(!empty($etudiant))

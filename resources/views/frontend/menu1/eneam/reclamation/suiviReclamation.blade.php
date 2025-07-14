@@ -47,7 +47,7 @@
             </button>
         </div>
         <p class="search-hint text-sm text-gray-500 mt-2 flex items-center">
-            <i class="fas fa-info-circle mr-1"></i> Entrez votre <b>code de suivi</b> pour voir l'état de votre réclamation
+            <i class="fas fa-info-circle mr-1"></i> Entrez votre  <b>code de suivi</b>  pour voir l'état de votre réclamation
         </p>
         <div id="loading" class="loading hidden">Recherche en cours...</div>
     </div>

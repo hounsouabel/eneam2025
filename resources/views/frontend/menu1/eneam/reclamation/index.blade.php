@@ -42,7 +42,7 @@
         {{-- Deux boutons --}}
         <div class="flex flex-col md:flex-row gap-4 font-Poppins my-5">
             {{-- Bouton 1 --}}
-            <a href="{{ route('reclamation.matricule') }}"
+            <a href="{{ route('form-reclamation') }}"
                 class="bg-bleu text-white text-center rounded-sm px-6 py-3 ">
                 Déposer une réclamation
             </a>

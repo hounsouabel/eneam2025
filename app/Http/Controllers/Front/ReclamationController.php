@@ -115,15 +115,12 @@ class ReclamationController extends Controller
 
 public function showFormulaire(Request $request)
 {
-    if (!$request->session()->get('reclam_code')) {
-        return redirect()->route('reclamation.matricule');
-    }
 
-    // $etudiantId = session('etudiant_id');
-    //$etudiant = Etudiant::with('classe')->where('id', $etudiantId)->firstOrFail();
+    $etudiantId = session('etudiant_id');
+    $etudiant = Etudiant::with('classe')->where('id', $etudiantId)->firstOrFail();
 
-    $matricule = session('reclam_matricule');
-    $etudiant = Etudiant::where('matricule', $matricule)->first();
+    // $matricule = session('reclam_matricule');
+    // $etudiant = Etudiant::where('matricule', $matricule)->first();
 
     // Recherche de la délibération publiée pour la classe de l'étudiant
     $deliberation = null;
