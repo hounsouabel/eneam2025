@@ -1,9 +1,0 @@
-.env
-.git
-.gitignore
-README.md
-node_modules
-storage/logs/*
-storage/framework/sessions/*
-storage/framework/cache/*
-bootstrap/cache/*

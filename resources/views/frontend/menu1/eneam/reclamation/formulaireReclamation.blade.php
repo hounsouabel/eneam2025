@@ -495,14 +495,6 @@ if (qrCodeData) {
 
     // Ajouter le QR Code 
     doc.addImage(qrImageData, 'PNG', 20, finalY + 15, 45, 45);
-
-    // Instructions à côté du QR code (repositionnées pour le QR plus grand)
-    doc.setFontSize(11);
-    doc.setTextColor(60);
-    doc.text("• Utilisez l'appareil photo de votre téléphone", 60, finalY + 20);
-    doc.text("• Pointez vers le QR code", 60, finalY + 25);
-    doc.text("• Suivez le lien qui s'affiche", 60, finalY + 30);
-    doc.text("• Consultez l'état de votre réclamation", 60, finalY + 35);
     
 }
 
