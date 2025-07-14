@@ -33,7 +33,8 @@ class Formulaire extends Model
         'classe',
         'statut',
         'is_publie',
-        'code_suivi',
+        'qr_code_path', // Nouveau champ pour le QR code
+        'qr_code_token', // Token unique pour le QR code
         'user_id',
         'etudiant_id',
         'deliberation_id',
