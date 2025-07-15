@@ -25,11 +25,11 @@ class ExcelAnalyzer
     {
         // Charger les classes et les stocker dans un format simple
         $classes = Classe::all();
-        
+
         foreach ($classes as $classe) {
             $this->classesCache[strtolower($classe->nom)] = $classe;
         }
-        
+
         Log::info("Classes chargées en cache: " . count($this->classesCache));
         Log::debug("Classes en cache: " . implode(', ', array_keys($this->classesCache)));
     }
@@ -41,7 +41,7 @@ class ExcelAnalyzer
     {
         try {
             Log::info("Analyse du fichier: {$filePath}");
-            
+
             if (!file_exists($filePath)) {
                 Log::error("Fichier non trouvé: {$filePath}");
                 throw new \Exception("Fichier non trouvé: {$filePath}");
@@ -59,7 +59,7 @@ class ExcelAnalyzer
 
             // Extraire le nom de la classe
             $classeDetected = $this->detectClasse($sheet);
-            
+
             // Valider la structure
             $structureValid = $this->validateStructure($sheet);
 
@@ -98,26 +98,26 @@ class ExcelAnalyzer
         try {
             // Rechercher dans la ligne 5 avec le pattern "Classe :"
             $maxColumns = 10; // Limiter la recherche aux 10 premières colonnes
-            
+
             for ($col = 1; $col <= $maxColumns; $col++) {
                 $cellValue = trim((string)$sheet->getCellByColumnAndRow($col, self::CLASSE_ROW_INDEX)->getValue());
-                
+
                 Log::debug("Ligne 5, Colonne {$col}: '{$cellValue}'");
-                
+
                 // Vérifier si c'est la cellule "Classe :"
                 if (stripos($cellValue, 'classe') !== false && strpos($cellValue, ':') !== false) {
                     // Chercher la valeur dans la colonne suivante
                     $nextCol = $col + 1;
                     if ($nextCol <= $maxColumns) {
                         $classeValue = trim((string)$sheet->getCellByColumnAndRow($nextCol, self::CLASSE_ROW_INDEX)->getValue());
-                        
+
                         if (!empty($classeValue)) {
                             Log::info("Nom de classe trouvé à la ligne 5, colonne {$nextCol}: '{$classeValue}'");
                             return $classeValue;
                         }
                     }
                 }
-                
+
                 // Vérifier si la cellule contient directement "Classe : [valeur]"
                 if (stripos($cellValue, 'classe') !== false && strpos($cellValue, ':') !== false) {
                     $parts = explode(':', $cellValue, 2);
@@ -134,7 +134,7 @@ class ExcelAnalyzer
             // Si rien trouvé avec le pattern "Classe :", chercher toute valeur qui ressemble à une classe
             for ($col = 1; $col <= $maxColumns; $col++) {
                 $cellValue = trim((string)$sheet->getCellByColumnAndRow($col, self::CLASSE_ROW_INDEX)->getValue());
-                
+
                 if (!empty($cellValue) && $this->looksLikeClassName($cellValue)) {
                     Log::info("Nom de classe potentiel trouvé à la ligne 5, colonne {$col}: '{$cellValue}'");
                     return $cellValue;
@@ -156,44 +156,45 @@ class ExcelAnalyzer
     private function looksLikeClassName(string $value): bool
     {
         $value = trim($value);
-        
+
         // Doit contenir des lettres
         if (!preg_match('/[a-zA-Z]/', $value)) {
             return false;
         }
-        
+
         // Longueur raisonnable (entre 2 et 50 caractères)
         if (strlen($value) < 2 || strlen($value) > 50) {
             return false;
         }
-        
+
         // Patterns typiques des noms de classe de l'ENEAM
         $patterns = [
+            '/^[A-Z]{1,3}\d+-[A-Z]{2,3}$/i', // Ex: IG3-AIP
             '/^[A-Z]{2,3}\d+\/[A-Z]$/',  // Ex: IG1/A, L1/B, M2/C
             '/^[A-Z]{1,3}\d+[A-Z]?$/',   // Ex: L1A, M2, IG1
             '/licence.*\d/i',             // Ex: Licence 1 Informatique
             '/master.*\d/i',              // Ex: Master 2 Gestion
         ];
-        
+
         foreach ($patterns as $pattern) {
             if (preg_match($pattern, $value)) {
                 Log::debug("Pattern matched for '{$value}': {$pattern}");
                 return true;
             }
         }
-        
+
         // Si contient des mots-clés + chiffres
         $keywords = ['licence', 'master', 'l1', 'l2', 'l3', 'm1', 'm2', 'informatique', 'gestion', 'marketing'];
         $hasKeyword = false;
         $hasNumber = preg_match('/\d/', $value);
-        
+
         foreach ($keywords as $keyword) {
             if (stripos($value, $keyword) !== false) {
                 $hasKeyword = true;
                 break;
             }
         }
-        
+
         return $hasKeyword && $hasNumber;
     }
 
@@ -203,7 +204,7 @@ class ExcelAnalyzer
     public function detectClasse($sheet): ?Classe
     {
         $nomExtrait = $this->extractClasseNameFromSheet($sheet);
-        
+
         if (!$nomExtrait) {
             return null;
         }
@@ -218,7 +219,7 @@ class ExcelAnalyzer
     {
         $nomExtrait = trim($nomExtrait);
         Log::info("Recherche de correspondance pour: '{$nomExtrait}'");
-        
+
         // 1. Correspondance exacte (insensible à la casse)
         $nomExtraitLower = strtolower($nomExtrait);
         if (isset($this->classesCache[$nomExtraitLower])) {
@@ -234,12 +235,48 @@ class ExcelAnalyzer
             }
         }
 
-        // 3. Correspondance par codes de classe (ex: IG1/A, L1/B)
-        if (preg_match('/^([A-Z]{1,3})(\d+)\/([A-Z])$/', $nomExtrait, $matches)) {
+        // 3. Correspondance par codes de classe avec tiret (ex: IG3-AIP, IG3-ARI)
+        if (preg_match('/^([A-Z]{1,3})(\d+)-([A-Z]{2,3})$/i', $nomExtrait, $matches)) {
+            $code = $matches[1];
+            $niveau = $matches[2];
+            $specialite = $matches[3];
+
+            // Recherche plus souple pour les formats avec tiret
+            foreach ($this->classesCache as $nomClasseLower => $classe) {
+                // Version exacte
+                if (stripos($nomClasseLower, strtolower("{$code}{$niveau}-{$specialite}")) !== false) {
+                    Log::info("Correspondance exacte par code avec tiret trouvée: {$classe->nom} pour {$nomExtrait}");
+                    return $classe;
+                }
+
+                // Version avec espace au lieu de tiret
+                if (stripos($nomClasseLower, strtolower("{$code}{$niveau} {$specialite}")) !== false) {
+                    Log::info("Correspondance avec espace au lieu de tiret trouvée: {$classe->nom} pour {$nomExtrait}");
+                    return $classe;
+                }
+
+                // Version sans séparateur
+                if (stripos($nomClasseLower, strtolower("{$code}{$niveau}{$specialite}")) !== false) {
+                    Log::info("Correspondance sans séparateur trouvée: {$classe->nom} pour {$nomExtrait}");
+                    return $classe;
+                }
+
+                // Recherche plus générale avec les composants séparés
+                if (stripos($nomClasseLower, strtolower($code)) !== false &&
+                    stripos($nomClasseLower, $niveau) !== false &&
+                    stripos($nomClasseLower, strtolower($specialite)) !== false) {
+                    Log::info("Correspondance par composants trouvée: {$classe->nom} pour {$nomExtrait}");
+                    return $classe;
+                }
+            }
+        }
+
+        // 4. Correspondance par codes de classe (ex: IG1/A, L1/B)
+        if (preg_match('/^([A-Z]{1,3})(\d+)\/([A-Z])$/i', $nomExtrait, $matches)) {
             $code = $matches[1];
             $niveau = $matches[2];
             $section = $matches[3];
-            
+
             foreach ($this->classesCache as $nomClasseLower => $classe) {
                 // Chercher des patterns similaires
                 if (preg_match('/^' . preg_quote($code, '/') . '.*' . preg_quote($niveau, '/') . '.*' . preg_quote($section, '/') . '$/i', $classe->nom)) {
@@ -249,11 +286,21 @@ class ExcelAnalyzer
             }
         }
 
-        // 4. Correspondance par similarité (Levenshtein)
+        // 5. Normalisation des formats (remplacer tirets par espaces, slash, etc.)
+        $normalizedExtrait = preg_replace('/[-\/\s]+/', '', $nomExtraitLower);
+        foreach ($this->classesCache as $nomClasseLower => $classe) {
+            $normalizedClasse = preg_replace('/[-\/\s]+/', '', $nomClasseLower);
+            if ($normalizedExtrait === $normalizedClasse) {
+                Log::info("Correspondance après normalisation trouvée: {$classe->nom} pour {$nomExtrait}");
+                return $classe;
+            }
+        }
+
+        // 6. Correspondance par similarité (Levenshtein)
         $bestMatch = null;
         $bestDistance = PHP_INT_MAX;
         $threshold = min(3, strlen($nomExtrait) / 2); // Seuil adaptatif
-        
+
         foreach ($this->classesCache as $nomClasseLower => $classe) {
             $distance = levenshtein(strtolower($nomExtrait), $nomClasseLower);
             if ($distance < $bestDistance && $distance <= $threshold) {
@@ -279,7 +326,7 @@ class ExcelAnalyzer
         try {
             // Vérifier que les lignes importantes existent
             $requiredRows = [9, 10, 11, 12]; // Semestre, UE, ECUE, Première ligne données
-            
+
             foreach ($requiredRows as $row) {
                 if ($sheet->getHighestDataRow() < $row) {
                     Log::debug("Structure invalide: ligne {$row} manquante. Nombre total de lignes: " . $sheet->getHighestDataRow());
@@ -290,9 +337,9 @@ class ExcelAnalyzer
             // Vérifier qu'il y a des données dans les colonnes
             $highestColumn = $sheet->getHighestDataColumn();
             $columnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn);
-            
+
             Log::debug("Validation structure - Colonne la plus haute: {$highestColumn} (index: {$columnIndex})");
-            
+
             if ($columnIndex < 5) { // Au moins 5 colonnes (A, B, C, D, E)
                 Log::debug("Structure invalide: pas assez de colonnes. Trouvé: {$highestColumn} (index: {$columnIndex}), minimum requis: E (index: 5)");
                 return false;
@@ -300,7 +347,7 @@ class ExcelAnalyzer
 
             // Vérifier la présence d'en-têtes critiques
             $criticalHeaders = [];
-            
+
             // Vérifier ligne 9 (semestres)
             for ($col = 1; $col <= min($columnIndex, 10); $col++) {
                 $semestreValue = trim((string)$sheet->getCellByColumnAndRow($col, 9)->getValue());
@@ -309,7 +356,7 @@ class ExcelAnalyzer
                     break;
                 }
             }
-            
+
             // Vérifier ligne 10 (UE)
             for ($col = 1; $col <= min($columnIndex, 10); $col++) {
                 $ueValue = trim((string)$sheet->getCellByColumnAndRow($col, 10)->getValue());
@@ -318,7 +365,7 @@ class ExcelAnalyzer
                     break;
                 }
             }
-            
+
             // Vérifier ligne 11 (ECUE)
             for ($col = 1; $col <= min($columnIndex, 10); $col++) {
                 $ecueValue = trim((string)$sheet->getCellByColumnAndRow($col, 11)->getValue());
@@ -332,12 +379,12 @@ class ExcelAnalyzer
                 Log::debug("Structure invalide: aucun en-tête de semestre trouvé à la ligne 9");
                 return false;
             }
-            
+
             if (empty($criticalHeaders['ue'])) {
                 Log::debug("Structure invalide: aucun en-tête d'UE trouvé à la ligne 10");
                 return false;
             }
-            
+
             if (empty($criticalHeaders['ecue'])) {
                 Log::debug("Structure invalide: aucun en-tête d'ECUE trouvé à la ligne 11");
                 return false;
@@ -345,7 +392,7 @@ class ExcelAnalyzer
 
             Log::debug("Structure validée avec succès");
             return true;
-            
+
         } catch (\Exception $e) {
             Log::error("Erreur lors de la validation de structure: " . $e->getMessage());
             return false;
@@ -358,23 +405,23 @@ class ExcelAnalyzer
     private function calculateConfidence(string $nomClasse, string $nomExtrait): int
     {
         if (!$nomExtrait) return 0;
-        
+
         // Correspondance exacte = 100%
         if (strcasecmp($nomClasse, $nomExtrait) === 0) {
             return 100;
         }
-        
+
         // Correspondance partielle = 80%
         if (stripos($nomClasse, $nomExtrait) !== false || stripos($nomExtrait, $nomClasse) !== false) {
             return 80;
         }
-        
+
         // Correspondance par similarité
         $distance = levenshtein(strtolower($nomClasse), strtolower($nomExtrait));
         $maxLen = max(strlen($nomClasse), strlen($nomExtrait));
-        
+
         if ($maxLen === 0) return 0;
-        
+
         $similarity = (1 - ($distance / $maxLen)) * 100;
         return max(0, min(100, intval($similarity)));
     }
@@ -387,11 +434,11 @@ class ExcelAnalyzer
         if (!$structureValid) {
             return 'warning'; // Changé de 'error' à 'warning' pour être moins strict
         }
-        
+
         if (!$classe) {
             return 'warning';
         }
-        
+
         return 'ok';
     }
 
@@ -401,15 +448,15 @@ class ExcelAnalyzer
     private function getIssues(?Classe $classe, bool $structureValid): array
     {
         $issues = [];
-        
+
         if (!$structureValid) {
             $issues[] = 'Structure détectée comme non-standard - vérifiez les logs pour plus de détails';
         }
-        
+
         if (!$classe) {
             $issues[] = 'Classe non détectée - sélection manuelle requise';
         }
-        
+
         return $issues;
     }
 }
