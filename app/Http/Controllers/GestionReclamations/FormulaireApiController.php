@@ -289,7 +289,7 @@ class FormulaireApiController extends Controller
         Log::info('Formulaire sauvegardé avec ID:', ['formulaire_id' => $formulaire->id]);
 
         // Génération du QR Code
-        $qrCodeData = 'http://192.168.100.54:8000/reclamation/suivi/' . $qrCodeToken;
+        $qrCodeData = 'http://192.168.8.45:8000/reclamation/suivi/' . $qrCodeToken;
         $qrCodePath = $this->generateQrCode($qrCodeToken, $qrCodeData);
 
         // Mise à jour du chemin du QR code
