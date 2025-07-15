@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Storage;
 use Throwable;
 use App\Services\ExcelAnalyzer;
 use Illuminate\Http\UploadedFile;
+use App\Jobs\PublishAllDeliberationsJob;
+use Illuminate\Support\Facades\Bus;
 
 class DeliberationController extends Controller
 {
@@ -1007,5 +1009,28 @@ class DeliberationController extends Controller
         } else {
             return '0'; // Mix ou autre cas
         }
+    }
+
+    public function publishAll(Request $request)
+    {
+        $unpublishedCount = Deliberation::where('isPublier', false)->count();
+
+        if ($unpublishedCount === 0) {
+            return redirect()->route('deliberations.index')->with('info', 'Aucune délibération à publier.');
+        }
+
+        $batch = Bus::batch([
+            new PublishAllDeliberationsJob(),
+        ])->then(function ($batch) {
+            // Success
+            Log::info("Batch {$batch->id} (Publish All) completed successfully.");
+        })->catch(function ($batch, $e) {
+            // Failure
+            Log::error("Batch {$batch->id} (Publish All) failed. Error: " . $e->getMessage());
+        })->name('Publication de toutes les délibérations')->dispatch();
+
+        return redirect()->route('deliberations.index')
+            ->with('success', "La publication en masse de {$unpublishedCount} délibération(s) a été lancée.")
+            ->with('batch_id', $batch->id);
     }
 }

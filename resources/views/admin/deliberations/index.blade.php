@@ -43,6 +43,17 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des délibérations</h4>
                         <div class="d-flex" style="gap: 0.5rem;">
+                            @php
+                                $unpublishedCount = \App\Models\Deliberation::where('isPublier', false)->count();
+                            @endphp
+                            @if ($unpublishedCount > 0)
+                                <form action="{{ route('deliberations.publish-all') }}" method="POST" id="publish-all-form">
+                                    @csrf
+                                    <button type="submit" class="btn btn-info">
+                                        <i class="ri-send-plane-2-line align-middle me-1"></i> Publier tout ({{ $unpublishedCount }})
+                                    </button>
+                                </form>
+                            @endif
                             <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
                                 <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
                             </a>
@@ -196,7 +207,7 @@
             $('#deliberationsTable').DataTable({
                 responsive: true,
                 language: {
-                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json',
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json',
                 }
             });
 
@@ -242,6 +253,57 @@
 
             // Initialiser les tooltips
             $('[data-bs-toggle="tooltip"]').tooltip();
+
+            // Confirmer la publication de tout
+            $('#publish-all-form').on('submit', function(e) {
+                e.preventDefault();
+                const form = this;
+                const count = {{ $unpublishedCount }};
+                Swal.fire({
+                    title: `Publier ${count} délibération(s) ?`,
+                    text: "Les résultats seront rendus visibles pour tous les étudiants concernés et les notifications par email seront envoyées.",
+                    icon: "info",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Oui, publier tout",
+                    cancelButtonText: "Annuler"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Disable button and show spinner
+                        const button = $(form).find('button[type="submit"]');
+                        button.prop('disabled', true);
+                        button.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Lancement...');
+                        form.submit();
+                    }
+                });
+            });
+
+            // Polling for batch status
+            @if (session('batch_id'))
+                const publishAllButton = $('#publish-all-form button[type="submit"]');
+                
+                // Disable the button and show a loading state
+                publishAllButton.prop('disabled', true);
+                publishAllButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Publication en cours...');
+
+                // Show a toast indicating the process has started
+                Swal.fire({
+                    title: 'Publication lancée',
+                    text: 'Le traitement a commencé en arrière-plan. La page se rechargera automatiquement dans 10 secondes.',
+                    icon: 'info',
+                    timer: 10000,
+                    timerProgressBar: true,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                });
+
+                // Reload the page after 10 seconds
+                setTimeout(function() {
+                    location.reload();
+                }, 10000); 
+            @endif
         });
     </script>
 @endsection
