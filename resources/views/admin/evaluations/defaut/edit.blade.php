@@ -27,12 +27,18 @@
             display: inline-block;
             padding: 0;
             background: none;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .category-name-input:focus {
+            border-bottom-color: var(--vz-primary);
+            outline: none;
         }
 
         .category-order-controls {
             display: flex;
-            flex-direction: column;
-            gap: 2px;
+            gap: 8px;
         }
 
         .category-order-btn {
@@ -42,12 +48,69 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 4px;
+            border-radius: 6px;
         }
 
-        .category-order-btn:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
+        .category-header {
+            background-color: rgba(var(--vz-light-rgb), 0.5) !important;
+            backdrop-filter: blur(4px);
+            border-radius: 8px;
+        }
+
+        .question-card {
+            border-radius: 10px;
+            border: 1px solid var(--vz-border-color);
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .question-card:hover {
+            background-color: rgba(var(--vz-light-rgb), 0.9);
+            transform: translateY(-1px);
+        }
+
+        .question-drag-handle {
+            cursor: grab;
+            color: var(--vz-gray-500);
+            transition: color 0.2s;
+        }
+
+        .question-drag-handle:hover {
+            color: var(--vz-primary);
+        }
+
+        .question-title-input {
+            border-left: 3px solid var(--vz-primary);
+            padding-left: 12px;
+            background: transparent !important;
+        }
+
+        .choices-container .choice-entry {
+            padding: 8px 12px;
+            background-color: var(--vz-light);
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .choices-container .choice-entry:hover {
+            background-color: rgba(var(--vz-primary-rgb), 0.1);
+        }
+
+        .empty-state {
+            background-color: rgba(var(--vz-light-rgb), 0.5);
+            border: 2px dashed var(--vz-border-color);
+            border-radius: 12px;
+        }
+
+        .add-category-btn {
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .add-category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(var(--vz-primary-rgb), 0.1);
         }
     </style>
 @endsection
@@ -63,81 +126,78 @@
 
     <div class="row">
         <div class="col-lg-12">
-            <div class="card">
+            <div class="card border-0">
                 <div class="card-header py-3 d-sm-flex align-items-center justify-content-between border-bottom">
                     <h5 class="card-title mb-0">Modifier le formulaire d'évaluation des enseignements</h5>
-                    <button type="button" id="add-category-btn" class="btn btn-outline-primary btn-sm">
+                    <button type="button" id="add-category-btn" class="btn btn-primary add-category-btn">
                         <i class="mdi mdi-plus me-1"></i>Ajouter une catégorie
                     </button>
                 </div>
 
-                <div class="card-body">
+                <div class="card-body px-0">
                     <form id="salle-form" action="{{ route('defauts.update') }}" method="POST">
                         @csrf
                         @method('PATCH')
 
-                        <div class="card shadow-none">
-                            <div class="card-body">
-                                <div id="categories-container">
+                        <div class="card border-0">
+                            <div class="card-body pt-0">
+                                <div id="categories-container" class="px-3">
                                     @if (count($categories) > 0)
                                         @foreach ($allCategories as $categoryName)
-                                            <div class="category-section mb-5 bg-light p-2"
+                                            <div class="category-section mb-4 p-3 rounded-3 bg-light"
                                                 data-category="{{ $categoryName }}">
+
                                                 <div
-                                                    class="category-header d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded">
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <textarea class="form-control form-control-sm border-0 bg-light category-name-input fw-bold"
-                                                            style="font-size: 1rem; resize: none; white-space: pre-wrap; word-break: break-word; transition: min-height 0.2s ease; min-width: 400px; "
-                                                            autocorrect="off" spellcheck="false" placeholder="Nom de la catégorie" oninput="autoResizeTextarea(this)"
-                                                            rows="1" data-full-name="{{ $categoryName }}">{{ preg_replace('/^\d+\.\s*/', '', $categoryName) }}</textarea>
-                                                        <span
-                                                            class="badge bg-secondary category-count">{{ count($categories[$categoryName]) }}
-                                                            question(s)</span>
-                                                    </div>
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        {{-- Category order controls --}}
-                                                        <div class="category-order-controls"
-                                                            style="display: flex; flex-direction: column; gap: 2px;">
+                                                    class="category-header d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3 p-3">
+                                                    <div class="d-flex flex-grow-1 align-items-start flex-wrap gap-2">
+                                                        <div class="category-order-controls d-flex flex-column gap-1">
                                                             <button type="button"
-                                                                class="btn btn-sm btn-outline-secondary move-category-up"
-                                                                style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px;"
+                                                                class="btn btn-outline-secondary btn-sm move-category-up"
                                                                 title="Déplacer vers le haut">
                                                                 <i class="mdi mdi-arrow-up-bold"></i>
                                                             </button>
                                                             <button type="button"
-                                                                class="btn btn-sm btn-outline-secondary move-category-down"
-                                                                style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px;"
+                                                                class="btn btn-outline-secondary btn-sm move-category-down"
                                                                 title="Déplacer vers le bas">
                                                                 <i class="mdi mdi-arrow-down-bold"></i>
                                                             </button>
                                                         </div>
-                                                        <button type="button"
-                                                            class="btn btn-sm btn-outline-danger remove-category"
-                                                            data-category="{{ $categoryName }}">
-                                                            <i class="mdi mdi-trash-can-outline me-1"></i>Supprimer
-                                                            catégorie
-                                                        </button>
+
+                                                        <div class="flex-grow-1 d-flex flex-column gap-1">
+                                                            <textarea class="form-control border-0 bg-transparent category-name-input fw-bold fs-4 p-0"
+                                                                style="resize: none; min-height: 38px;" autocorrect="off" spellcheck="false" placeholder="Nom de la catégorie"
+                                                                oninput="autoResizeTextarea(this)" rows="1" data-full-name="{{ $categoryName }}">{{ preg_replace('/^\d+\.\s*/', '', $categoryName) }}</textarea>
+
+                                                            <span
+                                                                class="badge bg-primary align-self-start">{{ count($categories[$categoryName]) }}
+                                                                question(s)</span>
+                                                        </div>
                                                     </div>
+
+                                                    <button type="button"
+                                                        class="btn btn-outline-danger btn-sm remove-category mt-1"
+                                                        data-category="{{ $categoryName }}">
+                                                        <i class="mdi mdi-trash-can-outline me-1"></i> Supprimer
+                                                    </button>
                                                 </div>
 
                                                 <div class="questions-container sortable-questions"
                                                     data-category="{{ $categoryName }}">
                                                     @foreach ($categories[$categoryName] as $index => $defaut)
-                                                        <div class="question-card mb-4 card border shadow-sm position-relative"
+                                                        <div class="question-card mb-3 position-relative shadow-sm"
                                                             data-question-id="{{ $defaut->question->id }}"
                                                             data-category="{{ $categoryName }}">
                                                             <div
-                                                                class="question-drag-handle position-absolute top-0 start-0 mt-2 ms-2 text-muted cursor-move p-2 rounded-circle">
+                                                                class="question-drag-handle position-absolute top-0 start-0 mt-2 ms-2 p-2">
                                                                 <i class="mdi mdi-drag-vertical fs-5"></i>
                                                             </div>
 
                                                             <div class="card-body">
                                                                 <div
-                                                                    class="d-flex justify-content-between align-items-center mb-3 ps-3">
+                                                                    class="d-flex justify-content-between align-items-center mb-3">
                                                                     <textarea name="questions[{{ $defaut->question->id }}][intitule]" autocorrect="off" spellcheck="false"
-                                                                        class="form-control form-control-lg border-0 px-0 bg-transparent fs-4 fw-semibold question-title-input flex-grow-1"
-                                                                        style="resize: none; white-space: pre-wrap; word-break: break-word; min-height: 3.5rem; transition: min-height 0.2s ease;"
-                                                                        placeholder="Titre de la question" rows="1">{{ $defaut->question->intitule }}</textarea>
+                                                                        class="form-control form-control-lg border-0 bg-transparent fs-4 fw-medium question-title-input"
+                                                                        style="resize: none;" placeholder="Titre de la question" rows="1">{{ $defaut->question->intitule }}</textarea>
 
                                                                     <div class="form-check form-switch ms-3">
                                                                         <input class="form-check-input" type="checkbox"
@@ -147,7 +207,7 @@
                                                                         <label class="form-check-label"
                                                                             for="obligatoire-{{ $defaut->question->id }}">
                                                                             <span
-                                                                                class="badge {{ $defaut->question->obligatoire ? 'bg-danger' : 'bg-secondary' }}">Obligatoire</span>
+                                                                                class="badge {{ $defaut->question->obligatoire ? 'bg-danger' : 'bg-secondary' }} rounded-pill">Obligatoire</span>
                                                                         </label>
                                                                     </div>
                                                                 </div>
@@ -164,7 +224,7 @@
                                                                     value="{{ $defaut->question->index_in_categorie }}">
 
                                                                 {{-- Question content --}}
-                                                                <div class="question-content ps-3">
+                                                                <div class="question-content">
                                                                     <div class="d-flex align-items-center gap-3 mb-4">
                                                                         <span class="text-muted small">Type:</span>
                                                                         <select
@@ -200,33 +260,22 @@
                                                                                         <input
                                                                                             name="questions[{{ $defaut->question->id }}][choices][{{ $choiceIndex }}][valeur]"
                                                                                             value="{{ $choice->valeur }}"
-                                                                                            class="form-control w-auto form-control-sm"
-                                                                                            style="max-width: 50ch; min-width: 35ch; width: auto !important;"
+                                                                                            class="form-control w-auto form-control-sm border-0 bg-transparent"
                                                                                             placeholder="Option {{ $loop->iteration }}">
-                                                                                        <button type="button"
-                                                                                            class="btn btn-sm btn-link text-danger remove-choice">
-                                                                                            <i
-                                                                                                class="mdi mdi-close-thick"></i>
-                                                                                        </button>
                                                                                     </div>
                                                                                 @endforeach
                                                                             </div>
                                                                         @endif
-                                                                        <button type="button"
-                                                                            class="btn btn-sm btn-outline-primary mt-3 add-choice-option">
-                                                                            <i class="mdi mdi-plus me-1"></i>Ajouter une
-                                                                            option
-                                                                        </button>
                                                                     </div>
 
                                                                     <div
                                                                         class="question-actions mt-4 pt-3 border-top d-flex gap-2">
                                                                         <button type="button"
-                                                                            class="btn btn-icon btn-sm btn-outline-secondary move-up-btn">
+                                                                            class="btn btn-icon btn-sm btn-light move-up-btn">
                                                                             <i class="mdi mdi-arrow-up-bold"></i>
                                                                         </button>
                                                                         <button type="button"
-                                                                            class="btn btn-icon btn-sm btn-outline-secondary move-down-btn">
+                                                                            class="btn btn-icon btn-sm btn-light move-down-btn">
                                                                             <i class="mdi mdi-arrow-down-bold"></i>
                                                                         </button>
                                                                         <button type="button"
@@ -243,7 +292,7 @@
 
                                                 <div class="d-flex justify-content-center mt-3">
                                                     <button type="button"
-                                                        class="btn btn-sm btn-primary add-question-to-category"
+                                                        class="btn btn-sm btn-soft-primary add-question-to-category d-flex align-items-center"
                                                         data-category="{{ $categoryName }}">
                                                         <i class="mdi mdi-plus me-1"></i>Ajouter une question
                                                     </button>
@@ -251,9 +300,11 @@
                                             </div>
                                         @endforeach
                                     @else
-                                        <div class="alert alert-info text-center">
-                                            <i class="mdi mdi-information-outline me-2"></i>
-                                            Aucune question par défaut. Cliquez ci-dessus pour ajouter une catégorie.
+                                        <div class="alert alert-info text-center empty-state py-4">
+                                            <i class="mdi mdi-information-outline me-2 fs-4"></i>
+                                            <h5 class="mt-2 mb-1">Aucune question par défaut</h5>
+                                            <p class="mb-0">Cliquez sur le bouton ci-dessus pour ajouter une catégorie
+                                            </p>
                                         </div>
                                     @endif
                                 </div>
@@ -262,8 +313,8 @@
                     </form>
                 </div>
 
-                <div class="card-footer">
-                    <div class="d-flex justify-content-between">
+                <div class="card-footer bg-transparent border-0">
+                    <div class="d-flex justify-content-between px-3">
                         <a href="{{ route('evaluations.index') }}" type="button"
                             class="btn btn-light d-flex align-items-center justify-content-center gap-2">
                             <i class="ri-arrow-left-line label-icon"></i> Annuler
@@ -300,8 +351,9 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.category-name-textarea').forEach(textarea => {
+            document.querySelectorAll('.category-name-textarea, .question-title-input').forEach(textarea => {
                 autoResizeTextarea(textarea);
+                textarea.addEventListener('input', () => autoResizeTextarea(textarea));
             });
         });
     </script>
@@ -534,10 +586,8 @@
                            value="${choice.valeur || choice.label || choice.name || choice}"
                            class="form-control w-auto form-control-sm"
                            style="max-width: 50ch; min-width: 35ch; width: auto !important;"
-                           placeholder="Option ${index + 1}">
-                    <button type="button" class="btn btn-sm btn-link text-danger remove-choice">
-                        <i class="mdi mdi-close-thick"></i>
-                    </button>
+                           placeholder="Option ${index + 1}"
+                           readonly>
                 </div>`;
                         $choicesDiv.append(choiceHtml);
                     });
@@ -561,14 +611,11 @@
                     }
                 }
 
-                // console.log('Type changed to:', typeId, 'for question:', questionId); // Debug log
-
                 if (typeId == 2) { // Checkbox type
                     $choicesContainer.show();
 
                     // Always populate choices when switching to checkbox type
                     if (questionId) {
-                        // console.log('Populating choices for question:', questionId); // Debug log
                         populateCheckboxChoices($questionCard, questionId);
                     }
                 } else {
@@ -849,55 +896,6 @@
                 const $container = $card.closest('.sortable-questions');
                 $card.remove();
                 updateQuestionIndexesInCategory($container[0]);
-            });
-
-            // Add choice option
-            $(document).on('click', '.add-choice-option', function() {
-                const $button = $(this);
-                const $questionCard = $button.closest('.question-card');
-                const questionId = $questionCard.find('input[name*="[id]"]').val() ||
-                    $questionCard.find('textarea[name*="[intitule]"]').attr('name').match(
-                        /questions\[([^\]]+)\]/)[1];
-                const $container = $questionCard.find('.choices-container .d-flex.flex-column.gap-2');
-                const choiceIndex = $container.children('.choice-entry').length;
-
-                const choiceHtml = `
-            <div class="choice-entry d-flex align-items-center gap-2">
-                <span class="text-muted">
-                    <i class="mdi mdi-circle-small align-middle"></i>
-                </span>
-                <input type="text"
-                       name="questions[${questionId}][choices][${choiceIndex}][valeur]"
-                       class="form-control w-auto form-control-sm"
-                       style="max-width: 50ch; min-width: 35ch; width: auto !important;"
-                       placeholder="Option ${choiceIndex + 1}">
-                <button type="button" class="btn btn-sm btn-link text-danger remove-choice">
-                    <i class="mdi mdi-close-thick"></i>
-                </button>
-            </div>`;
-
-                $container.append(choiceHtml);
-            });
-
-            // Remove choice and reindex
-            $(document).on('click', '.remove-choice', function() {
-                const $choice = $(this).closest('.choice-entry');
-                const $container = $choice.closest('.d-flex.flex-column.gap-2');
-                const $questionCard = $choice.closest('.question-card');
-                const questionId = $questionCard.find('input[name*="[id]"]').val() ||
-                    $questionCard.find('textarea[name*="[intitule]"]').attr('name').match(
-                        /questions\[([^\]]+)\]/)[1];
-
-                $choice.remove();
-
-                // Reindex remaining choices
-                $container.find('.choice-entry').each(function(index) {
-                    $(this).find('input[name*="[valeur]"]').attr('name',
-                        `questions[${questionId}][choices][${index}][valeur]`);
-                    $(this).find('input[name*="[id]"]').attr('name',
-                        `questions[${questionId}][choices][${index}][id]`);
-                    $(this).find('input[type="text"]').attr('placeholder', `Option ${index + 1}`);
-                });
             });
 
             // Initialize existing elements - IMPORTANT: This handles existing checkbox questions

@@ -44,6 +44,7 @@ class DatabaseSeeder extends Seeder
                 EtudiantSeeder::class,
                 SessionPresenceSeeder::class,
             ]);
+            $this->call(SoumissionSeeder::class);
 
             $this->command->info('Tous les seeders ont été exécutés avec succès.');
 

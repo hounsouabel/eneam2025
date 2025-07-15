@@ -56,7 +56,7 @@
         </div>
 
         <!-- Section droite : Contenu du formulaire -->
-        <div class="lg:col-span-1 bg-white flex items-center justify-center p-4 sm:p-6 lg:p-8 min-h-screen">
+        <div class="lg:col-span-1 bg-white flex items-center justify-center p-4 sm:p-6 lg:p-8 min-h-screen relative">
             <div class="w-full max-w-md mx-auto">
                 @yield('content')
             </div>
