@@ -3,18 +3,18 @@
 
 @section('styles')
 <style>
-    
+
         .haut {
             margin-block-start: 6rem;
         }
-       
+
     /* Amélioration du conteneur principal */
     .main-container {
-        max-width: 1200px;
+
         margin: 0 auto;
         padding: 0 20px;
     }
-    
+
     table {
         width: 100%;
         border-collapse: collapse;
@@ -31,14 +31,14 @@
         color: white;
     }
     .validé {
-        color: green;
+        color: #155724;
         font-weight: bold;
     }
     .échoué {
-        color: red;
+        color: #721c24;
         font-weight: bold;
     }
-    
+
     /* Styles pour accordéons avec marges améliorées */
     .accordion {
         background-color: #f8f9fa;
@@ -48,7 +48,7 @@
         overflow: hidden;
         box-shadow: 0 2px 4px rgba(0,0,0,0.08); /* Ombre subtile */
     }
-    
+
     .accordion-header {
         padding: 18px 25px; /* Augmentation du padding */
         background-color: #f1f3f5;
@@ -58,44 +58,44 @@
         align-items: center;
         transition: background-color 0.3s;
     }
-    
+
     .accordion-header:hover {
         background-color: #e9ecef;
     }
-    
+
     .accordion-title {
         font-weight: bold;
         flex-grow: 1;
     }
-    
+
     .accordion-status {
         padding: 5px 10px;
         border-radius: 15px;
         font-size: 0.8em;
         font-weight: bold;
     }
-    
+
     .accordion-status.passed {
         background-color: #d4edda;
         color: #155724;
     }
-    
+
     .accordion-status.failed {
         background-color: #f8d7da;
         color: #721c24;
     }
-    
+
     .accordion-content {
         max-height: 0;
         overflow: hidden;
         transition: max-height 0.6s ease;
     }
-    
+
     .accordion-content.active {
         max-height: 2000px;
         transition: max-height 0.8s ease-in;
     }
-    
+
     /* Amélioration du conteneur de tableau */
     .table-container {
         max-height: 600px;
@@ -105,20 +105,20 @@
         border-radius: 5px;
         border: 1px solid #dee2e6;
     }
-    
+
     .table-container table {
         width: 100%;
         border-collapse: collapse;
         background: white;
     }
-    
+
     .table-container thead th {
         position: sticky;
         top: 0;
         z-index: 10;
         background-color: #2c3e50;
     }
-    
+
     .table-container thead::after {
         content: '';
         position: absolute;
@@ -129,90 +129,56 @@
         background: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0));
         pointer-events: none;
     }
-    
+
     .table-container::-webkit-scrollbar {
         width: 8px;
     }
-    
+
     .table-container::-webkit-scrollbar-track {
         background: #f1f1f1;
         border-radius: 4px;
     }
-    
+
     .table-container::-webkit-scrollbar-thumb {
         background: #888;
         border-radius: 4px;
     }
-    
+
     .table-container::-webkit-scrollbar-thumb:hover {
         background: #555;
     }
-    
+
     /* Amélioration des informations étudiant */
     .student-info {
         background-color: #fff;
-        padding: 25px 30px; /* Augmentation du padding */
-        border-radius: 8px;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-        margin: 0 15px 25px 15px; /* Marges horizontales ajoutées */
-    }
-    
-    .student-info p {
-        margin-bottom: 12px; /* Augmentation de l'espacement */
-    }
-    
-    .student-info .decision {
-        font-size: 1.2em;
-        font-weight: bold;
-        margin-top: 15px;
-        padding: 10px 20px; /* Augmentation du padding */
-        display: inline-block;
-        border-radius: 5px;
-    }
-    
-    .student-info .decision.passed {
-        background-color: #d4edda;
-        color: #155724;
-    }
-    
-    .student-info .decision.failed {
-        background-color: #f8d7da;
-        color: #721c24;
-    }
-    
-    .student-info .decision.pending {
-        background-color: #fff3cd;
-        color: #856404;
-    }
-
-    /* Amélioration des résultats globaux */
-    .global-results {
-        margin: 30px 15px 0 15px; /* Marges horizontales ajoutées */
-        padding: 20px 25px; /* Augmentation du padding */
-        background-color: #f8f9fa;
-        border-radius: 8px;
-        border: 1px solid #e9ecef;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-
-    .global-results h3 {
-        margin-bottom: 20px; /* Augmentation de l'espacement */
-        color: #2c3e50;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin: 0 15px 30px 15px;
     }
 
     .result-item {
         display: flex;
         justify-content: space-between;
-        padding: 12px 0; /* Augmentation du padding */
-        border-bottom: 1px solid #dee2e6;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.9rem;
     }
-
     .result-item:last-child {
         border-bottom: none;
     }
-    
+
     .result-label {
-        font-weight: bold;
+        color: #6c757d;
+    }
+
+    .result-value {
+        font-weight: 600;
+        color: #343a40;
+    }
+    .result-value strong {
+        color: #2c3e50;
     }
 
     /* Styles pour l'affichage direct (un seul semestre) */
@@ -223,7 +189,7 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         margin: 0 15px; /* Marges horizontales ajoutées */
     }
-    
+
     .single-semester-display h4 {
         color: #495057;
         border-bottom: 2px solid #dee2e6;
@@ -241,20 +207,91 @@
         .main-container {
             padding: 0 10px;
         }
-        
+
         .accordion, .student-info, .global-results, .single-semester-display {
             margin-left: 5px;
             margin-right: 5px;
         }
-        
+
         .table-container {
             margin: 15px 10px;
         }
-        
+
         .section-title {
             margin-left: 5px;
             margin-right: 5px;
         }
+    }
+
+    /* Styles for UE accordions */
+    .ue-accordion {
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        margin-bottom: 10px;
+    }
+
+    .ue-header {
+        padding: 12px 20px;
+        background-color: #f8f9fa;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background-color 0.3s;
+    }
+
+    .ue-header:hover {
+        background-color: #e9ecef;
+    }
+
+    .ue-header .accordion-title {
+        font-weight: 600;
+    }
+
+    .ue-moyenne-preview {
+        font-size: 0.9em;
+        color: #495057;
+        margin-left: auto;
+        margin-right: 20px;
+        padding: 5px 10px;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+    }
+
+    /* Styles pour la couleur de fond des moyennes d'UE */
+    .ue-moyenne-preview.ue-passed {
+        background-color: #d4edda; /* Vert */
+        color: #155724;
+    }
+
+    .ue-moyenne-preview.ue-failed {
+        background-color: #f8d7da; /* Rouge */
+        color: #721c24;
+    }
+
+    .ue-details {
+        background-color: #fff;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .ue-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease-out;
+    }
+
+    .ue-content.active {
+        max-height: 500px; /* Adjust as needed */
+        transition: max-height 0.4s ease-in;
+    }
+
+    .ue-header .accordion-toggle {
+        transition: transform 0.3s ease;
+    }
+
+    .ue-header .accordion-toggle.active {
+        transform: rotate(90deg);
     }
 </style>
 @endsection
@@ -273,33 +310,72 @@
         @if(isset($etudiant) && isset($notes) && $notes->count() > 0)
             <!-- Informations de l'étudiant -->
             <div class="student-info mx-md-3">
+                @php
+                    // Extraire les données du premier enregistrement de notes
+                    $notesData = $notes->first() ? json_decode($notes->first()->notes, true) : null;
+
+                    // Extraire les données globales
+                    $globalData = $notesData['global'] ?? [];
+                    $moyenne = $globalData['moyenne_annuelle'] ?? 'N/A';
+                    $decision = $globalData['decision'] ?? 'En attente';
+                    $creditsValides = $globalData['nbre_credits_valide'] ?? '0/0';
+                    $pourcentageCredits = $globalData['pourcentage_credit_valide'] ?? '0%';
+                    $ueValide = $globalData['nbre_ue_valide'] ?? '0/0';
+                    $ueCumule = $globalData['nbre_ue_cumule'] ?? '0/0';
+                    $creditsCumules = $globalData['nbre_credits_cumules'] ?? '0/0';
+                    $ueAReprendre = $globalData['nbre_ue_a_reprendre'] ?? 0;
+                    $gradeEcts = $globalData['grade_ects'] ?? 'N/A';
+
+                    $decisionClass = '';
+                    if (in_array(strtoupper($decision), ['ADMIS', 'VALIDÉ', 'PASSE', 'ADMISE'])) {
+                        $decisionClass = 'validé';
+                    } elseif (in_array(strtoupper($decision), ['REDOUBLE', 'ÉCHOUÉ', 'REFUSÉ', 'NON VALIDÉ', 'ECHOUE'])) {
+                        $decisionClass = 'échoué';
+                    }
+                @endphp
+
                 <div class="row">
-                    <div class="col-md-6">
-                        <p><strong>Nom et prénom:</strong> {{ $etudiant->nom }} {{ $etudiant->prenoms }}</p>
-                        <p><strong>Matricule:</strong> {{ $etudiant->matricule }}</p>
-                        <p><strong>Filière:</strong> {{ $etudiant->classe->filiere->nom ?? 'Non spécifié' }}</p>
+                    <div class="col-lg-12">
+                        <h4 class="mb-3" style="color: #2c3e50; font-weight: 600;">Synthèse des résultats</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="result-item">
+                                    <span class="result-label">UE validées </span>
+                                    <span class="result-value">{{ $ueValide }}</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Crédits validés </span>
+                                    <span class="result-value">{{ $creditsValides }} ({{ is_numeric($pourcentageCredits) ? $pourcentageCredits.'%' : $pourcentageCredits }})</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">UE cumulées</span>
+                                    <span class="result-value">{{ $ueCumule }}</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Crédits cumulés</span>
+                                    <span class="result-value">{{ $creditsCumules }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="result-item">
+                                    <span class="result-label">UE à reprendre</span>
+                                    <span class="result-value">{{ $ueAReprendre }}</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Moyenne annuelle</span>
+                                    <span class="result-value"><strong>{{ is_numeric($moyenne) ? number_format($moyenne, 2) : $moyenne }}/20</strong></span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Grade ECTS</span>
+                                    <span class="result-value">{{ $gradeEcts }}</span>
+                                </div>
+                                <div class="result-item">
+                                    <span class="result-label">Décision</span>
+                                    <span class="result-value {{ $decisionClass }}">{{ strtoupper($decision) }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <p><strong>Niveau:</strong> {{ $etudiant->classe->nom ?? 'Non spécifié' }}</p>
-                        <p><strong>Année académique:</strong> {{ $deliberation->annee->nom ?? 'Non spécifié' }}</p>
-                        @php
-                            // Extraire les données du premier enregistrement de notes
-                            $notesData = $notes->first() ? json_decode($notes->first()->notes, true) : null;
-                            
-                            // Extraire les données globales
-                            $globalData = $notesData['global'] ?? [];
-                            $moyenne = $globalData['moyenne_annuelle'] ?? 'N/A';
-                            $decision = $globalData['decision'] ?? 'En attente';
-                            $creditsValides = $globalData['nbre_credits_valide'] ?? 0;
-                            $pourcentageCredits = $globalData['pourcentage_credit_valide'] ?? 0;
-                        @endphp
-                        <p><strong>Moyenne générale:</strong> <strong>{{ $moyenne }}/20</strong></p>
-                    </div>
-                </div>
-                <div class="text-center mt-3">
-                    <span class="decision {{ $decision === 'ADMIS' ? 'passed' : ($decision === 'NON VALIDÉ' ? 'failed' : 'pending') }}">
-                        {{ $decision }}
-                    </span>
                 </div>
             </div>
 
@@ -365,51 +441,47 @@
                                                 <div class="accordion-toggle{{ $isCurrentSemestre ? ' active' : '' }}">&#9656;</div>
                                             </div>
                                             <div class="accordion-content semester-content{{ $isCurrentSemestre ? ' active' : '' }}" id="semester-accordion-{{ $anneeIndex }}-{{ $sIndex }}">
-                                                <div class="p-3">
-                                                    <div class="table-container">
-                                                        <table class="table table-striped">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>Unité d'Enseignement</th>
-                                                                    <th>Crédits</th>
-                                                                    <th>Matière (ECUE)</th>
-                                                                    <th>Note</th>
-                                                                    <th>Moyenne UE</th>
-                                                                    <th>Validation</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                @foreach($semestre['ues'] as $ueNom => $ue)
-                                                                    @php 
-                                                                        $credits = preg_match('/\((\d+)cr\)/', $ueNom, $matches) ? $matches[1] : '';
-                                                                        $rowCount = count($ue['ecues'] ?? []);
-                                                                        $moyenneUe = $ue['moy'] ?? 0;
-                                                                        $isValidated = $moyenneUe >= 10;
-                                                                    @endphp
-                                                                    @if($rowCount > 0)
-                                                                        @foreach($ue['ecues'] as $ecueNom => $ecueNote)
-                                                                            <tr>
-                                                                                @if($loop->first)
-                                                                                    <td rowspan="{{ $rowCount }}">{{ $ueNom }}</td>
-                                                                                    <td rowspan="{{ $rowCount }}" class="text-center">{{ $credits }}</td>
-                                                                                @endif
-                                                                                <td>{{ $ecueNom }}</td>
-                                                                                <td class="text-center">{{ $ecueNote }}</td>
-                                                                                @if($loop->first)
-                                                                                    <td rowspan="{{ $rowCount }}" class="text-center">
-                                                                                        <strong>{{ $moyenneUe }}</strong>
-                                                                                    </td>
-                                                                                    <td rowspan="{{ $rowCount }}" class="text-center {{ $isValidated ? 'validé' : 'échoué' }}">
-                                                                                        {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
-                                                                                    </td>
-                                                                                @endif
-                                                                            </tr>
-                                                                        @endforeach
-                                                                    @endif
-                                                                @endforeach
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
+                                                <div class="p-4">
+                                                    @foreach($semestre['ues'] as $ueNom => $ue)
+                                                        @php
+                                                            $ueIdSuffix = $anneeIndex . '-' . $sIndex . '-' . $loop->index;
+                                                            $moyenneUe = (float)($ue['moy'] ?? 0);
+                                                            $isValidated = $moyenneUe >= 10;
+
+                                                            // Nouvelle logique pour la couleur de fond
+                                                            $ueClass = $moyenneUe < 12 ? 'ue-failed' : 'ue-passed';
+                                                        @endphp
+                                                        <div class="accordion ue-accordion mb-2">
+                                                            <div class="accordion-header ue-header" onclick="toggleUeAccordion('{{ $ueIdSuffix }}')">
+                                                                <div class="accordion-title">{{ $ueNom }}</div>
+                                                                <div class="ue-moyenne-preview {{ $ueClass }}">
+                                                                    <strong>Moyenne : {{ number_format($moyenneUe, 2) }}</strong>
+                                                                </div>
+                                                                <div class="accordion-toggle">&#9656;</div>
+                                                            </div>
+                                                            <div class="accordion-content ue-content" id="ue-accordion-{{ $ueIdSuffix }}">
+                                                                <div class="ue-details p-3">
+                                                                    <ul class="list-unstyled">
+                                                                        @if(!empty($ue['ecues']))
+                                                                            @foreach($ue['ecues'] as $ecueNom => $ecueNote)
+                                                                                <li class="d-flex justify-content-between py-1 border-bottom">
+                                                                                    <span>{{ $ecueNom }}:</span>
+                                                                                    <span class="fw-bold">{{ $ecueNote }}</span>
+                                                                                </li>
+                                                                            @endforeach
+                                                                        @else
+                                                                            <li>Aucun détail d'ECUE disponible.</li>
+                                                                        @endif
+                                                                    </ul>
+                                                                    <div class="text-end mt-2">
+                                                                        <strong class="{{ $isValidated ? 'validé' : 'échoué' }}">
+                                                                            {{ $isValidated ? 'VALIDÉ' : 'NON VALIDÉ' }}
+                                                                        </strong>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
                                                 </div>
                                             </div>
                                         </div>
@@ -420,27 +492,8 @@
                         @php $anneeIndex++; @endphp
                     @endforeach
                 @endif
-                
-                <!-- Résumé global -->
-                <div class="global-results mx-md-3">
-                    <h3>Résultats Globaux</h3>
-                    <div class="result-item">
-                        <div class="result-label">Crédits validés:</div>
-                        <div>{{ $creditsValides }}</div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Pourcentage de crédits validés:</div>
-                        <div>{{ $pourcentageCredits }}%</div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Moyenne générale:</div>
-                        <div>{{ $moyenne }}/20</div>
-                    </div>
-                    <div class="result-item">
-                        <div class="result-label">Décision finale:</div>
-                        <div class="{{ $decision === 'ADMIS' ? 'validé' : 'échoué' }}">{{ $decision }}</div>
-                    </div>
-                </div>
+
+
             @else
                 <div class="alert alert-info mx-md-3">
                     <h4 class="alert-heading">Résultats en cours de traitement</h4>
@@ -463,13 +516,13 @@
 <script>
     function toggleAccordion(index) {
         const accordionContent = document.getElementById('accordion-' + index);
-        
+
         // Vérifier si l'élément existe (seulement pour l'affichage multi-semestre)
         if (!accordionContent) return;
-        
+
         const accordion = accordionContent.parentElement;
         const accordionToggle = accordion.querySelector('.accordion-toggle');
-        
+
         // Fermer tous les autres accordéons si vous le souhaitez
         // const allAccordions = document.querySelectorAll('.accordion-content');
         // allAccordions.forEach(acc => {
@@ -478,7 +531,7 @@
         //         acc.parentElement.querySelector('.accordion-toggle').classList.remove('active');
         //     }
         // });
-        
+
         // Basculer l'état de l'accordéon cliqué
         if (accordionContent.classList.contains('active')) {
             accordionContent.classList.remove('active');
@@ -486,14 +539,14 @@
         } else {
             accordionContent.classList.add('active');
             accordionToggle.classList.add('active');
-            
+
             // Défilement doux vers l'accordéon après l'ouverture
             setTimeout(() => {
                 accordion.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 300);
         }
     }
-    
+
     function toggleYearAccordion(index) {
         const content = document.getElementById('year-accordion-' + index);
         const header = content.previousElementSibling;
@@ -508,7 +561,7 @@
             header.querySelector('.accordion-toggle').classList.add('active');
         }
     }
-    
+
     function toggleSemesterAccordion(anneeIdx, semIdx) {
         const content = document.getElementById('semester-accordion-' + anneeIdx + '-' + semIdx);
         const header = content.previousElementSibling;
@@ -523,11 +576,38 @@
             header.querySelector('.accordion-toggle').classList.add('active');
         }
     }
-    
+
+    function toggleUeAccordion(suffix) {
+        const content = document.getElementById('ue-accordion-' + suffix);
+        if (!content) return;
+
+        const header = content.previousElementSibling;
+        const toggleIcon = header.querySelector('.accordion-toggle');
+
+        if (content.classList.contains('active')) {
+            content.classList.remove('active');
+            if (toggleIcon) toggleIcon.classList.remove('active');
+        } else {
+            // This part is optional: close other UE accordions in the same semester
+            const parentSemester = content.closest('.semester-content');
+            if (parentSemester) {
+                parentSemester.querySelectorAll('.ue-content.active').forEach(activeContent => {
+                    const activeHeader = activeContent.previousElementSibling;
+                    const activeIcon = activeHeader.querySelector('.accordion-toggle');
+                    activeContent.classList.remove('active');
+                    if (activeIcon) activeIcon.classList.remove('active');
+                });
+            }
+
+            content.classList.add('active');
+            if (toggleIcon) toggleIcon.classList.add('active');
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         // Fonction de normalisation JS (comme côté PHP)
         function normalizeAcademicYear(str) {
-            return str.replace(/[‐‑‒–—−]/g, '-')
+            return str.replace(/[‐‑‒–��−]/g, '-')
                       .replace(/\s*-\s*/g, '-')
                       .trim().toLowerCase();
         }
@@ -565,3 +645,4 @@
     });
 </script>
 @endsection
+
