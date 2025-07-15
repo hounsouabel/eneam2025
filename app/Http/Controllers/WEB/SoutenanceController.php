@@ -116,6 +116,10 @@ class SoutenanceController extends Controller
 
     public function planning()
 {
+    // Récupérer l'utilisateur connecté et son département
+        $user = Auth::user();
+        $departementId = $user->departement_id ?? 1;
+        
     return view('app.soutenances.planning', [
         'themes' => \App\Models\GestionMemoires\Memoire::with('binome.etudiant1.classe.cycle')
             ->get()
@@ -129,6 +133,9 @@ class SoutenanceController extends Controller
         'enseignants' => User::role('ROLE_ENSEIGNANT')->get(['id', 'nom', 'prenom']),
         'salles' => \App\Models\Salle::all(['id', 'nom']),
         'soutenances' => Soutenance::all(),
+        'etudiants' => Binome::whereHas('etudiant1.classe.filiere.departement', function ($query) use ($departementId) {
+            $query->where('id', $departementId);
+        })->get(),
     ]);
 }
 

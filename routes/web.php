@@ -302,8 +302,8 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminImportMultiple'])->name('deliberations.import-multiple');
     Route::post('deliberations/analyze-files', [App\Http\Controllers\Front\DeliberationController::class, 'analyzeFiles'])->name('deliberations.analyze-files');
     Route::post('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminStoreMultiple'])->name('deliberations.store-multiple');
-        Route::get('deliberations/batch/{batchId}', [DeliberationController::class, 'batchStatus'])->name('deliberations.batch-status');
-    Route::get('deliberations/batch/{batchId}/json', [DeliberationController::class, 'batchStatusJson'])->name('deliberations.batch-status-json');
+    //     Route::get('deliberations/batch/{batchId}', [DeliberationController::class, 'batchStatus'])->name('deliberations.batch-status');
+    // Route::get('deliberations/batch/{batchId}/json', [DeliberationController::class, 'batchStatusJson'])->name('deliberations.batch-status-json');
     Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');
     Route::get('deliberations/check-finale/{classe}', [App\Http\Controllers\Front\DeliberationController::class, 'checkDeliberationFinale'])->name('deliberations.check-finale');
     Route::get('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminShow'])->name('deliberations.show');

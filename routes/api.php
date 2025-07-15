@@ -178,7 +178,7 @@ Route::prefix('/evaluation-enseignements')->group(function () {
     // NOTE: Remove the index route
     Route::get('/questions/{id}', [QuestionController::class, 'index'])->name('questions.index');
     Route::post('/question', [QuestionController::class, 'store'])->name('questions.store');
-    Route::get('/question/{id}', [QuestionController::class, 'show'])->name('questions.store');
+    Route::get('/question/{id}', [QuestionController::class, 'show'])->name('questions.show');
     Route::put('/question/{id}', [QuestionController::class, 'update'])->name('questions.update');
     Route::delete('/question/{id}', [QuestionController::class, 'destroy'])->name('questions.delete');
 

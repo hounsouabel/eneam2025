@@ -45,7 +45,7 @@ class MaitreMemoireController extends Controller
         ]);
 
         // Mettre à jour la capacité des professeurs pour le département sélectionné
-        User::role('Enseignant')
+        User::role('ROLE_ENSEIGNANT')
             ->where('departement_id', $request->departement)
             ->update(['limite_etudiants' => $request->capacite_par_enseignant]);
 

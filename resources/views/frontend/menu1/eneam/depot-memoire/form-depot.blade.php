@@ -1,5 +1,5 @@
 <div>
-    @if (session('success'))
+    {{-- @if (session('success'))
         <div id="successDialog"
             class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden"
             aria-hidden="true">
@@ -19,14 +19,14 @@
                     onclick="closeDialog()">OK</button>
             </div>
         </div>
-    @endif
+    @endif --}}
 
     <div class="my-5 md:my-10 md:text-lg font-normal leading-8 text-justify bg-cyan-50">
         <p class="text-center text-gray-600 dark:text-gray-300 py-5">Remplissez soigneusement le
             formulaire ci-dessous pour soumettre votre mémoire.</p>
 
         <!-- Form for collecting binome, stage, mémoire details, and file upload -->
-        <form action="{{ route('upload-licence') }}" method="POST" enctype="multipart/form-data"
+        <form action="{{ route('etudiants.memoires.store') }}" method="POST" enctype="multipart/form-data"
             class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md border border-gray-200 dark:border-gray-700">
             @csrf
 
@@ -40,10 +40,10 @@
                     <div>
                         <label for="matricule_etudiant1"
                             class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Matricule
-                            Étudiant 1 <span class="text-red-500">*</span></label>
+                            Étudiant 1 <span class="text-red-500">*</span> </label>
                         <input type="text" name="matricule_etudiant1" id="matricule_etudiant1"
-                            class="tracking-wide w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200"
-                            placeholder="Ex: 10960000" required>
+                            class="bg-bleu w-full px-4 py-2 rounded-md border border-none text-white dark:border-gray-600 focus:outline-none"
+                            value="{{$etudiant->matricule}}" readonly>
                         @error('matricule_etudiant1')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
@@ -55,7 +55,7 @@
                             Étudiant 2</label>
                         <input type="text" name="matricule_etudiant2" id="matricule_etudiant2"
                             class=" w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200"
-                            placeholder="Ex: 20L0002">
+                            placeholder="Ex: 10101010">
                         @error('matricule_etudiant2')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
@@ -139,7 +139,7 @@
                             class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Date
                             de Début <span class="text-red-500">*</span></label>
                         <input type="date" name="date_debut" id="date_debut"
-                            class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200"
+                            class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200 uppercase"
                             required>
                         @error('date_debut')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -151,7 +151,7 @@
                             class="block text-md md:text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Date
                             de Fin <span class="text-red-500">*</span></label>
                         <input type="date" name="date_fin" id="date_fin"
-                            class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200"
+                            class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-0 focus:ring-indigo-500 dark:focus:ring-indigo-400 dark:bg-gray-700 dark:text-white transition duration-200 uppercase"
                             required>
                         @error('date_fin')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

@@ -64,12 +64,13 @@
                     <div class="card-title mb-0">
                         Liste des soutenances
                     </div>
-                    <div class="">
-                            <a href="{{ route('soutenances.planning') }}" class="btn btn-primary">
-                                + Ajouter une soutenance
-                            </a>
+                    <a class="d-flex align-items-center gap-2 btn btn-primary" href="{{ route('soutenances.planning') }}">
+                                                       <i class="ri-eye-line"></i>
+                            <span>
+                                Voir les soutenances planifiées
+                            </span>
 
-                    </div>
+                        </a>
                 </div>
                 <div class="card-body">
                     <table id="example" class="table table-bordered dt-responsive wrap table-striped align-top"
@@ -79,10 +80,6 @@
                                 <th width="25%">Thème</th>
                                 <th width="15%">Étudiant(s)</th>
                                 {{-- <th width="10%">Filière</th> --}}
-                                <th width="20%">Jury</th>
-                                <th width="5%">Salle</th>
-                                <th width="12%">Date</th>
-                                <th width="8%">Heure</th>
                                 <th width="5%%">Cycle</th>
                                 <th width="5%">Actions</th>
                                 {{-- @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))

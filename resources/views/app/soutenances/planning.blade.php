@@ -115,35 +115,7 @@
         @slot('subtitle') Par jour @endslot
     @endcomponent
 
-    <div class="card mb-4 border-0 shadow-sm">
-        <div class="card-header">
-            <div class="row">
-                <!-- Date -->
-                <div class="col-md-4">
-                    <label for="planning-date" class="form-label fw-semibold fs-4">Date de planification</label>
-                    <div class="date-picker-container d-flex align-items-center">
-                        <i class="ri-calendar-line text-primary fs-1 me-2"></i>
-                        <input type="text" id="planning-date" class="date-input fs-5" placeholder="Choisir une date"
-                            autocomplete="off">
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <label for="cycle" class="form-label fw-semibold fs-4">Cycle</label>
-                    <div class="d-flex align-items-center">
-                        <i class="mdi mdi-school-outline text-secondary fs-1 me-2"></i>
-                        <select class="form-select fs-6 mt-1" name="cycle" required>
-                            <option value="">Tous les cycles</option>
-                            <option value="licence">Licence</option>
-                            <option value="master">Master</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card-body">
-            <!-- Cards Stats -->
+    <div><!-- Cards Stats -->
             <div class="row">
                 <div class="col-md-4">
                     <div class="card card-stat position-relative" style="min-height: 90px;">
@@ -189,24 +161,171 @@
                         </div>
                     </div>
                 </div>
+            </div></div>
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-header">
+            <div class="row">
+                <!-- Date -->
+                <div class="col-md-4">
+                    <label for="planning-date" class="form-label fw-semibold fs-4">Date de planification</label>
+                    <div class="date-picker-container d-flex align-items-center">
+                        <i class="ri-calendar-line text-primary fs-1 me-2"></i>
+                        <input type="text" id="planning-date" class="date-input fs-5" placeholder="Choisir une date"
+                            autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="cycle" class="form-label fw-semibold fs-4">Cycle</label>
+                    <div class="d-flex align-items-center">
+                        <i class="mdi mdi-school-outline text-secondary fs-1 me-2"></i>
+                        <select class="form-select fs-6 mt-1" name="cycle" required>
+                            <option value="">Tous les cycles</option>
+                            <option value="licence">Licence</option>
+                            <option value="master">Master</option>
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
+
+        <div class="card-body">
+            {{-- <!-- Cards Stats -->
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card card-stat position-relative" style="min-height: 90px;">
+                        <div class="card-body py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-4 text-primary">
+                                    <i class="ri-file-list-3-line fs-1"></i>
+                                </span>
+                                <span class="card-title mb-0 fw-light text-uppercase text-primary">Soutenances</span>
+                            </div>
+                            <span class="fs-1 fw-semibold text-end position-absolute text-primary"
+                                style="right: 1.5rem; bottom: 1rem;" id="stat-soutenances">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card card-stat position-relative" style="min-height: 90px;">
+                        <div class="card-body py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-4 text-secondary">
+                                    <i class="ri-door-line fs-1"></i>
+                                </span>
+                                <span class="card-title mb-0 fw-light text-uppercase text-secondary">Salles occupées</span>
+                            </div>
+                            <span class="fs-1 fw-semibold text-end position-absolute text-secondary"
+                                style="right: 1.5rem; bottom: 1rem;" id="stat-salles">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card card-stat position-relative" style="min-height: 90px;">
+                        <div class="card-body py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-4 text-warning">
+                                    <i class="ri-group-line fs-1"></i>
+                                </span>
+                                <span class="card-title mb-0 fw-light text-uppercase text-warning">Jurys</span>
+                            </div>
+                            <span class="fs-1 fw-semibold text-end position-absolute text-warning"
+                                style="right: 1.5rem; bottom: 1rem;" id="stat-jurys">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div> --}}
+        </div>
+        <div class="card mb-4 border-0 shadow-sm">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Liste des soutenances</h5>
+                        </div>
+                        <div class="card-body">
+                            <table id="example" class="table table-bordered dt-responsive wrap table-striped align-top"
+                        style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th width="25%">Thème</th>
+                                <th width="15%">Étudiant(s)</th>
+                                {{-- <th width="10%">Filière</th> --}}
+                                <th width="20%">Jury</th>
+                                <th width="5%">Salle</th>
+                                <th width="12%">Date</th>
+                                <th width="8%">Heure</th>
+                                <th width="5%%">Cycle</th>
+                                {{-- @if (Auth::user()->hasRole('ROLE_ADMINISTRATEUR') || Auth::user()->hasRole('ROLE_MANAGER'))
+                                    <th width="20px">Actions</th>
+                                @endif --}}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($soutenances as $soutenance)
+                                <tr>
+                                    <td class="fw-semibold"><i class="ri-book-line label-icon text-primary align-middle fs-4 "></i> {{ $soutenance->binome?->memoire?->theme}}</td>
+                                    <td>
+                                        <i class="ri-user-line label-icon align-middle fs-5"></i>
+                                        {{ $soutenance->binome->etudiant1 ? ( $soutenance->binome->etudiant1->nom ?? 'N/A' ).' '. ( $soutenance->binome->etudiant1->prenoms ?? '' ) : '' }} <br/>
+                                        <i class="ri-user-line label-icon align-middle fs-5"></i>
+                                        {{ $soutenance->binome->etudiant2 ? ( $soutenance->binome->etudiant2->nom ?? 'N/A' ).' '. ( $soutenance->binome->etudiant2->prenoms ?? '' ) : '' }}
+                                    </td>
+                                    {{-- <td>{{ $soutenance->binome?->etudiant1?->classe?->filiere?->code}}</td> --}}
+                                    <td>
+                                        @if ($soutenance->binome->etudiant1->classe->cycle->code == 'L')
+                                            <i class="ri-team-line label-icon align-middle fs-5"></i> {{ $soutenance->president?->civilite . ' ' . $soutenance->president?->nom . ' ' . $soutenance->president?->prenom}} <br/>
+                                            <i class="ri-team-line label-icon align-middle fs-5"></i> {{ $soutenance->vicePresident?->civilite . ' ' . $soutenance->vicePresident?->nom . ' ' . $soutenance->vicePresident?->prenom}} <br/>
+
+                                        @endif
+                                    </td>
+                                    <td style="text-align: center" class="text-primary fs-5">{{ $soutenance->salle?->nom }}</td>
+                                    <td><i class="ri-calendar-line label-icon align-middle fs-4"></i> {{ $soutenance->date->translatedFormat('j M Y') }}</td>
+                                    <td><i class="ri-time-line label-icon align-middle fs-4"></i> {{ $soutenance->heure->format('H:i') }}</td>
+<td style="text-align: center">
+                        
+                                        <span class="cycle-circle cycle-licence ">
+                                            {{ $soutenance->binome->etudiant1->classe->cycle->code }}
+                                        </span>
+                                    </td>
+                                        
+
+                                </tr>
+                            @endforeach
+                        </tbody>
+                
+                    </table>
+                           {{--  <table id="example" class="table table-bordered dt-responsive wrap table-striped align-top"
+                                style="width:100%;">
+                                <thead>
+                                    <tr>
+                                        <th width="40%">Thème</th>
+                                        <th width="20%">Jury</th>
+                                        <th width="15%">Salle</th>
+                                        <th width="15%">Heure</th>
+                                        <th width="10%">Cycle</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table> --}}
+                        </div>
+                    </div>
     </div>
 
     <!-- Accordion pour les deux tables -->
-    <div class="accordion" id="planningAccordion">
+    {{-- <div class="accordion" id="planningAccordion"> --}}
         <!-- Premier item : Liste des soutenances -->
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="headingSoutenances">
+        {{-- <div class="accordion-item"> --}}
+            {{-- <h2 class="accordion-header" id="headingSoutenances">
                 <button class="accordion-button fs-15 text-black-50" type="button" data-bs-toggle="collapse"
                     data-bs-target="#collapseSoutenances" aria-expanded="true" aria-controls="collapseSoutenances">
                     <i class="fas fa-list-alt me-2"></i> Liste des soutenances
                 </button>
-            </h2>
-            <div id="collapseSoutenances" class="accordion-collapse collapse show" aria-labelledby="headingSoutenances"
-                data-bs-parent="#planningAccordion">
-                <div class="accordion-body">
-                    <div class="card mb-4 border-0 shadow-sm">
+            </h2> --}}
+            {{-- <div id="collapseSoutenances" class="accordion-collapse collapse show" aria-labelledby="headingSoutenances"
+                data-bs-parent="#planningAccordion"> --}}
+                {{-- <div class="accordion-body"> --}}
+                    {{-- <div class="card mb-4 border-0 shadow-sm">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Liste des soutenances</h5>
                         </div>
@@ -224,16 +343,16 @@
                                 </thead>
                                 <tbody>
                                     {{-- Rempli dynamiquement via JavaScript --}}
-                                </tbody>
+                                {{--</tbody>
                             </table>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                    </div> --}}
+                {{-- </div> --}}
+            {{-- </div> --}}
+        {{-- </div> --}}
 
         <!-- Deuxième item : Enregistrement de soutenance(s) -->
-        <div class="accordion-item">
+        {{-- <div class="accordion-item">
             <h2 class="accordion-header" id="headingPlanning">
                 <button class="accordion-button fs-15 text-black-50 collapsed" type="button" data-bs-toggle="collapse"
                     data-bs-target="#collapsePlanning" aria-expanded="false" aria-controls="collapsePlanning">
@@ -245,9 +364,9 @@
                 <div class="accordion-body">
                     <div class="card mb-4 border-0 shadow-sm">
                         <div class="card-header">
-                            <div class="row">
+                            <div class="row"> --}}
                                 <!-- Date -->
-                                <div class="col-md-4">
+                                {{-- <div class="col-md-4">
                                     <label for="planning-date-form" class="form-label fw-semibold fs-4">Date de planification</label>
                                     <div class="date-picker-container d-flex align-items-center">
                                         <i class="ri-calendar-line text-primary fs-1 me-2"></i>
@@ -290,9 +409,9 @@
                                                         <th width="5%">Actions</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody class="border-top-0">
+                                                <tbody class="border-top-0"> --}}
                                                     {{-- Rempli dynamiquement --}}
-                                                </tbody>
+                                                {{-- </tbody>
                                             </table>
                                         </div>
 
@@ -302,9 +421,9 @@
                                             </button>
                                         </div>
                                     </div>
-                                </div>
+                                </div> --}}
                                 <!-- Boutons hors du form -->
-                                <div class="card-footer">
+                                {{-- <div class="card-footer">
                                     <div class="row">
                                         <div class="d-flex justify-content-between">
                                             <a href="{{ route('soutenances.index') }}" type="button"
@@ -326,7 +445,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div --}}
     </div>
 
     <!-- Modal de confirmation de suppression -->

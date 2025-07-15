@@ -1,4 +1,207 @@
 @extends('frontend.front-layout')
+
+@section('top-title', 'Soutenances & Mémoires')
+
+@section('styles')
+    <style>
+        .haut {
+            margin-block-start: 6rem;
+        }
+
+        /* Style pour la navigation */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Style des boutons de navigation */
+        .nav-link {
+            padding: 1rem 1.5rem;
+            text-align: center;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+            border-bottom-color: #4361ee;
+        }
+
+        .nav-link.active {
+            background-color: #ffffff;
+            border-bottom-color: #4361ee;
+            color: #4361ee;
+            font-weight: bold;
+        }
+    </style>
+@endsection
+
+@section('title', 'Soutenances & Mémoires')
+
+@section('content')
+    <div class="px-5 md:px-10 lg:px-20 mb-10 md:text-lg font-normal leading-8 text-justify">
+        @include('frontend.menu1.eneam.evaluation.components.log-info', [
+            'titre' => 'Soutenances & Mémoires',
+            'etudiant' => $etudiant,
+        ])
+
+        <!-- Navigation -->
+        <div class="flex overflow-x-auto scrollbar-hide border-b border-gray-200 w-full bg-bleu">
+            <a href="{{ route('etudiants.encadreurs.index') }}" 
+               class="nav-link {{ request()->routeIs('etudiants.encadreurs.index') ? 'active' : '' }}">
+                Encadreur
+            </a>
+            <a href="{{ route('etudiants.memoires.index') }}" 
+               class="nav-link {{ request()->routeIs('etudiants.memoires.index') ? 'active' : '' }}">
+                Dépôt Mémoire
+            </a>
+            <a href="{{ route('etudiants.soutenances.index') }}" 
+               class="nav-link {{ request()->routeIs('etudiants.soutenances.index') ? 'active' : '' }}">
+                Soutenances
+            </a>
+            <a href="{{ route('etudiants.memoires-corriges.index') }}" 
+               class="nav-link {{ request()->routeIs('etudiants.memoires-corriges.index') ? 'active' : '' }}">
+                Mémoire Corrigé
+            </a>
+        </div>
+
+        <!-- Contenu -->
+        <div class="bg-white rounded-b-lg shadow-sm p-6">
+            @yield('tab-content')
+        </div>
+    </div>
+@endsection
+
+{{-- @section('scripts')
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fichier');
+            const dropzone = document.getElementById('dropzone');
+            const fileNameDisplay = document.getElementById('file-name');
+            const fileProgress = document.getElementById('file-progress');
+            const progressBar = fileProgress?.querySelector('div');
+            const maxSize = 2 * 1024 * 1024; // 2MB
+
+            if (!fileInput || !dropzone || !fileNameDisplay || !fileProgress) {
+                console.error('Un ou plusieurs éléments sont introuvables.');
+                return;
+            }
+
+            function updateFileName(file) {
+                if (file) {
+                    if (file.type !== 'application/pdf') {
+                        showError('Veuillez sélectionner un fichier PDF.');
+                        return false;
+                    }
+                    if (file.size > maxSize) {
+                        showError('Le fichier dépasse la taille maximale de 2 Mo.');
+                        return false;
+                    }
+                    fileNameDisplay.textContent = file.name;
+                    fileNameDisplay.classList.remove('hidden');
+                    dropzone.classList.add('bg-green-100', 'dark:bg-green-900/20');
+                    dropzone.classList.remove('border-red-500', 'bg-red-50', 'dark:bg-red-900/20');
+                    simulateUploadProgress();
+                    return true;
+                } else {
+                    fileNameDisplay.classList.add('hidden');
+                    dropzone.classList.remove('border-green-500', 'bg-green-50', 'dark:bg-green-900/20');
+                    return false;
+                }
+            }
+
+            function showError(message) {
+                fileNameDisplay.textContent = message;
+                fileNameDisplay.classList.remove('hidden');
+                fileNameDisplay.classList.add('text-red-600', 'dark:text-red-400');
+                dropzone.classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-900/20');
+                fileInput.value = '';
+            }
+
+            function simulateUploadProgress() {
+                fileProgress.classList.remove('hidden');
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 5;
+                    progressBar.style.width = `${progress}%`;
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            fileProgress.classList.add('hidden');
+                        }, 500);
+                    }
+                }, 100);
+            }
+
+            fileInput.addEventListener('change', (e) => {
+                updateFileName(e.target.files[0]);
+            });
+
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    updateFileName(e.dataTransfer.files[0]);
+                }
+            });
+
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                if (!fileInput.files.length || !updateFileName(fileInput.files[0])) {
+                    e.preventDefault();
+                    showError('Veuillez sélectionner un fichier PDF valide.');
+                }
+            });
+        });
+
+        window.onload = function() {
+            if (document.getElementById('successDialog')) {
+                showDialog();
+            }
+        };
+
+        function showDialog() {
+            const dialog = document.getElementById('successDialog');
+            const alert = document.getElementById('successAlert');
+            dialog.classList.remove('hidden');
+            alert.classList.remove('opacity-0');
+            alert.classList.add('opacity-100');
+            const checkmark = alert.querySelector('.animate-checkmark');
+            checkmark.style.height = '0';
+            checkmark.style.width = '0';
+            checkmark.style.opacity = '0';
+            void checkmark.offsetWidth;
+            checkmark.classList.add('animate-checkmark');
+            alert.querySelector('span').classList.add('animate-bounce');
+        }
+
+        function closeDialog() {
+            const dialog = document.getElementById('successDialog');
+            dialog.classList.add('hidden');
+        }
+    </script>
+@endsection --}}
+
+
+{{-- @extends('frontend.front-layout')
 @extends('frontend.components.top-page')
 
 @section('top-title')
@@ -375,4 +578,4 @@ Accès sécurisé - Dépôt Mémoire
     // Initialize with step 1
     updateStepIndicator(1);
 </script>
-@endsection
+@endsection --}}
