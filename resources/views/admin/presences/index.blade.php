@@ -28,55 +28,83 @@
                 </div>
                 <div class="card-body">
                     <form method="GET" action="{{ route('presences.index') }}">
-                        <div class="row">
-                            <div class="col-md-3 mb-3">
-                                <label for="date" class="form-label">Date</label>
-                                <input type="date" id="date" name="date" value="{{ request('date') }}" class="form-control">
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label for="classe_id" class="form-label">Classe</label>
-                                <select name="classe_id" id="classe_id" class="form-select">
-                                    <option value="">-- Toutes les classes --</option>
-                                    @foreach($filieres as $filiere)
-                                        <optgroup label="{{ $filiere->libelle }}">
-                                            @foreach($filiere->classes ?? [] as $classe)
-                                                <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
-                                                    {{ $classe->nom }}
-                                                </option>
-                                            @endforeach
-                                        </optgroup>
-                                    @endforeach
-                                </select>
-                            </div>
-                                                    <div class="col-md-3 mb-3">
-                            <label for="ecue_id" class="form-label">Matière (UE)</label>
-                            <select name="ecue_id" id="ecue_id" class="form-select">
-                                <option value="">-- Toutes les ECUE --</option>
-                                @foreach($ecues as $ecue)
-                                    <option value="{{ $ecue->id }}" {{ request('ecue_id') == $ecue->id ? 'selected' : '' }}>
-                                        {{ $ecue->nom }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        
+    <div class="row gx-2 gy-3 align-items-end">
 
-                            <div class="col-md-3 mb-3 d-flex align-items-end">
-                                <button type="submit" class="btn btn-primary w-100">Filtrer</button>
-                            </div>
-                        </div>
+        <div class="col-md-2">
+            <label for="date" class="form-label">Date</label>
+            <input type="date" id="date" name="date" value="{{ request('date') }}" class="form-control">
+        </div>
 
-                        <div class="row mt-2">
-                            <div class="col-md-6">
-                                <a href="{{ route('qrCode.form') }}" class="btn btn-info ms-2">
-                                    <i class="ri-qr-code-line me-1"></i> Générer QR Code
-                                </a>
-                                <a href="{{ route('presences.exportCSV') }}?{{ http_build_query(request()->query()) }}" class="btn btn-success ms-2">
-                                    <i class="ri-download-line me-1"></i> Télécharger CSV
-                                </a>
-                            </div>
-                        </div>
-                    </form>
+        <div class="col-md-2">
+            <label for="classe_id" class="form-label">Classe</label>
+            <select name="classe_id" id="classe_id" class="form-select">
+                <option value="">-- Toutes --</option>
+                @foreach($filieres as $filiere)
+                    <optgroup label="{{ $filiere->libelle }}">
+                        @foreach($filiere->classes ?? [] as $classe)
+                            <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
+                                {{ $classe->nom }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="ecue_id" class="form-label">Matière (ECUE)</label>
+            <select name="ecue_id" id="ecue_id" class="form-select">
+                <option value="">-- Toutes --</option>
+                @foreach($ecues as $ecue)
+                    <option value="{{ $ecue->id }}" {{ request('ecue_id') == $ecue->id ? 'selected' : '' }}>
+                        {{ $ecue->nom }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        {{-- Statut comme labels --}}
+        <div class="col-md-4">
+            <label class="col-md-2">Statut</label>
+            @php $status = request('status'); @endphp
+            <div class="d-flex flex-wrap gap-2">
+
+                <input type="radio" class="btn-check" name="status" id="statut_tous" value="" {{ $status === null || $status === '' ? 'checked' : '' }}>
+                <label class="btn btn-sm btn-outline-primary" for="statut_tous">Tous</label>
+
+                <input type="radio" class="btn-check" name="status" id="statut_present" value="present" {{ $status === 'present' ? 'checked' : '' }}>
+                <label class="btn btn-sm btn-outline-success" for="statut_present">Présent</label>
+
+                <input type="radio" class="btn-check" name="status" id="statut_retard" value="retard" {{ $status === 'retard' ? 'checked' : '' }}>
+                <label class="btn btn-sm btn-outline-warning text-dark" for="statut_retard">Retard</label>
+
+                <input type="radio" class="btn-check" name="status" id="statut_absent" value="absent" {{ $status === 'absent' ? 'checked' : '' }}>
+                <label class="btn btn-sm btn-outline-danger" for="statut_absent">Absent</label>
+
+                <input type="radio" class="btn-check" name="status" id="statut_attente" value="en attente" {{ $status === 'en attente' ? 'checked' : '' }}>
+                <label class="btn btn-sm btn-outline-secondary" for="statut_attente">En attente</label>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+        </div>
+
+    </div>
+
+    {{-- Actions secondaires --}}
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <a href="{{ route('qrCode.form') }}" class="btn btn-info me-2">
+                <i class="ri-qr-code-line me-1"></i> Générer QR Code
+            </a>
+            <a href="{{ route('presences.exportCSV') }}?{{ http_build_query(request()->query()) }}" class="btn btn-success">
+                <i class="ri-download-line me-1"></i> Télécharger CSV
+            </a>
+        </div>
+    </div>
+</form>
+
 
                     <table id="example" class="table table-bordered dt-responsive nowrap table-striped align-middle mt-3" style="width:100%">
                         <thead>
