@@ -309,6 +309,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::delete('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminDestroy'])->name('deliberations.destroy');
     Route::put('deliberations/{deliberation}/publish', [App\Http\Controllers\Front\DeliberationController::class, 'adminPublish'])->name('deliberations.publish');
     Route::get('deliberations/{deliberation}/download', [App\Http\Controllers\Front\DeliberationController::class, 'adminDownload'])->name('deliberations.download');
+    Route::post('deliberations/publish-all', [App\Http\Controllers\Front\DeliberationController::class, 'publishAll'])->name('deliberations.publish-all');
 
     // Routes pour la gestion des étudiants
     // D'abord les routes spécifiques pour éviter les conflits
