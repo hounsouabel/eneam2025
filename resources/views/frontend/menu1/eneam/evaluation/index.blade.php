@@ -23,7 +23,7 @@
         <div class="max-w-6xl mx-auto px-4 py-8">
 
             <h3 class="text-2xl font-semibold text-bleu text-center my-2">
-                Liste des évaluations disponibles pour évaluation
+                Liste des cours disponibles pour évaluation.
             </h3>
 
             <a href="{{ route('show-submitted-formulaire') }}"

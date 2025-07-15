@@ -80,7 +80,7 @@
                     @endif
 
                     <div class="table-responsive">
-                        <table id="deliberationsTable" class="table align-middle table-striped" style="width:100%">
+                        <table id="deliberationsTable" class="table table-bordered table-striped table-nowrap align-middle" style="width:100%">
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -121,19 +121,19 @@
                                             @endif
                                         </td>
                                         <td>
-                                            <div class="d-flex justify-content-center">
+                                            <div class="d-flex justify-content-center gap-2">
                                                <a href="{{ route('deliberations.show', $deliberation) }}"
-                                                    class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"
+                                                    class="btn btn-sm btn-info btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir">
                                                     <i class="ri-eye-line"></i> 
                                                 </a>
                                               <!--  <a href="{{ route('deliberations.download', $deliberation) }}"
-                                                    class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
+                                                    class="btn btn-sm btn-secondary btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Télécharger">
                                                     <i class="ri-download-line"></i>
                                                 </a>-->
                                       <!--        <a href="{{ route('deliberations.edit', $deliberation) }}"
-                                                    class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"
+                                                    class="btn btn-sm btn-warning btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
                                                     <i class="ri-edit-line"></i>
                                                 </a> -->                                                @if (!$deliberation->isPublier)
@@ -141,7 +141,7 @@
                                                         @csrf
                                                         @method('PUT')
                                                         <button type="submit"
-                                                            class="mb-1 ms-1 btn btn-sm btn-success btn-icon waves-effect waves-light publish-btn"
+                                                            class="btn btn-sm btn-success btn-icon waves-effect waves-light publish-btn"
                                                             data-bs-toggle="tooltip" data-bs-placement="bottom" title="Publier">
                                                             <i class="ri-check-line"></i>
                                                         </button>
@@ -152,14 +152,14 @@
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit"
-                                                            class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
+                                                            class="btn btn-sm btn-danger btn-icon waves-effect waves-light"
                                                             data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
                                                             <i class="ri-delete-bin-line"></i>
                                                         </button>
                                                     </form>
                                                 @else
                                                     <button type="button"
-                                                        class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
+                                                        class="btn btn-sm btn-secondary btn-icon waves-effect waves-light"
                                                         data-bs-toggle="tooltip" data-bs-placement="bottom" title="Délibération finale - Suppression interdite"
                                                         disabled>
                                                         <i class="ri-delete-bin-line"></i>

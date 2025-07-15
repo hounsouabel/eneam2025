@@ -123,8 +123,10 @@
         <div class="col-lg-12">
 
             <div class="card">
-                <div class="card-header">
+                <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">Performances des Enseignants</h5>
+                    <a href="{{ route('evaluations.enseignants.download') }}" class="btn btn-secondary"> <i
+                            class="mdi mdi-download"></i> Exporter PDF</a>
                 </div>
                 <div class="card-body">
                     <table id="example-2" class="table table-bordered dt-responsive nowrap table-striped align-middle"
@@ -135,7 +137,7 @@
                                 <th>Cours</th>
                                 <th>Participation</th>
                                 <th>Note Globale</th>
-                                <th>Actions</th>
+                                <th>Détails</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -149,13 +151,14 @@
                                         </div>
                                     </td>
                                     <td data-sort="{{ $enseignant->cours_evaluated }}">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="badge bg-primary rounded-pill">
-                                                {{ $enseignant->cours_evaluated }}/{{ $enseignant->total_cours }}
-                                            </span>
-                                            <div class="text-muted">Cours
-                                                évalué{{ $enseignant->total_submissions > 1 ? 's' : '' }}</div>
-                                        </div>
+                                        {{ $enseignant->total_cours }} cours
+                                        {{-- <div class="d-flex align-items-center gap-2"> --}}
+                                        {{--     <span class="badge bg-primary rounded-pill"> --}}
+                                        {{--         {{ $enseignant->cours_evaluated }}/{{ $enseignant->total_cours }} --}}
+                                        {{--     </span> --}}
+                                        {{--     <div class="text-muted">Cours --}}
+                                        {{--         évalué{{ $enseignant->total_submissions > 1 ? 's' : '' }}</div> --}}
+                                        {{-- </div> --}}
                                     </td>
                                     <td data-sort="{{ $enseignant->overall_participation_rate }}">
                                         <div class="d-flex align-items-center">
@@ -171,8 +174,8 @@
                                             </div>
                                         </div>
                                         <div class="text-muted text-center mt-1">
-                                            {{ $enseignant->total_submissions }}/{{ $enseignant->total_students }}
-                                            étudiant{{ $enseignant->total_submissions > 1 ? 's' : '' }}
+                                            {{ $enseignant->total_submissions }} / {{ $enseignant->total_students }}
+                                            soumission{{ $enseignant->total_submissions > 1 ? 's' : '' }}
                                         </div>
                                     </td>
                                     <td data-sort="{{ $enseignant->teacher_rating ?? -1 }}">
@@ -180,7 +183,7 @@
                                             <div class="d-flex align-items-center">
                                                 <div class="progress bg-soft-primary progress-sm flex-grow-1"
                                                     style="height: 6px;">
-                                                    <div class="progress-bar bg-{{ $enseignant->teacher_rating >= 7 ? 'success' : ($enseignant->teacher_rating >= 4 ? 'warning' : 'danger') }}"
+                                                    <div class="progress-bar bg-{{ $enseignant->teacher_rating >= 7 ? 'success' : ($enseignant->teacher_rating >= 5 ? 'warning' : 'danger') }}"
                                                         role="progressbar"
                                                         style="width: {{ $enseignant->teacher_rating * 10 }}%">
                                                     </div>
@@ -195,13 +198,11 @@
                                             </div>
                                         @endif
                                     </td>
-                                    <td>
-                                        <div class="d-flex align-items-center align-content-center gap-2">
-                                            <a href="{{ route('evaluations.enseignant.detail', ['enseignant_id' => $enseignant->id]) }}"
-                                                class="btn rounded-0 btn-sm btn-success" title="Voir">
-                                                <i class="mdi mdi-eye"></i>
-                                            </a>
-                                        </div>
+                                    <td class="text-center">
+                                        <a href="{{ route('evaluations.enseignant.detail', ['enseignant_id' => encryptid($enseignant->id)]) }}"
+                                            class="btn rounded-0 btn-sm btn-success" title="Voir">
+                                            <i class="mdi mdi-eye"></i>
+                                        </a>
                                     </td>
                                 </tr>
                             @endforeach
