@@ -275,7 +275,10 @@ class DeliberationController extends Controller
                 $query->where('classe_id', $classeId);
             })
             ->where('annee_id', $anneeId)
-            ->where('nom', 'like', '%Délibération Finale%')
+            ->where(function ($query) {
+                $query->where('nom', 'like', '%Délibération Finale%')
+                      ->orWhere('nom', 'like', '%Deliberation finale avant réclamation%');
+            })
             ->exists();
     }    /**
      * Trouve et supprime les délibérations existantes pour permettre l'écrasement par classe
@@ -290,7 +293,7 @@ class DeliberationController extends Controller
 
         foreach ($existingDeliberations as $existing) {
             // Vérifier si c'est une délibération finale (ne pas écraser)
-            if (str_contains($existing->nom, 'Délibération Finale')) {
+            if (str_contains($existing->nom, 'Délibération Finale') || str_contains($existing->nom, 'Deliberation finale avant réclamation')) {
                 throw new \Exception("Impossible d'écraser une Délibération Finale. Les délibérations finales sont définitives.");
             }
 
@@ -324,7 +327,7 @@ class DeliberationController extends Controller
         $validatedData = $request->validate([
             'classe_id' => 'required|exists:classes,id',
             'deliberations' => 'required|array',
-            'deliberations.*.type_deliberation' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
+            'deliberations.*.type_deliberation' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Deliberation finale avant réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
             'deliberations.*.semestre' => 'required|string|in:0,1,2',
             'deliberations.*.debut_reclamation' => 'nullable|date|after_or_equal:today',
             'deliberations.*.fin_reclamation' => 'nullable|date|after_or_equal:deliberations.*.debut_reclamation|after_or_equal:today',
@@ -568,7 +571,7 @@ class DeliberationController extends Controller
     public function adminDestroy(Deliberation $deliberation)
     {
         // Bloquer la suppression des délibérations finales
-        if (str_contains($deliberation->nom, 'Délibération Finale')) {
+        if (str_contains($deliberation->nom, 'Délibération Finale') || str_contains($deliberation->nom, 'Deliberation finale avant réclamation')) {
             return redirect()->route('deliberations.index')
                 ->with('error', 'Impossible de supprimer une Délibération Finale. Les délibérations finales sont définitives.');
         }
@@ -630,7 +633,7 @@ class DeliberationController extends Controller
                     'nom' => $deliberation->nom,
                     'type' => $type,
                     'semestre' => $deliberation->semestre,
-                    'is_finale' => str_contains($deliberation->nom, 'Délibération Finale')
+                    'is_finale' => str_contains($deliberation->nom, 'Délibération Finale') || str_contains($deliberation->nom, 'Deliberation finale avant réclamation')
                 ];
             });
 
@@ -903,7 +906,7 @@ class DeliberationController extends Controller
         $validatedData = $request->validate([
             'semestres' => 'required|array|min:1',
             'semestres.*' => 'in:1,2,3,4,5,6,annuel',
-            'type_deliberation' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
+            'type_deliberation' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Deliberation finale avant réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
             'debut_reclamation' => 'nullable|date|after_or_equal:today',
             'fin_reclamation' => 'nullable|date|after:debut_reclamation',
             'files_data' => 'required|array|min:1',
