@@ -119,19 +119,18 @@
                             <!-- Section de délibération modèle -->
                             <div class="deliberation-section" data-index="0">
                                 <h5>Délibération <span class="deliberation-number">1</span></h5>
-                                <input type="hidden" name="deliberations[0][nom_complet]" class="full-deliberation-name-input">
-
+                                
                                 <div class="row mb-3">
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="deliberations_0_type_nom_base">Type de délibération <span class="text-danger">*</span></label>
-                                            <select class="form-control type-deliberation-select" id="deliberations_0_type_nom_base" name="deliberations[0][type_nom_base]" required disabled>
+                                            <select class="form-control type-deliberation-select" id="deliberations_0_type_nom_base" name="deliberations[0][type_deliberation]" required disabled>
                                                 <option value="">Sélectionner un type</option>
-                                                <option value="Délibération avant réclamation" {{ old('deliberations.0.type_nom_base') == 'Délibération avant réclamation' ? 'selected' : '' }}>Délibération avant réclamation</option>
-                                                <option value="Délibération après réclamation" {{ old('deliberations.0.type_nom_base') == 'Délibération après réclamation' ? 'selected' : '' }}>Délibération après réclamation</option>
-                                                <option value="Délibération Finale" {{ old('deliberations.0.type_nom_base') == 'Délibération Finale' ? 'selected' : '' }}>Délibération Finale</option>
-                                                <option value="Rattrapage" {{ old('deliberations.0.type_nom_base') == 'Rattrapage' ? 'selected' : '' }}>Rattrapage</option>
-                                                <option value="Rattrapage après réclamation" {{ old('deliberations.0.type_nom_base') == 'Rattrapage après réclamation' ? 'selected' : '' }}>Rattrapage après réclamation</option>
+                                                <option value="Délibération avant réclamation" {{ old('deliberations.0.type_deliberation') == 'Délibération avant réclamation' ? 'selected' : '' }}>Délibération avant réclamation</option>
+                                                <option value="Délibération après réclamation" {{ old('deliberations.0.type_deliberation') == 'Délibération après réclamation' ? 'selected' : '' }}>Délibération après réclamation</option>
+                                                <option value="Délibération Finale" {{ old('deliberations.0.type_deliberation') == 'Délibération Finale' ? 'selected' : '' }}>Délibération Finale</option>
+                                                <option value="Rattrapage" {{ old('deliberations.0.type_deliberation') == 'Rattrapage' ? 'selected' : '' }}>Rattrapage</option>
+                                                <option value="Rattrapage après réclamation" {{ old('deliberations.0.type_deliberation') == 'Rattrapage après réclamation' ? 'selected' : '' }}>Rattrapage après réclamation</option>
                                             </select>
                                         </div>
                                     </div>
@@ -140,18 +139,17 @@
                                             <label for="deliberations_0_semestre">Semestre <span class="text-danger">*</span></label>
                                             <select class="form-control semestre-select" id="deliberations_0_semestre" name="deliberations[0][semestre]" required disabled>
                                                 <option value="">Sélectionner d'abord un type de délibération</option>
+                                                <option value="1" {{ old('deliberations.0.semestre') == '1' ? 'selected' : '' }}>Semestres Impairs (S1, S3, S5)</option>
+                                                <option value="2" {{ old('deliberations.0.semestre') == '2' ? 'selected' : '' }}>Semestres Pairs (S2, S4, S6)</option>
+                                                <option value="0" {{ old('deliberations.0.semestre') == '0' ? 'selected' : '' }}>Annuel</option>
                                             </select>
                                             <small class="form-text text-muted">
-                                                <i class="ri-information-line"></i> Le fichier Excel peut contenir des données pour un seul semestre (l'autre sera vide).
+                                                <i class="ri-information-line"></i> Le nom de la délibération sera généré automatiquement.
                                             </small>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row mb-2">
-                                    <div class="col-12">
-                                        <p class="font-weight-bold">Nom construit: <span class="dynamic-deliberation-name text-muted">Sélectionnez une classe d'abord</span></p>
-                                    </div>
-                                </div>                                <div class="row mb-3">
+                                <div class="row mb-3">
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="deliberations_0_debut_reclamation">Début réclamation</label>
