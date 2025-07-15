@@ -1,4 +1,4 @@
-@props(['etudiant' => null, 'hasSubmitted' => false, 'cours' => null])
+@props(['etudiant' => null, 'hasSubmitted' => false, 'programmation' => null])
 
 <div class="haut bg-white rounded-xl border-t-4 border-blue-600 p-6">
 
@@ -41,7 +41,7 @@
                 </div>
                 <div>
                     <h3 class="text-base font-semibold text-gray-900">
-                        {{ $etudiant->nom ?? 'Étudiant' }} {{ $etudiant->prenom ?? '' }}
+                        {{ $etudiant->nom ?? 'Étudiant' }} {{ $etudiant->prenoms ?? '' }}
                     </h3>
                     <p class="text-sm text-gray-600">{{ $etudiant->classe->code ?? 'Classe non renseignée' }}
                     </p>
@@ -63,10 +63,13 @@
                 </svg>
             </div>
             <div>
-                <h2 class="text-lg font-bold text-gray-900">{{ $cours->ue->nom }}</h2>
-                <p class="text-sm text-gray-600">
-                    {{ $cours->ue->code ?? 'N/A' }} • {{ $cours->credit ?? 'N/A' }}
-                    crédit{{ ($cours->credit ?? 0) > 1 ? 's' : '' }}
+                <h2 class="text-lg font-bold text-gray-900">{{ $programmation->ecueRelation->nom }}</h2>
+                <p class="text-sm text-gray-600 mb-1">
+                    {{ $programmation->code_ecue ?? 'N/A' }} • {{ $programmation->credit ?? 'N/A' }}
+                    crédit{{ ($programmation->credit ?? 0) > 1 ? 's' : '' }}
+                </p>
+                <p class="text-sm text-blue-600 font-medium">
+                    UE : {{ $programmation->ue->nom ?? 'Non renseignée' }}
                 </p>
             </div>
         </div>
@@ -83,8 +86,8 @@
             <div>
                 <p class="text-sm text-gray-500">Enseignant</p>
                 <p class="font-medium text-gray-800">
-                    {{ $cours->professeur?->nom ?? 'Non renseigné' }}
-                    {{ $cours->professeur?->prenom ?? '' }}
+                    {{ $programmation->enseignantRelation?->nom ?? 'Non renseigné' }}
+                    {{ $programmation->enseignantRelation?->prenom ?? '' }}
                 </p>
             </div>
         </div>

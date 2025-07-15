@@ -1,8 +1,8 @@
-@props(['cour' => null, 'isSubmitted' => false])
+@props(['programmation' => null, 'isSubmitted' => false])
 
 <div class="p-3 flex">
     <div class="group flex-1">
-        <a href="{{ route('show-formulaire', $cour->id) }}"
+        <a href="{{ route('show-formulaire', $programmation->id) }}"
             class="h-full flex flex-col rounded-lg border border-gray-200 p-5 bg-white shadow-sm transition-all duration-300 hover:shadow-md hover:border-indigo-200">
             <div class="flex flex-1">
                 <div class="mr-4 mt-1 flex-shrink-0">
@@ -16,7 +16,7 @@
                 </div>
                 <div class="flex flex-1 flex-col">
                     <div class="flex items-start justify-between mb-1">
-                        <h3 class="text-lg font-bold text-gray-900 mb-1 line-clamp-2">{{ $cour->ue->nom }}</h3>
+                        <h3 class="text-lg font-bold text-gray-900 mb-1 line-clamp-2">{{ $programmation->ecueRelation->nom }}</h3>
                         @if ($isSubmitted)
                             <span
                                 class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full ml-2 flex-shrink-0">
@@ -25,15 +25,15 @@
                         @endif
                     </div>
                     <p class="text-sm text-gray-600 mb-3 flex-1">
-                        {{ $cour->professeur?->nom ?? 'Enseignant non renseigné' }}
-                        {{ $cour->professeur?->prenom ?? '' }}
+                        {{ $programmation->enseignantRelation?->nom ?? 'Enseignant non renseigné' }}
+                        {{ $programmation->enseignantRelation?->prenom ?? '' }}
                     </p>
                     <div class="flex gap-4 text-xs font-medium mt-auto">
                         <span class="bg-gray-100 text-gray-700 rounded-full px-3 py-1">
-                            {{ $cour->ue->code ?? 'N/A' }}
+                            {{ $programmation->ecueRelation->code ?? 'N/A' }}
                         </span>
                         <span class="bg-gray-100 text-gray-700 rounded-full px-3 py-1">
-                            {{ $cour->credit ?? 'N/A' }} crédit{{ $cour->credit > 1 ? 's' : '' }}
+                            {{ $programmation->credit ?? 'N/A' }} crédit{{ $programmation->credit > 1 ? 's' : '' }}
                         </span>
                     </div>
                 </div>

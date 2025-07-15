@@ -35,11 +35,9 @@ use App\Http\Controllers\Front\ReclamationController;
 
 // Routes Front
 
-// Page d'accès (pré-délibération)
-Route::get('/deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
-Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
-Route::post('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat.post');
-Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultats');
+
+
+
 
 Route::get('/reclamation/matricule', [ReclamationController::class, 'showMatriculeForm'])->name('reclamation.matricule');
 Route::post('/reclamation/matricule', [ReclamationController::class, 'postMatricule'])->name('reclamation.postMatricule');
@@ -47,14 +45,16 @@ Route::get('/reclamation/code', [ReclamationController::class, 'showCodeForm'])-
 Route::post('/reclamation/code', [ReclamationController::class, 'verifyCode'])->name('reclamation.verifyCode');
 
 Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
-Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation');
+Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation')->middleware('etudiant.acces');
 Route::get('/consultations/reclamations/suivi', [ReclamationController::class, 'suivie'])->name('suivie-reclamation');
+Route::get('/consultations/reclamations/recapitulatif', [ReclamationController::class, 'recapitulatif'])->name('recapitulatif-reclamation');
+Route::get('/consultations/reclamations/pdf', [ReclamationController::class, 'pdf'])->name('pdf-reclamation');
+
 // Route pour les QR codes - plus spécifique et prioritaire
 Route::get('/reclamation/suivi/{token}', [ReclamationController::class, 'suivreParToken'])
     ->where('token', 'REC_.*')
     ->name('reclamation.qr.suivi');
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
-
 // ACCUEIL
 Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 Route::get('/dépots/memoires', [DepotController::class, 'index'])->name('depot-memoire');
@@ -67,10 +67,16 @@ Route::post('/dépots/memoires/master', [EtudiantController::class, 'depotMemoir
 Route::middleware('etudiant.acces')->group(function () {
     Route::get('/evaluations', [EvaluationController::class, 'index'])->name('front-evaluations');
     Route::get('/evaluations/remplies', [EvaluationController::class, 'showSubmittedFormulaire'])->name('show-submitted-formulaire');
-    Route::get('/evaluations/{courId}', [EvaluationController::class, 'showFormulaire'])
-        ->where('courId', '[0-9]+')
-        ->name('show-formulaire');
     Route::post('/soumission', [EvaluationController::class, 'createSoumission'])->name('create-soumission');
+    Route::get('/evaluations/{programmationId}', [EvaluationController::class, 'showFormulaire'])
+        // ->where('courId', '[0-9]+')
+        ->name('show-formulaire');
+
+    // Routes de délibération (frontend)
+    Route::get('/deliberation', [DeliberationController::class, 'index'])->name('deliberation.index');
+    Route::post('/deliberation/matricule', [DeliberationController::class, 'postMatricule'])->name('deliberation.matricule');
+    Route::post('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultat.post');
+    Route::get('/deliberation/resultats', [DeliberationController::class, 'resultats'])->name('deliberation.resultats');
 });
 
 Route::get('/dépots/plaintes', [DepotController::class, 'plainte'])->name('depot-plainte');
@@ -226,13 +232,4 @@ Route::get('/test', function () {
 // });
 Route::get('/admin2', function () {
     return view('admin.index');
-});
-
-// Routes de délibération (frontend)
-Route::prefix('deliberation')->name('deliberation.')->group(function () {
-    Route::get('/', [DeliberationController::class, 'index'])->name('index');
-    Route::post('/', [DeliberationController::class, 'search'])->name('search');
-    Route::get('/code', [DeliberationController::class, 'code'])->name('code');
-    Route::post('/resultats', [DeliberationController::class, 'resultats'])->name('resultats');
-    Route::get('/resultats', [DeliberationController::class, 'resultats'])->name('resultats');
 });

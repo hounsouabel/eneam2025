@@ -9,6 +9,7 @@ use App\Models\Etudiant;
 use App\Mail\CodeVerificationEtudiant;
 use Illuminate\Support\Facades\Mail;
 
+
 class ReclamationController extends Controller
 {
     public function index()
@@ -16,40 +17,49 @@ class ReclamationController extends Controller
         return view('frontend.menu1.eneam.reclamation.index');
     }
 
-
-public function suivie(Request $request)
-{
-    // Vérifier si un ID ou token est passé dans l'URL (depuis QR code)
-    $reclamationId = $request->get('id');
-    $qrToken = $request->get('token');
-    
-    // Extraire le token depuis l'URL si c'est un chemin QR
-    $pathParts = request()->segments();
-    $lastSegment = end($pathParts);
-    
-    if ($lastSegment && str_starts_with($lastSegment, 'REC_')) {
-        $qrToken = $lastSegment;
+    public function recapitulatif()
+    {
+        return view('frontend.menu1.eneam.reclamation.recapitulatif');
     }
-    
-    return view('frontend.menu1.eneam.reclamation.suiviReclamation', compact('reclamationId', 'qrToken'));
-}
-
-/**
- * Afficher une réclamation via QR code token
- */
-public function suivreParToken($token)
-{
-    // Vérifier si c'est un token QR valide
-    if (!str_starts_with($token, 'REC_')) {
-        return redirect()->route('suivie-reclamation')
-            ->with('error', 'QR code invalide');
+    public function pdf()
+    {
+        return view('frontend.menu1.eneam.reclamation.pdf');
     }
-    
-    return view('frontend.menu1.eneam.reclamation.suiviReclamation', [
-        'qr_token' => $token,
-        'auto_load' => true // Pour charger automatiquement au load de la page
-    ]);
-}
+
+
+    public function suivie(Request $request)
+    {
+        // Vérifier si un ID ou token est passé dans l'URL (depuis QR code)
+        $reclamationId = $request->get('id');
+        $qrToken = $request->get('token');
+        
+        // Extraire le token depuis l'URL si c'est un chemin QR
+        $pathParts = request()->segments();
+        $lastSegment = end($pathParts);
+        
+        if ($lastSegment && str_starts_with($lastSegment, 'REC_')) {
+            $qrToken = $lastSegment;
+        }
+        
+        return view('frontend.menu1.eneam.reclamation.suiviReclamation', compact('reclamationId', 'qrToken'));
+    }
+
+    /**
+     * Afficher une réclamation via QR code token
+     */
+    public function suivreParToken($token)
+    {
+        // Vérifier si c'est un token QR valide
+        if (!str_starts_with($token, 'REC_')) {
+            return redirect()->route('suivie-reclamation')
+                ->with('error', 'QR code invalide');
+        }
+        
+        return view('frontend.menu1.eneam.reclamation.suiviReclamation', [
+            'qr_token' => $token,
+            'auto_load' => true // Pour charger automatiquement au load de la page
+        ]);
+    }
 
     public function showMatriculeForm()
     {
@@ -143,53 +153,54 @@ public function suivreParToken($token)
         }
     }
 
-public function showFormulaire(Request $request)
-{
-    if (!$request->session()->get('reclam_code')) {
-        return redirect()->route('reclamation.matricule');
-    }
+    public function showFormulaire(Request $request)
+    {
 
-    $matricule = session('reclam_matricule');
-    $etudiant = Etudiant::where('matricule', $matricule)->first();
+        $etudiantId = session('etudiant_id');
+        $etudiant = Etudiant::with('classe')->where('id', $etudiantId)->firstOrFail();
 
-    // Recherche de la délibération publiée pour la classe de l'étudiant
-    $deliberation = null;
-    $canReclamer = false;
-    if ($etudiant && $etudiant->classe_id) {
-        $deliberation = Deliberation::where('isPublier', true)
-            ->whereHas('classes', function($q) use ($etudiant) {
-                $q->where('classes.id', $etudiant->classe_id);
-            })
-            ->latest('debut_reclamation')
-            ->first();
+        // $matricule = session('reclam_matricule');
+        // $etudiant = Etudiant::where('matricule', $matricule)->first();
 
-        if ($deliberation) {
-            $now = \Carbon\Carbon::now();
-            if ($now->between($deliberation->debut_reclamation, $deliberation->fin_reclamation)) {
-                $canReclamer = true;
+        // Recherche de la délibération publiée pour la classe de l'étudiant
+        $deliberation = null;
+        $canReclamer = false;
+        if ($etudiant && $etudiant->classe_id) {
+            $deliberation = Deliberation::where('isPublier', true)
+                ->whereHas('classes', function($q) use ($etudiant) {
+                    $q->where('classes.id', $etudiant->classe_id);
+                })
+                ->latest('debut_reclamation')
+                ->first();
+
+            if ($deliberation) {
+                $now = \Carbon\Carbon::now();
+                if ($now->between($deliberation->debut_reclamation, $deliberation->fin_reclamation)) {
+                    $canReclamer = true;
+                }
             }
         }
-    }
 
-    // Préparer le nom de la classe
-    $classeNom = '';
-    if ($etudiant && $etudiant->classe) {
-        if (is_object($etudiant->classe)) {
-            $classeNom = $etudiant->classe->nom ?? '';
-        } elseif (is_array($etudiant->classe)) {
-            $classeNom = $etudiant->classe['nom'] ?? '';
-        } else {
-            $classeNom = $etudiant->classe ?? '';
+        // Préparer le nom de la classe
+        $classeNom = '';
+        if ($etudiant && $etudiant->classe) {
+            if (is_object($etudiant->classe)) {
+                $classeNom = $etudiant->classe->nom ?? '';
+            } elseif (is_array($etudiant->classe)) {
+                $classeNom = $etudiant->classe['nom'] ?? '';
+            } else {
+                $classeNom = $etudiant->classe ?? '';
+            }
         }
+
+        return view('frontend.menu1.eneam.reclamation.formulaireReclamation', [
+            'deliberation_id' => $deliberation ? $deliberation->id : null,
+            'deliberation' => $deliberation, // <-- Ajout de la variable délibération
+            'etudiant' => $etudiant,
+            'classeNom' => $classeNom,
+            'hide_matricule' => true,
+            'canReclamer' => $canReclamer
+        ]);
     }
 
-    return view('frontend.menu1.eneam.reclamation.formulaireReclamation', [
-        'deliberation_id' => $deliberation ? $deliberation->id : null,
-        'deliberation' => $deliberation, // <-- Ajout de la variable délibération
-        'etudiant' => $etudiant,
-        'classeNom' => $classeNom,
-        'hide_matricule' => true,
-        'canReclamer' => $canReclamer
-    ]);
-}
 }

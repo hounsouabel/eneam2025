@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('etudiant_id')->constrained('etudiants');
             /* $table->foreignId('evaluation_id')->constrained(); */
-            $table->foreignId('cour_id')->constrained();
+            $table->foreignId('ecue_id')->constrained();
             $table->timestamps();
         });
     }

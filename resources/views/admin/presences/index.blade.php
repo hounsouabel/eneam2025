@@ -49,16 +49,17 @@
                                 </select>
                             </div>
                                                     <div class="col-md-3 mb-3">
-                            <label for="ue_id" class="form-label">Matière (UE)</label>
-                            <select name="ue_id" id="ue_id" class="form-select">
-                                <option value="">-- Toutes les UE --</option>
-                                @foreach($ues as $ue)
-                                    <option value="{{ $ue->id }}" {{ request('ue_id') == $ue->id ? 'selected' : '' }}>
-                                        {{ $ue->nom }}
+                            <label for="ecue_id" class="form-label">Matière (UE)</label>
+                            <select name="ecue_id" id="ecue_id" class="form-select">
+                                <option value="">-- Toutes les ECUE --</option>
+                                @foreach($ecues as $ecue)
+                                    <option value="{{ $ecue->id }}" {{ request('ecue_id') == $ecue->id ? 'selected' : '' }}>
+                                        {{ $ecue->nom }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
+                        
 
                             <div class="col-md-3 mb-3 d-flex align-items-end">
                                 <button type="submit" class="btn btn-primary w-100">Filtrer</button>
@@ -93,16 +94,29 @@
                                 <tr>
                                     <td>{{ $presence->etudiant->matricule ?? 'N/A' }}</td>
                                     <td>{{ ($presence->etudiant->nom ?? '') . ' ' . ($presence->etudiant->prenoms ?? '') }}</td>
-                                    <td>{{ $presence->ue->nom ?? 'N/A' }}</td>
+                                    <td>{{ $presence->ecue->nom ?? 'N/A' }}</td>
                                     <td>{{ $presence->etudiant->classe->nom ?? 'N/A' }}</td>
                                     <td>{{ $presence->date_presence->format('d/m/Y H:i') }}</td>
                                     <td>
-                                        @if($presence->status === 'present')
-                                            <span class="badge bg-success">Présent</span>
-                                        @else
-                                            <span class="badge bg-danger">Absent</span>
-                                        @endif
+                                        @switch($presence->status)
+                                            @case('present')
+                                                <span class="badge bg-success">Présent</span>
+                                                @break
+
+                                            @case('retard')
+                                                <span class="badge bg-warning text-dark">Retard</span>
+                                                @break
+
+                                            @case('absent')
+                                                <span class="badge bg-danger">Absent</span>
+                                                @break
+
+                                            @case('en attente')
+                                            @default
+                                                <span class="badge bg-secondary">En attente</span>
+                                        @endswitch
                                     </td>
+
                                 </tr>
                             @endforeach
                         </tbody>

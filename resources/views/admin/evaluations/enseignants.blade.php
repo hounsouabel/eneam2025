@@ -161,7 +161,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="progress bg-soft-primary progress-sm flex-grow-1"
                                                 style="height: 6px;">
-                                                <div class="progress-bar bg-{{ $enseignant->overall_participation_rate >= 50 ? 'success' : ($enseignant->overall_participation_rate >= 30 ? 'warning' : 'danger') }}"
+                                                <div class="progress-bar bg-{{ $enseignant->overall_participation_rate >= 66 ? 'success' : ($enseignant->overall_participation_rate >= 33 ? 'warning' : 'danger') }}"
                                                     role="progressbar"
                                                     style="width: {{ $enseignant->overall_participation_rate }}%">
                                                 </div>

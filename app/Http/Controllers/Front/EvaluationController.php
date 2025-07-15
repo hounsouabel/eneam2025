@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
-use App\Models\Cour;
 use App\Models\Etudiant;
 use App\Models\EvaluationEnseignements\Defaut;
 use App\Models\EvaluationEnseignements\Question;
 use App\Models\EvaluationEnseignements\Soumission;
-use App\Models\User;
+use App\Models\Programmation;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -23,50 +21,58 @@ class EvaluationController extends Controller
         // Récupérer les cours dont on n'a pas encoure soumis d'évaluation non remplies par
         // l'utilisateur.
         // Exclure les cours comme 'Stage de programmation' et 'Attitude comportementale'
-        $cours = $etudiant->classe
-            ->cours()
-            ->whereNotIn('id', $etudiant->soumissions()->pluck('cour_id'))
-            ->whereHas('ue', function ($query) {
-                $query->whereNotIn('nom', ['Stage de programmation', 'Attitude comportementale']);
+        $programmations = $etudiant->classe
+            ->programmations()
+            ->whereNotIn('ecue', $etudiant->soumissions()->pluck('ecue_id'))
+            ->whereDoesntHave('ecueRelation', function ($query) {
+                $query
+                    ->where('nom', 'like', 'Stage de programmation%')
+                    ->where('nom', 'like', 'Attitude comportementale%');
             })
-            ->with(['ue', 'professeur'])
+            ->with(['ue', 'ecueRelation', 'enseignantRelation'])
+            ->where('etat', app()->environment('production') ? '!=' : '=', 0)
             ->get();
 
-        return view('frontend.menu1.eneam.evaluation.index', compact('cours', 'etudiant'));
+        return view('frontend.menu1.eneam.evaluation.index', compact('programmations', 'etudiant'));
     }
 
     public function showSubmittedFormulaire()
     {
         $etudiant = $this->getEtudiant();
 
-        $cours = $etudiant->classe
-            ->cours()
-            ->whereIn('id', $etudiant->soumissions()->pluck('cour_id'))
-            ->with(['ue', 'professeur'])
+        $programmations = $etudiant->classe
+            ->programmations()
+            ->whereIn('ecue', $etudiant->soumissions()->pluck('ecue_id'))
+            ->whereDoesntHave('ecueRelation', function ($query) {
+                $query
+                    ->where('nom', 'like', 'Stage de programmation%')
+                    ->where('nom', 'like', 'Attitude comportementale%');
+            })
+            ->with(['ue', 'ecueRelation', 'enseignantRelation'])
             ->get();
 
-        return view('frontend.menu1.eneam.evaluation.submitted-index', compact('cours'));
+        return view('frontend.menu1.eneam.evaluation.submitted-index', compact('etudiant','programmations'));
 
     }
 
-    public function showFormulaire($courId)
+    public function showFormulaire($programmationId)
     {
         $etudiant = $this->getEtudiant();
 
-        $cours = Cour::findOrFail($courId);
+        $programmation = Programmation::findOrFail($programmationId)->load(['ecueRelation', 'ue', 'enseignantRelation']);
 
-        if (! $this->belongsToStudent($etudiant, $courId)) {
+        if (! $this->belongsToStudent($etudiant, $programmation)) {
             return redirect()->route('front-evaluations')->with('error', 'Ce cours ne vous est pas attribué');
         }
 
         // Id dans etudiant->soumission ? rajouter une variable qui change la page (pas de form ou d'input)
-        $hasSubmitted = $this->hasSubmittedEvaluation($etudiant, $courId);
+        $hasSubmitted = $this->hasSubmittedEvaluation($etudiant, $programmation);
 
         $soumission = null;
         $reponsesByQuestion = collect();
         if ($hasSubmitted) {
             $soumission = $etudiant->soumissions()
-                ->where('cour_id', $courId)
+                ->where('ecue_id', $programmation->ecue)
                 ->with('reponses')
                 ->first();
 
@@ -83,7 +89,7 @@ class EvaluationController extends Controller
         $categories = $questions->pluck('categorie')->unique()->sort()->values();
 
         return view('frontend.menu1.eneam.evaluation.show-formulaire', compact(
-            'cours',
+            'programmation',
             'etudiant',
             'soumission',
             'hasSubmitted',
@@ -100,7 +106,8 @@ class EvaluationController extends Controller
 
         $validator = Validator::make($request->all(), [
             'etudiant_id' => ['required', 'exists:etudiants,id'],
-            'cour_id' => ['required', 'exists:cours,id'], 'reponses' => ['required', 'array'],
+            'programmation_id' => ['required', 'exists:programmations,id'],
+            'reponses' => ['required', 'array'],
             'reponses.*.valeur' => ['nullable', 'string'],
             'reponses.*.choice_id' => ['sometimes', 'exists:choices,id'],
             'reponses.*.question_id' => ['required', 'exists:questions,id'],
@@ -138,27 +145,35 @@ class EvaluationController extends Controller
 
         $etudiant = $this->getEtudiant();
 
+        $programmation = Programmation::findOrFail($validated['programmation_id']);
+
         if ($etudiant->id != $validated['etudiant_id']) {
-            dd('somehow the ids do not match');
+
+            if (app()->environment('local')) {
+                dd('somehow the ids do not match');
+            }
 
             return redirect()->route('front-evaluations')
                 ->with('error', 'Une erreur s\'est produite');
         }
 
-        if (! $this->belongsToStudent($etudiant, $validated['cour_id'])) {
+        if (! $this->belongsToStudent($etudiant, $programmation)) {
             return redirect()->route('front-evaluations')
                 ->with('error', 'Ce formulaire ne vous est pas attribué');
         }
 
         // Empecher de soumettre pour un formulaire déjà rempli
-        if ($this->hasSubmittedEvaluation($etudiant, $validated['cour_id'])) {
+        if ($this->hasSubmittedEvaluation($etudiant, $programmation)) {
             return redirect()->route('front-evaluations')->with('error', 'Evaluation déjà soumise');
         }
 
         try {
             DB::beginTransaction();
 
-            $soumission = Soumission::create(Arr::only($validated, ['etudiant_id', 'cour_id']));
+            $soumission = Soumission::create([
+                'etudiant_id' => $validated['etudiant_id'],
+                'ecue_id' => $programmation->ecue,
+            ]);
 
             foreach ($validated['reponses'] as $reponse) {
                 $soumission->reponses()->create([
@@ -171,8 +186,12 @@ class EvaluationController extends Controller
             DB::commit();
 
             return redirect()->route('front-evaluations')->with('success', 'Évaluation soumise avec succès');
-        } catch (\Exception) {
+        } catch (\Exception $e) {
             DB::rollBack();
+
+            if (app()->environment('local')) {
+                dd($e->getMessage());
+            }
 
             return redirect()->back()->with('error', "Problème de soumission de l'évaluation");
         }
@@ -183,22 +202,21 @@ class EvaluationController extends Controller
     {
         $etudiantId = session('etudiant_id');
 
-        // return User::whereNotNull('matricule')->findOrFail($etudiantId);
         return Etudiant::with('classe')->where('id', $etudiantId)->firstOrFail();
     }
 
-    protected function belongsToStudent(Etudiant $etudiant, $courId)
+    protected function belongsToStudent(Etudiant $etudiant, Programmation $programmation)
     {
         return $etudiant->classe
-            ->cours()
-            ->where('id', $courId)
+            ->programmations()
+            ->where('id', $programmation->id)
             ->exists();
     }
 
-    protected function hasSubmittedEvaluation(Etudiant $etudiant, $courId)
+    protected function hasSubmittedEvaluation(Etudiant $etudiant, Programmation $programmation)
     {
         return $etudiant->soumissions()
-            ->where('cour_id', $courId)
+            ->where('ecue_id', $programmation->ecue)
             ->exists();
     }
 }
