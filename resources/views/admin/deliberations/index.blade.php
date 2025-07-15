@@ -80,7 +80,7 @@
                     @endif
 
                     <div class="table-responsive">
-                        <table id="deliberationsTable" class="table align-middle table-bordered table-striped" style="width:100%">
+                        <table id="deliberationsTable" class="table align-middle table-striped" style="width:100%">
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -220,10 +220,13 @@
                     text: "Cette action est irréversible !",
                     icon: "warning",
                     showCancelButton: true,
-                    confirmButtonColor: "#3085d6",
-                    cancelButtonColor: "#d33",
                     confirmButtonText: "Oui, supprimer",
-                    cancelButtonText: "Annuler"
+                    cancelButtonText: "Annuler",
+                    customClass: {
+                        confirmButton: 'btn btn-danger me-2',
+                        cancelButton: 'btn btn-light'
+                    },
+                    buttonsStyling: false
                 }).then((result) => {
                     if (result.isConfirmed) {
                         form.submit();
@@ -240,10 +243,13 @@
                     text: "Les résultats seront visibles par les étudiants.",
                     icon: "question",
                     showCancelButton: true,
-                    confirmButtonColor: "#28a745",
-                    cancelButtonColor: "#6c757d",
                     confirmButtonText: "Oui, publier",
-                    cancelButtonText: "Annuler"
+                    cancelButtonText: "Annuler",
+                    customClass: {
+                        confirmButton: 'btn btn-success me-2',
+                        cancelButton: 'btn btn-light'
+                    },
+                    buttonsStyling: false
                 }).then((result) => {
                     if (result.isConfirmed) {
                         button.closest('form').submit();
@@ -264,10 +270,13 @@
                     text: "Les résultats seront rendus visibles pour tous les étudiants concernés et les notifications par email seront envoyées.",
                     icon: "info",
                     showCancelButton: true,
-                    confirmButtonColor: "#3085d6",
-                    cancelButtonColor: "#d33",
                     confirmButtonText: "Oui, publier tout",
-                    cancelButtonText: "Annuler"
+                    cancelButtonText: "Annuler",
+                    customClass: {
+                        confirmButton: 'btn btn-info me-2',
+                        cancelButton: 'btn btn-light'
+                    },
+                    buttonsStyling: false
                 }).then((result) => {
                     if (result.isConfirmed) {
                         // Disable button and show spinner

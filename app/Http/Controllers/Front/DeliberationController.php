@@ -320,10 +320,11 @@ class DeliberationController extends Controller
      * @return \Illuminate\Http\RedirectResponse
      */
     public function adminStore(Request $request)
-    {        $validatedData = $request->validate([
+    {
+        $validatedData = $request->validate([
             'classe_id' => 'required|exists:classes,id',
             'deliberations' => 'required|array',
-            'deliberations.*.nom_complet' => 'required|string|max:255',
+            'deliberations.*.type_deliberation' => 'required|string|in:Délibération avant réclamation,Délibération après réclamation,Délibération Finale,Rattrapage,Rattrapage après réclamation',
             'deliberations.*.semestre' => 'required|string|in:0,1,2',
             'deliberations.*.debut_reclamation' => 'nullable|date|after_or_equal:today',
             'deliberations.*.fin_reclamation' => 'nullable|date|after_or_equal:deliberations.*.debut_reclamation|after_or_equal:today',
@@ -334,134 +335,119 @@ class DeliberationController extends Controller
             'deliberations.*.fin_reclamation.after_or_equal' => 'La date de fin de réclamation doit être postérieure ou égale à la date de début et ne peut pas être antérieure à aujourd\'hui.',
         ]);
 
-        // Récupérer la dernière année académique par ID décroissant
         $annee = Annee::orderBy('id', 'desc')->firstOrFail();
-        Log::info("Utilisation de la dernière année académique enregistrée: {$annee->nom} (ID: {$annee->id})");
-
-        $classeId = $validatedData['classe_id'];
+        $classe = Classe::findOrFail($validatedData['classe_id']);
         $deliberationsArray = $validatedData['deliberations'];
 
-        // Vérification préalable : bloquer si délibération finale existe
-        if ($this->hasDeliberationFinale($classeId, $annee->id)) {
+        if ($this->hasDeliberationFinale($classe->id, $annee->id)) {
             return redirect()->back()
                 ->with('error', 'Une Délibération Finale existe déjà pour cette classe. Les délibérations finales sont définitives et ne peuvent être modifiées.')
                 ->withInput();
-        }        DB::beginTransaction();
-        $storedFilePaths = []; 
+        }
+
+        DB::beginTransaction();
+        $storedFilePaths = [];
 
         try {
-            // Écrasement par classe : supprimer toutes les délibérations existantes pour cette classe/année
-            // sauf les délibérations finales (qui lèvent une exception)
-            $this->findAndDeleteExistingDeliberations($classeId, $annee->id);            foreach ($deliberationsArray as $index => $deliberationData) {
+            $this->findAndDeleteExistingDeliberations($classe->id, $annee->id);
+
+            foreach ($deliberationsArray as $index => $deliberationData) {
                 $file = $request->file("deliberations.{$index}.fichier_deliberation");
-
                 if (!$file || !$file->isValid()) {
-                    throw new \Exception("Fichier invalide ou non fourni pour la délibération #".($index+1));
+                    throw new \Exception("Fichier invalide pour la délibération #".($index+1));
                 }
 
-                $nomComplet = $deliberationData['nom_complet'];
-                $semestre = $deliberationData['semestre'];
+                // Utiliser la nouvelle logique de nommage
+                $semestreInfo = $this->generateDeliberationNameInfo($classe, $deliberationData['type_deliberation'], $deliberationData['semestre']);
+                $nomComplet = $semestreInfo['label'];
 
-                // Validation supplémentaire des dates de réclamation
-                $today = now()->startOfDay();
-                $debutReclamation = $deliberationData['debut_reclamation'] ?? null;
-                $finReclamation = $deliberationData['fin_reclamation'] ?? null;
-
-                if ($debutReclamation) {
-                    $debutDate = \Carbon\Carbon::parse($debutReclamation)->startOfDay();
-                    if ($debutDate->lt($today)) {
-                        throw new \Exception("La date de début de réclamation pour la délibération #".($index+1)." ne peut pas être antérieure à aujourd'hui.");
-                    }
-                }
-
-                if ($finReclamation) {
-                    $finDate = \Carbon\Carbon::parse($finReclamation)->startOfDay();
-                    if ($finDate->lt($today)) {
-                        throw new \Exception("La date de fin de réclamation pour la délibération #".($index+1)." ne peut pas être antérieure à aujourd'hui.");
-                    }
-                    if ($debutReclamation && $finDate->lt(\Carbon\Carbon::parse($debutReclamation)->startOfDay())) {
-                        throw new \Exception("La date de fin de réclamation pour la délibération #".($index+1)." doit être postérieure ou égale à la date de début.");
-                    }
-                }
-
-                $originalName = $file->getClientOriginalName();
-                $filename = time() . '_' . uniqid() . '_' . $originalName; 
+                $filename = time() . '_' . uniqid() . '_' . $file->getClientOriginalName();
                 $filePath = $file->storeAs('deliberations', $filename, 'public');
-                $storedFilePaths[] = $filePath; 
+                $storedFilePaths[] = $filePath;
                 $absoluteFilePath = Storage::disk('public')->path($filePath);
-
-                Log::info("Fichier de délibération stocké publiquement : {$filePath} (Absolu: {$absoluteFilePath}) pour l'item {$index}");
-
-                if (!file_exists($absoluteFilePath)) {
-                    throw new \Exception("Fichier non trouvé après stockage pour la délibération #".($index+1)." : " . $absoluteFilePath);
-                }
 
                 $deliberation = Deliberation::create([
                     'nom' => $nomComplet,
-                    'semestre' => $semestre,
+                    'semestre' => $deliberationData['semestre'],
                     'debut_reclamation' => $deliberationData['debut_reclamation'] ?? null,
                     'fin_reclamation' => $deliberationData['fin_reclamation'] ?? null,
-                    'isPublier' => isset($deliberationData['isPublier']) && $deliberationData['isPublier'] == '1', 
+                    'isPublier' => isset($deliberationData['isPublier']) && $deliberationData['isPublier'] == '1',
                     'annee_id' => $annee->id,
                     'created_by' => Auth::id(),
                 ]);
-                Log::info("Enregistrement Deliberation créé avec ID: {$deliberation->id} pour l'item {$index}");
 
                 ClasseDeliberation::create([
                     'document' => $filePath,
                     'deliberation_id' => $deliberation->id,
-                    'classe_id' => $classeId,
+                    'classe_id' => $classe->id,
                 ]);
-                Log::info("Enregistrement ClasseDeliberation créé pour Deliberation ID: {$deliberation->id} et Classe ID: {$classeId}");
 
-                $import = new DeliberationImport($deliberation->id, $absoluteFilePath);
-                Excel::import($import, $absoluteFilePath);
-                Log::info("Importation des données Excel terminée pour Deliberation ID: {$deliberation->id}");            }
+                Excel::import(new DeliberationImport($deliberation->id, $absoluteFilePath), $absoluteFilePath);
+            }
 
             DB::commit();
-            Log::info("Toutes les délibérations ont été importées et créées avec succès.");
-            
-            // Vérifier s'il y a des délibérations publiées immédiatement pour envoyer les notifications
-            $deliberationsPubliees = [];
-            foreach ($deliberationsArray as $index => $deliberationData) {
-                if (isset($deliberationData['isPublier']) && $deliberationData['isPublier'] == '1') {
-                    // Récupérer la délibération qui vient d'être créée
-                    $deliberationCreee = Deliberation::whereHas('classes', function($query) use ($classeId) {
-                            $query->where('classe_id', $classeId);
-                        })
-                        ->where('nom', $deliberationData['nom_complet'])
-                        ->latest('created_at')
-                        ->first();
-                    
-                    if ($deliberationCreee) {
-                        $deliberationsPubliees[] = $deliberationCreee;
-                    }
-                }
-            }
-            
-            // Envoyer les notifications pour les délibérations publiées immédiatement
-            if (!empty($deliberationsPubliees)) {
+
+            $deliberationsPubliees = Deliberation::where('annee_id', $annee->id)
+                ->where('isPublier', true)
+                ->whereHas('classes', fn($q) => $q->where('classe_id', $classe->id))
+                ->get();
+
+            if ($deliberationsPubliees->isNotEmpty()) {
                 foreach ($deliberationsPubliees as $deliberation) {
-                    Log::info("Délibération créée et publiée immédiatement: {$deliberation->nom} - Envoi des notifications");
-                    $this->sendDeliberationNotifications($classeId, [], $deliberation);
+                    $this->sendDeliberationNotifications($classe->id, [], $deliberation);
                 }
-                return redirect()->route('deliberations.index')->with('success', 'Délibérations importées et créées avec succès. Les étudiants ont été notifiés des délibérations publiées.');
+                return redirect()->route('deliberations.index')->with('success', 'Délibérations créées et publiées avec succès. Les étudiants ont été notifiés.');
             }
-            
+
             return redirect()->route('deliberations.index')->with('success', 'Délibérations importées et créées avec succès.');
 
         } catch (Throwable $e) {
             DB::rollBack();
-            Log::error("Erreur lors de la création/importation des délibérations: " . $e->getMessage() . " Stack: " . $e->getTraceAsString());
-            
+            Log::error("Erreur lors de la création/importation: " . $e->getMessage() . " Stack: " . $e->getTraceAsString());
             foreach ($storedFilePaths as $path) {
                 if (Storage::disk('public')->exists($path)) {
                     Storage::disk('public')->delete($path);
-                    Log::info("Fichier {$path} supprimé suite à une erreur de transaction.");
                 }
             }
-            return redirect()->back()->with('error', 'Une erreur est survenue lors de l\'importation : ' . $e->getMessage())->withInput();
+            return redirect()->back()->with('error', 'Erreur: ' . $e->getMessage())->withInput();
         }
+    }
+
+    /**
+     * Génère le nom de la délibération et l'information de semestre.
+     */
+    private function generateDeliberationNameInfo(Classe $classe, string $typeDeliberation, string $semestreEnum): array
+    {
+        preg_match('/[1-3]/', $classe->nom, $matches);
+        $anneeEtude = $matches[0] ?? null;
+
+        if (!$anneeEtude) {
+            if (stripos($classe->nom, '1') !== false) $anneeEtude = 1;
+            elseif (stripos($classe->nom, '2') !== false) $anneeEtude = 2;
+            elseif (stripos($classe->nom, '3') !== false) $anneeEtude = 3;
+            else {
+                // Fallback si l'année n'est pas trouvée
+                $semestreLabel = 'Semestre Inconnu';
+                if ($semestreEnum === '1') $semestreLabel = 'Semestres Impairs';
+                if ($semestreEnum === '2') $semestreLabel = 'Semestres Pairs';
+                if ($semestreEnum === '0') $semestreLabel = 'Annuel';
+                return ['label' => "{$classe->nom} - {$typeDeliberation} - {$semestreLabel}"];
+            }
+        }
+
+        $semestreLabel = '';
+        if ($typeDeliberation === 'Délibération Finale' || $semestreEnum === '0') {
+            $s1 = ($anneeEtude - 1) * 2 + 1;
+            $s2 = $anneeEtude * 2;
+            $semestreLabel = "Semestres {$s1} & {$s2}";
+        } else {
+            $semestrePair = $anneeEtude * 2;
+            $semestreLabel = "Semestre {$semestrePair}";
+        }
+
+        return [
+            'label' => "{$classe->nom} - {$typeDeliberation} - {$semestreLabel}"
+        ];
     }    /**
      * Publie une délibération.
      *
