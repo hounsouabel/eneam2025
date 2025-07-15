@@ -40,6 +40,14 @@ class EtudiantController extends Controller
             'code_sent_at',
         ]);
 
+        // Check if étudiant already logged in
+        if (session()->has('etudiant_id') && session('expires_at') > now()) {
+            // Redirect to previous page if exists, otherwise to welcome page
+            return redirect()->back()->withInput()->getTargetUrl() !== url()->current()
+                ? redirect()->back()
+                : redirect()->route('welcome');
+        }
+
         return view('app.auth.etudiant');
     }
 

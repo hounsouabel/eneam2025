@@ -90,6 +90,15 @@
                 transform: translateY(0);
             }
         }
+
+        #confirmation-modal {
+            transition: opacity 0.3s ease;
+        }
+
+        #confirmation-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
     </style>
 @endsection
 
@@ -110,7 +119,7 @@
             @endif
 
             {{-- Section de questions --}}
-            <div class="rounded-xl py-8">
+            <div class="rounded-xl py-8 mx-5">
                 <div class="flex items-center mb-6">
                     {{-- SVG de point d'interrogation --}}
                     <svg class="w-6 h-6 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,7 +152,7 @@
                         </div>
 
                         {{-- Barre de progression --}}
-                        <div class="mb-8">
+                        <div class="mb-8 mx-2">
                             <div class="flex justify-between mb-6">
                                 @foreach ($categories as $index => $category)
                                     <div class="flex flex-col items-center">
@@ -290,7 +299,7 @@
                                     </div>
 
                                     {{-- Boutons de navigation --}}
-                                    <div class="flex justify-between mt-8">
+                                    <div class="flex justify-between mt-8 gap-4">
                                         @if ($categoryIndex > 0)
                                             <button type="button" onclick="changeStep({{ $categoryIndex - 1 }})"
                                                 class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
@@ -326,6 +335,34 @@
                                 </div>
                             @endif
                         @endforeach
+
+                        {{-- Modal de confirmation de soumission  --}}
+                        <div id="confirmation-modal" class="fixed inset-0 z-50 flex max-w-lg items-center shadow-lg justify-center hidden">
+                            <div class="absolute inset-0 bg-black opacity-50"></div>
+                            <div class="relative bg-white rounded-lg shadow-xl p-6 max-w-full w-xl mx-4 z-10">
+                                <div class="flex items-center mb-4">
+                                    <svg class="w-6 h-6 text-blue-500 mr-3" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <h3 class="text-xl font-semibold text-gray-900">Confirmation de soumission</h3>
+                                </div>
+                                <p class="text-gray-700 mb-6">Êtes-vous sûr de vouloir soumettre votre évaluation ? Vous ne
+                                    pourrez plus modifier vos réponses après.</p>
+                                <div class="flex justify-end space-x-3 gap-2">
+                                    <button id="cancel-submit" type="button"
+                                        class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition-colors">
+                                        Annuler
+                                    </button>
+                                    <button id="confirm-submit" type="button"
+                                        class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors">
+                                        Confirmer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                     </form>
                 @else
                     @include('frontend.menu1.eneam.evaluation.components._completed-form', [
@@ -425,6 +462,30 @@
             });
         }
 
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const cancelSubmitBtn = document.getElementById('cancel-submit');
+        const confirmSubmitBtn = document.getElementById('confirm-submit');
+
+        function showConfirmationModal() {
+            confirmationModal.classList.add('show');
+            confirmationModal.classList.remove('hidden');
+        }
+
+        function hideConfirmationModal() {
+            confirmationModal.classList.add('hidden');
+            confirmationModal.classList.remove('show');
+        }
+        cancelSubmitBtn.addEventListener('click', hideConfirmationModal);
+        confirmSubmitBtn.addEventListener('click', function() {
+            document.getElementById('evaluation-form').submit();
+            hideConfirmationModal();
+        });
+        confirmationModal.addEventListener('click', function(e) {
+            if (e.target === confirmationModal) {
+                hideConfirmationModal();
+            }
+        });
+
         function validateAndProceed(nextStepIndex) {
             const validation = validateCurrentStep();
 
@@ -460,7 +521,8 @@
             });
 
             if (allValid) {
-                document.getElementById('evaluation-form').submit();
+                // document.getElementById('evaluation-form').submit();
+                showConfirmationModal();
             } else {
                 // Go to first step with error
                 changeStep(firstErrorStep);

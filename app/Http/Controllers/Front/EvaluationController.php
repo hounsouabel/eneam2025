@@ -57,6 +57,7 @@ class EvaluationController extends Controller
 
     public function showFormulaire($programmationId)
     {
+        $programmationId = decryptid($programmationId);
         $etudiant = $this->getEtudiant();
 
         $programmation = Programmation::findOrFail($programmationId)->load(['ecueRelation', 'ue', 'enseignantRelation']);

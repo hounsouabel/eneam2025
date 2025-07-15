@@ -64,7 +64,7 @@ Route::middleware('etudiant.acces')->group(function () {
     Route::get('/evaluations/remplies', [EvaluationController::class, 'showSubmittedFormulaire'])->name('show-submitted-formulaire');
     Route::post('/soumission', [EvaluationController::class, 'createSoumission'])->name('create-soumission');
     Route::get('/evaluations/{programmationId}', [EvaluationController::class, 'showFormulaire'])
-        // ->where('courId', '[0-9]+')
+        ->where('programmationId', '.*')
         ->name('show-formulaire');
 
     // Routes de délibération (frontend)
