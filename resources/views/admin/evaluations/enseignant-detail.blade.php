@@ -196,7 +196,6 @@
                                     <thead>
                                         <tr>
                                             <th style="max-width: 200px;">Cours (ECUE)</th>
-                                            <th style="max-width: 200px;">Cours (ECUE)</th>
                                             <th>Classe</th>
                                             <th class="text-center">Étudiants Total</th>
                                             <th class="text-center">Évaluations remplies</th>

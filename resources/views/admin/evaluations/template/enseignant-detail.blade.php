@@ -295,7 +295,7 @@
                             {{ $cours['participation_rate'] }}%
                         </span>
                     </td>
-                    <td>
+                    <td style="white-space: nowrap;">
                         @if ($cours['course_rating'])
                             {{ $cours['course_rating'] }} / 10
                         @else
