@@ -40,7 +40,7 @@
                     <form action="{{ route('evaluations.enseignant.detail') }}" method="get">
 
                         <div class="row justify-content-center align-items-end">
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-8 mb-3">
                                 <label for="enseignant_id" class="form-label">Enseignant</label>
                                 <select name="enseignant_id" id="enseignant_id" class="form-select" autocomplete="off"
                                     data-choices data-choices-search-true>
@@ -54,12 +54,12 @@
                                 </select>
                             </div>
 
-                            <div class="col-auto mb-3">
+                            <div class="col-md-2 mb-3">
                                 <button type="submit" class="btn btn-primary"> <i class="mdi mdi-magnify"></i> Afficher</button>
                             </div>
 
                             @if ($enseignantId && $enseignantData)
-                                <div class="col-auto mb-3">
+                                <div class="col-md-2 mb-3">
                                     <a href="{{ route('evaluations.enseignant.detail.download', ['enseignant_id' => encryptid($enseignantId)]) }}"
                                         class="btn btn-secondary">
                                         <i class="mdi mdi-download"></i>
@@ -111,12 +111,12 @@
                         <div class="d-flex justify-content-between">
                             <div>
                                 @php
-                                    $pluriel = $enseignantData['cours_evaluated'] > 1 ? 's' : '';
+                                    $pluriel = $enseignantData['expected_submissions'] > 1 ? 's' : '';
                                 @endphp
-                                <p class="fw-medium text-muted mb-0">Cour{{ $pluriel }}
-                                    évalué{{ $pluriel }}</p>
+                                <p class="fw-medium text-muted mb-0"> Soumission{{ $pluriel }}
+                                    attendue{{ $pluriel }}</p>
                                 <h2 class="mt-4 ff-secondary fw-semibold">
-                                    {{ $enseignantData['cours_evaluated'] }}</h2>
+                                    {{ $enseignantData['expected_submissions'] }}</h2>
                             </div>
                             <div>
                                 <div class="avatar-sm flex-shrink-0">

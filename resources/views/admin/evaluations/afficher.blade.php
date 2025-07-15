@@ -44,8 +44,8 @@
                             {{-- Select de classe --}}
                             <div class="col-md-6 mb-3">
                                 <label for="classe_id" class="form-label">Classe</label>
-                                <select name="classe_id" id="classe_id" class="form-select" autocomplete="off" data-choices required
-                                    data-choices-search-true>
+                                <select name="classe_id" id="classe_id" class="form-select" autocomplete="off" data-choices
+                                    required data-choices-search-true>
                                     <option value="" selected>Sélectionner une classe</option>
                                     @foreach ($classes as $classe)
                                         <option value="{{ $classe->id }}"
@@ -64,7 +64,8 @@
                         </div>
 
                         <div class="col-12 d-flex gap-3 justify-content-end">
-                            <button type="submit" class="btn btn-primary"> <i class="mdi mdi-magnify"></i> Afficher</button>
+                            <button type="submit" class="btn btn-primary"> <i class="mdi mdi-magnify"></i>
+                                Afficher</button>
                             @if (request()->has('cour_id') && $submissionCount > 0)
                                 <a href="{{ route('evaluations.afficher.download', ['cour_id' => encryptid($courId), 'classe_id' => encryptid($classeId)]) }}"
                                     class="btn btn-secondary"> <i class="mdi mdi-download"></i> Exporter PDF</a>
@@ -81,18 +82,22 @@
         <div class="row">
 
             {{-- Nombre d'étudiants dans la classe --}}
-            <div class="col-xl-4 col-md-6">
+            <div class="col-xl-3 col-md-6">
                 <div class="card card-animate">
                     <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="avatar-sm flex-shrink-0">
-                                <span class="avatar-title bg-primary-subtle rounded-2 fs-2">
-                                    <i class="bx bx-user text-primary"></i>
-                                </span>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="fw-medium text-muted mb-0">Total étudiant</p>
+                                <h2 class="mt-4 ff-secondary fw-semibold">
+                                    {{ $totalStudents }}
+                                </h2>
                             </div>
-                            <div class="flex-grow-1 ms-3">
-                                <p class="text-uppercase fw-medium text-muted mb-3">Total Étudiants</p>
-                                <h4 class="fs-4 mb-3">{{ $totalStudents }}</h4>
+                            <div>
+                                <div class="avatar-sm flex-shrink-0">
+                                    <span class="avatar-title bg-soft-info rounded-circle fs-2">
+                                        <i class="bx bx-user text-primary text-info"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -100,18 +105,25 @@
             </div>
 
             {{-- Nombre de formulaires remplies --}}
-            <div class="col-xl-4 col-md-6">
+            <div class="col-xl-3 col-md-6">
                 <div class="card card-animate">
                     <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="avatar-sm flex-shrink-0">
-                                <span class="avatar-title bg-success-subtle rounded-2 fs-2">
-                                    <i class="bx bx-check-circle text-success"></i>
-                                </span>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                @php
+                                    $pluriel = $submissionCount > 1 ? 's' : '';
+                                @endphp
+                                <p class="fw-medium text-muted mb-0"> Soumission{{ $pluriel }}
+                                </p>
+                                <h2 class="mt-4 ff-secondary fw-semibold">
+                                    {{ $submissionCount }}</h2>
                             </div>
-                            <div class="flex-grow-1 ms-3">
-                                <p class="text-uppercase fw-medium text-muted mb-3">Soumissions</p>
-                                <h4 class="fs-4 mb-3">{{ $submissionCount }}</h4>
+                            <div>
+                                <div class="avatar-sm flex-shrink-0">
+                                    <span class="avatar-title bg-soft-success rounded-circle fs-2">
+                                        <i class="bx bx-check-circle text-success"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -119,18 +131,45 @@
             </div>
 
             {{-- Taux de participation --}}
-            <div class="col-xl-4 col-md-6">
+            <div class="col-xl-3 col-md-6">
                 <div class="card card-animate">
                     <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="avatar-sm flex-shrink-0">
-                                <span class="avatar-title bg-info-subtle rounded-2 fs-2">
-                                    <i class="bx bx-bar-chart-alt-2 text-info"></i>
-                                </span>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="fw-medium text-muted mb-0">
+                                    Taux de participation
+                                </p>
+                                <h2 class="mt-4 ff-secondary fw-semibold">
+                                    {{ $participationRate }}%</h2>
                             </div>
-                            <div class="flex-grow-1 ms-3">
-                                <p class="text-uppercase fw-medium text-muted mb-3">Taux de Participation</p>
-                                <h4 class="fs-4 mb-3">{{ $participationRate }}%</h4>
+                            <div>
+                                <div class="avatar-sm flex-shrink-0">
+                                    <span class="avatar-title bg-soft-warning rounded-circle fs-2">
+                                        <i class="bx bx-bar-chart-alt-2 text-warning"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card card-animate">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="fw-medium text-muted mb-0">Enseignant</p>
+                                <h3 class="mt-4 ff-secondary fw-semibold">
+                                    {{ $professeur }}
+                                </h3>
+                            </div>
+                            <div>
+                                <div class="avatar-sm flex-shrink-0">
+                                    <span class="avatar-title bg-soft-primary rounded-circle fs-2">
+                                        <i class="bx bx-user text-primary"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>

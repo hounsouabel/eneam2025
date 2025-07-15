@@ -95,24 +95,18 @@
         /* Cards container */
         .cards-container {
             text-align: center;
+            font-size: 0;
+            /* supprime les espaces blancs entre inline-block */
         }
 
         .card {
             display: inline-block;
-            width: 23%;
-            min-width: 120px;
-            max-width: 150px;
+            width: 20%;
             vertical-align: top;
-            margin: 5px;
-
-            /*
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 1px 0px;
-            background-color: #fafafa;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            */
+            margin: 0;
+            /* ou petit margin si tu veux, par ex: 2px */
+            font-size: 12px;
+            /* rétablit la taille du texte à l’intérieur */
         }
 
         .card p {
@@ -243,8 +237,12 @@
             <h2>{{ $enseignantData['total_cours'] }}</h2>
         </div>
         <div class="card">
-            <p>Cours évalués</p>
-            <h2>{{ $enseignantData['cours_evaluated'] }}</h2>
+            <p>Nombre de soumissions</p>
+            <h2>{{ $enseignantData['total_submissions'] }}</h2>
+        </div>
+        <div class="card">
+            <p>Soumissions attendues</p>
+            <h2>{{ $enseignantData['expected_submissions'] }}</h2>
         </div>
         <div class="card">
             <p>Taux participation</p>

@@ -133,12 +133,11 @@ class EvaluationController extends Controller
     {
         $titlepage = 'Statistiques des Évaluations';
         $title = "Évaluations d'enseignements";
-
         $classes = Classe::select('id', 'nom')->get();
         $programmations = Programmation::select('id', 'classe_id', 'ecue')
             ->with(['ecueRelation:id,nom'])
             ->get();
-
+        $professeurs = User::role('ROLE_ENSEIGNANT')->select('id', 'nom', 'prenom')->get();
         $soumissions = null;
         $totalStudents = 0;
         $submissionCount = 0;
@@ -146,6 +145,7 @@ class EvaluationController extends Controller
         $questionStats = [];
         $courId = null;
         $classeId = null;
+        $professeur = null;
 
         if (is_numeric($request->classe_id) && is_numeric($request->cour_id)) {
             return redirect()->route('evaluations.afficher', [
@@ -154,12 +154,25 @@ class EvaluationController extends Controller
             ]);
         }
 
-        if ($request->has('cour_id')) {
+        // Check if both parameters are provided together or neither
+        $hasClasseId = $request->has('classe_id') && $request->classe_id;
+        $hasCourId = $request->has('cour_id') && $request->cour_id;
+
+        if ($hasClasseId && ! $hasCourId || ! $hasClasseId && $hasCourId) {
+            return redirect()->route('evaluations.afficher')
+                ->with('error', 'Veuillez sélectionner à la fois une classe et un cours.');
+        }
+
+        if ($hasClasseId && $hasCourId) {
             $courId = decryptid($request->cour_id);
             $classeId = decryptid($request->classe_id);
-
             $evaluationData = $this->getEvaluationData($courId, $classeId);
             extract($evaluationData);
+            $programmation = Programmation::select('id', 'classe_id', 'ecue', 'enseignant')
+                ->where('id', $courId)
+                ->first();
+            $enseignant = $professeurs->find($programmation->enseignant);
+            $professeur = $enseignant ? $enseignant->prenom.' '.$enseignant->nom : 'Non assigné';
         }
 
         return view('admin.evaluations.afficher', compact(
@@ -172,6 +185,7 @@ class EvaluationController extends Controller
             'submissionCount',
             'participationRate',
             'questionStats',
+            'professeur',
             'courId',
             'classeId'
         ));
@@ -225,7 +239,7 @@ class EvaluationController extends Controller
         return $pdf->download('enseignants.pdf');
     }
 
-    // ============ EXTRACTED METHODS ============
+    // ============ METHODES PARTAGEES ============
 
     /**
      * Get base teacher query with relationships
@@ -380,6 +394,8 @@ class EvaluationController extends Controller
             $totalStudents += $studentsInClass;
         }
 
+        $expectedSubmissions = $totalStudents;
+
         $overallParticipationRate = $totalStudents > 0
             ? round(($totalSubmissions / $totalStudents) * 100, 2)
             : 0;
@@ -396,6 +412,7 @@ class EvaluationController extends Controller
             'total_cours' => $totalCours,
             'cours_evaluated' => $coursEvaluated,
             'total_submissions' => $totalSubmissions,
+            'expected_submissions' => $expectedSubmissions,
             'total_students' => $totalStudents,
             'overall_participation_rate' => $overallParticipationRate,
             'teacher_rating' => $teacherRating,
@@ -481,6 +498,7 @@ class EvaluationController extends Controller
             'prenom' => $teacherData['enesignant_prenom'],
             'total_cours' => $teacherData['total_cours'],
             'cours_evaluated' => $teacherData['cours_evaluated'],
+            'expected_submissions' => $teacherData['expected_submissions'],
             'total_submissions' => $teacherData['total_submissions'],
             'total_students' => $teacherData['total_students'],
             'overall_participation_rate' => $teacherData['overall_participation_rate'],
