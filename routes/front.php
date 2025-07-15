@@ -47,12 +47,14 @@ Route::post('/reclamation/code', [ReclamationController::class, 'verifyCode'])->
 Route::get('/consultations/reclamations', [ReclamationController::class,'index'])->name('reclamation');
 Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation')->middleware('etudiant.acces');
 Route::get('/consultations/reclamations/suivi', [ReclamationController::class, 'suivie'])->name('suivie-reclamation');
+Route::get('/consultations/reclamations/recapitulatif', [ReclamationController::class, 'recapitulatif'])->name('recapitulatif-reclamation');
+Route::get('/consultations/reclamations/pdf', [ReclamationController::class, 'pdf'])->name('pdf-reclamation');
+
 // Route pour les QR codes - plus spécifique et prioritaire
 Route::get('/reclamation/suivi/{token}', [ReclamationController::class, 'suivreParToken'])
     ->where('token', 'REC_.*')
     ->name('reclamation.qr.suivi');
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
-
 // ACCUEIL
 Route::get('/', [AccueilController::class, 'index'])->name('welcome');
 Route::get('/dépots/memoires', [DepotController::class, 'index'])->name('depot-memoire');
