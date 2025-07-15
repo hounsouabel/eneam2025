@@ -64,13 +64,14 @@
         }
         .btn {
             display: inline-block;
-            background-color: #007bff;
-            color: white;
+            background-color: #FFCDD2; /* Rouge léger */
+            color: #B71C1C; /* Texte rouge foncé pour contraste */
             padding: 12px 25px;
             text-decoration: none;
             border-radius: 5px;
             font-weight: bold;
             margin: 15px 0;
+            border: 1px solid #E57373; /* Bordure rouge un peu plus foncée */
         }
         .footer {
             text-align: center;
@@ -98,30 +99,18 @@
 
         <div class="content">
             <p><strong>Cher(e) {{ $etudiant->nom }} {{ $etudiant->prenoms }},</strong></p>
-            
+
             <p>Nous avons le plaisir de vous informer que les résultats de votre délibération ont été officiellement publiés et sont maintenant disponibles pour consultation.</p>
 
             <div class="deliberation-info">
                 <h3>📋 Détails de la délibération</h3>
                 <p><strong>Nom de la délibération :</strong> {{ $deliberation->nom }}</p>
-                <p><strong>Semestre :</strong> 
-                    @if($deliberation->semestre == '0')
-                        Annuel (S1&S2, S3&S4, ou S5&S6)
-                    @elseif($deliberation->semestre == '1')
-                        Semestre Impair (S1, S3, S5)
-                    @elseif($deliberation->semestre == '2')
-                        Semestre Pair (S2, S4, S6)
-                    @else
-                        {{ $deliberation->semestre }}
-                    @endif
-                </p>
                 <p><strong>Année académique :</strong> {{ $deliberation->annee->nom ?? 'Non définie' }}</p>
-                <p><strong>Date de publication :</strong> {{ $deliberation->created_at->format('d/m/Y à H:i') }}</p>
-                
+
                 @if($deliberation->debut_reclamation && $deliberation->fin_reclamation)
                 <div class="warning">
                     <strong>⚠️ Période de réclamation :</strong><br>
-                    Du {{ \Carbon\Carbon::parse($deliberation->debut_reclamation)->format('d/m/Y') }} 
+                    Du {{ \Carbon\Carbon::parse($deliberation->debut_reclamation)->format('d/m/Y') }}
                     au {{ \Carbon\Carbon::parse($deliberation->fin_reclamation)->format('d/m/Y') }}
                 </div>
                 @endif
@@ -132,7 +121,7 @@
                 <p>Pour consulter vos résultats, rendez-vous sur la plateforme des résultats avec votre numéro de matricule :</p>
                 <p><strong>Votre matricule :</strong> {{ $etudiant->matricule }}</p>
                 <p><strong>Votre email :</strong> {{ $etudiant->email }}</p>
-                
+
                 <a href="{{ route('deliberation.index') }}" class="btn">🔍 Consulter mes résultats</a>
             </div>
 
@@ -151,7 +140,7 @@
         <div class="footer">
             <p>Ce message a été envoyé automatiquement. Merci de ne pas répondre à cet email.</p>
             <p>&copy;
-                
+
             {{ date('Y') }} ENEAM - École Nationale d'Économie Appliquée et de Management</p>
         </div>
     </div>

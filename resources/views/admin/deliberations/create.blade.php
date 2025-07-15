@@ -128,6 +128,7 @@
                                                 <option value="">Sélectionner un type</option>
                                                 <option value="Délibération avant réclamation" {{ old('deliberations.0.type_deliberation') == 'Délibération avant réclamation' ? 'selected' : '' }}>Délibération avant réclamation</option>
                                                 <option value="Délibération après réclamation" {{ old('deliberations.0.type_deliberation') == 'Délibération après réclamation' ? 'selected' : '' }}>Délibération après réclamation</option>
+                                                <option value="Deliberation finale avant réclamation" {{ old('deliberations.0.type_deliberation') == 'Deliberation finale avant réclamation' ? 'selected' : '' }}>Deliberation finale avant réclamation</option>
                                                 <option value="Délibération Finale" {{ old('deliberations.0.type_deliberation') == 'Délibération Finale' ? 'selected' : '' }}>Délibération Finale</option>
                                                 <option value="Rattrapage" {{ old('deliberations.0.type_deliberation') == 'Rattrapage' ? 'selected' : '' }}>Rattrapage</option>
                                                 <option value="Rattrapage après réclamation" {{ old('deliberations.0.type_deliberation') == 'Rattrapage après réclamation' ? 'selected' : '' }}>Rattrapage après réclamation</option>
@@ -415,7 +416,7 @@ document.addEventListener("DOMContentLoaded", function() {
         // Vider les options et ajouter l'option par défaut
         semestreSelectElement.innerHTML = '<option value="">Sélectionner</option>';
 
-        if (type === 'Délibération Finale') {
+        if (type === 'Délibération Finale' || type === 'Deliberation finale avant réclamation') {
             semestreSelectElement.innerHTML += '<option value="0">Annuel (S1&S2, S3&S4, ou S5&S6)</option>';
         } else if (type) {
             semestreSelectElement.innerHTML += '<option value="1">Semestre Impair (S1, S3, S5)</option>';
