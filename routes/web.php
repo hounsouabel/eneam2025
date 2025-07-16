@@ -50,6 +50,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\WEB\SessionSoutenanceController;
 use App\Http\Controllers\UserController as ApiUserController;
+use App\Http\Controllers\WEB\DocumentController;
 
 /// ROUTES FRONTEND
 require __DIR__ . '/front.php';
@@ -352,6 +353,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::resource('binomes', BinomeController::class);
     Route::resource('projets', ProjetController::class);
     Route::resource('jurys', JuryController::class);
+    
     // sessions de soutenance (administrateur)
     Route::get('/sessions_soutenance', [SessionSoutenanceController::class, 'index'])->name('sessions_soutenance.index');
     Route::get('/sessions_soutenance/create', [SessionSoutenanceController::class, 'create'])->name('sessions_soutenance.create');
@@ -359,6 +361,18 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('/sessions_soutenance/{session_soutenance}/edit', [SessionSoutenanceController::class, 'edit'])->name('sessions_soutenance.edit')->where('session_soutenance', '.*');
     Route::put('/sessions_soutenance/{session_soutenance}', [SessionSoutenanceController::class, 'update'])->name('sessions_soutenance.update')->where('session_soutenance', '.*');
     Route::delete('/sessions_soutenance/{session_soutenance}', [SessionSoutenanceController::class, 'destroy'])->name('sessions_soutenance.destroy');
+    
+    // impression des documents
+    Route::get('/documents', [DocumentController::class, 'indexBinomeWithJury'])->name('documents.index');
+    // Route pour générer le PDF de tous les binômes
+    Route::get('/print-evaluation-grid', [DocumentController::class, 'printPDFEvaluationGrid'])->name('documents.evaluation');
+    // Route pour générer le PDF d'un binôme spécifique
+    Route::get('/print-evaluation/{id}', [DocumentController::class, 'printPDFEvaluationGrid'])->name('print.evaluation');
+    // Route pour générer le PDF de tous les jurys
+    Route::get('/print-jury-list', [DocumentController::class, 'printPDFJuryList'])->name('documents.presence');
+    // Ajoutez la route pour le téléchargement spécifique du PDF du jury (si nécessaire, voir ci-dessous)
+    Route::get('/print-presence/{binomeId}', [DocumentController::class, 'printPDFJuryList'])->name('print.presence');
+    
     // étudiants à programmer pour soutenances
     Route::get('soutenances', [SoutenanceController::class, 'index'])->name('soutenances.index');
     Route::post('soutenances/store', [SoutenanceController::class, 'store'])->name('soutenances.store');
