@@ -229,8 +229,8 @@
                                             <tbody>
                                                 @foreach ($binomes as $binome)
                                                     <tr>
-                                                        <td>{{ $binome->etudiant1->nom }} {{ $binome->etudiant1->prenom }}</td>
-                                                        <td>{{ $binome->etudiant2->nom }} {{ $binome->etudiant2->prenom }}</td>
+                                                        <td>{{ optional($binome->etudiant1)->nom ?? 'N/A' }} {{ optional($binome->etudiant1)->prenoms ?? '' }}</td>
+                                                        <td>{{ optional($binome->etudiant2)->nom ?? 'N/A' }} {{ optional($binome->etudiant2)->prenoms ?? '' }}</td>
                                                         <td>{{ $binome->choix_professeur_1->nom ?? 'N/A' }} {{ $binome->choix_professeur_1->prenom ?? '' }}</td>
                                                         <td>{{ $binome->choix_professeur_2->nom ?? 'N/A' }} {{ $binome->choix_professeur_2->prenom ?? '' }}</td>
                                                         <td>{{ $binome->choix_professeur_3->nom ?? 'N/A' }} {{ $binome->choix_professeur_3->prenom ?? '' }}</td>
@@ -290,8 +290,9 @@
                                             <tbody>
                                                 @foreach ($binomes as $binome)
                                                     <tr>
-                                                        <td>{{ $binome->etudiant1->nom }} {{ $binome->etudiant1->prenom }}</td>
-                                                        <td>{{ $binome->etudiant2->nom }} {{ $binome->etudiant2->prenom }}</td>
+                                                        <tr>
+    <td>{{ optional($binome->etudiant1)->nom ?? 'N/A' }} {{ optional($binome->etudiant1)->prenoms ?? '' }}</td>
+    <td>{{ optional($binome->etudiant2)->nom ?? 'N/A' }} {{ optional($binome->etudiant2)->prenoms ?? '' }}</td>
                                                         <td>{{ $binome->maitre_memoire_attribue->nom ?? 'Non attribué' }} {{ $binome->maitre_memoire_attribue->prenom ?? '' }}</td>
                                                         <td>
                                                             <form method="POST" action="{{ route('attribution.reassigner', $binome->id) }}">
@@ -325,9 +326,7 @@
 @endsection
 
 @section('script')
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
     <script src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>

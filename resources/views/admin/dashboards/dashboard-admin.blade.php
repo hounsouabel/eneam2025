@@ -303,7 +303,7 @@
                                                 Étudiants Évalués
                                             </div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                {{ DeliberationNote::distinct('matricule')->count() }}
+                                                {{-- DeliberationNote::distinct('matricule')->count() --}}
                                             </div>
                                         </div>
                                         <div class="col-auto">
@@ -401,10 +401,10 @@
                                     <div class="row no-gutters align-items-center">
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                                Évaluations Actives
+                                                Total Soumissions
                                             </div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                {{ Evaluation::where('date_expiration', '>=', now())->count() }}
+                                                {{ App\Models\EvaluationEnseignements\Soumission::count() }}
                                             </div>
                                         </div>
                                         <div class="col-auto">
@@ -420,14 +420,19 @@
                                     <div class="row no-gutters align-items-center">
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                                Évaluations Terminées
+                                                Cours Concernés
                                             </div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                {{ Evaluation::where('date_expiration', '<=', now())->count() }}
+                                                @php
+                                                    $coursConcernes = App\Models\Programmation::whereHas('ecueRelation.soumissions')
+                                                        ->distinct('ecue')
+                                                        ->count();
+                                                @endphp
+                                                {{ $coursConcernes }}
                                             </div>
                                         </div>
                                         <div class="col-auto">
-                                            <i class="ri-check-double-line ri-2x text-success"></i>
+                                            <i class="ri-book-line ri-2x text-success"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -439,14 +444,19 @@
                                     <div class="row no-gutters align-items-center">
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                                Enseignants Évalués
+                                                Classes Concernées
                                             </div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                {{ Evaluation::distinct('cour_id')->count() }} {{-- Assuming cour_id links to an evaluated entity --}}
+                                                @php
+                                                    $classesConcernees = App\Models\Programmation::whereHas('ecueRelation.soumissions')
+                                                        ->distinct('classe_id')
+                                                        ->count();
+                                                @endphp
+                                                {{ $classesConcernees }}
                                             </div>
                                         </div>
                                         <div class="col-auto">
-                                            <i class="ri-user-shared-line ri-2x text-info"></i>
+                                            <i class="ri-group-line ri-2x text-info"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -462,11 +472,33 @@
                                             </div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800">
                                                 @php
-                                                    $totalEvaluations = Evaluation::count();
-                                                    $totalSoumissions = App\Models\EvaluationEnseignements\Soumission::count();
-                                                    $participationRate = $totalEvaluations > 0 ? round(($totalSoumissions / $totalEvaluations) * 100) : 0;
+                                                    $programmations = App\Models\Programmation::with(['ecueRelation.soumissions.etudiant'])
+                                                        ->get();
+
+                                                    $totalParticipationRates = [];
+
+                                                    foreach ($programmations as $programmation) {
+                                                        $studentsInClass = App\Models\Etudiant::where('classe_id', $programmation->classe_id)
+                                                            ->whereNotNull('matricule')
+                                                            ->count();
+
+                                                        if ($studentsInClass > 0) {
+                                                            $validSubmissions = $programmation->ecueRelation->soumissions->filter(function($soumission) use ($programmation) {
+                                                                return $soumission->etudiant &&
+                                                                       !is_null($soumission->etudiant->matricule) &&
+                                                                       $soumission->etudiant->classe_id == $programmation->classe_id;
+                                                            })->count();
+
+                                                            $participationRate = ($validSubmissions / $studentsInClass) * 100;
+                                                            $totalParticipationRates[] = $participationRate;
+                                                        }
+                                                    }
+
+                                                    $averageParticipationRate = !empty($totalParticipationRates)
+                                                        ? round(array_sum($totalParticipationRates) / count($totalParticipationRates), 1)
+                                                        : 0;
                                                 @endphp
-                                                {{ $participationRate }}%
+                                                {{ $averageParticipationRate }}%
                                             </div>
                                         </div>
                                         <div class="col-auto">
@@ -479,28 +511,28 @@
                     </div>
                     <div class="row mt-3">
                         <div class="col-lg-3 col-md-6 mb-3">
-                            <a href="{{ route('evaluations.create') }}" class="btn btn-primary w-100">
-                                <i class="ri-add-circle-line me-2"></i>
-                                Nouvelle Évaluation
+                            <a href="" class="btn btn-primary w-100">
+                                <i class="ri-user-line me-2"></i>
+                                Voir un enseignant
                             </a>
                         </div>
                         <div class="col-lg-3 col-md-6 mb-3">
-                            <a href="{{ route('evaluations.index') }}" class="btn btn-info w-100">
-                                <i class="ri-list-check-3 me-2"></i>
-                                Gérer les Évaluations
+                            <a href="{{ route('evaluations.enseignants') }}" class="btn btn-info w-100">
+                                <i class="ri-user-shared-line me-2"></i>
+                                Liste des Enseignants
                             </a>
                         </div>
                         <div class="col-lg-3 col-md-6 mb-3">
-                            <button class="btn btn-success w-100">
+                            <a href="{{ route('evaluations.afficher') }}" class="btn btn-success w-100">
                                 <i class="ri-bar-chart-line me-2"></i>
                                 Rapports d'Évaluation
-                            </button>
+                            </a>
                         </div>
                         <div class="col-lg-3 col-md-6 mb-3">
-                            <button class="btn btn-secondary w-100">
+                            <a href="{{ route('defauts.index') }}" class="btn btn-secondary w-100">
                                 <i class="ri-settings-3-line me-2"></i>
-                                Paramètres
-                            </button>
+                                Questions de formulaire
+                            </a>
                         </div>
                     </div>
                 </div>

@@ -7,13 +7,6 @@
             <li class="menu-title"><span data-key="t-menu">Menu</span></li>
 
             <li class="nav-item">
-                <a class="nav-link menu-link">
-                    <i class="mdi mdi-speedometer"></i>
-                    <span data-key="t-dashboards">Tableau de bord</span>
-                </a>
-            </li>
-
-            <li class="nav-item">
                 @php
                     $route = 'defauts.index';
                 @endphp

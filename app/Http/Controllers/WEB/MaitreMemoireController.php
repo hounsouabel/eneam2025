@@ -26,7 +26,7 @@ class MaitreMemoireController extends Controller
         $binomes = Binome::with(['etudiant1', 'etudiant2', 'choix_professeur_1', 'choix_professeur_2', 'choix_professeur_3', 'maitre_memoire_attribue'])->get();
         $departements = Departement::all();
         $cycles = Cycle::limit(2);
-        $professeurs = User::role('Enseignant')->get();
+        $professeurs = User::role('ROLE_ENSEIGNANT')->get();
         $user = Auth::user();
 
         $titlepage = "Maitres mémoire";
@@ -45,7 +45,7 @@ class MaitreMemoireController extends Controller
         ]);
 
         // Mettre à jour la capacité des professeurs pour le département sélectionné
-        User::role('Enseignant')
+        User::role('ROLE_ENSEIGNANT')
             ->where('departement_id', $request->departement)
             ->update(['limite_etudiants' => $request->capacite_par_enseignant]);
 

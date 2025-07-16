@@ -105,7 +105,7 @@ class TestSeeder extends Seeder
         $students = [];
         for ($i = 0; $i < 60; $i++) {
             $student = Etudiant::create([
-                'matricule' => $faker->unique()->numerify('MAT#####'),
+                'matricule' => $faker->unique()->numberBetween(10000000, 11111111),
                 'nom' => $faker->lastName,
                 'prenoms' => $faker->firstName,
                 'email' => $faker->unique()->safeEmail,
@@ -151,6 +151,47 @@ class TestSeeder extends Seeder
             ]);
             $binomes[] = $binome;
         }
+        $etudiant1 = \App\Models\Etudiant::create([
+                'matricule' => '10965123',
+                'nom' => 'KANTE',
+                'prenoms' => 'Merveil',
+                'email' => 'kantegilchrist@gmail.com',
+                'date_naissance' => '2004-08-11',
+                'lieu_naissance' => 'Cotonou',
+                'sexe' => 'M',
+                'telephone' => '91026911',
+                'nationalite' => 'BJ',
+                'annee_etude' => '2024-2025',
+                'date_validation' => '2025-03-15',
+                'classe_id' => 5,
+        ]);
+            
+        $etudiant2 = \App\Models\Etudiant::create([
+                'matricule' => '19786322',
+                'nom' => 'HOUNKPATIN',
+                'prenoms' => 'Estelle',
+                'email' => 'senaestelle24@gmail.com',
+                'date_naissance' => '2000-07-07',
+                'lieu_naissance' => 'Cotonou',
+                'sexe' => 'M',
+                'telephone' => '91026911',
+                'nationalite' => 'BJ',
+                'annee_etude' => '2024-2025',
+                'date_validation' => '2025-03-15',
+                'classe_id' => 5,
+        ]);
+        \App\Models\GestionMemoires\Binome::create([
+                'statut_attribution' => $faker->randomElement(['en attente', 'attribué']),
+                'etudiant1_id' => $etudiant1->id,
+                'etudiant2_id' => $etudiant2->id,
+                'choix_professeur_1_id' => $faker->randomElement($teachers)->id,
+                'choix_professeur_2_id' => $faker->randomElement($teachers)->id,
+                'choix_professeur_3_id' => $faker->randomElement($teachers)->id,
+                'maitre_memoire_attribue_id' => $faker->randomElement([null, $faker->randomElement($teachers)->id]),
+                'created_by' => null,
+                'updated_by' => null,
+                'deleted_by' => null,
+        ]);
 
         // Seed 10 entreprises
         $entreprisesReal = [

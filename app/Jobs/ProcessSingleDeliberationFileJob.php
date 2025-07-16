@@ -73,8 +73,8 @@ class ProcessSingleDeliberationFileJob implements ShouldQueue
 
             $this->findAndDeleteExistingDeliberations($classeId, $annee->id);
 
-            $semestreInfo = $this->getSemestreInfo($this->globalData['semestres']);
-            $nomDeliberation = "{$classe->nom} - {$this->globalData['type_deliberation']} - {$semestreInfo}";
+            $semestreInfo = $this->getSemestreInfo($classe, $this->globalData['type_deliberation'], $this->globalData['semestres']);
+            $nomDeliberation = "{$classe->nom} - {$this->globalData['type_deliberation']} - {$semestreInfo['label']}";
 
             $filename = time() . '_' . uniqid() . '_' . $originalName;
             $permanentPath = 'deliberations/' . $filename;
@@ -86,7 +86,7 @@ class ProcessSingleDeliberationFileJob implements ShouldQueue
 
             $deliberation = Deliberation::create([
                 'nom' => $nomDeliberation,
-                'semestre' => $this->convertSemestresToEnum($this->globalData['semestres']),
+                'semestre' => $semestreInfo['enum'],
                 'debut_reclamation' => $this->globalData['debut_reclamation'] ?? null,
                 'fin_reclamation' => $this->globalData['fin_reclamation'] ?? null,
                 'isPublier' => $this->globalData['isPublier'] === 'true',
@@ -152,20 +152,60 @@ class ProcessSingleDeliberationFileJob implements ShouldQueue
         }
     }
 
-    private function getSemestreInfo(array $semestres): string
+    private function getSemestreInfo(Classe $classe, string $typeDeliberation, array $semestres): array
     {
-        if (in_array('annuel', $semestres)) return 'Annuel';
-        return 'Semestre(s) ' . implode(', ', $semestres);
-    }
+        // 1. Extraire l'année d'étude du nom de la classe (ex: IG1, GFC2, LP3)
+        preg_match('/[1-3]/', $classe->nom, $matches);
+        $anneeEtude = $matches[0] ?? null;
 
-    private function convertSemestresToEnum(array $semestres): string
-    {
-        if (in_array('annuel', $semestres)) return '0';
+        // Fallback si aucun chiffre n'est trouvé dans le nom
+        if (!$anneeEtude) {
+            if (stripos($classe->nom, '1') !== false) $anneeEtude = 1;
+            elseif (stripos($classe->nom, '2') !== false) $anneeEtude = 2;
+            elseif (stripos($classe->nom, '3') !== false) $anneeEtude = 3;
+            else {
+                // Logique par défaut si l'année ne peut être déterminée
+                if (in_array('annuel', $semestres)) return ['label' => 'Annuel', 'enum' => '0'];
+                
+                $impairs = array_intersect($semestres, ['1', '3', '5']);
+                if (!empty($impairs)) return ['label' => 'Semestres Impairs (S1, S3, S5)', 'enum' => '1'];
+                
+                $pairs = array_intersect($semestres, ['2', '4', '6']);
+                if (!empty($pairs)) return ['label' => 'Semestres Pairs (S2, S4, S6)', 'enum' => '2'];
+
+                return ['label' => 'Annuel', 'enum' => '0'];
+            }
+        }
+
+        // 2. Gérer les cas "Délibération Finale" ou "Annuel"
+        if ($typeDeliberation === 'Délibération Finale' || in_array('annuel', $semestres)) {
+            $s1 = ($anneeEtude - 1) * 2 + 1;
+            $s2 = $anneeEtude * 2;
+            return [
+                'label' => "Semestres {$s1} & {$s2}",
+                'enum' => '0' // '0' pour Annuel/Final
+            ];
+        }
+
+        // 3. Gérer les délibérations de semestre standard
+        // Le nom de la délibération inclut toujours le semestre pair de l'année
+        $semestrePair = $anneeEtude * 2;
+
+        // Déterminer la valeur enum ('1' pour impair, '2' pour pair) en fonction du choix de l'utilisateur
         $impairs = array_intersect($semestres, ['1', '3', '5']);
-        if (!empty($impairs)) return '1';
         $pairs = array_intersect($semestres, ['2', '4', '6']);
-        if (!empty($pairs)) return '2';
-        return '0';
+        
+        $enumValue = '0'; // Par défaut
+        if (!empty($impairs) && empty($pairs)) {
+            $enumValue = '1'; // Choix impair
+        } elseif (empty($impairs) && !empty($pairs)) {
+            $enumValue = '2'; // Choix pair
+        }
+
+        return [
+            'label' => "Semestre {$semestrePair}",
+            'enum' => $enumValue
+        ];
     }
 
     private function sendDeliberationNotifications($classeId, Deliberation $deliberation): void

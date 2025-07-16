@@ -39,8 +39,8 @@
                 <div class="card-body">
                     <form action="{{ route('evaluations.enseignant.detail') }}" method="get">
 
-                        <div class="row justify-content-center">
-                            <div class="col-md-6 mb-3">
+                        <div class="row justify-content-center align-items-end">
+                            <div class="col-md-8 mb-3">
                                 <label for="enseignant_id" class="form-label">Enseignant</label>
                                 <select name="enseignant_id" id="enseignant_id" class="form-select" autocomplete="off"
                                     data-choices data-choices-search-true>
@@ -53,13 +53,22 @@
                                     @endforeach
                                 </select>
                             </div>
+
+                            <div class="col-md-2 mb-3">
+                                <button type="submit" class="btn btn-primary"> <i class="mdi mdi-magnify"></i> Afficher</button>
+                            </div>
+
+                            @if ($enseignantId && $enseignantData)
+                                <div class="col-md-2 mb-3">
+                                    <a href="{{ route('evaluations.enseignant.detail.download', ['enseignant_id' => encryptid($enseignantId)]) }}"
+                                        class="btn btn-secondary">
+                                        <i class="mdi mdi-download"></i>
+                                        Exporter PDF
+                                    </a>
+                                </div>
+                            @endif
                         </div>
 
-                        <div class="row">
-                            <div class="col-12 text-center">
-                                <button type="submit" class="btn btn-primary">Afficher</button>
-                            </div>
-                        </div>
                     </form>
                 </div>
             </div>
@@ -102,12 +111,12 @@
                         <div class="d-flex justify-content-between">
                             <div>
                                 @php
-                                    $pluriel = $enseignantData['cours_evaluated'] > 1 ? 's' : '';
+                                    $pluriel = $enseignantData['expected_submissions'] > 1 ? 's' : '';
                                 @endphp
-                                <p class="fw-medium text-muted mb-0">Cour{{ $pluriel }}
-                                    évalué{{ $pluriel }}</p>
+                                <p class="fw-medium text-muted mb-0"> Soumission{{ $pluriel }}
+                                    attendue{{ $pluriel }}</p>
                                 <h2 class="mt-4 ff-secondary fw-semibold">
-                                    {{ $enseignantData['cours_evaluated'] }}</h2>
+                                    {{ $enseignantData['expected_submissions'] }}</h2>
                             </div>
                             <div>
                                 <div class="avatar-sm flex-shrink-0">
@@ -186,13 +195,13 @@
                                 <table class="table table-striped table-hover">
                                     <thead>
                                         <tr>
-                                            <th style="max-width: 200px;">Cours (UE)</th>
+                                            <th style="max-width: 200px;">Cours (ECUE)</th>
                                             <th>Classe</th>
                                             <th class="text-center">Étudiants Total</th>
                                             <th class="text-center">Évaluations remplies</th>
                                             <th class="text-center">Taux Participation</th>
                                             <th class="text-center">Note du Cours</th>
-                                            <th></th>
+                                            <th class="text-center">Détails</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -224,16 +233,16 @@
                                                     <div class="d-flex align-items-center justify-content-center gap-2">
                                                         @if ($cours['course_rating'])
                                                             <span
-                                                                class="badge {{ $cours['course_rating'] >= 8 ? 'bg-success' : ($cours['course_rating'] >= 6 ? 'bg-warning' : 'bg-danger') }}">
+                                                                class="badge {{ $cours['course_rating'] >= 7 ? 'bg-success' : ($cours['course_rating'] >= 5 ? 'bg-warning' : 'bg-danger') }}">
                                                                 {{ $cours['course_rating'] }} / 10
                                                             </span>
                                                         @else
-                                                            <span class="badge bg-secondary">Pas encore évalué</span>
+                                                            -
                                                         @endif
                                                     </div>
                                                 </td>
-                                                <td>
-                                                    <a href="{{ route('evaluations.afficher', ['cour_id' => $cours['cours_id'], 'classe_id' => $cours['classe_id']]) }}"
+                                                <td class="text-center">
+                                                    <a href="{{ route('evaluations.afficher', ['cour_id' => encryptid(encryptid($cours['cours_id'])), 'classe_id' => encryptid(encryptid($cours['classe_id']))]) }}"
                                                         class="btn rounded-0 btn-sm btn-success" title="Voir">
                                                         <span class="mdi mdi-eye"></span>
                                                     </a>

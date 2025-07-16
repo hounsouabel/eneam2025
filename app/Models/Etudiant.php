@@ -45,10 +45,6 @@ class Etudiant extends Authenticatable
 	use SoftDeletes;
 	use HasApiTokens, HasFactory, Notifiable;
 
-	protected $guard = 'api';
-
-	protected $appends = [];
-
 	protected $table = 'etudiants';
 
 	protected $casts = [
@@ -95,6 +91,16 @@ class Etudiant extends Authenticatable
 	{
 		return $this->hasOne(Binome::class);
 	}
+
+	public function binomeAsEtudiant1()
+    {
+        return $this->hasOne(Binome::class, 'etudiant1_id');
+    }
+
+    public function binomeAsEtudiant2()
+    {
+        return $this->hasOne(Binome::class, 'etudiant2_id');
+    }
 	
 	/**
 	 * Relation avec les soumissions d'évaluation

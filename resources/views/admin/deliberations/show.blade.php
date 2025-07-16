@@ -183,8 +183,8 @@
                                                         <tbody>
                                                             <tr>
                                                                 <td colspan="2" class="ue-name bg-light">{{ $ueName }}</td>
-                                                                <td class="text-end bg-light note-final {{ ($ue['moy'] ?? 0) >= 10 ? 'note-admis' : 'note-ajourne' }}">
-                                                                    Moy. UE: {{ number_format($ue['moy'] ?? 0, 2) }}
+                                                                <td class="text-end bg-light note-final {{ (is_numeric($ue['moy'] ?? null) && $ue['moy'] >= 10) ? 'note-admis' : 'note-ajourne' }}">
+                                                                    Moy. UE: {{ is_numeric($ue['moy'] ?? null) ? number_format($ue['moy'], 2) : ($ue['moy'] ?? 'N/A') }}
                                                                 </td>
                                                             </tr>
                                                             @foreach($ue['ecues'] as $ecueName => $ecueNote)

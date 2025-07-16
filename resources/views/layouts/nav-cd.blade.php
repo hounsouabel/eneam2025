@@ -62,6 +62,27 @@
                     </span>
                 </a>
             </li>
+            <!-- -->
+            <li class="nav-item">
+                <a class="nav-link menu-link" href="#sidebarSoutenance" data-bs-toggle="collapse"
+                    role="button" aria-expanded="{{ (str_contains(request()->path(), 'jury') or str_contains(request()->path(), 'soutenance') ) ? 'true' : 'false' }}" aria-controls="sidebarSoutenance">
+                    <i class="ri-stack-line"></i> <span data-key="t-multi-level">Gestion des soutenances</span>
+                </a>
+
+                <div class="collapse {{ (str_contains(request()->path(), 'filiere') or str_contains(request()->path(), 'classe') ) ? 'show' : '' }} menu-dropdown" id="sidebarSoutenance">
+                    <ul class="nav nav-sm flex-column">
+                        <li class="nav-item ">
+                            <a href="{{ route('attribution.index') }}" class="nav-link {{ str_contains(request()->path(), 'attribution') ? 'active' : '' }}" data-key="t-level-1.1">Encadreurs</a>
+                        </li>
+                        <li class="nav-item ">
+                            <a href="{{ route('jurys.index') }}" class="nav-link {{ str_contains(request()->path(), 'jury') ? 'active' : '' }}" data-key="t-level-1.1">Jurys</a>
+                        </li>
+                        <li class="nav-item ">
+                            <a href="{{ route('soutenances.index') }}" class="nav-link {{ str_contains(request()->path(), 'jury') ? 'active' : '' }}" data-key="t-level-1.1">Soutenances</a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
         </ul>
     </div>
     <!-- Sidebar -->

@@ -38,6 +38,7 @@ class DeliberationNote extends Model
 	protected $fillable = [
 		'notes',
 		'matricule',
+		'annee_validee',
 		'annee_id',
 		'deliberation_id'
 	];

@@ -17,7 +17,7 @@ class JuryController extends Controller
      */
     public function index()
     {
-        $jurys = User::role('Enseignant')->with('roles')->get();
+        $jurys = User::role('ROLE_ENSEIGNANT')->get();
         $titlepage = 'Gestion des jurys';
         $title = 'Jurys';
 
@@ -35,7 +35,7 @@ class JuryController extends Controller
         $titlepage = "Créer un jury";
         $title = "Jurys";
 
-        $enseignants = User::role('Enseignant')->get();
+        $enseignants = User::role('ROLE_ENSEIGNANT')->get();
 
         return view('app.jurys.create', compact('enseignants','titlepage', 'title'));
     }

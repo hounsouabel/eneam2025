@@ -83,8 +83,13 @@ class Binome extends Model
 
 	public function etudiant2()
 	{
-		return $this->belongsTo(User::class, 'etudiant2_id');
+		return $this->belongsTo(Etudiant::class, 'etudiant2_id');
 	}
+
+	public function getNomBinomeAttribute()
+    {
+        return $this->etudiant1->nom . $this->etudiant1->prenom . ' & ' . ($this->etudiant2->nom ?? 'Non défini') . ($this->etudiant2->prenom ?? '');
+    }
 
 	public function choix_professeur_1()
 	{

@@ -29,7 +29,13 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->year('annee')->nullable()->storedAs(DB::raw('YEAR(created_at)'));
+            if (DB::connection()->getDriverName() === 'mysql') {
+                $table->integer('annee')->nullable()->generatedAs('YEAR(created_at)')->stored();
+            } elseif (DB::connection()->getDriverName() === 'pgsql') {
+                $table->integer('annee')->nullable()->storedAs('EXTRACT(YEAR FROM created_at)')->stored();
+            } else {
+                $table->integer('annee')->nullable(); // if not MySQL/PostgreSQL
+            }
 
             $table->foreignId('binome_id')
                 ->nullable()

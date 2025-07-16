@@ -498,7 +498,7 @@ Accueil
                     </a>
                 </div>
                 <div class="p-5 rounded-lg bg-bleu text-white hover:font-bold">
-                    <a href="{{ route('depot-memoire') }}" class="flex items-center">
+                    <a href="{{ route('etudiants.memoires.index') }}" class="flex items-center">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
                              class="bi bi-link-45deg h-16 w-16 fill-bleu_jaune" viewBox="0 0 16 16">
                             <path
