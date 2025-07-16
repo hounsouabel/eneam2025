@@ -30,6 +30,16 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a href="{{ route('programmation_rattrapage.index') }}"
+                    class="nav-link {{ Route::is('programmation_rattrapage.index') ? 'active' : '' }}"
+                    data-key="t-nestable-list"><i class="mdi mdi-calendar-refresh"></i> <span data-key="t-authentication">Programmations Session Rattrapages</span> </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ route('programmation_rattrapage.evaluations') }}"
+                    class="nav-link {{ Route::is('programmation_rattrapage.evaluations') ? 'active' : '' }}"
+                    data-key="t-nestable-list"><i class="mdi mdi-file-check-outline"></i> <span data-key="t-authentication">Évaluations Session Rattrapage</span></a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link menu-link {{ Route::is('cahier') ? 'active' : '' }}" href="{{ route('cahier') }}">
                     <i class="mdi mdi-book-open-page-variant"></i> <span data-key="t-authentication">Cahiers</span>
                 </a>
@@ -80,3 +90,43 @@
     </div>
     <!-- Sidebar -->
 </div>
+
+<!-- CSS pour personnaliser la scrollbar -->
+<style>
+    #scrollbar {
+        /* Hauteur maximale et scroll automatique */
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    
+    /* Personnalisation de la scrollbar pour WebKit (Chrome, Safari, Edge) */
+    #scrollbar::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    #scrollbar::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    #scrollbar::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 10px;
+    }
+    
+    #scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+    
+    /* Pour Firefox */
+    #scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: #c1c1c1 #f1f1f1;
+    }
+    
+    /* Effet smooth scroll */
+    #scrollbar {
+        scroll-behavior: smooth;
+    }
+    </style>

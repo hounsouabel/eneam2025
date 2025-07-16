@@ -105,6 +105,13 @@
                                             </div>
 
                                         </div>
+                                        <div class="mb-3 mt-3">
+                                            <a href="{{ route('programmation.post-pdf-semestre', ['classe' => encryptid($classe->id), 'semestre' => $semestre]) }}">
+                                                <button type="button" class="btn btn-info add-btn">
+                                                    <i class="align-bottom ri-add-line me-1"></i> <b> Imprimer le semestre {{ $semestre }} </b>
+                                                </button>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

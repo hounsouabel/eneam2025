@@ -91,26 +91,20 @@
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between position-relative overflow-hidden rounded-4 p-4 mb-4" 
-             style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 120px;">
-            
-            <!-- Éléments décoratifs en arrière-plan -->
-            <div class="position-absolute top-0 end-0 opacity-10">
-                <i class="ri-file-text-line" style="font-size: 7rem; transform: rotate(15deg); margin-top: -2rem; margin-right: -2rem;"></i>
-            </div>
-            
+             style="background: linear-gradient(135deg, #b6c2f7 0%, #cbbdda 100%); min-height: 120px;">
             
             <!-- Contenu principal -->
             <div class="d-flex align-items-center position-relative z-1">
                 
                 <div>
-                    <h3 class="mb-2 text-white fw-bold d-flex align-items-center">
+                    <h3 class="mb-2 text-dark fw-bold d-flex align-items-center">
                         <span>Lettres de mission</span>
-                        <span class="badge bg-white bg-opacity-20 text-primary ms-3 fs-12">
+                        <span class="badge bg-primary bg-opacity-20 text-white ms-3 fs-12">
                             <i class="ri-user-line me-1"></i>
                             {{ $enseignants->count() }} enseignants
                         </span>
                     </h3>
-                    <p class="text-white-50 mb-0 fs-15">
+                    <p class="text-dark-50 mb-0 fs-15">
                         <i class="ri-building-line me-2"></i>
                         Générer et télécharger les lettres de mission officielles
                     </p>
@@ -133,16 +127,14 @@
                     <ol class="breadcrumb mb-0 bg-white bg-opacity-10 backdrop-blur rounded-pill px-3 py-2">
                         <li class="breadcrumb-item">
                             <a href="{{ route('dashboard') }}" 
-                               class="text-white text-decoration-none d-flex align-items-center hover-opacity-75 transition-all">
+                               class="text-dark text-decoration-none d-flex align-items-center hover-opacity-75 transition-all">
                                 <i class="ri-dashboard-line me-1 fs-14"></i>
                                 <span class="fs-13">Tableau de bord</span>
                             </a>
                         </li>
-                        <li class="breadcrumb-item">
-                            <i class="ri-arrow-right-s-line text-white-50 mx-1"></i>
-                        </li>
+                       
                         <li class="breadcrumb-item active" aria-current="page">
-                            <span class="text-white d-flex align-items-center fs-13">
+                            <span class="text-dark d-flex align-items-center fs-13">
                                 <i class="ri-file-text-line me-1 fs-14"></i>
                                 Lettres de mission
                             </span>
@@ -512,7 +504,129 @@
         }
 
         function filterEnseignants(searchTerm) {
-            const $enseignants = $('[data-nom]'); // Sélectionner tous les enseignants avec data-nom
+    const $enseignantsContainer = $('#enseignantsContainer');
+    const $hiddenEnseignants = $('#hiddenEnseignants');
+    const $noResults = $('#noResults');
+    const $loadMoreSection = $('#loadMoreSection');
+    let visibleCount = 0;
+
+    $('#searchTermDisplay').text(searchTerm);
+
+    if (searchTerm === '') {
+        // Réinitialiser l'affichage
+        $enseignantsContainer.find('.enseignant-item').show();
+        $hiddenEnseignants.find('.enseignant-item').hide();
+        $noResults.hide();
+
+        // Réafficher le bouton si nécessaire
+        if (totalEnseignants > enseignantsLoaded) {
+            $loadMoreSection.show();
+        }
+        return;
+    }
+
+    // Masquer le bouton "Charger plus" pendant la recherche
+    $loadMoreSection.hide();
+
+    // Rechercher dans TOUS les enseignants (visibles et cachés)
+    const allEnseignants = $enseignantsContainer.find('.enseignant-item').add($hiddenEnseignants.find('.enseignant-item'));
+    
+    allEnseignants.each(function() {
+        const $item = $(this);
+        const nom = $item.data('nom') || '';
+        const prenom = $item.data('prenom') || '';
+        const email = $item.data('email') || '';
+        const profession = $item.data('profession') || '';
+
+        const isMatch = nom.includes(searchTerm) ||
+                       prenom.includes(searchTerm) ||
+                       email.includes(searchTerm) ||
+                       profession.includes(searchTerm);
+
+        if (isMatch) {
+            // Si l'enseignant est dans la section cachée, le déplacer temporairement
+            if ($item.parent().is('#hiddenEnseignants')) {
+                $item.appendTo($enseignantsContainer).addClass('temp-visible');
+            }
+            $item.show();
+            visibleCount++;
+        } else {
+            $item.hide();
+        }
+    });
+
+    // Afficher/masquer le message "aucun résultat"
+    if (visibleCount === 0) {
+        $noResults.fadeIn();
+    } else {
+        $noResults.hide();
+    }
+}
+
+        function clearSearch() {
+            // Remettre les enseignants temporairement visibles dans leur section cachée
+            $('.temp-visible').each(function() {
+                $(this).removeClass('temp-visible').hide().appendTo($('#hiddenEnseignants'));
+            });
+            
+            // Réinitialiser le champ de recherche
+            $('#searchEnseignant').val('');
+            
+            // Rétablir l'affichage initial avec seulement les enseignants chargés
+            resetToInitialState();
+        }
+
+        // Nouvelle fonction pour rétablir l'état initial
+        function resetToInitialState() {
+            const $enseignantsContainer = $('#enseignantsContainer');
+            const $hiddenEnseignants = $('#hiddenEnseignants');
+            const $noResults = $('#noResults');
+            const $loadMoreSection = $('#loadMoreSection');
+            
+            // Masquer le message "aucun résultat"
+            $noResults.hide();
+            
+            // Compter les enseignants actuellement dans le conteneur principal
+            const currentVisible = $enseignantsContainer.find('.enseignant-item').length;
+            
+            // Si on a plus d'enseignants que prévu, remettre les excédentaires dans la section cachée
+            if (currentVisible > enseignantsLoaded) {
+                $enseignantsContainer.find('.enseignant-item').each(function(index) {
+                    if (index >= enseignantsLoaded) {
+                        $(this).hide().appendTo($hiddenEnseignants);
+                    }
+                });
+            }
+            
+            // Afficher seulement les enseignants qui devraient être visibles
+            $enseignantsContainer.find('.enseignant-item').each(function(index) {
+                if (index < enseignantsLoaded) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+            
+            // Réafficher le bouton "Charger plus" si nécessaire
+            if (totalEnseignants > enseignantsLoaded) {
+                $loadMoreSection.show();
+                
+                // Mettre à jour le texte du bouton
+                const remaining = totalEnseignants - enseignantsLoaded;
+                $('#loadMoreBtn').html(`
+                    <i class="bx bx-down-arrow-alt me-2"></i>
+                    Afficher ${Math.min(6, remaining)} enseignants supplémentaires
+                    <span class="badge bg-primary ms-2">${remaining} restants</span>
+                `).prop('disabled', false).removeClass('btn-success').addClass('btn-outline-primary');
+            } else {
+                $loadMoreSection.hide();
+            }
+        }
+
+        // Modifier aussi la fonction filterEnseignants pour bien gérer le cas de recherche vide
+        function filterEnseignants(searchTerm) {
+            const $enseignantsContainer = $('#enseignantsContainer');
+            const $hiddenEnseignants = $('#hiddenEnseignants');
             const $noResults = $('#noResults');
             const $loadMoreSection = $('#loadMoreSection');
             let visibleCount = 0;
@@ -520,23 +634,18 @@
             $('#searchTermDisplay').text(searchTerm);
 
             if (searchTerm === '') {
-                // Réinitialiser l'affichage
-                $enseignants.each(function() {
-                    $(this).show();
-                });
-                $noResults.hide();
-
-                // Réafficher le bouton si nécessaire
-                if (totalEnseignants > enseignantsLoaded) {
-                    $loadMoreSection.show();
-                }
+                // Rétablir l'état initial au lieu de tout afficher
+                resetToInitialState();
                 return;
             }
 
             // Masquer le bouton "Charger plus" pendant la recherche
             $loadMoreSection.hide();
 
-            $enseignants.each(function() {
+            // Rechercher dans TOUS les enseignants (visibles et cachés)
+            const allEnseignants = $enseignantsContainer.find('.enseignant-item').add($hiddenEnseignants.find('.enseignant-item'));
+            
+            allEnseignants.each(function() {
                 const $item = $(this);
                 const nom = $item.data('nom') || '';
                 const prenom = $item.data('prenom') || '';
@@ -544,11 +653,15 @@
                 const profession = $item.data('profession') || '';
 
                 const isMatch = nom.includes(searchTerm) ||
-                               prenom.includes(searchTerm) ||
-                               email.includes(searchTerm) ||
-                               profession.includes(searchTerm);
+                            prenom.includes(searchTerm) ||
+                            email.includes(searchTerm) ||
+                            profession.includes(searchTerm);
 
                 if (isMatch) {
+                    // Si l'enseignant est dans la section cachée, le déplacer temporairement
+                    if ($item.parent().is('#hiddenEnseignants')) {
+                        $item.appendTo($enseignantsContainer).addClass('temp-visible');
+                    }
                     $item.show();
                     visibleCount++;
                 } else {
@@ -562,11 +675,6 @@
             } else {
                 $noResults.hide();
             }
-        }
-
-        function clearSearch() {
-            $('#searchEnseignant').val('');
-            filterEnseignants('');
         }
 
         // Navigation clavier

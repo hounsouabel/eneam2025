@@ -20,6 +20,7 @@ class ClasseSeeder extends Seeder
                 'filiere_id' => 1,
                 'cycle_id' => 1,
                 'niveau' => 1,
+                'salle' => 'B4', // Example salle, adjust as needed
             ],
             [
                 'code' => 'IG1-B',
@@ -27,6 +28,7 @@ class ClasseSeeder extends Seeder
                 'filiere_id' => 1,
                 'cycle_id' => 1,
                 'niveau' => 1,
+                'salle' => 'D8', // Example salle, adjust as needed
             ],
             [
                 'code' => 'IG2-A',
@@ -34,6 +36,7 @@ class ClasseSeeder extends Seeder
                 'filiere_id' => 1,
                 'cycle_id' => 1,
                 'niveau' => 2,
+                'salle' => 'D6', // Example salle, adjust as needed
             ],
             [
                 'code' => 'IG2-B',
@@ -41,6 +44,7 @@ class ClasseSeeder extends Seeder
                 'filiere_id' => 1,
                 'cycle_id' => 1,
                 'niveau' => 2,
+                'salle' => 'C1', // Example salle, adjust as needed
             ],
             [
                 'code' => 'IG3-AIP',
@@ -48,6 +52,7 @@ class ClasseSeeder extends Seeder
                 'filiere_id' => 2,
                 'cycle_id' => 1,
                 'niveau' => 3,
+                'salle' => 'A8', // Example salle, adjust as needed
             ],
             [
                 'code' => 'IG3-ARI',
@@ -55,6 +60,7 @@ class ClasseSeeder extends Seeder
                 'filiere_id' => 3,
                 'cycle_id' => 1,
                 'niveau' => 3,
+                'salle' => 'B1', // Example salle, adjust as needed
             ],
         ];
         foreach ($classes as $classe) {
@@ -62,6 +68,7 @@ class ClasseSeeder extends Seeder
             Classe::create([
                 'code' => $classe['code'],
                 'nom' => $classe['nom'],
+                'salle' => $classe['salle'],
                 'niveau' => $classe['niveau'],
                 'filiere_id' => $classe['filiere_id'],
                 'cycle_id' => $classe['cycle_id'],
