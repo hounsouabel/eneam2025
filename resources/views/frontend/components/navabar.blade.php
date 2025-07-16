@@ -23,7 +23,7 @@
             background: rgba(255, 255, 255, 0.95);
             border-bottom: 1px solid rgba(30, 64, 175, 0.1);
         }
-        
+
         .dropdown-content {
             opacity: 0;
             visibility: hidden;
@@ -31,18 +31,18 @@
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
-        
+
         .dropdown:hover .dropdown-content {
             opacity: 1;
             visibility: visible;
             transform: translateY(0);
         }
-        
+
         .nav-link {
             position: relative;
             transition: all 0.3s ease;
         }
-        
+
         .nav-link::after {
             content: '';
             position: absolute;
@@ -54,42 +54,42 @@
             transition: all 0.3s ease;
             transform: translateX(-50%);
         }
-        
+
         .nav-link:hover::after {
             width: 100%;
         }
-        
+
         .mobile-menu {
             transform: translateX(-100%);
             transition: transform 0.3s ease;
         }
-        
+
         .mobile-menu.active {
             transform: translateX(0);
         }
-        
+
         .overlay {
             opacity: 0;
             visibility: hidden;
             transition: all 0.3s ease;
         }
-        
+
         .overlay.active {
             opacity: 1;
             visibility: visible;
         }
-        
+
         .btn-gradient {
             background: linear-gradient(135deg, #1e40af, #3b82f6);
             transition: all 0.3s ease;
         }
-        
+
         .btn-gradient:hover {
             background: linear-gradient(135deg, #1e3a8a, #2563eb);
             transform: translateY(-2px);
             box-shadow: 0 10px 20px rgba(30, 64, 175, 0.3);
         }
-        
+
         .search-modal {
             backdrop-filter: blur(10px);
             background: rgba(0, 0, 0, 0.8);
@@ -97,36 +97,36 @@
             visibility: hidden;
             transition: all 0.3s ease;
         }
-        
+
         .search-modal.active {
             opacity: 1;
             visibility: visible;
         }
-        
+
         .search-content {
             transform: scale(0.9);
             transition: all 0.3s ease;
         }
-        
+
         .search-modal.active .search-content {
             transform: scale(1);
         }
-        
+
         .animate-bounce-custom {
             animation: bounce-custom 2s infinite;
         }
-        
+
         @keyframes bounce-custom {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-10px); }
         }
-        
+
         .hero-section {
             background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
             position: relative;
             overflow: hidden;
         }
-        
+
         .hero-section::before {
             content: '';
             position: absolute;
@@ -148,8 +148,8 @@
                 <div class="flex items-center space-x-4">
                     <div class="flex-shrink-0">
                         <div class="w-12 h-12 flex items-center justify-center">
-                            <img src="{{ asset('images/partenaires/logo_eneam.png') }}" 
-                                alt="ENEAM" 
+                            <img src="{{ asset('images/partenaires/logo_eneam.png') }}"
+                                alt="ENEAM"
                                 class="w-full h-full object-contain"
                             >
                         </div>
@@ -167,7 +167,7 @@
                     <a href="{{ route('welcome') }}" class="nav-link px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 rounded-lg hover:bg-blue-50">
                         ACCUEIL
                     </a>
-                    
+
                     <!-- Dropdown L'ENEAM -->
                     <div class="dropdown relative">
                         <button class="nav-link px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 rounded-lg hover:bg-blue-50 flex items-center space-x-1">
@@ -309,13 +309,13 @@
                 </svg>
             </button>
         </div>
-        
+
         <div class="p-6 overflow-y-auto h-full">
             <div class="space-y-2">
                 <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
                     Accueil
                 </a>
-                
+
                 <!-- Mobile dropdowns -->
                 <div class="space-y-2">
                     <button class="mobile-dropdown-btn w-full flex items-center justify-between px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
@@ -397,7 +397,7 @@
                     </svg>
                 </button>
             </div>
-            
+
             <div class="p-6 overflow-y-auto max-h-[70vh]">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                     <div class="space-y-4">
@@ -409,7 +409,7 @@
                             <a href="{{ route('admission') }}" class="block p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors group">
                                 <div class="font-medium text-gray-800 group-hover:text-blue-600">Admission Licence & Master</div>
                             </a>
-                            <a href="{{ route('depot-memoire') }}" class="block p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors group">
+                            <a href="{{ route('etudiants.memoires.index') }}" class="block p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors group">
                                 <div class="font-medium text-gray-800 group-hover:text-blue-600">Mémoires Licence & Master</div>
                             </a>
                             <a href="{{ route('acte-academique') }}" class="block p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors group">

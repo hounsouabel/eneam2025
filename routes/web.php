@@ -386,6 +386,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::post('/attribution/reassigner/{binome_id}', [MaitreMemoireController::class, 'reassigner'])->name('attribution.reassigner');
     Route::post('/attribution/valider', [MaitreMemoireController::class, 'valider'])->name('attribution.valider');
 
+
     // Plannification de soutenance
     Route::get('planning-soutenance', action: [PlanificationSoutenanceController::class, 'showPage'])->name('planning-soutenance');
     //Route::post('/soutenances/store-planning', [SoutenanceController::class, 'store-planning'])->name('soutenances.store-planning');
