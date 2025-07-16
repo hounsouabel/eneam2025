@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\WEB;
 
 use App\Http\Controllers\Controller;
+use App\Models\Etudiant;
 use App\Models\GestionMemoires\Binome;
 use App\Models\GestionMemoires\Soutenance;
+use App\Models\Salle;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,15 +15,24 @@ use Carbon\Carbon;
 class SoutenanceController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Liste des etudiants prêts à soutenir.
      */
     public function index()
     {
-        $soutenances = Soutenance::all();
+        //$soutenances = Soutenance::all();
+        $etudiants = Etudiant::select('etudiants.id', 'etudiants.matricule', 'etudiants.nom', 'etudiants.prenoms', 'etudiants.classe_id')
+            ->join('deliberation_notes', 'etudiants.matricule', '=', 'deliberation_notes.matricule')
+            ->where('deliberation_notes.annee_validee', true)
+            ->with(['binomeAsEtudiant1', 'binomeAsEtudiant2', 'classe.cycle'])
+            ->get();
+
+        $enseignants = User::role('ROLE_ENSEIGNANT')->get();
+        $salles = Salle::where('est_salle_soutenance', true)->get();
+        
         $titlepage = "Liste";
         $title = "Soutenances";
 
-        return view('app.soutenances.index', compact('soutenances', 'titlepage', 'title'));
+        return view('app.soutenances.index', compact('etudiants', 'enseignants', 'salles', 'titlepage', 'title'));
 
     }
 

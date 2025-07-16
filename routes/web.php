@@ -48,6 +48,7 @@ use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\WEB\EtudiantController as WebEtudiantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AppController;
+use App\Http\Controllers\WEB\SessionSoutenanceController;
 use App\Http\Controllers\UserController as ApiUserController;
 
 /// ROUTES FRONTEND
@@ -337,10 +338,19 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::resource('binomes', BinomeController::class);
     Route::resource('projets', ProjetController::class);
     Route::resource('jurys', JuryController::class);
-    
-    //afficher les soutenances
+    // sessions de soutenance (administrateur)
+    Route::get('/sessions_soutenance', [SessionSoutenanceController::class, 'index'])->name('sessions_soutenance.index');
+    Route::get('/sessions_soutenance/create', [SessionSoutenanceController::class, 'create'])->name('sessions_soutenance.create');
+    Route::post('/sessions_soutenance', [SessionSoutenanceController::class, 'store'])->name('sessions_soutenance.store');
+    Route::get('/sessions_soutenance/{session_soutenance}/edit', [SessionSoutenanceController::class, 'edit'])->name('sessions_soutenance.edit')->where('session_soutenance', '.*');
+    Route::put('/sessions_soutenance/{session_soutenance}', [SessionSoutenanceController::class, 'update'])->name('sessions_soutenance.update')->where('session_soutenance', '.*');
+    Route::delete('/sessions_soutenance/{session_soutenance}', [SessionSoutenanceController::class, 'destroy'])->name('sessions_soutenance.destroy');
+    // étudiants à programmer pour soutenances
     Route::get('soutenances', [SoutenanceController::class, 'index'])->name('soutenances.index');
-    //afficher le planing
+    Route::post('soutenances/store', [SoutenanceController::class, 'store'])->name('soutenances.store');
+    Route::delete('/soutenances/{id}', [SoutenanceController::class, 'destroy'])->name('soutenances.destroy');
+
+//afficher le planing
     Route::get('soutenances/planning', [SoutenanceController::class, 'planning'])->name('soutenances.planning');
     //recupérer soutenance par date
     Route::get('soutenances/by-date', [SoutenanceController::class, 'byDate'])->name('soutenances.byDate');
@@ -348,7 +358,6 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::post('soutenances/store-planning', [SoutenanceController::class, 'storePlanning'])->name('soutenances.storePlanning');
     //enregistrer une soutenance
     Route::get('soutenances/create', [SoutenanceController::class, 'create'])->name('soutenances.create');
-    Route::post('soutenances/store', [SoutenanceController::class, 'store'])->name('soutenances.store');
     //modifier une soutenance
     Route::get('soutenances/{soutenanceID}/edit', [SoutenanceController::class, 'edit'])->name('soutenances.edit')->where('soutenanceID', '.*');
     Route::put('soutenances/{soutenanceID}', [SoutenanceController::class, 'update'])->name('soutenances.update')->where('soutenanceID', '.*');

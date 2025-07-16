@@ -122,10 +122,10 @@ class TestProjetsSeeder extends Seeder
             Soutenance::create([
                 'date' => $date,
                 'heure' => $hour,
-                'statut' => $faker->randomElement(['Planifiée', 'Confirmée', 'Terminée', 'Validée', 'Reportée', 'A Reprendre']),
+                'statut' => $faker->randomElement(['Planifiée', 'Validée', 'Reportée', 'A Reprendre']),
                 'binome_id' => $binomeId,
                 'salle_id' => $salleId,
-                'annee_id' => $annee->id,
+                'session_id' => 1,
                 'president_id' => $presidentId,
                 'vice_president_id' => $vicePresidentId,
                 'examinateur_id' => $examinateurId,

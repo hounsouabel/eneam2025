@@ -223,8 +223,8 @@
                         <span data-key="t-dashboards">Mémoires</span>
                     </a>
                     <ul class="dropdownhorizontal">
-                        <li><a href="{{route('jurys.index')}}">Jurys</a></li>
-                        <li><a href="">Programmation</a></li>
+                        <li><a href="{{route('sessions_soutenance.index')}}">Sessions de soutenance</a></li>
+                        <li><a href="{{route('soutenances.index')}}">Programmation</a></li>
                     </ul>
                 </li>
 
