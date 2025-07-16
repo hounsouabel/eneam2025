@@ -97,7 +97,7 @@ class BibliothequeController extends Controller
             Storage::disk('public')->makeDirectory($previewDir);
         }
 
-        $imageFileName = Str::slug($memoire->theme) . '-' . $memoire->created_at . '.png';
+        $imageFileName = Str::slug($memoire->theme) . '-' . $memoire->created_at->day . '.jpg';
         $imagePath = $previewDir . '/' . $imageFileName;
         $absoluteImagePath = Storage::disk('public')->path($imagePath);
         if (!Storage::disk('public')->exists($imagePath)) {
@@ -106,12 +106,12 @@ class BibliothequeController extends Controller
                 $pdf = new Pdf($absoluteFilePath);
 
                 // Définir la résolution (optionnel)
-                $pdf->setResolution(400);
+                $pdf->resolution(400);
 
-                // $pdf->setOutputFormat('png');
+                //$pdf->format('png');
 
                 // Enregistrer la première page sous forme d'image sur le disque public
-                $pdf->saveImage($absoluteImagePath);
+                $pdf->save($absoluteImagePath);
             } catch (\Exception $e) {
                 // Gérer les erreurs de conversion
                 return redirect()->back()->with('error', 'Impossible de générer l\'aperçu du PDF : ' . $e->getMessage());
@@ -119,6 +119,7 @@ class BibliothequeController extends Controller
         }
 
         $imageUrl = Storage::url($imagePath);
+        
         return view('frontend.menu1.eneam.bibliothèque.detailsmemoire', compact('memoire', 'relatedMemoires', 'imageUrl'));
     }
 }

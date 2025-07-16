@@ -174,7 +174,7 @@
                                         <hr class="my-2">
                                     </li>
                                     <li class="mb-4">
-                                        <a href="{{ route('depot-memoire') }}" class="hover:text-bleu">Memoires Licence & Master</a>
+                                        <a href="{{ route('etudiants.memoires.index') }}" class="hover:text-bleu">Memoires Licence & Master</a>
                                         <hr class="my-2">
                                     </li>
                                     <li class="mb-4">

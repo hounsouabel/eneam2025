@@ -169,7 +169,7 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Classe::class);
     }
-
+    
     public function status()
     {
         return $this->belongsTo(Status::class, 'status_id');

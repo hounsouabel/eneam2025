@@ -23,7 +23,7 @@
     {{ $titlepage ?? 'Programmation des évaluations' }}
     @endslot
     @slot('li_1')
-    {{ $title ?? 'Évaluations' }}
+    {{ $title ?? 'Programmations' }}
     @endslot
     @slot('route')
     {{ route('programmation.index') }}
@@ -109,7 +109,7 @@
                                         <td>{{ $programmation->_ecue->nom }}</td>
                                         <td>{{ \Carbon\Carbon::parse($programmation->date_composition)->format('d/m/Y') }}</td>
                                         <td>{{ \Carbon\Carbon::parse($programmation->date_composition)->format('H:i') }}</td>
-                                        <td>{{ $programmation->classe->salle }}</td>
+                                        <td>{{ $programmation->salle }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

@@ -58,7 +58,6 @@ class Classe extends Model
 		'niveau',
 		'filiere_id',
 		'cycle_id',
-		'salle', // Added salle field
 		'slug',
 		'created_by',
 		'updated_by',

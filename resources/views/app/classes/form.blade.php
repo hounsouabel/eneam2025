@@ -28,27 +28,6 @@
     </div>
 
     <div class="mb-3 col-lg-12">
-        <label for="salle" class="form-label">
-            Salle de la classe
-            {{-- <span class="text-danger">*</span> --}}
-        </label>
-    
-        <select name="salle" id="salle" class="form-control @error('salle') is-invalid @enderror" data-choices data-choices-search-true>
-            <option value="">Sélectionner une salle</option>
-            @foreach ($salles as $salle)
-                <option @selected(old('salle', $classe->salle ?? null) === $salle->nom)
-                    value="{{ $salle->nom }}">
-                   Salle {{ $salle->nom }}
-                </option>
-            @endforeach
-        </select>
-    
-        @error('salle_id')
-            <span class="invalid-feedback"> {{ $message }} </span>
-        @enderror
-    </div>
-
-    <div class="mb-3 col-lg-12">
         <label for="effectif" class="form-label">
             Effectif de la classe
             {{-- <span class="text-danger">*</span> --}}

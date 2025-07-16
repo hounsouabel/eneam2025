@@ -7,7 +7,6 @@ use App\Models\Cycle;
 use App\Models\Departement;
 use App\Models\Filiere;
 use App\Exports\ProgrammationsExport;
-use App\Models\Salle;
 use App\Models\Ue;
 use App\Models\User;
 use Carbon\Carbon;
@@ -100,14 +99,14 @@ class ProgrammationController extends Controller
         }
         $cours = Programmation::find($id);
         $ue = Programmation::findOrFail($id);
-        $salles = Salle::all();
+
         // Récupérer toutes les programmations liées à cette UE (ECUEs de cette UE)
         $ecues = Programmation::where('ue_id', $ue->ue_id)
             ->where('classe_id', $ue->classe_id)
             ->where('semestre', $ue->semestre)
             ->where('annee_id', $ue->annee_id)
             ->get();
-        return view('app.programmation.programmer', compact('cours', 'ue', 'ecues', 'salles'));
+        return view('app.programmation.programmer', compact('cours', 'ue', 'ecues'));
     }
 
     public function update(ProgrammationUpdateRequest $request): RedirectResponse
@@ -132,8 +131,8 @@ class ProgrammationController extends Controller
 
                     if ($dateFin->lessThanOrEqualTo($dateDebut)) {
                         $ecueNom = rechercherEcue($ecueId)->nom ?? "ECUE inconnu";
-                        return back()->with('error', "La date de fin doit être postérieure à la date de début pour l'ECUE ID : $ecueNom.");
-                        /* $validator->errors()->add("date_fin.$ecueId", "La date de fin doit être postérieure à la date de début."); */
+                        /* return back()->with('error', "La date de fin doit être postérieure à la date de début pour l'ECUE ID : $ecueNom."); */
+                        $validator->errors()->add("date_fin.$ecueId", "La date de fin doit être postérieure à la date de début.");
                     }
                 } catch (\Exception $e) {
                     return back()->with('error', "Format de date invalide pour l'ECUE ID : $ecueId.");
@@ -164,41 +163,6 @@ class ProgrammationController extends Controller
                 $coursProgrammation->etat = 1;
 
                 $coursProgrammation->save();
-
-                // NOUVEAU : Créer ou mettre à jour l'enregistrement dans programmations_rattrapages
-                DB::table('programmations_rattrapages')->updateOrInsert(
-                    [
-                        // Critères de recherche pour éviter les doublons
-                        'ufr_id' => $coursProgrammation->ufr_id,
-                        'annee_id' => $coursProgrammation->annee_id,
-                        'classe_id' => $coursProgrammation->classe_id,
-                        'semestre' => $coursProgrammation->semestre,
-                        'ue_id' => $coursProgrammation->ue_id,
-                        'ecue' => $coursProgrammation->ecue,
-                    ],
-                    [
-                        // Données à insérer ou mettre à jour
-                        'code_ue' => $coursProgrammation->code_ue,
-                        'credit' => $coursProgrammation->credit,
-                        'montant' => $coursProgrammation->montant,
-                        'contrat_id' => $coursProgrammation->contrat_id,
-                        'code_ecue' => $coursProgrammation->code_ecue,
-                        'enseignant' => $coursProgrammation->enseignant,
-                        'heure_theorique' => $coursProgrammation->heure_theorique,
-                        'heure_execute' => $coursProgrammation->heure_execute,
-                        'etat' => $coursProgrammation->etat,
-                        'plage_debut' => $coursProgrammation->plage_debut,
-                        'plage_fin' => $coursProgrammation->plage_fin,
-                        'date_debut' => $coursProgrammation->date_debut,
-                        'date_fin' => $coursProgrammation->date_fin,
-                        'date_composition' => $coursProgrammation->date_composition,
-                        'salle' => $coursProgrammation->salle,
-                        'slug' => $coursProgrammation->slug,
-                        'created_by' => $coursProgrammation->created_by ?? Auth::id(),
-                        'updated_by' => Auth::id(),
-                        'updated_at' => now(),
-                    ]
-                );
             }
         }
 
@@ -323,64 +287,6 @@ class ProgrammationController extends Controller
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('app.programmation.pdfProgrammation', compact('programmations', 'cycle'));
 
         return $pdf->stream('programmation.pdf');
-    }
-
-    public function generatePDFSemestre($classe, $semestre)
-    {
-        // Décrypter l'ID de la classe
-        $classe_id = decryptid($classe);
-        if (!$classe_id) {
-            return redirect()->back()->with('error', 'Classe non trouvée.');
-        }
-
-        // Récupérer la classe
-        $classe = Classe::findOrFail($classe_id);
-
-        // Récupérer toutes les programmations pour ce semestre et cette classe
-        $programmations = Programmation::with([
-            'classe',
-            'ue',
-            '_ecue',
-            'enseignantRelation'
-        ])
-            ->where('classe_id', $classe_id)
-            ->where('semestre', $semestre)
-            ->where('annee_id', getAnnee()->id)
-            ->whereNotNull('date_composition')
-            ->orderBy('date_composition')
-            ->orderBy('plage_debut')
-            ->get();
-
-        // Vérifier s'il y a des programmations
-        if ($programmations->isEmpty()) {
-            return redirect()->back()->with('error', 'Aucune programmation trouvée pour ce semestre.');
-        }
-
-        // Déterminer le cycle/niveau
-        $cyclesLibelles = [
-            1 => 'Licence 1',
-            2 => 'Licence 2',
-            3 => 'Licence 3',
-            4 => 'Master 1',
-            5 => 'Master 2',
-            6 => 'Doctorat 1',
-            7 => 'Doctorat 2',
-            8 => 'Doctorat 3'
-        ];
-        $cycle = $cyclesLibelles[$classe->niveau] ?? 'Cycle Inconnu';
-
-        // Générer le PDF
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('app.programmation.pdfProgrammationSemestre', compact(
-            'programmations',
-            'cycle',
-            'classe',
-            'semestre'
-        ));
-
-        // Définir le nom du fichier
-        $filename = 'programmation_' . str_replace(' ', '_', $classe->nom) . '_semestre_' . $semestre . '.pdf';
-
-        return $pdf->stream($filename);
     }
 
     public function export()

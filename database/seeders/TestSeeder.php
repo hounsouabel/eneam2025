@@ -40,55 +40,12 @@ class TestSeeder extends Seeder
 
         // Seed 20 teachers
         $teachers = [];
-
-        // Noms africains
-        $nomsAfricains = [
-            'KOUAME', 'TRAORE', 'KONE', 'OUATTARA', 'DIALLO', 'DIABATE', 'SANGARE', 'COULIBALY',
-            'BARRY', 'CAMARA', 'TOURE', 'SIDIBE', 'KEITA', 'DEMBELE', 'OUEDRAOGO', 'SOME',
-            'KABORE', 'SAWADOGO', 'COMPAORE', 'ZONGO', 'TAPSOBA', 'NACRO', 'BAMBARA', 'ILBOUDO',
-            'AGBODJAN', 'AKPOVI', 'DOSSOU', 'HOUNSOU', 'ADJOVI', 'KPODA', 'TOGNON', 'ZINSOU',
-            'MENSAH', 'YEBOAH', 'ASANTE', 'OSEI', 'BOATENG', 'AGYEI', 'OPOKU', 'OWUSU',
-            'ADEBAYO', 'OKONKWO', 'OKORO', 'NKOMO', 'BANDA', 'MWANGI', 'KIPROTICH', 'WANJIKU'
-        ];
-
-        $prenomsAfricains = [
-            // Prénoms masculins
-            'Kwame', 'Kofi', 'Yaw', 'Akwasi', 'Kwabena', 'Kwaku', 'Kwesi',
-            'Moussa', 'Ibrahim', 'Mamadou', 'Sekou', 'Ousmane', 'Bakary', 'Lassana',
-            'Amadou', 'Modibo', 'Souleymane', 'Abdoulaye', 'Cheikh', 'Omar',
-            'Adama', 'Boubacar', 'Dramane', 'Brahima', 'Yacouba', 'Issiaka',
-            'Koffi', 'Adjoua', 'Akissi', 'Amenan', 'Mariam', 'Fatoumata',
-            // Prénoms féminins
-            'Ama', 'Akosua', 'Yaa', 'Abena', 'Efua', 'Esi', 'Adjoa',
-            'Aicha', 'Aminata', 'Rokia', 'Salamata', 'Hawa', 'Safiatou',
-            'Kadiatou', 'Oumou', 'Ramata', 'Dienaba', 'Maimouna', 'Nana',
-            'Awa', 'Coumba', 'Bineta', 'Astou', 'Ndèye', 'Khady'
-        ];
         for ($i = 0; $i < 20; $i++) {
-            $sexe = $faker->randomElement(['M', 'F']);
-            
-            // Filtrer les prénoms selon le sexe
-            if ($sexe === 'M') {
-                $prenomsFiltered = [
-                    'Kwame', 'Kofi', 'Yaw', 'Akwasi', 'Kwabena', 'Kwaku', 'Kwesi',
-                    'Moussa', 'Ibrahim', 'Mamadou', 'Sekou', 'Ousmane', 'Bakary', 'Lassana',
-                    'Amadou', 'Modibo', 'Souleymane', 'Abdoulaye', 'Cheikh', 'Omar',
-                    'Adama', 'Boubacar', 'Dramane', 'Brahima', 'Yacouba', 'Issiaka', 'Koffi'
-                ];
-            } else {
-                $prenomsFiltered = [
-                    'Ama', 'Akosua', 'Yaa', 'Abena', 'Efua', 'Esi', 'Adjoa',
-                    'Aicha', 'Aminata', 'Rokia', 'Salamata', 'Hawa', 'Safiatou',
-                    'Kadiatou', 'Oumou', 'Ramata', 'Dienaba', 'Maimouna', 'Nana',
-                    'Awa', 'Coumba', 'Bineta', 'Astou', 'Ndèye', 'Khady', 'Adjoua', 'Akissi', 'Amenan', 'Mariam', 'Fatoumata'
-                ];
-            }
-        
             $teacher = User::create([
-                'nom' => $faker->randomElement($nomsAfricains),
-                'prenom' => $faker->randomElement($prenomsFiltered),
+                'nom' => $faker->lastName,
+                'prenom' => $faker->firstName,
                 'telephone' => $faker->phoneNumber,
-                'sexe' => $sexe,
+                'sexe' => $faker->randomElement(['M', 'F']),
                 'email' => $faker->unique()->safeEmail,
                 'ufr_id' => 1,
                 'departement_id' => $faker->randomElement($departementIds),
@@ -102,18 +59,16 @@ class TestSeeder extends Seeder
                 'deleted_by' => null,
                 // Teacher-specific fields
                 'npi' => $faker->unique()->numerify('NPI#####'),
-                'civilite' => $sexe === 'M' 
-                    ? $faker->randomElement(['Monsieur', 'Docteur', 'Professeur']) 
-                    : $faker->randomElement(['Madame', 'Docteure', 'Professeure']),
+                'civilite' => $faker->randomElement(['Monsieur', 'Madame', 'Docteur', 'Professeur']),
                 'adresse' => $faker->address,
                 'compte' => $faker->bankAccountNumber,
                 'ifu' => $faker->unique()->numerify('IFU#####'),
-                'nationalite' => $faker->randomElement(['Béninoise', 'Burkinabè', 'Ivoirienne', 'Malienne', 'Sénégalaise', 'Togolaise', 'Ghanéenne', 'Nigériane']),
+                'nationalite' => $faker->country,
                 'profession' => $faker->randomElement(['Enseignant', 'Professeur', 'Maître de Conférences']),
                 'date_naissance' => $faker->dateTimeBetween('-60 years', '-30 years'),
-                'lieu_naissance' => $faker->randomElement(['Cotonou', 'Porto-Novo', 'Parakou', 'Abomey', 'Natitingou', 'Kandi', 'Ouidah', 'Lokossa']),
+                'lieu_naissance' => $faker->city,
                 'status_id' => $faker->randomElement($statusIds),
-                'structure_origine' => $faker->randomElement(['Université d\'Abomey-Calavi', 'Université de Parakou', 'ENSTP', 'ENEAM', 'ESGIS']),
+                'structure_origine' => $faker->company,
                 'corps_cames' => $faker->randomElement(['CAMES1', 'CAMES2', 'CAMES3']),
                 'annee_inscription_cames' => $faker->year,
                 'premiere_annee_collaboration' => $faker->year,
@@ -131,9 +86,9 @@ class TestSeeder extends Seeder
                 'grade_id' => $faker->randomElement($gradeIds),
                 'banque_id' => $faker->randomElement($banqueIds),
             ]);
-        
+
             $teacher->assignRole('ROLE_ENSEIGNANT');
-        
+
             // Créer l'enregistrement dans la table exercer (comme dans ton contrôleur)
             Exercer::create([
                 'user_id' => $teacher->id,
@@ -142,7 +97,7 @@ class TestSeeder extends Seeder
                 'created_by' => null, // Pas d'utilisateur connecté dans le seeder
                 'updated_by' => null,
             ]);
-        
+
             $teachers[] = $teacher;
         }
 
@@ -150,7 +105,7 @@ class TestSeeder extends Seeder
         $students = [];
         for ($i = 0; $i < 60; $i++) {
             $student = Etudiant::create([
-                'matricule' => $faker->unique()->numerify('MAT#####'),
+                'matricule' => $faker->unique()->numberBetween(10000000, 11111111),
                 'nom' => $faker->lastName,
                 'prenoms' => $faker->firstName,
                 'email' => $faker->unique()->safeEmail,
@@ -196,6 +151,47 @@ class TestSeeder extends Seeder
             ]);
             $binomes[] = $binome;
         }
+        $etudiant1 = \App\Models\Etudiant::create([
+                'matricule' => '10965123',
+                'nom' => 'KANTE',
+                'prenoms' => 'Merveil',
+                'email' => 'kantegilchrist@gmail.com',
+                'date_naissance' => '2004-08-11',
+                'lieu_naissance' => 'Cotonou',
+                'sexe' => 'M',
+                'telephone' => '91026911',
+                'nationalite' => 'BJ',
+                'annee_etude' => '2024-2025',
+                'date_validation' => '2025-03-15',
+                'classe_id' => 5,
+        ]);
+            
+        $etudiant2 = \App\Models\Etudiant::create([
+                'matricule' => '19786322',
+                'nom' => 'HOUNKPATIN',
+                'prenoms' => 'Estelle',
+                'email' => 'senaestelle24@gmail.com',
+                'date_naissance' => '2000-07-07',
+                'lieu_naissance' => 'Cotonou',
+                'sexe' => 'M',
+                'telephone' => '91026911',
+                'nationalite' => 'BJ',
+                'annee_etude' => '2024-2025',
+                'date_validation' => '2025-03-15',
+                'classe_id' => 5,
+        ]);
+        \App\Models\GestionMemoires\Binome::create([
+                'statut_attribution' => $faker->randomElement(['en attente', 'attribué']),
+                'etudiant1_id' => $etudiant1->id,
+                'etudiant2_id' => $etudiant2->id,
+                'choix_professeur_1_id' => $faker->randomElement($teachers)->id,
+                'choix_professeur_2_id' => $faker->randomElement($teachers)->id,
+                'choix_professeur_3_id' => $faker->randomElement($teachers)->id,
+                'maitre_memoire_attribue_id' => $faker->randomElement([null, $faker->randomElement($teachers)->id]),
+                'created_by' => null,
+                'updated_by' => null,
+                'deleted_by' => null,
+        ]);
 
         // Seed 10 entreprises
         $entreprisesReal = [

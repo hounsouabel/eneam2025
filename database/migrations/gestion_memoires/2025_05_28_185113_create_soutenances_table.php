@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -14,12 +13,17 @@ return new class extends Migration
         Schema::create('soutenances', function (Blueprint $table) {
             $table->id();
             $table->date('date');
-            $table->time('debut_creneau');
-            $table->time('fin_creneau');
-            $table->enum('statut', ['Planifiée', 'Confirmée', 'Terminée', 'Validée', 'Reportée', 'A Reprendre']);
+            $table->time('heure');
+            
+            $table->enum('statut', [
+                'Planifiée', // la soutenance a été plannifiée
+                'Validée', // la date de soutennace a été validée par les partie prenantes
+                'Reportée', // la date de la soutennace a été modifiée après validation
+                'A Reprendre', // la soutenance doit être reprise pour une raison ou une autre
+            ])->default('Planifiée');
 
-            $table->foreignId('binome_id')
-                ->constrained('binomes')
+            $table->foreignId('etudiant_id')
+                ->constrained('etudiants')
                 ->restrictOnUpdate()
                 ->restrictOnDelete();
 
@@ -27,16 +31,33 @@ return new class extends Migration
                 ->constrained('salles')
                 ->restrictOnUpdate()
                 ->restrictOnDelete();
-            
-            $table->foreignId('annee_id')
+
+            $table->foreignId('session_id')
                 ->nullable()
-                ->constrained('annees')
+                ->constrained('sessions_soutenance')
                 ->restrictOnUpdate()
                 ->restrictOnDelete();
 
-            $table->foreignId('jury_id')
+            $table->foreignId('president_id')
+                ->constrained('users', 'id')
+                ->restrictOnUpdate()
+                ->restrictOnDelete();
+
+            $table->foreignId('vice_president_id')
                 ->nullable()
-                ->constrained('jurys')
+                ->constrained('users', 'id')
+                ->restrictOnUpdate()
+                ->restrictOnDelete();
+
+            $table->foreignId('examinateur_id')
+                ->nullable()
+                ->constrained('users', 'id')
+                ->restrictOnUpdate()
+                ->restrictOnDelete();
+
+            $table->foreignId('rapporteur_id')
+                ->nullable()
+                ->constrained('users', 'id')
                 ->restrictOnUpdate()
                 ->restrictOnDelete();
 

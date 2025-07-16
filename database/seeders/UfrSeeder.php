@@ -310,36 +310,12 @@ class UfrSeeder extends Seeder
         ];
 
         foreach ($ufrs as $ufr) {
-            // Valeurs par défaut
-            $data = [
+            Ufr::create([
                 'code' => $ufr['code'],
                 'nom' => $ufr['nom'],
                 'universite_id' => $ufr['universite_id'],
                 'logo' => Str::lower($ufr['code']) . '.png',
-            ];
-
-            // Si l'UFR est ENEAM, on ajoute les champs spécifiques
-            if ($ufr['code'] === 'ENEAM') {
-                $data = array_merge($data, [
-                    'code_designation' => 'ENEAM',
-                    'nom_designation' => "Ecole Nationale d'Économie Appliquée et de Management",
-                    'lieu' => 'Cotonou',
-                    'adresse' => 'Campus universitaire d\'Abomey-Calavi',
-                    'telephone' => '21 30 12 67',
-                    'siteweb' => 'https://eneam.uac.bj',
-                    'email' => 'contact@eneam.bj',
-                    'directeur' => 'N. Albert HONLONKOU',
-                    'appellation_directeur' => 'Directeur',
-                    'da' => 'M. NomPrenomD_A',
-                    'appellation_da' => 'Directeur Adjoint',
-                    'ville' => 'Abomey-Calavi',
-                    'slug' => Str::slug($ufr['code']),
-                    'created_by' => null,
-                    'updated_by' => null,
-                ]);
-            }
-
-            Ufr::create($data);
+            ]);
         }
     }
 }
