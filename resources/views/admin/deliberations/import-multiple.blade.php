@@ -561,7 +561,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <tr>
                     <td>
                         <i class="ri-file-excel-line text-success me-2"></i>
-                        ${result.filename}
+                        ${result.original_name}
                     </td>
                     <td>
                         ${result.classe_detected || 'Non détectée'}

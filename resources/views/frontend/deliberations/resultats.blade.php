@@ -156,7 +156,7 @@
         padding: 30px;
         border-radius: 10px;
         box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        margin: 0 0 30px 0; /* Suppression des marges horizontales */
+        margin: 20px 0 30px 0; /* Ajout d'un margin-top de 60px */
     }
 
     .result-item {
@@ -694,13 +694,56 @@
         max-width: 100% !important;
         width: 100% !important;
     }
+
+    /* Styles pour les icônes de statut ECUE */
+    .ecue-status-icon {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+        font-size: 12px;
+        text-align: center;
+        line-height: 16px;
+        border-radius: 50%;
+        font-weight: bold;
+    }
+
+    .ecue-status-icon.valide {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .ecue-status-icon.non-valide {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .ecue-status-icon.valide:before {
+        content: "✓";
+    }
+
+    .ecue-status-icon.non-valide:before {
+        content: "✗";
+    }
+
+    /* Alternative avec Unicode symbols */
+    .ecue-icon-check {
+        color: #28a745;
+        font-weight: bold;
+        margin-right: 6px;
+    }
+
+    .ecue-icon-cross {
+        color: #dc3545;
+        font-weight: bold;
+        margin-right: 6px;
+    }
 </style>
 @endsection
 
 
 @section('content')
     <div class="min-h-screen bg-gray-50">
-
         @include('frontend.menu1.eneam.evaluation.components.log-info', [
             'titre' => 'Résultats de la délibération',
             'etudiant' => $etudiant,
@@ -737,8 +780,8 @@
                         @endphp
 
                         <div class="row">
-                            <div class="col-lg-12">
-                                <h4 class="mb-3" style="color: #2c3e50; font-weight: 600;">Synthèse des résultats</h4>
+                            <div class="col-lg-12 mt-2">
+                                <h4 class="mb-3 mt-2" style="color: #2c3e50; font-weight: 600;">Synthèse des résultats</h4>
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="result-item">
@@ -869,9 +912,18 @@
                                                                                         @php
                                                                                             $noteClass = ($ecueNote === '-' || $ecueNote === '' || is_null($ecueNote)) ? 'note-absent' : '';
                                                                                             $displayNote = ($ecueNote === '-' || $ecueNote === '' || is_null($ecueNote)) ? '-' : (is_numeric($ecueNote) ? number_format($ecueNote, 2) : $ecueNote);
+
+                                                                                            // Nouvelle logique: montrer les icônes si moyenne UE < 12
+                                                                                            $showStatusIcon = $moyenneUe < 12 && is_numeric($ecueNote);
+                                                                                            $ecueValide = $showStatusIcon && (float)$ecueNote >= 12;
                                                                                         @endphp
                                                                                         <li class="ecue-item">
-                                                                                            <span class="ecue-name">{{ $ecueNom }}</span>
+                                                                                            <span class="ecue-name">
+                                                                                                @if($showStatusIcon)
+                                                                                                    <span class="ecue-status-icon {{ $ecueValide ? 'valide' : 'non-valide' }}"></span>
+                                                                                                @endif
+                                                                                                {{ $ecueNom }}
+                                                                                            </span>
                                                                                             <span class="ecue-note {{ $noteClass }}">{{ $displayNote }}</span>
                                                                                         </li>
                                                                                     @endforeach
@@ -1064,4 +1116,5 @@
     });
 </script>
 @endsection
+
 
