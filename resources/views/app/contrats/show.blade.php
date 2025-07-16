@@ -139,6 +139,7 @@
                                             <a class="text-muted"  href="{{ route('contrats.telecharger', ['contrat_id' => encryptid($contrat->id)]) }}"><i class="mdi mdi-download"></i> Fichier non signé.</a>
                                         </h6>
                                     </div>
+
                                 @endif
 
 

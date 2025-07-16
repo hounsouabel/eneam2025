@@ -101,7 +101,7 @@
 
     {{-- Bouton de défilement vers le haut --}}
     <button type="button" data-mdb-ripple="true" data-mdb-ripple-color="light"
-        class="inline-block p-4 bg-green-600 text-white font-medium text-xs leading-tight uppercase rounded-full shadow-md hover:bg-green-700 hover:shadow-lg focus:bg-green-700 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-green-800 active:shadow-lg transition duration-150 ease-in-out bottom-5 right-5"
+        class="inline-block p-4 bg-blue-600 text-white font-medium text-xs leading-tight uppercase rounded-full shadow-md hover:bg-blue-700 hover:shadow-lg focus:bg-blue-700 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-blue-800 active:shadow-lg transition duration-150 ease-in-out bottom-5 right-5"
         id="btn-back-to-top">
         <svg aria-hidden="true" focusable="false" data-prefix="fas" class="w-6 h-6" role="img"
             xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">

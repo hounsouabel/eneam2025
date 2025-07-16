@@ -7,57 +7,62 @@ use App\Models\Cahier;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CahierController extends Controller
 {
-    public function create(Request $request)
-    {
-        try {
-            $validated = $request->validate([
-                'programmation_id' => 'required|exists:programmations,id',
-                'ecue_id' => 'required|exists:ecues,id',
-                'date' => 'required|date',
-                'heure_debut' => 'required|date',
-                'heure_fin' => 'required|date|after:heure_debut',
-                'duree' => 'required|numeric',
-                'libelles' => 'required|string',
-                'slug' => 'nullable|string|unique:cahiers,slug',
-                'created_by' => 'nullable|exists:users,id',
-                'updated_by' => 'nullable|exists:users,id',
-                'deleted_by' => 'nullable|exists:users,id'
-            ]);
 
-            $cahier = Cahier::create($validated);
+public function create(Request $request)
+{
+    try {
+        $validated = $request->validate([
+            'programmation_id' => 'required|exists:programmations,id',
+            'ecue_id' => 'required|exists:ecues,id',
+            'date' => 'required|date',
+            'heure_debut' => 'required|date_format:H:i:s',
+            'heure_fin' => 'required|date_format:H:i:s|after:heure_debut',
+            'duree' => 'required|numeric|min:0',
+            'libelles' => 'required|string'
+        ]);
 
-            return response()->json([
-                'success' => true,
-                'data' => $cahier,
-                'message' => 'Cahier créé avec succès.'
-            ], 201);
+        // Créer le slug automatiquement
+        $validated['slug'] = Str::slug(uniqid('cahier-'));
+        
+        // Convertir les dates au format attendu
+        $validated['date'] = \Carbon\Carbon::parse($validated['date']);
+        $validated['heure_debut'] = \Carbon\Carbon::parse($validated['heure_debut']);
+        $validated['heure_fin'] = \Carbon\Carbon::parse($validated['heure_fin']);
+        
+        // Ajouter l'ID de l'utilisateur connecté ou une valeur par défaut pour les tests
+        $validated['created_by'] = 1; // Pour les tests, à remplacer par auth()->id() en production
 
-        } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Validation échouée',
-                'message' => $e->errors()
-            ], 400);
-        } catch (QueryException $e) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Erreur de base de données',
-                'message' => $e->getMessage()
-            ], 500);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'error' => 'Erreur générale',
-                'message' => $e->getMessage()
-            ], 500);
-        }
+        $cahier = Cahier::create($validated);
+
+        // Charger les relations pour la réponse
+        $cahier->load(['ecue', 'programmation']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $cahier,
+            'message' => 'Cahier créé avec succès.'
+        ], 201);
+
+    } catch (ValidationException $e) {
+        return response()->json([
+            'success' => false,
+            'error' => 'Validation échouée',
+            'message' => $e->errors()
+        ], 422);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'error' => 'Erreur générale',
+            'message' => $e->getMessage(),
+            'trace' => $e->getTraceAsString() // Temporaire pour le débogage
+        ], 500);
     }
-
-    public function getAllCahiers()
+}    public function getAllCahiers()
     {
         try {
             $cahiers = Cahier::with(['ecue', 'programmation'])->get();

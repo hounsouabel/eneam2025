@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
             $this->call(CoursSeeder::class);  
             $this->call(SalleSeeder::class);
             $this->call(EvaluationSeeder::class);
-            //$this->call(ProgrammationSeeder::class);
+            $this->call(ProgrammationSeeder::class);
             // pour les tests
             $this->call(TestProjetsSeeder::class);
             $this->call(ParametreSeeder::class);
