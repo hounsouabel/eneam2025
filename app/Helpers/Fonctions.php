@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Cour;
-use App\Models\Programmation_rattrapage;
 use App\Models\Ufr;
 use App\Models\Classe;
 use App\Models\Contrat;
@@ -131,19 +130,6 @@ function getProgrammationByClasseBySemestre($classe_id, $semestre)
         ->groupBy('ue_id');
 }
 
-//Rattrapage
-function getProgrammationByClasseBySemestreRattrapage($classe_id, $semestre)
-{
-    return Programmation_rattrapage::where([
-        'classe_id' => $classe_id,
-        'semestre' => $semestre,
-        'annee_id' => getAnnee()->id,
-    ])
-        ->with(['ue', 'enseignantRelation', 'ecueRelation']) // relations à définir si ce n'est pas fait
-        ->get()
-        ->groupBy('ue_id');
-}
-
 function getProgrammationByClasseBySemestreV($classe_id, $semestre)
 {
     return Programmation::where([
@@ -152,19 +138,6 @@ function getProgrammationByClasseBySemestreV($classe_id, $semestre)
         'annee_id' => getAnnee()->id,
     ])
         ->where('etat', 1) // Filtrer uniquement les cours programmés
-        ->with(['ue', 'enseignantRelation', 'ecueRelation']) // relations à définir si ce n'est pas fait
-        ->get()
-        ->groupBy('ue_id');
-}
-
-function getProgrammationByClasseBySemestreVT($classe_id, $semestre)
-{
-    return Programmation::where([
-        'classe_id' => $classe_id,
-        'semestre' => $semestre,
-        'annee_id' => getAnnee()->id,
-    ])
-        // Filtrer uniquement les cours programmés
         ->with(['ue', 'enseignantRelation', 'ecueRelation']) // relations à définir si ce n'est pas fait
         ->get()
         ->groupBy('ue_id');
@@ -786,11 +759,6 @@ function getClassesByUfr($ufr_id)
 function formaterDate($date)
 {
     return Carbon::createFromFormat('Y-m-d', $date)->locale('fr-FR')->isoFormat('DD MMMM YYYY');
-}
-
-function formaterDateOtherFormat($date)
-{
-    return Carbon::createFromFormat('Y-m-d', $date)->format('d/m/Y');
 }
 
 function contratAUnFichier($contratId)

@@ -1,7 +1,7 @@
 @php
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
-        ? $layout = 'layouts.master'
-        : $layout = 'layouts.master-other'
+    ? $layout = 'layouts.master'
+    : $layout = 'layouts.master-other'
 @endphp
 @extends($layout)
 @section('title')
@@ -32,8 +32,7 @@
         <div class="border card rounded-0">
             <div class="card-header" style="background-color: #e8effb !important;">
                 <h2 class="card-title" style="color: #6691e7 !important;">{{ $contrat->user->nom }}
-                    {{ $contrat->user->prenom }} - {{ $contrat->cycle->nom }}
-                </h2>
+                    {{ $contrat->user->prenom }} - {{ $contrat->cycle->nom }}</h2>
             </div>
             <div class="card-body">
                 <div class="live-preview">
@@ -78,27 +77,29 @@
 
                                             <tbody>
                                                 @foreach (getCoursByEnseignantByCycleByUfr($contrat->user->id, $contrat->cycle_id, $contrat->ufr_id) as $cours)
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div class="form-check">
-                                                                <input class="form-check-input fs-15" type="checkbox" {{ $cours->contrat_id ? 'checked disabled' : '' }}
-                                                                    value="{{ $cours->cours_id }}_{{ $cours->ecue }}"
-                                                                    name="ecues[]">
-                                                            </div>
-                                                        </th>
-                                                        <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}
-                                                        </td>
-                                                        <td>{{ rechercherClasse($cours->classe_id)->filiere->code }}</td>
-                                                        <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
-                                                        <td>{{ rechercherClasse($cours->classe_id)->cycle->nom }}</td>
-                                                        <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
-                                                        <td> {{ rechercherEcue($cours->ecue)->nom }}</td>
-                                                        <td>{{ $cours->heure_theorique }}</td>
-                                                        <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : ''}}
-                                                        </td>
-                                                        <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) : ''}}
-                                                        </td>
-                                                    </tr>
+                                                    @if ($cours->contrat_id && $cours->contrat_id == $contrat->id)
+                                                        <tr>
+                                                            <th scope="row">
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input fs-15" type="checkbox" {{ $cours->contrat_id ? 'checked disabled' : '' }}
+                                                                        value="{{ $cours->cours_id }}_{{ $cours->ecue }}"
+                                                                        name="ecues[]">
+                                                                </div>
+                                                            </th>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->filiere->departement->nom }}
+                                                            </td>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->filiere->code }}</td>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->code }}</td>
+                                                            <td>{{ rechercherClasse($cours->classe_id)->cycle->nom }}</td>
+                                                            <td>{{ rechercherUe($cours->ue_id)->nom }}</td>
+                                                            <td> {{ rechercherEcue($cours->ecue)->nom }}</td>
+                                                            <td>{{ $cours->heure_theorique }}</td>
+                                                            <td>{{ $cours->date_debut ? date('d/m/Y', strtotime($cours->date_debut)) : ''}}
+                                                            </td>
+                                                            <td>{{ $cours->date_fin ? date('d/m/Y', strtotime($cours->date_fin)) : ''}}
+                                                            </td>
+                                                        </tr>
+                                                    @endif
                                                 @endforeach
                                             </tbody><!-- end tbody -->
                                         </table><!-- end table -->

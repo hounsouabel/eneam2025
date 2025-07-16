@@ -51,7 +51,7 @@
                                                 aria-expanded="false"
                                                 aria-controls="accor_nestingExamplecollapse{{ $cours['id'] }}">
                                                 {{ $cours['code_ue'] }}
-                                            
+
                                                 {{ $cours['code_ue'] }} {{ $cours['ue'] }} (Crédit : {{ $cours['credit'] }})
                                             </button>
                                         </h2>

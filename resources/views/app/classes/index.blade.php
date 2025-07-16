@@ -54,14 +54,13 @@
                         style="width:100%;">
                         <thead>
                             <tr>
-                                {{-- <th>Code</th> --}}
+                                <th>Code</th>
                                 <th>Département</th>
                                 <th>Filière</th>
                                 <th>Cycle</th>
                                 <th>Niveau</th>
-                                <th>Nom </th>
-                                <th>Effectif </th>
-                                <th>Salle </th>
+                                <th>Nom de la classe</th>
+                                <th>Effectif de la classe</th>
 
 
 
@@ -73,14 +72,13 @@
                         <tbody>
                             @foreach ($classes as $classe)
                                 <tr>
-                                    {{-- <td>{{ $classe->code }}</td> --}}
+                                    <td>{{ $classe->code }}</td>
                                     <td>{{ $classe->filiere->departement->nom }}</td>
                                     <td>{{ $classe->filiere->nom }}</td>
                                     <td>{{ $classe->cycle->nom }}</td>
                                     <td>{{ $classe->niveau }}</td>
                                     <td>{{ $classe->nom }}</td>
-                                    <td>{{ $classe->effectif ?? 'Inconnu' }}</td>
-                                    <td>{{ $classe->salle }}</td>
+                                    <td>{{ $classe->effectif ?? 'Non renseignée' }}</td>
 
 
 

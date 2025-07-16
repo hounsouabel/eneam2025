@@ -120,7 +120,7 @@
                                         </div>
                                         <div class="avatar-sm flex-shrink-0">
                                             <span class="avatar-title bg-success rounded fs-3">
-                                                <i class="bx bx-book-content"></i>
+                                                <i class="bx bx-dollar-circle"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -150,7 +150,7 @@
                                         </div>
                                         <div class="avatar-sm flex-shrink-0">
                                             <span class="avatar-title bg-info rounded fs-3">
-                                                <i class="bx bx-calendar-star"></i>
+                                                <i class="bx bx-shopping-bag"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -180,7 +180,7 @@
                                         </div>
                                         <div class="avatar-sm flex-shrink-0">
                                             <span class="avatar-title bg-warning rounded fs-3">
-                                                <i class="bx bx-calendar-check"></i>
+                                                <i class="bx bx-user-circle"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -207,7 +207,7 @@
                                         </div>
                                         <div class="avatar-sm flex-shrink-0">
                                             <span class="avatar-title bg-danger rounded fs-3">
-                                                <i class="bx bx-bar-chart-alt-2"></i>
+                                                <i class="bx bx-wallet"></i>
                                             </span>
                                         </div>
                                     </div>

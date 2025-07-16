@@ -39,7 +39,7 @@
                     {{-- Formulaire de création --}}
                     <form id="classe-form" action="{{ route('classes.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        @include('app.classes.form', ['cycles' => $cycles, 'filieres' => $filieres, 'salles'=> $salles])
+                        @include('app.classes.form', ['cycles' => $cycles, 'filieres' => $filieres])
                     </form>
 
                 </div>

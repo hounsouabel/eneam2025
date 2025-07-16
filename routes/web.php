@@ -18,7 +18,6 @@ use App\Http\Controllers\WEB\ClasseController;
 use App\Http\Controllers\WEB\DepartementController;
 use App\Http\Controllers\GestionReclamations\FormulaireController;
 use App\Http\Controllers\GestionReclamations\QuittanceController;
-use App\Http\Controllers\WEB\GestionContrats\Programmation_rattrapageController;
 use App\Http\Controllers\WEB\PlanificationSoutenanceController;
 use App\Http\Controllers\WEB\GestionContrats\EnseignantController;
 use App\Http\Controllers\WEB\GestionContrats\LettreMissionController;
@@ -161,7 +160,6 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     
 
     // Route programmation :
-    Route::get('/programmation/pdfProgrammationSemestre/{classe}/{semestre}', [ProgrammationController::class, 'generatePDFSemestre'])->name('programmation.post-pdf-semestre')->where('classe', '.*');
     Route::get('/programmation/programmer/{cours}', [ProgrammationController::class, 'programmer'])->name('programmation.programmer')->where('cours', '.*');
     Route::post('/programmation/update', [ProgrammationController::class, 'update'])->name('programmation.update');
     Route::get('/programmation/evaluations', [ProgrammationController::class, 'evaluations'])->name('programmation.evaluations');
@@ -171,18 +169,6 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit')->where('classe', '.*');
     Route::get('/programmation', [ProgrammationController::class, 'index'])->name('programmation.index');
     Route::get('/programmation/{departement_id}', [ProgrammationController::class, 'index'])->name('programmation.departement')->where('departement_id', '.*');
-    
-    
-    // Route programmation rattrapage :
-    Route::get('/programmation_rattrapage/programmer/{cours}', [Programmation_rattrapageController::class, 'programmer'])->name('programmation_rattrapage.programmer')->where('cours', '.*');
-    Route::post('/programmation_rattrapage/update', [Programmation_rattrapageController::class, 'update'])->name('programmation_rattrapage.update');
-    Route::get('/programmation_rattrapage/evaluations', [Programmation_rattrapageController::class, 'evaluations'])->name('programmation_rattrapage.evaluations');
-    Route::post('/programmation_rattrapage/evaluations', [Programmation_rattrapageController::class, 'post_evaluations'])->name('programmation_rattrapage.post-evaluations');
-    Route::get('/programmation_rattrapage/pdfProgrammation', [Programmation_rattrapageController::class, 'generatePDF'])->name('programmation_rattrapage.post-pdf');
-    Route::get('/programmation_rattrapage/{classe}/show', [Programmation_rattrapageController::class, 'show'])->name('programmation_rattrapage.show')->where('classe', '.*');
-    Route::get('/programmation_rattrapage/{classe}/edit', [Programmation_rattrapageController::class, 'edit'])->name('programmation_rattrapage.edit')->where('classe', '.*');
-    Route::get('/programmation_rattrapage', [Programmation_rattrapageController::class, 'index'])->name('programmation_rattrapage.index');
-    Route::get('/programmation_rattrapage/{departement_id}', [Programmation_rattrapageController::class, 'index'])->name('programmation_rattrapage.departement')->where('departement_id', '.*');
     
     
 
@@ -317,9 +303,8 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminImportMultiple'])->name('deliberations.import-multiple');
     Route::post('deliberations/analyze-files', [App\Http\Controllers\Front\DeliberationController::class, 'analyzeFiles'])->name('deliberations.analyze-files');
     Route::post('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminStoreMultiple'])->name('deliberations.store-multiple');
-    Route::post('deliberations/reset-import', [App\Http\Controllers\Front\DeliberationController::class, 'resetImport'])->name('deliberations.reset-import');
-        Route::get('deliberations/batch/{batchId}', [DeliberationController::class, 'batchStatus'])->name('deliberations.batch-status');
-    Route::get('deliberations/batch/{batchId}/json', [DeliberationController::class, 'batchStatusJson'])->name('deliberations.batch-status-json');
+    //     Route::get('deliberations/batch/{batchId}', [DeliberationController::class, 'batchStatus'])->name('deliberations.batch-status');
+    // Route::get('deliberations/batch/{batchId}/json', [DeliberationController::class, 'batchStatusJson'])->name('deliberations.batch-status-json');
     Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');
     Route::get('deliberations/check-finale/{classe}', [App\Http\Controllers\Front\DeliberationController::class, 'checkDeliberationFinale'])->name('deliberations.check-finale');
     Route::get('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminShow'])->name('deliberations.show');

@@ -37,13 +37,12 @@ class PresenceValidationService
     public function validateQrCodeSession(string $qrCode): ?SessionPresence
     {
         $now = Carbon::now();
-        $qrCode = trim($qrCode, '"');
         
         Log::info('QR Code validation', [
             'qr_code' => $qrCode,
             'current_time' => $now->toDateTimeString()
         ]);
-        
+
         $session = SessionPresence::where('session_id', $qrCode)
             ->where('date_debut', '<=', $now)
             ->where('date_fin', '>=', $now)
