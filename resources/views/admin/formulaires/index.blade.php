@@ -147,14 +147,6 @@
                                                 <a href="{{ route('reclamations.formulaires.recap', $rec['id']) }}" class="btn rounded-0 btn-sm btn-primary me-2" title="Voir le récapitulatif">
                                                     <i class="mdi mdi-file-document-outline"></i>
                                                 </a>
-                                                <button type="button"
-                                                    class="btn rounded-0 btn-sm btn-danger"
-                                                    title="Supprimer"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#confirmDeleteModal"
-                                                    data-id="{{ $rec['id'] }}">
-                                                    <i class="ri-delete-bin-2-line"></i>
-                                                </button>
                                             </div>
                                         </td>
                                     </tr>
