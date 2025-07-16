@@ -12,56 +12,56 @@ Etablissement d'un nouveau contrat
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"
         type="text/css" />
 
-        <style>
-            /* Animations personnalisées pour Select2 */
-            .select2-container--default .select2-dropdown {
-                animation: slideDown 0.3s ease-out;
+    <style>
+        /* Animations personnalisées pour Select2 */
+        .select2-container--default .select2-dropdown {
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
             }
-    
-            @keyframes slideDown {
-                from {
-                    opacity: 0;
-                    transform: translateY(-10px);
-                }
-    
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
-    
-            /* Style pour le texte de recherche */
-            .select2-search--dropdown .select2-search__field::placeholder {
-                color: #007bff !important;
-                font-style: italic;
-            }
-    
-            /* Amélioration de l'option sélectionnée */
-            .select2-results__option[aria-selected="true"] {
-                background-color: #e3f2fd !important;
-                color: #1565c0 !important;
-                font-weight: 600;
-            }
-    
-            /* Scrollbar personnalisée pour la dropdown */
-            .select2-results__options::-webkit-scrollbar {
-                width: 6px;
-            }
-    
-            .select2-results__options::-webkit-scrollbar-track {
-                background: #f1f1f1;
-                border-radius: 10px;
-            }
-    
-            .select2-results__options::-webkit-scrollbar-thumb {
-                background: #007bff;
-                border-radius: 10px;
-            }
-    
-            .select2-results__options::-webkit-scrollbar-thumb:hover {
-                background: #0056b3;
-            }
-        </style>
+        }
+
+        /* Style pour le texte de recherche */
+        .select2-search--dropdown .select2-search__field::placeholder {
+            color: #007bff !important;
+            font-style: italic;
+        }
+
+        /* Amélioration de l'option sélectionnée */
+        .select2-results__option[aria-selected="true"] {
+            background-color: #e3f2fd !important;
+            color: #1565c0 !important;
+            font-weight: 600;
+        }
+
+        /* Scrollbar personnalisée pour la dropdown */
+        .select2-results__options::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .select2-results__options::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .select2-results__options::-webkit-scrollbar-thumb {
+            background: #007bff;
+            border-radius: 10px;
+        }
+
+        .select2-results__options::-webkit-scrollbar-thumb:hover {
+            background: #0056b3;
+        }
+    </style>
 @endsection
 @section('content')
 @component('components.breadcrumb')

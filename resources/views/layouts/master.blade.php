@@ -370,12 +370,22 @@
                                         <li class="nav-item">
                                             <a href="{{ route('programmation.index') }}"
                                                 class="nav-link {{ Route::is('programmation.index') ? 'active' : '' }}"
-                                                data-key="t-nestable-list">Programmations</a>
+                                                data-key="t-nestable-list">Programmations </a>
                                         </li>
                                         <li class="nav-item">
                                             <a href="{{ route('programmation.evaluations') }}"
                                                 class="nav-link {{ Route::is('programmation.evaluations') ? 'active' : '' }}"
                                                 data-key="t-nestable-list">Évaluations</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a href="{{ route('programmation_rattrapage.index') }}"
+                                                class="nav-link {{ Route::is('programmation_rattrapage.index') ? 'active' : '' }}"
+                                                data-key="t-nestable-list">Programmations Session Rattrapages </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a href="{{ route('programmation_rattrapage.evaluations') }}"
+                                                class="nav-link {{ Route::is('programmation_rattrapage.evaluations') ? 'active' : '' }}"
+                                                data-key="t-nestable-list">Évaluations Session Rattrapage</a>
                                         </li>
                                         <li class="nav-item">
                                             <a href="{{ route('contrats.index') }}"

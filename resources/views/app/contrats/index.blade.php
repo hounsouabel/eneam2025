@@ -69,9 +69,9 @@
                                 @foreach ($enseignants as $enseignant)
                                     <tr>
                                         <td>{{ $enseignant->nom }} {{ $enseignant->prenom }}</td>
-                                        <td>{{ $enseignant->contrats_count }}</td>
-                                        <td>{{ $enseignant->programmations_count }}</td>
-                                        <td>{{ $enseignant->contractes_count }}</td>
+                                        <td><strong>{{ $enseignant->contrats_count }}</strong></td>
+                                        <td><strong>{{ $enseignant->programmations_count }}</strong></td>
+                                        <td><strong>{{ $enseignant->contractes_count }}</strong></td>
                                         <td>
                                             <div class="d-flex">
                                                 <a href="{{ route('contrats.show', ['enseignant_id' => encryptid($enseignant->id)]) }}"

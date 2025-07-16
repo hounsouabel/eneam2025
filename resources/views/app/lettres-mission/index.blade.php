@@ -91,26 +91,20 @@
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between position-relative overflow-hidden rounded-4 p-4 mb-4" 
-             style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 120px;">
-            
-            <!-- Éléments décoratifs en arrière-plan -->
-            <div class="position-absolute top-0 end-0 opacity-10">
-                <i class="ri-file-text-line" style="font-size: 7rem; transform: rotate(15deg); margin-top: -2rem; margin-right: -2rem;"></i>
-            </div>
-            
+             style="background: linear-gradient(135deg, #b6c2f7 0%, #cbbdda 100%); min-height: 120px;">
             
             <!-- Contenu principal -->
             <div class="d-flex align-items-center position-relative z-1">
                 
                 <div>
-                    <h3 class="mb-2 text-white fw-bold d-flex align-items-center">
+                    <h3 class="mb-2 text-dark fw-bold d-flex align-items-center">
                         <span>Lettres de mission</span>
-                        <span class="badge bg-white bg-opacity-20 text-primary ms-3 fs-12">
+                        <span class="badge bg-primary bg-opacity-20 text-white ms-3 fs-12">
                             <i class="ri-user-line me-1"></i>
                             {{ $enseignants->count() }} enseignants
                         </span>
                     </h3>
-                    <p class="text-white-50 mb-0 fs-15">
+                    <p class="text-dark-50 mb-0 fs-15">
                         <i class="ri-building-line me-2"></i>
                         Générer et télécharger les lettres de mission officielles
                     </p>
@@ -133,16 +127,14 @@
                     <ol class="breadcrumb mb-0 bg-white bg-opacity-10 backdrop-blur rounded-pill px-3 py-2">
                         <li class="breadcrumb-item">
                             <a href="{{ route('dashboard') }}" 
-                               class="text-white text-decoration-none d-flex align-items-center hover-opacity-75 transition-all">
+                               class="text-dark text-decoration-none d-flex align-items-center hover-opacity-75 transition-all">
                                 <i class="ri-dashboard-line me-1 fs-14"></i>
                                 <span class="fs-13">Tableau de bord</span>
                             </a>
                         </li>
-                        <li class="breadcrumb-item">
-                            <i class="ri-arrow-right-s-line text-white-50 mx-1"></i>
-                        </li>
+                       
                         <li class="breadcrumb-item active" aria-current="page">
-                            <span class="text-white d-flex align-items-center fs-13">
+                            <span class="text-dark d-flex align-items-center fs-13">
                                 <i class="ri-file-text-line me-1 fs-14"></i>
                                 Lettres de mission
                             </span>

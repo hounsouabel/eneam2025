@@ -1,4 +1,4 @@
-<!-- filepath: /home/aureltchn/Documents/PROJET_AIP_2025/eneam2025/resources/views/app/users_/index.blade.php -->
+
 @php
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
         ? $layout = 'layouts.master'
