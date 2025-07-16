@@ -7,7 +7,7 @@
 @section('styles')
     <style>
         .haut {
-            margin-block-start: 6rem;
+            margin-block-start: 5rem;
         }
 
         .wrapper {
@@ -103,8 +103,8 @@
 @endsection
 
 @section('content')
-    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-0 sm:px-6 lg:px-8">
-        <div class="wrapper max-w-2xl mx-auto">
+    <div class="min-h-screen py-8 px-0 sm:px-6 lg:px-8">
+        <div class="wrapper max-w-6xl mx-auto">
             @include('frontend.menu1.eneam.evaluation.components._header', [
                 'hasSubmitted' => $hasSubmitted,
                 'etudiant' => $etudiant,
@@ -190,8 +190,7 @@
                                     <div id="category-{{ $categoryIndex }}"
                                         class="category-header bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-6 border border-indigo-200 shadow-sm mb-6">
                                         <div class="flex items-center mb-2">
-                                            <div
-                                                class="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center mr-4">
+                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-4">
                                                 <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -337,8 +336,8 @@
                         @endforeach
 
                         {{-- Modal de confirmation de soumission  --}}
-                        <div id="confirmation-modal" class="fixed inset-0 z-50 flex max-w-lg items-center shadow-lg justify-center hidden">
-                            <div class="absolute inset-0 bg-black opacity-50"></div>
+                        <div id="confirmation-modal"
+                            class="fixed inset-0 z-50 hidden items-center justify-center shadow-lg">
                             <div class="relative bg-white rounded-lg shadow-xl p-6 max-w-full w-xl mx-4 z-10">
                                 <div class="flex items-center mb-4">
                                     <svg class="w-6 h-6 text-blue-500 mr-3" fill="none" stroke="currentColor"

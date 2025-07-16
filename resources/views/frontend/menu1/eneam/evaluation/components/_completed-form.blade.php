@@ -12,10 +12,10 @@
         @if ($categoryQuestions->isNotEmpty())
             <!-- Category Header -->
             <div
-                class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200 shadow-sm mb-6">
+                class="rounded-xl p-6 border shadow-sm mb-6">
                 <div class="flex items-center mb-2">
                     <div
-                        class="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center mr-4">
+                        class="w-10 h-10 rounded-lg flex items-center justify-center mr-4">
                         <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
@@ -50,14 +50,17 @@
 
                             <div class="mt-6">
                                 <p class="text-gray-900 font-medium mb-2">Votre réponse :</p>
-                                <div class="p-4 bg-blue-50 rounded-lg border border-green-100">
+                                <div class="p-4 bg-blue-50 rounded-lg border">
                                     @if ($response)
                                         @if ($question['type']['nom'] == 'checkbox' && $response->choice)
                                             <p class="text-gray-800">{{ $response->choice->valeur }}
                                             </p>
                                         @else
-                                            <p class="text-gray-800 whitespace-pre-wrap">
-                                                {{ $response->valeur }}</p>
+                                            @if ($response->valeur)
+                                                <p class="text-gray-800">{{ $response->valeur }}</p>
+                                            @else
+                                                <p class="text-gray-500 font-bold">Aucune réponse fournie</p>
+                                            @endif
                                         @endif
                                     @else
                                         <p class="text-gray-500 italic">Aucune réponse fournie</p>
