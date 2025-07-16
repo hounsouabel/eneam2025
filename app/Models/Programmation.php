@@ -182,5 +182,11 @@ class Programmation extends Model
 {
     return $this->belongsTo(Ecue::class, 'ecue_id'); 
 }
+public function etats()
+{
+    return $this->hasMany(EtatCour::class, 'programmation_id');
+}
+
+
 
 }

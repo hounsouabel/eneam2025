@@ -39,10 +39,20 @@ class UserController extends Controller
             if ($session->get('reclam_code') !== true) {
                 $session->put('reclam_code', true);
             }
+            // Récupérer l'utilisateur depuis la session (adapter selon ton code)
+    $userData = $session->get('student');
+
+    // Exemple : si $userData contient juste les données, il faut retrouver le modèle Etudiant
+    // Suppose que tu as un champ 'id' dans $userData
+    $user = \App\Models\Etudiant::find($userData['id']);
+
+    // Créer un token
+    $token = $user->createToken('auth_token');
             return response()->json([
                 'success' => true,
                 'message' => "Succ\u00e8s de l'authentification",
-                'data' => $session->get('student')
+                'data' => $session->get('student'),
+                'token' => $token->plainTextToken
             ]);
         } else {
             return response()->json([

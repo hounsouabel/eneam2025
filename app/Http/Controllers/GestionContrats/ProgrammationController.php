@@ -103,7 +103,45 @@ class ProgrammationController
         }
     }
 
-    public function getProgrammationsByClasse(Request $request)
+public function getProgrammationsByClasse(Request $request)
+{
+    try {
+        $validated = $request->validate([
+            'classe_id' => 'required|exists:classes,id'
+        ]);
+
+        $programmations = Programmation::where('classe_id', $validated['classe_id'])
+            ->with(['ue', 'ecue', 'ufr', 'annee'])
+            ->get();
+
+        if ($programmations->isEmpty()) {
+            return response()->json([
+                'success' => true,
+                'data' => [],
+                'message' => 'Aucune programmation trouvée pour cette classe.'
+            ], 200);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $programmations,
+            'message' => 'Programmations récupérées pour la classe fournie.'
+        ], 200);  // Ajout explicite du code 200
+    } catch (ValidationException $e) {
+        return response()->json([
+            'success' => false,
+            'error' => 'Validation échouée',
+            'message' => $e->errors()
+        ], 422);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'error' => 'Erreur générale',
+            'message' => $e->getMessage()
+        ], 500);
+    }
+}
+    public function getProgrammationsByClasses(Request $request)
 {
     try {
         $user = Auth::user();

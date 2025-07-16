@@ -109,21 +109,20 @@ class EtudiantSeeder extends Seeder
                 'classe_id' => 3,
             ],
             [
-                'matricule' => 'RESP001',
-                'nom' => 'Jordy',
-                'prenoms' => 'Maellis',
-                'email' => 'jordy.responsable@gmail.com',
-                'date_naissance' => '2000-01-01',
+                'matricule' => '12221823',
+                'nom' => 'HOUNSOU',
+                'prenoms' => 'Abel',
+                'email' => 'hounsouabel24@gmail.com',
+                'date_naissance' => '2005-08-05',
                 'lieu_naissance' => 'Cotonou',
                 'sexe' => 'M',
-                'telephone' => '90000000',
+                'telephone' => '58187442',
                 'nationalite' => 'BJ',
                 'annee_etude' => '2024-2025',
-                'date_validation' => '2025-06-01',
-                'classe_id' => 3, 
-                'is_responsable' => true,
+                'date_validation' => '2025-03-15',
+                'classe_id' => 5,
             ],
-
+            
             
             
         ];

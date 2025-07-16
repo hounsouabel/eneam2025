@@ -99,7 +99,7 @@
             @include('frontend.menu1.eneam.evaluation.components._header', [
                 'hasSubmitted' => $hasSubmitted,
                 'etudiant' => $etudiant,
-                'cours' => $cours,
+                'programmation' => $programmation,
             ])
 
             {{-- Erreurs de soumission du formulaire --}}
@@ -125,7 +125,7 @@
                     <form action="{{ route('create-soumission') }}" method="POST" class="space-y-8" id="evaluation-form">
                         @csrf
                         <input type="hidden" name="etudiant_id" value="{{ $etudiant->id }}">
-                        <input type="hidden" name="cour_id" value="{{ $cours->id }}">
+                        <input type="hidden" name="programmation_id" value="{{ $programmation->id }}">
 
                         {{-- Messages de validation --}}
                         <div id="validation-message" class="validation-message">
