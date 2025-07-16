@@ -299,6 +299,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminImportMultiple'])->name('deliberations.import-multiple');
     Route::post('deliberations/analyze-files', [App\Http\Controllers\Front\DeliberationController::class, 'analyzeFiles'])->name('deliberations.analyze-files');
     Route::post('deliberations/import-multiple', [App\Http\Controllers\Front\DeliberationController::class, 'adminStoreMultiple'])->name('deliberations.store-multiple');
+    Route::post('deliberations/reset-import', [App\Http\Controllers\Front\DeliberationController::class, 'resetImport'])->name('deliberations.reset-import');
         Route::get('deliberations/batch/{batchId}', [DeliberationController::class, 'batchStatus'])->name('deliberations.batch-status');
     Route::get('deliberations/batch/{batchId}/json', [DeliberationController::class, 'batchStatusJson'])->name('deliberations.batch-status-json');
     Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');

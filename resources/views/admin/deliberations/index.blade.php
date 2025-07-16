@@ -298,7 +298,7 @@
 
                 // Show a toast indicating the process has started
                 Swal.fire({
-                    title: 'Publication lancée',
+                    title: 'Processus en cours !',
                     text: 'Le traitement a commencé en arrière-plan. La page se rechargera automatiquement dans 10 secondes.',
                     icon: 'info',
                     timer: 10000,

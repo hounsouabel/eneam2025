@@ -12,6 +12,7 @@
 @extends($layout)
 
 @push('styles')
+<link href="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 <style>
     .step-container {
         border: 1px solid #e3e3e3;
@@ -216,7 +217,7 @@
                                         </label>
                                         <label class="semestre-checkbox" data-value="2">
                                             <input type="checkbox" name="semestres[]" value="2">
-                                            S2, S4, S6 (Pairs)
+                                           S2, S4, S6, S8, S10 (Pairs)
                                         </label>
                                         <label class="semestre-checkbox" data-value="annuel">
                                             <input type="checkbox" name="semestres[]" value="annuel">
@@ -296,6 +297,10 @@
                         <div id="analysis-results"></div>
 
                         <div class="text-center mt-4" id="final-submit-container" style="display: none;">
+                            <button type="button" class="btn btn-outline-secondary" id="reset-btn">
+                                <i class="ri-refresh-line me-2"></i>
+                                Réinitialiser
+                            </button>
                             <button type="button" class="btn btn-success btn-lg" id="final-submit-btn">
                                 <i class="ri-check-double-line me-2"></i>
                                 Lancer l'importation
@@ -323,6 +328,7 @@
 @endsection
 
 @section('scripts')
+<script src="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const dropZone = document.getElementById('drop-zone');
@@ -336,6 +342,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const analysisResults = document.getElementById('analysis-results');
     const finalSubmitContainer = document.getElementById('final-submit-container');
     const finalSubmitBtn = document.getElementById('final-submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
 
     let selectedFiles = [];
     let analysisData = null;
@@ -705,6 +712,75 @@ document.addEventListener('DOMContentLoaded', function() {
 
         form.submit();
     });
+
+    // Réinitialisation du processus
+    resetBtn.addEventListener('click', function() {
+        Swal.fire({
+            title: "Êtes-vous sûr de vouloir réinitialiser ?",
+            text: "Tous les fichiers sélectionnés et l'analyse seront perdus. Cette action est irréversible.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Oui, réinitialiser",
+            cancelButtonText: "Annuler",
+            customClass: {
+                confirmButton: 'btn btn-danger me-2',
+                cancelButton: 'btn btn-light'
+            },
+            buttonsStyling: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const tempPaths = analysisData?.results.map(r => r.temp_path) || [];
+
+                if (tempPaths.length > 0) {
+                    fetch('{{ route("deliberations.reset-import") }}', {
+                        method: 'POST',
+                        body: JSON.stringify({ temp_paths: tempPaths }),
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.success) {
+                            console.log('Fichiers temporaires supprimés.');
+                            performUIRest();
+                        } else {
+                            alert('Erreur lors de la suppression des fichiers temporaires.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        alert('Erreur lors de la réinitialisation.');
+                    });
+                } else {
+                    performUIRest();
+                }
+            }
+        });
+    });
+
+    function performUIRest() {
+        // Réinitialiser les variables
+        selectedFiles = [];
+        analysisData = null;
+
+        // Réinitialiser l'UI
+        fileInput.value = ''; // Important pour permettre de re-sélectionner les mêmes fichiers
+        fileList.innerHTML = '';
+        fileListContainer.style.display = 'none';
+        analyzeBtn.disabled = true;
+
+        analysisResults.innerHTML = '';
+        step3.classList.add('disabled-section');
+        finalSubmitContainer.style.display = 'none';
+
+        // Réinitialiser le formulaire de configuration
+        document.getElementById('global-config-form').reset();
+        document.querySelectorAll('.semestre-checkbox.selected').forEach(el => {
+            el.classList.remove('selected');
+        });
+    }
 });
 </script>
 
