@@ -1,7 +1,7 @@
 <!-- Etudiant n'ayant pas encore d'encadreur attribué -->
-{{-- @if ($etudiant->classe?->cycle->nom == 'Licence')
-
-@endif --}}
+ @if ($etudiant->classe?->cycle->nom == 'Licence')
+    
+@endif
 <!-- Etudiant ayant déjà un encadreur attribué -->
 
 <div class="my-5 md:my-10 mb-10 md:text-lg font-normal text-justify">
