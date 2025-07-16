@@ -22,6 +22,7 @@ return new class extends Migration
             ;
 
             $table->foreignId('etudiant2_id')
+                ->nullable()
                 ->constrained('etudiants')
                 ->restrictOnUpdate()
                 ->restrictOnDelete()

@@ -43,6 +43,17 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title">Liste des délibérations</h4>
                         <div class="d-flex" style="gap: 0.5rem;">
+                            @php
+                                $unpublishedCount = \App\Models\Deliberation::where('isPublier', false)->count();
+                            @endphp
+                            @if ($unpublishedCount > 0)
+                                <form action="{{ route('deliberations.publish-all') }}" method="POST" id="publish-all-form">
+                                    @csrf
+                                    <button type="submit" class="btn btn-info">
+                                        <i class="ri-send-plane-2-line align-middle me-1"></i> Publier tout ({{ $unpublishedCount }})
+                                    </button>
+                                </form>
+                            @endif
                             <a href="{{ route('deliberations.create') }}" class="btn btn-primary">
                                 <i class="ri-add-line align-middle me-1"></i> Nouvelle délibération
                             </a>
@@ -69,7 +80,7 @@
                     @endif
 
                     <div class="table-responsive">
-                        <table id="deliberationsTable" class="table align-middle table-bordered table-striped" style="width:100%">
+                        <table id="deliberationsTable" class="table table-bordered table-striped table-nowrap align-middle" style="width:100%">
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -110,19 +121,19 @@
                                             @endif
                                         </td>
                                         <td>
-                                            <div class="d-flex justify-content-center">
+                                            <div class="d-flex justify-content-center gap-2">
                                                <a href="{{ route('deliberations.show', $deliberation) }}"
-                                                    class="mb-1 ms-1 btn btn-sm btn-info btn-icon waves-effect waves-light"
+                                                    class="btn btn-sm btn-info btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Voir">
                                                     <i class="ri-eye-line"></i> 
                                                 </a>
                                               <!--  <a href="{{ route('deliberations.download', $deliberation) }}"
-                                                    class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
+                                                    class="btn btn-sm btn-secondary btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Télécharger">
                                                     <i class="ri-download-line"></i>
                                                 </a>-->
                                       <!--        <a href="{{ route('deliberations.edit', $deliberation) }}"
-                                                    class="mb-1 ms-1 btn btn-sm btn-warning btn-icon waves-effect waves-light"
+                                                    class="btn btn-sm btn-warning btn-icon waves-effect waves-light"
                                                     data-bs-toggle="tooltip" data-bs-placement="bottom" title="Modifier">
                                                     <i class="ri-edit-line"></i>
                                                 </a> -->                                                @if (!$deliberation->isPublier)
@@ -130,7 +141,7 @@
                                                         @csrf
                                                         @method('PUT')
                                                         <button type="submit"
-                                                            class="mb-1 ms-1 btn btn-sm btn-success btn-icon waves-effect waves-light publish-btn"
+                                                            class="btn btn-sm btn-success btn-icon waves-effect waves-light publish-btn"
                                                             data-bs-toggle="tooltip" data-bs-placement="bottom" title="Publier">
                                                             <i class="ri-check-line"></i>
                                                         </button>
@@ -141,14 +152,14 @@
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit"
-                                                            class="mb-1 ms-1 btn btn-sm btn-danger btn-icon waves-effect waves-light"
+                                                            class="btn btn-sm btn-danger btn-icon waves-effect waves-light"
                                                             data-bs-toggle="tooltip" data-bs-placement="bottom" title="Supprimer">
                                                             <i class="ri-delete-bin-line"></i>
                                                         </button>
                                                     </form>
                                                 @else
                                                     <button type="button"
-                                                        class="mb-1 ms-1 btn btn-sm btn-secondary btn-icon waves-effect waves-light"
+                                                        class="btn btn-sm btn-secondary btn-icon waves-effect waves-light"
                                                         data-bs-toggle="tooltip" data-bs-placement="bottom" title="Délibération finale - Suppression interdite"
                                                         disabled>
                                                         <i class="ri-delete-bin-line"></i>
@@ -196,7 +207,7 @@
             $('#deliberationsTable').DataTable({
                 responsive: true,
                 language: {
-                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json',
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json',
                 }
             });
 
@@ -209,10 +220,13 @@
                     text: "Cette action est irréversible !",
                     icon: "warning",
                     showCancelButton: true,
-                    confirmButtonColor: "#3085d6",
-                    cancelButtonColor: "#d33",
                     confirmButtonText: "Oui, supprimer",
-                    cancelButtonText: "Annuler"
+                    cancelButtonText: "Annuler",
+                    customClass: {
+                        confirmButton: 'btn btn-danger me-2',
+                        cancelButton: 'btn btn-light'
+                    },
+                    buttonsStyling: false
                 }).then((result) => {
                     if (result.isConfirmed) {
                         form.submit();
@@ -229,10 +243,13 @@
                     text: "Les résultats seront visibles par les étudiants.",
                     icon: "question",
                     showCancelButton: true,
-                    confirmButtonColor: "#28a745",
-                    cancelButtonColor: "#6c757d",
                     confirmButtonText: "Oui, publier",
-                    cancelButtonText: "Annuler"
+                    cancelButtonText: "Annuler",
+                    customClass: {
+                        confirmButton: 'btn btn-success me-2',
+                        cancelButton: 'btn btn-light'
+                    },
+                    buttonsStyling: false
                 }).then((result) => {
                     if (result.isConfirmed) {
                         button.closest('form').submit();
@@ -242,6 +259,60 @@
 
             // Initialiser les tooltips
             $('[data-bs-toggle="tooltip"]').tooltip();
+
+            // Confirmer la publication de tout
+            $('#publish-all-form').on('submit', function(e) {
+                e.preventDefault();
+                const form = this;
+                const count = {{ $unpublishedCount }};
+                Swal.fire({
+                    title: `Publier ${count} délibération(s) ?`,
+                    text: "Les résultats seront rendus visibles pour tous les étudiants concernés et les notifications par email seront envoyées.",
+                    icon: "info",
+                    showCancelButton: true,
+                    confirmButtonText: "Oui, publier tout",
+                    cancelButtonText: "Annuler",
+                    customClass: {
+                        confirmButton: 'btn btn-info me-2',
+                        cancelButton: 'btn btn-light'
+                    },
+                    buttonsStyling: false
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Disable button and show spinner
+                        const button = $(form).find('button[type="submit"]');
+                        button.prop('disabled', true);
+                        button.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Lancement...');
+                        form.submit();
+                    }
+                });
+            });
+
+            // Polling for batch status
+            @if (session('batch_id'))
+                const publishAllButton = $('#publish-all-form button[type="submit"]');
+                
+                // Disable the button and show a loading state
+                publishAllButton.prop('disabled', true);
+                publishAllButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Publication en cours...');
+
+                // Show a toast indicating the process has started
+                Swal.fire({
+                    title: 'Publication lancée',
+                    text: 'Le traitement a commencé en arrière-plan. La page se rechargera automatiquement dans 10 secondes.',
+                    icon: 'info',
+                    timer: 10000,
+                    timerProgressBar: true,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                });
+
+                // Reload the page after 10 seconds
+                setTimeout(function() {
+                    location.reload();
+                }, 10000); 
+            @endif
         });
     </script>
 @endsection

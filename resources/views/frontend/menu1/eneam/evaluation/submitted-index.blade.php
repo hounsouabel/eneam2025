@@ -26,7 +26,7 @@
         ])
 
         <h3 class="mt-10 text-2xl font-semibold text-bleu text-center my-2">
-            Liste des évaluations déjà remplies
+            Liste des évaluations déjà remplies.
         </h3>
 
         @if ($programmations->count() > 0)
@@ -69,17 +69,20 @@
 
         </div>
 
-        {{-- Bouton de retour en arrière --}}
-        {{-- <div class="flex justify-center pt-4"> --}}
-        {{--     <a href="{{ route('front-evaluations') }}" --}}
-        {{--         class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-gray-50 text-gray-600 font-medium rounded-lg transition-colors duration-200 border border-gray-200 shadow-sm"> --}}
-        {{--         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"> --}}
-        {{--             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"> --}}
-        {{--             </path> --}}
-        {{--         </svg> --}}
-        {{--         Retour à l'accueil --}}
-        {{--     </a> --}}
-        {{-- </div> --}}
+        @if ($programmations->count() == 0)
+            {{-- Bouton de retour en arrière --}}
+            <div class="flex justify-center pt-4">
+                <a href="{{ route('front-evaluations') }}"
+                    class="inline-flex items-center px-5 py-2.5 bg-white hover:bg-gray-50 text-gray-600 font-medium rounded-lg transition-colors duration-200 border border-gray-200 shadow-sm">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                        </path>
+                    </svg>
+                    Retour à l'accueil
+                </a>
+            </div>
+        @endif
 
     </div>
 @endsection

@@ -66,7 +66,7 @@
                 <h2 class="text-lg font-bold text-gray-900">{{ $programmation->ecueRelation->nom }}</h2>
                 <p class="text-sm text-gray-600 mb-1">
                     {{ $programmation->code_ecue ?? 'N/A' }} • {{ $programmation->credit ?? 'N/A' }}
-                    crédit{{ ($programmation->credit ?? 0) > 1 ? 's' : '' }}
+                    crédit{{ ($programmation->credit ?? 0) > 1 ? 's' : '' }} • {{ $programmation->heure_theorique }} heures
                 </p>
                 <p class="text-sm text-blue-600 font-medium">
                     UE : {{ $programmation->ue->nom ?? 'Non renseignée' }}

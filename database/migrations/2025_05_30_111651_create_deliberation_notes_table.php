@@ -14,21 +14,22 @@ return new class extends Migration
             $table->id();
             $table->json('notes')->nullable();
             $table->string('matricule')->nullable();
+            $table->boolean('annee_validee')->default(false);
             $table->unsignedBigInteger('annee_id')->nullable();
             $table->unsignedBigInteger('deliberation_id')->nullable();
 
             $table->foreign('matricule')->references('matricule')->on('etudiants')->onDelete('restrict');
             $table->foreign('annee_id')->references('id')->on('annees')->onDelete('restrict');
             $table->foreign('deliberation_id')->references('id')->on('deliberations')->onDelete('restrict');
-            
+
             // Index pour optimiser les performances
             $table->index('matricule');
             $table->index('deliberation_id');
             $table->index('annee_id');
-            
+
             // Un étudiant ne peut avoir qu'un seul enregistrement par délibération
             $table->unique(['matricule', 'deliberation_id']);
-            
+
             $table->timestamps();
         });
     }

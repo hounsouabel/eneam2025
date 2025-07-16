@@ -12,9 +12,11 @@ use App\Models\Fichier;
 use App\Models\GestionMemoires\Binome;
 use App\Models\GestionMemoires\Entreprise;
 use App\Models\GestionMemoires\Memoire;
+use App\Models\GestionMemoires\Projet;
 use App\Models\GestionMemoires\Stage;
 use App\Models\ThesisAssignment;
 use App\Models\User;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +42,14 @@ class EtudiantController extends Controller
             'code_sent_at',
         ]);
 
+        // Check if étudiant already logged in
+        if (session()->has('etudiant_id') && session('expires_at') > now()) {
+            // Redirect to previous page if exists, otherwise to welcome page
+            return redirect()->back()->withInput()->getTargetUrl() !== url()->current()
+                ? redirect()->back()
+                : redirect()->route('welcome');
+        }
+
         return view('app.auth.etudiant');
     }
 
@@ -56,11 +66,11 @@ class EtudiantController extends Controller
 
         $etudiant = Etudiant::where('matricule', $request->matricule)->first();
 
-        if (! $etudiant) {
+        if (!$etudiant) {
             return response()->json(['error' => 'Matricule invalide'], 400);
         }
 
-        if (! $etudiant->email) {
+        if (!$etudiant->email) {
             return response()->json(['error' => 'Aucun email associé à ce matricule'], 400);
         }
 
@@ -85,7 +95,7 @@ class EtudiantController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Failed to send verification email: '.$e->getMessage());
+            Log::error('Failed to send verification email: ' . $e->getMessage());
 
             return response()->json(['error' => 'Erreur lors de l\'envoi du code. Veuillez réessayer.'], 500);
         }
@@ -100,7 +110,7 @@ class EtudiantController extends Controller
     {
         try {
             Log::info("Début de vérification du code pour la session: " . session()->getId());
-            
+
             $request->validate([
                 'answer' => ['required', 'string', 'size:6'],
             ]);
@@ -110,12 +120,12 @@ class EtudiantController extends Controller
             $code_attendu = session('code_attendu');
             $code_sent_at = session('code_sent_at');
 
-            Log::info("Données de session - Matricule: " . ($matricule ? 'présent' : 'absent') . 
-                      ", Code attendu: " . ($code_attendu ? 'présent' : 'absent') . 
-                      ", Code envoyé à: " . ($code_sent_at ? $code_sent_at : 'absent'));
+            Log::info("Données de session - Matricule: " . ($matricule ? 'présent' : 'absent') .
+                ", Code attendu: " . ($code_attendu ? 'présent' : 'absent') .
+                ", Code envoyé à: " . ($code_sent_at ? $code_sent_at : 'absent'));
 
             // Check if session data exists
-            if (! $matricule || ! $code_attendu || ! $code_sent_at) {
+            if (!$matricule || !$code_attendu || !$code_sent_at) {
                 Log::warning("Données de session manquantes pour la vérification du code");
                 return response()->json(['error' => 'Session expirée. Veuillez recommencer.'], 400);
             }
@@ -136,7 +146,7 @@ class EtudiantController extends Controller
             // Get student data
             $etudiant = Etudiant::where('matricule', $matricule)->first();
 
-            if (! $etudiant) {
+            if (!$etudiant) {
                 Log::error("Étudiant non trouvé pour le matricule: " . $matricule);
                 return response()->json(['error' => 'Identifiants invalides. Veuillez réessayer!'], 400);
             }
@@ -187,7 +197,7 @@ class EtudiantController extends Controller
         $matricule = session('temp_matricule');
         $code_sent_at = session('code_sent_at');
 
-        if (! $matricule) {
+        if (!$matricule) {
             return response()->json(['error' => 'Session expirée. Veuillez recommencer.'], 400);
         }
 
@@ -200,7 +210,7 @@ class EtudiantController extends Controller
 
         $etudiant = Etudiant::where('matricule', $matricule)->first();
 
-        if (! $etudiant || ! $etudiant->email) {
+        if (!$etudiant || !$etudiant->email) {
             return response()->json(['error' => 'Erreur lors du renvoi du code'], 400);
         }
 
@@ -219,7 +229,7 @@ class EtudiantController extends Controller
             return response()->json(['message' => 'Code renvoyé avec succès']);
 
         } catch (\Exception $e) {
-            Log::error('Failed to resend verification email: '.$e->getMessage());
+            Log::error('Failed to resend verification email: ' . $e->getMessage());
 
             return response()->json(['error' => 'Erreur lors du renvoi du code'], 500);
         }
@@ -252,10 +262,10 @@ class EtudiantController extends Controller
         $domain = $parts[1];
 
         if (strlen($username) <= 2) {
-            return $username.'***@'.$domain;
+            return $username . '***@' . $domain;
         }
 
-        return substr($username, 0, 2).'***@'.$domain;
+        return substr($username, 0, 2) . '***@' . $domain;
     }
 
     /**
@@ -273,14 +283,14 @@ class EtudiantController extends Controller
     //     return view('etudiant.dashboard', compact('etudiant', 'defense', 'documents', 'thesisAssignment'));
     // }
 
-   
+
 
     /**
      * Summary of depotMemoireLicence
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function depotMemoireLicence(Request $request)
+    public function depotMemoire(Request $request)
     {
         // Validation des champs
         $request->validate([
@@ -315,7 +325,7 @@ class EtudiantController extends Controller
 
         // // Récupérer les utilisateurs correspondants
         $etudiant1 = Etudiant::where('matricule', $request->matricule_etudiant1)->first();
-        $etudiant2 = $request->matricule_etudiant2 ? Etudiant::where('matricule', $request-> matricule_etudiant2)->first() : null;
+        $etudiant2 = $request->matricule_etudiant2 ? Etudiant::where('matricule', $request->matricule_etudiant2)->first() : null;
 
         // // Vérifier le rôle des utilisateurs
         // if (!$etudiant1 || !$etudiant1->hasRole('Etudiant')) {
@@ -415,7 +425,7 @@ class EtudiantController extends Controller
             });
 
             // Message de succès
-            return redirect()->route('depot-memoire')->with('success', 'Mémoire soumis avec succès !');
+            return redirect()->route('etudiants.memoires.index')->with('success', 'Mémoire soumis avec succès !');
         } catch (\Exception $e) {
             // Log the error
             Log::error('Erreur lors de la soumission du mémoire: ' . $e->getMessage(), [
@@ -430,10 +440,14 @@ class EtudiantController extends Controller
         }
     }
 
-        public function downloadMemoire($encriptedID) {
+    public function depotMemoireFinal(Request $request){
+        //
+    }
+    public function downloadMemoire($encriptedID)
+    {
 
-            try {
-                $id = decryptid($encriptedID);
+        try {
+            $id = decryptid($encriptedID);
 
             if (is_null($id)) {
                 abort(404, 'Lien de téléchargement invalide.');
@@ -445,7 +459,7 @@ class EtudiantController extends Controller
             }
 
             $fichier = $memoire->fichier;
-            if (!$fichier || !Storage::disk('local')->exists($fichier->chemin)){
+            if (!$fichier || !Storage::disk('local')->exists($fichier->chemin)) {
                 abort(404, message: 'Lien de téléchargement invalide.');
             }
 
@@ -453,16 +467,98 @@ class EtudiantController extends Controller
             $fichier->save();
 
             return Storage::download($fichier->chemin, $memoire->theme);
-            } catch (\Exception $e) {
-                Log::error('Erreur lors du téléchargement du mémoire: ' . $id . $e->getMessage());
-                // Return error response
+        } catch (\Exception $e) {
+            Log::error('Erreur lors du téléchargement du mémoire: ' . $id . $e->getMessage());
+            // Return error response
             return back()->withErrors([
                 'general' => 'Echec du téléchargement. Veuillez réessayer plus tard.',
             ])->withInput();
+        }
+    }
+
+    public function depotChoixEncadreur(Request $request) {
+
+        $validated = $request->validate([
+            //'matricule_etudiant2' => 'nullable|string|max:8|exists:etudiants,matricule',
+            
+            'theme' => 'required|string|max:255',
+            'problematique' => 'required|string|max:500',
+            'objectifs_principaux' => 'required|string|max:500',
+            
+            // 'encadreur1' => 'required|integer|exists:users, id',
+            // 'encadreur2' => 'required|integer|exists:users, id|different:encadreur1',
+            // 'encadreur3' => 'required|integer|exists:users, id|different:encadreur1|different:encadreur2',
+        ]);
+
+        // Etudiants
+        $etudiant1 = Etudiant::where('matricule', session('etudiant_id'))->firstOrFail();
+        dd($etudiant1);
+        $etudiant2 = null;
+
+         if ($request->matricule_etudiant2) {
+            $etudiant2 = Etudiant::where('matricule', $validated['matricule_etudiant2'])->firstOrFail();
+
+            // Vérifications : même classe, cycle, département
+            if (
+                optional($etudiant1->classe)->niveau !== optional($etudiant1->classe)->niveau ||
+                optional($etudiant1->classe->cycle)->id !== optional($etudiant2->classe->cycle)->id ||
+                optional($etudiant1->classe->departement)->id !== optional($etudiant2->classe->departement)->id
+            ) {
+                return redirect()->back()->withErrors([
+                    'matricule_etudiant2' => 'Les deux étudiants doivent avoir le même niveau, cycle et département.'
+                ])->withInput();
             }
         }
 
-        /**
+                    DB::beginTransaction();
+        try {
+        // 1. Création du binôme
+            $binome = Binome::create([
+                'etudiant1_id' => $etudiant1->id,
+                'etudiant2_id' => $etudiant2?->id,
+                'choix_professeur_1_id' => 1,
+                'choix_professeur_2_id' => 1,
+                'choix_professeur_3_id' => 1,
+                
+                // 'choix_professeur_1_id' => $validated['encadreur1'],
+                // 'choix_professeur_2_id' => $validated['encadreur2'],
+                // 'choix_professeur_3_id' => $validated['encadreur3'],
+                'statut_attribution' => 'en attente',
+                'created_by' => $etudiant1->matricule,
+            ]);
+
+            // 2. Création du projet
+            Projet::create([
+                'binome_id' => $binome->id,
+                'titre' => $validated['theme'],
+                'problematique' => $validated['problematique'],
+                'objectifs' => $validated['objectifs_principaux'],
+                'statut_validation' => 'En attente',
+                'created_by' => $etudiant1->matricule,
+            ]);
+
+            DB::commit();
+
+            return redirect()->back()->with('success', 'Binôme et projet créés avec succès.');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            // Log the error
+            Log::error('Erreur lors de la soumission des choix d\'encadreur: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'user_id' => Auth::id() ?? session()->get('etudiant_id'),
+            ]);
+
+            // Return error response
+            return back()->withErrors([
+                'general' => 'Une erreur est survenue lors de la soumission. Veuillez réessayer ou contacter l\'administration.',
+            ])->withInput();
+           
+        }
+    }
+
+    /**
      * Affiche la première page d'un PDF de mémoire comme image.
      */
     // public function showMemoirePreview($encriptedID)
@@ -516,6 +612,4 @@ class EtudiantController extends Controller
 
     //     return view('memoires.preview', compact('memoire', 'imageUrl'));
     // }
-
-
 }

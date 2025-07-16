@@ -90,18 +90,20 @@ Route::prefix('/gestioncontrat')->group(function () {
     Route::delete('/cours/{id}', [CoursController::class, 'destroy'])->name('cours.delete');
 
     // Routes pour Programmation
+   
     Route::get('/programmation/show', [ProgrammationController::class, 'getAllProgrammations'])->name('programmation.index');
+    Route::get('/programmation/by-classe', [ProgrammationController::class, 'getProgrammationsByClasse'])->name('programmation.byclasse');
     Route::get('/programmation/{id}', [ProgrammationController::class, 'getOneProgrammation'])->name('programmation.show');
     Route::post('/programmation/create', [ProgrammationController::class, 'create'])->name('programmation.create');
-    /* Route::put('/programmation/{id}', [ProgrammationController::class, 'update'])->name('programmation.update'); */
     Route::delete('/programmation/{id}', [ProgrammationController::class, 'destroy'])->name('programmation.delete');
 
+
     // Routes pour Cahier
-    /* Route::get('/cahier/show', [CahierController::class, 'getAllCahiers'])->name('cahier.index');
+    Route::get('/cahier/show', [CahierController::class, 'getAllCahiers'])->name('cahier.index');
     Route::get('/cahier/{id}', [CahierController::class, 'getOneCahier'])->name('cahier.show');
     Route::post('/cahier/create', [CahierController::class, 'create'])->name('cahier.create');
     Route::put('/cahier/{id}', [CahierController::class, 'update'])->name('cahier.update');
-    Route::delete('/cahier/{id}', [CahierController::class, 'destroy'])->name('cahier.delete'); */
+    Route::delete('/cahier/{id}', [CahierController::class, 'destroy'])->name('cahier.delete');
 
     // Routes pour Cycles
     Route::get('/cycle/show', [CycleController::class, 'index'])->name('cycle.index');
@@ -178,7 +180,7 @@ Route::prefix('/evaluation-enseignements')->group(function () {
     // NOTE: Remove the index route
     Route::get('/questions/{id}', [QuestionController::class, 'index'])->name('questions.index');
     Route::post('/question', [QuestionController::class, 'store'])->name('questions.store');
-    Route::get('/question/{id}', [QuestionController::class, 'show'])->name('questions.store');
+    Route::get('/question/{id}', [QuestionController::class, 'show'])->name('questions.show');
     Route::put('/question/{id}', [QuestionController::class, 'update'])->name('questions.update');
     Route::delete('/question/{id}', [QuestionController::class, 'destroy'])->name('questions.delete');
 
@@ -265,7 +267,7 @@ Route::prefix('auth')->group(function () {
 Route::apiResource('banques', BanqueController::class);
 Route::post('banques/{id}/restore', [BanqueController::class, 'restore']);
 
-Route::prefix('/gestion-memoires')->group(function () {
+// Route::prefix('/gestion-memoires')->group(function () {
 
 
     /**
@@ -276,9 +278,9 @@ Route::prefix('/gestion-memoires')->group(function () {
      * - affichage de l'anuaire des entreprises avec filtre par service, filiere ✅
      * - rechercher une entreprise ayant le même nom lors de la saisie ✅
      */
-    Route::apiResource('stages', StageController::class);
-    Route::get('entreprises/{nom}', [StageController::class, 'getEntrepriseLike']);
-    Route::get('annuaire-entreprises', [EntrepriseController::class, 'index'])->name('entreprise.index');
+    // Route::apiResource('stages', StageController::class);
+    // Route::get('entreprises/{nom}', [StageController::class, 'getEntrepriseLike']);
+    // Route::get('annuaire-entreprises', [EntrepriseController::class, 'index'])->name('entreprise.index');
 
 
     /**
@@ -294,11 +296,11 @@ Route::prefix('/gestion-memoires')->group(function () {
      * - modification de PFE ✅
      * - liste des maitres memoires elligibles pour les choix de maitre memoire ✅
      */
-    Route::apiResource('memoires', MemoireController::class);
-    Route::apiResource('projets', ProjetController::class);
-    Route::get('maitres-memoire', [UserController::class, 'getListeMaitreMemoire']); // il reste à y attacher un middleware qui vérifie si l'utilisateur connecté a dejà une attribution, si les limites de date ne sont pas dépassées
-    Route::get('infos-etudiant/{matricule}', [UserController::class, 'getEtudiantByMatricule']);
-    Route::apiResource('binomes', controller: BinomeController::class);
+    // Route::apiResource('memoires', MemoireController::class);
+    // Route::apiResource('projets', ProjetController::class);
+    // Route::get('maitres-memoire', [UserController::class, 'getListeMaitreMemoire']); // il reste à y attacher un middleware qui vérifie si l'utilisateur connecté a dejà une attribution, si les limites de date ne sont pas dépassées
+    // Route::get('infos-etudiant/{matricule}', [UserController::class, 'getEtudiantByMatricule']);
+    // Route::apiResource('binomes', controller: BinomeController::class);
     // Route::post('projets/{id}/restore', [ProjetController::class, 'restore']);
     // Route::post('memoires/{id}/restore', [MemoireController::class, 'restore']);    
     // Route pour les binomes
@@ -306,4 +308,4 @@ Route::prefix('/gestion-memoires')->group(function () {
 
     
 
-});
+// });

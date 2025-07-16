@@ -1,670 +1,533 @@
-<nav class="">
-    <div class=" sm:px-10 md:px-8 lg:py-0 lg:pl-0 flex items-center bg-gray-200  md:bg-white  w-full shadow-md z-50 text-bleu top-0 fixed">
-        <div class="flex flex-wrap md:flex-nowrap items-center justify-between py-5  md:py-0 w-full">
-            {{-- <div class="lg:hidden">
-                <a href="{{ route('welcome') }}" class="bg-bleu py-6 text-white font-bold px-4">ENEAM</a>
-            </div> --}}
-            <div class="hidden w-full lg:block  bg-bleu text-white font-bold text-base  justify-center items-center">
-                <div class="py-6 pl-2">
-                    <a href="{{ route('welcome') }}" class="mb-1">Ecole Nationale D'Economie Appliquée et de
-                        Management</a> <br>
-                    <a href="{{ route('welcome') }}" class="">The Benin School of Applied Economics and
-                        Management</a>
-                </div>
-            </div>
-
-            <div class="flex justify-end items-center">
-                <button data-collapse-toggle="mobile-menu" type="button"
-                    class=" text-green_cbrs ml-5 rounded-lg md:hidden " aria-controls="mobile-menu-2"
-                    aria-expanded="false">
-                    <span class="sr-only">Open main menu</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="bi bi-grid-3x3-gap-fill h-8 fill-bleu"
-                        viewBox="0 0 16 16">
-                        <path
-                            d="M1 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2zM1 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V7zM1 12a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-2zm5 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2z" />
-                    </svg>
-                    <svg class="hidden h-8" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd"
-                            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                            clip-rule="evenodd"></path>
-                    </svg>
-                </button>
-                {{-- Bouton pour ouvrir les liens secondaires --}}
-                <div class="relative self-start  md:inset-y-10 pr-14 md:mx-0 block md:hidden">
-                    <div id="btn_recherche1" class=" absolute -inset-y-2 w-full">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="bi bi-filter-left font-bold h-12 md:h-8 fill-bleu" viewBox="0 0 16 16">
-                            <path
-                                d="M2 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z" />
-                        </svg>
-                    </div>
-                </div>
-            </div>
-            <div class="hidden w-full md:block md:w-auto mt-5 md:mt-0  bg-white  md:py-0" id="mobile-menu">
-                <ul
-                    class="flex flex-col md:flex-row  md:items-center md:mt-0 md:font-bold md:text-xs lg:text-base tracking-widest uppercase">
-                    <li class="my-2 md:my-0">
-                        <a href=" {{ route('welcome') }}"
-                            class="block py-2 px-2 md:py-9 md:px-3 hover:bg-bleu mx-2 md:mx-1 lg:mx-2 hover:text-white">
-                            Accueil </a>
-                    </li>
-                    <li class="dropdown my-3 md:my-0">
-                        <div class="flex items-center py-2 px-2 md:py-9 md:px-3 dropbtn hover:bg-bleu  hover:text-white cursor-pointer "
-                            id="try">
-                            <span class="mx-2 md:mx-1 lg:mx-2">L'ENEAM</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="bi bi-chevron-down w-4 h-4 fill-current"
-                                viewBox="0 0 16 16">
-                                <path fill-rule="evenodd"
-                                    d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
-                            </svg>
-                        </div>
-                        <div class="dropdown-content  md:text-xs dr bg-bleu">
-                            <a href=" {{ route('historique') }} " class="hover:bg-gray-600">Historique & Anciens
-                                directeurs</a>
-                            <a href=" {{ route('mission') }} " class="hover:bg-gray-600">Mission & Vocation</a>
-                            <a href=" {{ route('fonctionnement') }} " class="hover:bg-gray-600">Fonctionnement</a>
-                            <a href=" {{ route('service') }} " class="hover:bg-gray-600">Les Services</a>
-                            <a href=" {{ route('administration') }} " class="hover:bg-gray-600">L'Administration</a>
-                            <a href=" {{ route('enseignant') }} " class="hover:bg-gray-600">Annuaire des
-                                enseignants</a>
-                            <a href=" {{ route('bibliothèque') }} " class="hover:bg-gray-600">Bibliothèque</a>
-                            <a href=" {{ route('partenaire') }} " class="hover:bg-gray-600">Partenaires</a>
-                            <a href=" {{ route('contact') }} " class="hover:bg-gray-600">Contact</a>
-                        </div>
-                    </li>
-                    <li class="dropdown my-3 md:my-0">
-                        <div class="flex items-center  py-2 px-2 md:py-9 md:px-3 dropbtn hover:bg-bleu  hover:text-white cursor-pointer"
-                            id="activite">
-                            <span class="mx-2 md:mx-1 lg:mx-2">FORMATION</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="bi bi-chevron-down w-4 h-4 fill-current"
-                                viewBox="0 0 16 16">
-                                <path fill-rule="evenodd"
-                                    d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
-                            </svg>
-                        </div>
-                        <div class="dropdown-content  md:text-xs bg-bleu ">
-                            {{-- <a href=" {{ route('cbrsi-jrsa') }}" class="hover:bg-bleu">JRSA</a> --}}
-                            <a href=" {{ route('lmd') }} " class="hover:bg-gray-600">Système LMD</a>
-                            <a href=" {{ route('departement') }} " class="hover:bg-gray-600"> Les DEPARTEMENTS de
-                                formation</a>
-                        </div>
-                    </li>
-                    <li class="dropdown my-3 md:my-0">
-                        <div class=" flex items-center py-2 px-2  md:py-9 md:px-3 dropbtn hover:bg-bleu  hover:text-white cursor-pointer"
-                            id="publication">
-                            <span class="mx-2 md:mx-1 lg:mx-2">RECHERCHES</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="bi bi-chevron-down w-4 h-4 fill-current"
-                                viewBox="0 0 16 16">
-                                <path fill-rule="evenodd"
-                                    d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
-                            </svg>
-
-                        </div>
-                        <div class="dropdown-content  md:text-xs bg-bleu ">
-                            <a href=" {{ route('cream') }} " class="hover:bg-gray-600">CREAM</a>
-                            <a href=" {{ route('publication') }} " class="hover:bg-gray-600">PUBLICATIONS</a>
-                            <a href=" {{ route('doctorant') }}" class="hover:bg-gray-600">DOCTORANTS</a>
-                        </div>
-                    </li>
-                    <li class="dropdown my-3 md:my-0">
-                        <div class="flex items-center py-2 px-2 md:py-9 md:px-3 hover:bg-bleu  hover:text-white cursor-pointer"
-                            id="bibliotheque">
-                            <span class="mx-2 md:mx-1 lg:mx-2">ETUDIANTS</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="bi bi-chevron-down w-4 h-4 fill-current"
-                                viewBox="0 0 16 16">
-                                <path fill-rule="evenodd"
-                                    d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
-                            </svg>
-                        </div>
-                        <div class="dropdown-content  md:text-xs bg-bleu ">
-                            <a href=" {{ route('bue') }} " class="hover:bg-gray-600">BUE</a>
-                            <a href=" {{ route('bcs') }} " class="hover:bg-gray-600">BCS</a>
-                            <a href=" {{ route('club') }} " class="hover:bg-gray-600">CLUBS & ASSOCIATIONS</a>
-                            <a href=" {{ route('cous-uac') }} " class="hover:bg-gray-600">COUS-UAC</a>
-                            <a href=" {{ route('infirmerie') }} " class="hover:bg-gray-600">INFIRMERIE</a>
-                        </div>
-                    </li>
-                    {{-- Bouton pour ouvrir les liens secondaires --}}
-                    <div class="relative self-start inset-y-5 md:inset-y-10 mx-3 md:mx-0 hidden md:block bg-white ">
-                        <div id="btn_recherche" class=" absolute -inset-y-2 w-full h-full bg-white">
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                class="bi bi-filter-left font-bold h-12 md:h-8 fill-bleu " viewBox="0 0 16 16">
-                                <path
-                                    d="M2 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z" />
-                            </svg>
-                        </div>
-                    </div>
-                </ul>
-
-            </div>
-        </div>
-
-
-
-    </div>
-
-    {{-- Lien secondaires --}}
-    <div class="fixed top-0 z-30 w-full">
-        <div id="recherche" class="hidden">
-            <div class="w-full flex flex-col bg-white-200  text-bleu animationRecherche overflow-auto md:overflow-hidden"
-                id="close">
-                <nav class="flex flex-col h-screen justify-center bg-white">
-                    <div class="flex items-center justify-between  px-10 sm:px-16 lg:px-24">
-                        <div class="flex items-center">
-                            <h3 class="text-xs md:text-3xl font-bold hidden">Liens secondaires</h3>
-                        </div>
-                        <div id="fermer">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-                                class="bi bi-x-octagon w-10 h-10 cursor-pointer" viewBox="0 0 16 16">
-                                <path
-                                    d="M4.54.146A.5.5 0 0 1 4.893 0h6.214a.5.5 0 0 1 .353.146l4.394 4.394a.5.5 0 0 1 .146.353v6.214a.5.5 0 0 1-.146.353l-4.394 4.394a.5.5 0 0 1-.353.146H4.893a.5.5 0 0 1-.353-.146L.146 11.46A.5.5 0 0 1 0 11.107V4.893a.5.5 0 0 1 .146-.353L4.54.146zM5.1 1 1 5.1v5.8L5.1 15h5.8l4.1-4.1V5.1L10.9 1H5.1z" />
-                                <path
-                                    d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="px-10 sm:px-16 lg:px-24 py-10  text-slate-800 overflow-auto">
-                        <div class="grid gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 text-lg font-medium ">
-
-                            <div>
-                                <h2 class="mb-6 text-3xl font-bold ">Dépôts </h2>
-                                <ul class="space-y-8">
-                                    <li class="mb-4">
-                                        <a href="{{ route('admission') }}" class="hover:text-bleu">Admission Licence & Master</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href="{{ route('depot-memoire') }}" class="hover:text-bleu">Memoires Licence & Master</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href="{{ route('acte-academique') }}" class="hover:text-bleu">Retrait Bulletin & Attestation</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href="{{ route('depot-plainte') }}" class="hover:text-bleu">Plaintes & suggestions</a>
-                                        <hr class="my-2">
-                                    </li>
-                                </ul>
-                            </div>
-                            <div>
-                                <h2 class="mb-6 text-3xl font-bold ">Consultations</h2>
-                                <ul class="space-y-8">
-                                    <li class="mb-4">
-                                        <a href="{{ route('consultation') }}" class="hover:text-bleu">Procès Verbal (PV)</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href="{{ route('consultation') }}" class="hover:text-bleu ">Reprises</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href="{{ route('reclamation') }}" class="hover:text-bleu">Réclamations</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href="{{ route('deliberation.resultats') }}" class="hover:text-bleu">Délibérations</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href="{{ route('front-evaluations') }}" class="hover:text-bleu">Formulaires d'évalutaion d'enseignement</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    {{-- <li class="mb-4">
-                                        <a href=" " class="">Bue & Bcs</a>
-                                        <hr class="my-2">
-                                    </li> --}}
-                                </ul>
-                            </div>
-                            <div>
-                                <h2 class="mb-6  text-3xl font-bold  "> Communiqués </h2>
-                                <ul class="space-y-8">
-                                    <li class="mb-4">
-                                        <a href="{{ route('communiques') }}" class=" hover:text-bleu ">DESCOGEF 2020</a>
-                                        <hr class="my-2">
-
-                                    </li>
-
-                                    <li class="mb-4">
-                                        <a href="{{ route('communiques') }}" class=" hover:text-bleu">DESCOGEF 2021</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href="{{ route('communiques') }}" class="hover:text-bleu">RESA 2020-2021</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <div class="my-5">
-                                        <a href="{{ route('communiques') }}"
-                                            class="inline-block px-6 py-4 bg-green-500 text-white font-medium text-xs leading-tight uppercase shadow-md hover:bg-green-700 hover:shadow-lg focus:bg-green-700 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-green-800 active:shadow-lg transition duration-150 ease-in-out">
-                                            Voir plus
-                                        </a>
-                                    </div>
-                                    {{-- <li class="mb-4">
-                                        <a href=" " class="">Bibliothèque</a>
-                                        <hr class="my-2">
-                                    </li> --}}
-                                </ul>
-                            </div>
-                            <div class="">
-                                <h2 class="mb-6  text-3xl font-bold "> Alumni Etudiant </h2>
-                                <div class="text-xs text-justify">
-                                    Lorem ipsum dolor sit, amet consectetur adipisicing elit. Tenetur enim ea, dolorem
-                                    aspernatur maxime adipisci veniam incidunt mollitia magnam perspiciatis eaque
-                                    voluptates assumenda delectus vero alias labore? Sunt, officia nostrum?
-                                </div>
-                                <div class="my-5">
-                                    <a href="{{ route('alumni') }}"
-                                        class="inline-block px-6 py-4 bg-bleu text-white font-medium text-xs leading-tight uppercase shadow-md hover:bg-blue-700 hover:shadow-lg focus:bg-blue-700 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-blue-800 active:shadow-lg transition duration-150 ease-in-out">
-                                        S'inscrire
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </nav>
-            </div>
-        </div>
-    </div>
-
-    {{-- Liens secondaires --}}
-    {{-- <div class="fixed top-0 z-30 w-full">
-        <div id="recherche1" class="hidden">
-            <div
-                class=" h-screen w-full flex flex-col bg-white-200  text-bleu animationRecherche mt-10 md:mt-20  overflow-auto md:overflow-hidden">
-                <nav>
-                    <div class="px-10 sm:px-16 lg:px-24 py-10  bg-slate-800  text-white h-screen overflow-auto">
-                        <div class="flex items-center justify-between ">
-                            <div class="flex items-center mt-20 ">
-                                <h3 class="text-xs md:text-3xl font-bold hidden md:block">Liens secondaires</h3>
-                            </div>
-                            <div id="fermer1">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-                                    class="bi bi-x-octagon w-10 h-10 cursor-pointer" viewBox="0 0 16 16">
-                                    <path
-                                        d="M4.54.146A.5.5 0 0 1 4.893 0h6.214a.5.5 0 0 1 .353.146l4.394 4.394a.5.5 0 0 1 .146.353v6.214a.5.5 0 0 1-.146.353l-4.394 4.394a.5.5 0 0 1-.353.146H4.893a.5.5 0 0 1-.353-.146L.146 11.46A.5.5 0 0 1 0 11.107V4.893a.5.5 0 0 1 .146-.353L4.54.146zM5.1 1 1 5.1v5.8L5.1 15h5.8l4.1-4.1V5.1L10.9 1H5.1z" />
-                                    <path
-                                        d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="grid gap-8  md:pt-24 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 text-lg ">
-                            <div>
-                                <h2 class="mb-6  text-xl font-bold  "> Liens rapides </h2>
-                                <ul class="">
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">DESCOGEF 2020</a>
-                                        <hr class="my-2">
-
-                                    </li>
-
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu ">DESCOGEF 2021</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">RESA 2020-2021</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">FRAIS DE MEMOIRE</a>
-                                        <hr class="my-2">
-                                    </li>
-                                </ul>
-                            </div>
-                            <div>
-                                <h2 class="mb-6  text-xl font-bold ">Dépôts </h2>
-                                <ul class="">
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Dossier Master</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class=" hover:text-bleu">Memoire Master</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Mémoire Licence</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Plaintes ou suggestions</a>
-                                        <hr class="my-2">
-                                    </li>
-                                </ul>
-                            </div>
-                            <div>
-                                <h2 class="mb-6 text-xl font-bold ">Consultations</h2>
-                                <ul class="">
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Procès Verbal (PV)</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class=" hover:text-bleu">Reprises</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Réclamations</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Fiches de notes</a>
-                                        <hr class="my-2">
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="">
-                                <h2 class="mb-6  text-xl font-bold "> Club Alumni </h2>
-                                <div class="text-md text-justify">
-                                    Lorem ipsum dolor sit, amet consectetur adipisicing elit. Tenetur enim ea, dolorem
-                                    aspernatur maxime adipisci veniam incidunt mollitia magnam perspiciatis eaque
-                                    voluptates assumenda delectus vero alias labore? Sunt, officia nostrum?
-                                </div>
-                                <div class="my-5">
-                                    <a href=""
-                                        class="inline-block px-6 py-4 bg-bleu text-white font-medium text-xs leading-tight uppercase shadow-md hover:bg-blue-700 hover:shadow-lg focus:bg-blue-700 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-blue-800 active:shadow-lg transition duration-150 ease-in-out">
-                                        S'inscrire
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </nav>
-            </div>
-        </div>
-    </div> --}}
-    <div class="fixed top-0 z-30 w-full">
-        <div id="recherche1" class="hidden">
-            <div
-                class="w-full flex flex-col bg-white-200  text-bleu animationRecherche overflow-auto md:overflow-hidden">
-                <nav class="flex flex-col h-screen justify-center pt-24 bg-white ">
-                    <div class="flex items-center justify-between  px-10 sm:px-16 lg:px-24">
-                        <div class="flex items-center">
-                            <h3 class="text-xs md:text-3xl font-bold hidden">Liens secondaires</h3>
-                        </div>
-                        <div id="fermer1">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-                                class="bi bi-x-octagon w-10 h-10 cursor-pointer" viewBox="0 0 16 16">
-                                <path
-                                    d="M4.54.146A.5.5 0 0 1 4.893 0h6.214a.5.5 0 0 1 .353.146l4.394 4.394a.5.5 0 0 1 .146.353v6.214a.5.5 0 0 1-.146.353l-4.394 4.394a.5.5 0 0 1-.353.146H4.893a.5.5 0 0 1-.353-.146L.146 11.46A.5.5 0 0 1 0 11.107V4.893a.5.5 0 0 1 .146-.353L4.54.146zM5.1 1 1 5.1v5.8L5.1 15h5.8l4.1-4.1V5.1L10.9 1H5.1z" />
-                                <path
-                                    d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="px-10 sm:px-16 lg:px-24 py-10  text-slate-800 overflow-auto">
-                        <div class="grid gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 text-lg font-medium ">
-
-                            <div>
-                                <h2 class="mb-6 text-3xl font-bold ">Dépôts </h2>
-                                <ul class="space-y-8">
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Admission Licence/Master</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Memoires Licence/Master</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Retrait Bulletin/Attestation</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Plaintes ou suggestions</a>
-                                        <hr class="my-2">
-                                    </li>
-                                </ul>
-                            </div>
-                            <div>
-                                <h2 class="mb-6 text-3xl font-bold ">Consultations</h2>
-                                <ul class="space-y-8">
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Procès Verbal (PV)</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu ">Reprises</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">Réclamations</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    {{-- <li class="mb-4">
-                                        <a href=" " class="">Bue & Bcs</a>
-                                        <hr class="my-2">
-                                    </li> --}}
-                                </ul>
-                            </div>
-                            <div>
-                                <h2 class="mb-6  text-3xl font-bold  "> Communiqués </h2>
-                                <ul class="space-y-8">
-                                    <li class="mb-4">
-                                        <a href=" " class=" hover:text-bleu ">DESCOGEF 2020</a>
-                                        <hr class="my-2">
-
-                                    </li>
-
-                                    <li class="mb-4">
-                                        <a href=" " class=" hover:text-bleu">DESCOGEF 2021</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <li class="mb-4">
-                                        <a href=" " class="hover:text-bleu">RESA 2020-2021</a>
-                                        <hr class="my-2">
-                                    </li>
-                                    <div class="my-5">
-                                        <a href=""
-                                            class="inline-block px-6 py-4 bg-green-500 text-white font-medium text-xs leading-tight uppercase shadow-md hover:bg-green-700 hover:shadow-lg focus:bg-green-700 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-green-800 active:shadow-lg transition duration-150 ease-in-out">
-                                            Voir plus
-                                        </a>
-                                    </div>
-                                    {{-- <li class="mb-4">
-                                        <a href=" " class="">Bibliothèque</a>
-                                        <hr class="my-2">
-                                    </li> --}}
-                                </ul>
-                            </div>
-                            <div class="">
-                                <h2 class="mb-6  text-3xl font-bold "> Alumni Etudiant </h2>
-                                <div class="text-xs text-justify">
-                                    Lorem ipsum dolor sit, amet consectetur adipisicing elit. Tenetur enim ea, dolorem
-                                    aspernatur maxime adipisci veniam incidunt mollitia magnam perspiciatis eaque
-                                    voluptates assumenda delectus vero alias labore? Sunt, officia nostrum?
-                                </div>
-                                <div class="my-5">
-                                    <a href=""
-                                        class="inline-block px-6 py-4 bg-bleu text-white font-medium text-xs leading-tight uppercase shadow-md hover:bg-blue-700 hover:shadow-lg focus:bg-blue-700 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-blue-800 active:shadow-lg transition duration-150 ease-in-out">
-                                        S'inscrire
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </nav>
-            </div>
-        </div>
-    </div>
-</nav>
-
-<script>
-    let cbrsi = document.getElementsByClassName('dropdown-content')[0];
-    cbrsi.addEventListener("mouseover", () => {
-        document.getElementById('try').className =
-            "flex items-center  py-2 px-2 md:py-9 md:px-3 dropbtn bg-bleu text-white cursor-pointer"
-    });
-    cbrsi.addEventListener("mouseout", () => {
-        document.getElementById('try').className =
-            "flex items-center  py-2 px-2 md:py-9 md:px-3 dropbtn hover:bg-bleu  hover:text-white cursor-pointer"
-    });
-
-    let activite = document.getElementsByClassName('dropdown-content')[1];
-    activite.addEventListener("mouseover", () => {
-        document.getElementById('activite').className =
-            "flex items-center py-2 px-2 md:py-9 md:px-3 dropbtn bg-bleu text-white cursor-pointer"
-    });
-    activite.addEventListener("mouseout", () => {
-        document.getElementById('activite').className =
-            "flex items-center py-2 px-2 md:py-9 md:px-3 dropbtn hover:bg-bleu  hover:text-white cursor-pointer"
-    });
-
-    let publication = document.getElementsByClassName('dropdown-content')[2];
-    publication.addEventListener("mouseover", () => {
-        document.getElementById('publication').className =
-            "flex items-center py-2 px-2 md:py-9 md:px-3 dropbtn bg-bleu text-white cursor-pointer"
-    });
-    publication.addEventListener("mouseout", () => {
-        document.getElementById('publication').className =
-            "flex items-center py-2 px-2 md:py-9 md:px-3 dropbtn hover:bg-bleu  hover:text-white cursor-pointer"
-    });
-
-    let bibliotheque = document.getElementsByClassName('dropdown-content')[3];
-    bibliotheque.addEventListener("mouseover", () => {
-        document.getElementById('bibliotheque').className =
-            "flex items-center py-2 px-2 md:py-9 md:px-3 dropbtn bg-bleu text-white cursor-pointer"
-    });
-    bibliotheque.addEventListener("mouseout", () => {
-        document.getElementById('bibliotheque').className =
-            "flex items-center py-2 px-2 md:py-9 md:px-3 dropbtn hover:bg-bleu  hover:text-white cursor-pointer"
-    });
-    let btn = document.getElementById('btn_recherche')
-    btn.addEventListener('click', () => {
-        document.getElementById('recherche').className = "block"
-    });
-    let btnFermer = document.getElementById('fermer')
-    btnFermer.addEventListener('click', () => {
-        document.getElementById('recherche').className = "hidden"
-    });
-    let btn1 = document.getElementById('btn_recherche1')
-    btn1.addEventListener('click', () => {
-        document.getElementById('recherche1').className = "block"
-    });
-    let btnFermer1 = document.getElementById('fermer1')
-    btnFermer1.addEventListener('click', () => {
-        document.getElementById('recherche1').className = "hidden"
-    });
-</script>
-<style lang="css" scoped>
-    .h-screen {
-        height: 99vh !important;
-    }
-
-    /* .ici {
-    width: 100%;
-      max-width: 1536px;
-      margin: auto;
-} */
-    .alumni {
-        background-image: url('{{ asset('images/img_etudiants.jpg') }}');
-        background-size: cover;
-        background-repeat: no-repeat;
-    }
-
-    .h-96 {
-        height: 30rem
-            /* 384px */
-        ;
-    }
-
-    .dropdown {
-        position: relative;
-        display: inline-block;
-    }
-
-    @keyframes slideInLeft {
-        0% {
-            transform: translateY(-5%);
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENEAM - Navbar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bleu': '#1e40af',
+                        'green_cbrs': '#059669'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid rgba(30, 64, 175, 0.1);
         }
 
-        100% {
-            transform: translateX(0%);
-        }
-    }
-
-    @keyframes slideInTop {
-        0% {
-            transform: translateY(-60%);
+        .dropdown-content {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
 
-        100% {
-            transform: translateX(0%);
+        .dropdown:hover .dropdown-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
         }
-    }
 
-    @keyframes reslideInTop {
-        0% {
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #1e40af, #3b82f6);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-menu.active {
             transform: translateX(0);
         }
 
-        100% {
-            transform: translateY(-60%);
+        .overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
         }
-    }
 
-    .animationRecherche {
-        animation-duration: 0.5s;
-        animation-timing-function: ease-in-out;
-        animation-delay: 0s;
-        animation-iteration-count: 0.5s;
-        animation-name: slideInTop;
-    }
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
 
-    .animationRechercheFermer {
-        animation-duration: 0.5s;
-        animation-timing-function: ease-in-out;
-        animation-delay: 0s;
-        animation-iteration-count: 0.5s;
-        animation-name: reslideInTop;
-    }
+        .btn-gradient {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            transition: all 0.3s ease;
+        }
 
-    .dropdown-content {
-        display: none;
-        position: absolute;
-        min-width: 300px;
-        z-index: 9999;
-        animation-duration: 0.5s;
-        animation-timing-function: ease-in-out;
-        animation-delay: 0s;
-        animation-iteration-count: 1;
-        animation-name: slideInLeft;
-    }
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(30, 64, 175, 0.3);
+        }
 
-    @media (max-width:768px) {
-        .dropdown-content {
-            display: none;
+        .search-modal {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .search-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .search-content {
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+
+        .search-modal.active .search-content {
+            transform: scale(1);
+        }
+
+        .animate-bounce-custom {
+            animation: bounce-custom 2s infinite;
+        }
+
+        @keyframes bounce-custom {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
             position: relative;
+            overflow: hidden;
         }
-    }
 
-    .dropdown-content a {
-        color: #fff;
-        padding: 10px 15px;
-        text-decoration: none;
-        display: block;
-    }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="white" opacity="0.1"><polygon points="0,0 0,100 1000,100"/></svg>');
+            background-size: 100% 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="fixed w-full top-0 z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo et titre -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 flex items-center justify-center">
+                            <img src="{{ asset('images/partenaires/logo_eneam.png') }}"
+                                alt="ENEAM"
+                                class="w-full h-full object-contain"
+                            >
+                        </div>
+                    </div>
+                    <div class="hidden lg:block">
+                        <div class="text-sm font-semibold text-gray-800">
+                            <div>École Nationale d'Économie </div>
+                            <div>Appliquée et de Management</div>
+                        </div>
+                    </div>
+                </div>
 
-    .dropdown-content a:hover {
-        /* background-color: red; */
-    }
+                <!-- Menu principal desktop -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="{{ route('welcome') }}" class="nav-link px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 rounded-lg hover:bg-blue-50">
+                        ACCUEIL
+                    </a>
 
-    .dropdown:hover .dropdown-content {
-        display: block;
-    }
+                    <!-- Dropdown L'ENEAM -->
+                    <div class="dropdown relative">
+                        <button class="nav-link px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 rounded-lg hover:bg-blue-50 flex items-center space-x-1">
+                            <span>L'ENEAM</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="dropdown-content absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-100 py-2">
+                            <a href="{{ route('historique') }}" class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Historique & Anciens directeurs</div>
+                            </a>
+                            <a href=" {{ route('mission') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Mission & Vocation</div>
+                            </a>
+                            <a href=" {{ route('fonctionnement') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Fonctionnement</div>
+                            </a>
+                            <a href=" {{ route('service') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Les Services</div>
+                            </a>
+                            <a href=" {{ route('administration') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">L'Administration</div>
+                            </a>
+                            <a href=" {{ route('enseignant') }}" class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Annuaire des enseignants</div>
+                            </a>
+                            <a href=" {{ route('bibliothèque') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Bibliothèque</div>
+                            </a>
+                            <a href=" {{ route('partenaire') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Partenaires</div>
+                            </a>
+                            <a href=" {{ route('contact') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Contact</div>
+                            </a>
+                        </div>
+                    </div>
 
-    /* .nav {
-    width: 100%;
-      max-width: 1536px;
-      margin: auto;
-} */
-    /* .dropdown:hover .dropbtn {background-color: #3e8e41;} */
-</style>
-{{-- <script>
-        let main = document.getElementsByClassName('dropdown-content')[0];
-        main.addEventListener("mouseover", () => {
-            document.getElementsByClassName('try')[0].style.backgroundColor = "green"
-        })
-        main.addEventListener("mouseout", () => {
-            document.getElementsByClassName('try')[0].style.backgroundColor = "white"
-        })
-    </script> --}}
+                    <!-- Dropdown FORMATION -->
+                    <div class="dropdown relative">
+                        <button class="nav-link px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 rounded-lg hover:bg-blue-50 flex items-center space-x-1">
+                            <span>FORMATION</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="dropdown-content absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-100 py-2">
+                            <a href=" {{ route('lmd') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Système LMD</div>
+                            </a>
+                            <a href=" {{ route('departement') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">Les DÉPARTEMENTS de formation</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown RECHERCHES -->
+                    <div class="dropdown relative">
+                        <button class="nav-link px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 rounded-lg hover:bg-blue-50 flex items-center space-x-1">
+                            <span>RECHERCHES</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="dropdown-content absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-100 py-2">
+                            <a href=" {{ route('cream') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">CREAM</div>
+                            </a>
+                            <a href=" {{ route('publication') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">PUBLICATIONS</div>
+                            </a>
+                            <a href=" {{ route('doctorant') }}" class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">DOCTORANTS</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown ÉTUDIANTS -->
+                    <div class="dropdown relative">
+                        <button class="nav-link px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 rounded-lg hover:bg-blue-50 flex items-center space-x-1">
+                            <span>ÉTUDIANTS</span>
+                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="dropdown-content absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-100 py-2">
+                            <a href=" {{ route('bue') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">BUE</div>
+                            </a>
+                            <a href=" {{ route('bcs') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">BCS</div>
+                            </a>
+                            <a href=" {{ route('club') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">CLUBS & ASSOCIATIONS</div>
+                            </a>
+                            <a href=" {{ route('cous-uac') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">COUS-UAC</div>
+                            </a>
+                            <a href=" {{ route('infirmerie') }} " class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                                <div class="font-medium">INFIRMERIE</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="flex items-center space-x-3">
+                    <!-- Bouton de recherche -->
+                   <button id="searchBtn" class="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                    </svg>
+                </button>
+
+                    <!-- Bouton menu mobile -->
+                    <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menu mobile -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-y-0 left-0 z-50 w-80 bg-white shadow-xl md:hidden">
+        <div class="flex items-center justify-between p-6 border-b">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">E</span>
+                </div>
+                <div class="text-lg font-semibold text-gray-800">ENEAM</div>
+            </div>
+            <button id="closeMobileMenu" class="p-2 text-gray-600 hover:text-blue-600 rounded-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto h-full">
+            <div class="space-y-2">
+                <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
+                    Accueil
+                </a>
+
+                <!-- Mobile dropdowns -->
+                <div class="space-y-2">
+                    <button class="mobile-dropdown-btn w-full flex items-center justify-between px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
+                        <span>L'ENEAM</span>
+                        <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="mobile-dropdown-content hidden pl-4 space-y-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Historique & Anciens directeurs</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Mission & Vocation</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Fonctionnement</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Les Services</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">L'Administration</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Annuaire des enseignants</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Bibliothèque</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Partenaires</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Contact</a>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <button class="mobile-dropdown-btn w-full flex items-center justify-between px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
+                        <span>FORMATION</span>
+                        <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="mobile-dropdown-content hidden pl-4 space-y-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Système LMD</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">Les DÉPARTEMENTS de formation</a>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <button class="mobile-dropdown-btn w-full flex items-center justify-between px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
+                        <span>RECHERCHES</span>
+                        <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="mobile-dropdown-content hidden pl-4 space-y-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">CREAM</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">PUBLICATIONS</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">DOCTORANTS</a>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <button class="mobile-dropdown-btn w-full flex items-center justify-between px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
+                        <span>ÉTUDIANTS</span>
+                        <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="mobile-dropdown-content hidden pl-4 space-y-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">BUE</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">BCS</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">CLUBS & ASSOCIATIONS</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">COUS-UAC</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 rounded-lg">INFIRMERIE</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay pour menu mobile -->
+    <div id="overlay" class="overlay fixed inset-0 bg-black bg-opacity-50 z-40"></div>
+
+    <!-- Modal de recherche -->
+    <div id="searchModal" class="search-modal fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="search-content bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <div class="flex items-center justify-between p-6 border-b">
+                <h2 class="text-2xl font-bold text-gray-800">Liens Rapides</h2>
+                <button id="closeSearchModal" class="p-2 text-gray-600 hover:text-blue-600 rounded-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto max-h-[70vh]">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
+                            <span>Dépôts</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <a href="{{ route('admission') }}" class="block p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-blue-600">Admission Licence & Master</div>
+                            </a>
+                            <a href="{{ route('etudiants.memoires.index') }}" class="block p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-blue-600">Mémoires Licence & Master</div>
+                            </a>
+                            <a href="{{ route('acte-academique') }}" class="block p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-blue-600">Retrait Bulletin & Attestation</div>
+                            </a>
+                            <a href="{{ route('depot-plainte') }}" class="block p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-blue-600">Plaintes & suggestions</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-green-600 rounded-full"></div>
+                            <span>Consultations</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <a href="{{ route('consultation') }}" class="block p-3 bg-gray-50 hover:bg-green-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-green-600">Procès Verbal (PV)</div>
+                            </a>
+                            <a href="{{ route('consultation') }}" class="block p-3 bg-gray-50 hover:bg-green-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-green-600">Reprises</div>
+                            </a>
+                            <a href="{{ route('reclamation') }}" class="block p-3 bg-gray-50 hover:bg-green-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-green-600">Réclamations</div>
+                            </a>
+                            <a href="{{ route('deliberation.resultats') }}" class="block p-3 bg-gray-50 hover:bg-green-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-green-600">Délibérations</div>
+                            </a>
+                            <a href="{{ route('deliberation.resultats') }}" class="block p-3 bg-gray-50 hover:bg-green-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-green-600">Formulaires d'évaluation</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-purple-600 rounded-full"></div>
+                            <span>Communiqués</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <a href="{{ route('communiques') }}" class="block p-3 bg-gray-50 hover:bg-purple-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-purple-600">DESCOGEF 2020</div>
+                            </a>
+                            <a href="{{ route('communiques') }}" class="block p-3 bg-gray-50 hover:bg-purple-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-purple-600">DESCOGEF 2021</div>
+                            </a>
+                            <a href="{{ route('communiques') }}" class="block p-3 bg-gray-50 hover:bg-purple-50 rounded-lg transition-colors group">
+                                <div class="font-medium text-gray-800 group-hover:text-purple-600">RESA 2020-2021</div>
+                            </a>
+                            <div class="mt-4">
+                                <a href="{{ route('alumni') }}" class="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium">
+                                    Voir plus
+                                    <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-orange-600 rounded-full"></div>
+                            <span>Alumni Etudiant</span>
+                        </h3>
+                        <div class="bg-gray-50 p-6 rounded-xl">
+                            <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                                Rejoignez notre réseau d'anciens étudiants de l'ENEAM. Restez connecté avec vos camarades de promotion et bénéficiez d'opportunités professionnelles exclusives.
+                            </p>
+                            <a href="#" class="inline-flex items-center px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors text-sm font-medium">
+                                S'inscrire maintenant
+                                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('overlay');
+    const closeMobileMenu = document.getElementById('closeMobileMenu');
+
+    mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('active');
+        overlay.classList.toggle('active');
+    });
+
+    closeMobileMenu.addEventListener('click', () => {
+        mobileMenu.classList.remove('active');
+        overlay.classList.remove('active');
+    });
+
+    // Search modal toggle
+    const searchBtn = document.getElementById('searchBtn');
+    const searchModal = document.getElementById('searchModal');
+    const closeSearchModal = document.getElementById('closeSearchModal');
+
+    searchBtn.addEventListener('click', () => {
+        searchModal.classList.add('active');
+    });
+
+    closeSearchModal.addEventListener('click', () => {
+        searchModal.classList.remove('active');
+    });
+
+    // Close modals on overlay click
+    overlay.addEventListener('click', () => {
+        mobileMenu.classList.remove('active');
+        overlay.classList.remove('active');
+    });
+</script>

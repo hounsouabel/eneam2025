@@ -16,229 +16,419 @@ Accueil
 {{-- styles --}}
 @section('styles')
 <style>
-    /* Style pour le carousel */
-    .owl-dots {
-        padding: 0 80px 0 80px;
-        width: 100%;
-        text-align: center;
+    /* Variables CSS pour une meilleure cohérence */
+    :root {
+        --primary-color: #FFFFFF;
+        --secondary-color: #1E40AF;
+        --accent-color: #06B6D4;
+        --text-primary: #ffffff;
+        --overlay-dark: rgba(0, 0, 0, 0.1);
+        --overlay-gradient: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 100%);
+        --shadow-soft: 0 20px 20px rgba(0, 0, 0, 0.1);
+        --border-radius: 12px;
+        --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Carousel principal */
+    .hero-carousel {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-soft);
+    }
+
+    .slide {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .slide::before {
+        content: '';
         position: absolute;
-        display: flex;
-        justify-content: space-between;
-        bottom: 1%;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.1) 100%);;
+        z-index: 20;
+        transition: var(--transition);
     }
 
-    .owl-dots span {
-        width: 200px !important;
-        height: 5px !important;
-        border-radius: 0% !important;
-        background: transparent !important;
-        border: 1px solid white;
+    .slide:hover::before {
+        background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.1) 100%);
     }
 
-    .owl-dots .active span {
-        background: #FAD01F !important;
+    .slide-image {
+        width: 100%;
+        height: 80vh;
+        object-fit: cover;
+        object-position: center;
+        transition: transform 8s ease-in-out;
+    }
+
+    .slide:hover .slide-image {
+        transform: scale(1.05);
+    }
+
+    /* Contenu du slide */
+    .slide-content {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        padding: 2rem;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.6) 50%, transparent 100%);
+        transform: translateY(20px);
+        opacity: 0;
+        animation: slideUp 0.8s ease-out 0.5s forwards;
+    }
+
+    @keyframes slideUp {
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .slide-title {
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 1rem;
+        line-height: 1.2;
+        
+        background: linear-gradient(135deg, #f0f0f0 100%, #ffffff 0%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .slide-subtitle {
+        font-size: clamp(0.9rem, 2vw, 1.1rem);
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .slide-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--primary-color) 0%, #e6c200 100%);
+        color: #1f2937;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(250, 208, 31, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .slide-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .slide-btn:hover::before {
+        left: 100%;
+    }
+
+    .slide-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(250, 208, 31, 0.6);
+        background: linear-gradient(135deg, #e6c200 0%, var(--primary-color) 100%);
+    }
+
+    /* Navigation */
+    .owl-nav button {
+        border: none !important;
+        outline: none !important;
+        background: rgba(255, 255, 255, 0.1) !important;
+        border-radius: 50% !important;
+        width: 60px !important;
+        height: 60px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        backdrop-filter: blur(10px) !important;
+        transition: var(--transition) !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .owl-prev,
+    .owl-next {
+        position: absolute !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        color: var(--text-primary) !important;
+        font-size: 24px !important;
+        font-weight: bold !important;
+        z-index: 40 !important;
+    }
+
+    .owl-prev {
+        left: 2% !important;
+    }
+
+    .owl-next {
+        right: 2% !important;
+    }
+
+    .owl-nav button:hover {
+        background: rgba(250, 208, 31, 0.2) !important;
+        transform: translateY(-50%) scale(1.1) !important;
+    }
+
+    /* Pagination dots */
+    .owl-dots {
+        position: absolute !important;
+        bottom: 2rem !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        display: flex !important;
+        gap: 0.5rem !important;
+        z-index: 40 !important;
     }
 
     .owl-dots button {
         border: none !important;
         outline: none !important;
+        background: transparent !important;
+        padding: 0 !important;
     }
 
-    .owl-nav button {
-        border: none !important;
-        outline: none !important;
+    .owl-dots span {
+        width: 40px !important;
+        height: 4px !important;
+        border-radius: 2px !important;
+        background: rgba(255, 255, 255, 0.4) !important;
+        display: block !important;
+        transition: var(--transition) !important;
+        cursor: pointer !important;
     }
 
-    .owl-prev,
-    .owl-next {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #fff !important;
-        font-size: 65px !important;
-        font-weight: bolder !important;
-        background: none !important;
+    .owl-dots .active span {
+        background: var(--primary-color) !important;
+        box-shadow: 0 2px 8px rgba(250, 208, 31, 0.6) !important;
     }
 
-    .owl-prev {
-        left: 1%;
+    .owl-dots button:hover span {
+        background: rgba(255, 255, 255, 0.7) !important;
     }
 
-    .owl-next {
-        right: 1%;
-    }
-
-    @media (max-width:640px) {
-        .owl-dots {
-            padding: 0 80px 0 80px;
-            width: 100%;
-            text-align: center;
-            position: absolute;
-            display: flex;
-            justify-content: space-between;
-            bottom: 1%;
-        }
-
-        .owl-dots span {
-            width: 20px !important;
-            height: 5px !important;
-            border-radius: 0% !important;
-            background: transparent !important;
-            border: 1px solid white;
-        }
-    }
-
-    /* Personnalisation de la taille de l'image en fonction de chaque appareil */
-    .h-screen-1 {
-        height: 80vh !important;
-    }
-
+    /* Responsive design */
     @media (min-width: 1024px) {
-        .h-screen-1 {
-            height: 95vh !important;
+        .slide-image {
+            height: 95vh;
         }
+        
+        .slide-content {
+            padding: 3rem;
+            max-width: 60%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .slide-content {
+            padding: 1.5rem;
+        }
+        
+        .owl-prev,
+        .owl-next {
+            display: none !important;
+        }
+        
+        .owl-dots {
+            bottom: 1rem !important;
+        }
+        
+        .owl-dots span {
+            width: 25px !important;
+            height: 3px !important;
+        }
+    }
+
+    /* Animations d'entrée */
+    .animate-fade-in {
+        opacity: 0;
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    .animate-slide-up {
+        transform: translateY(30px);
+        opacity: 0;
+        animation: slideUpFade 0.8s ease-out 0.3s forwards;
+    }
+
+    .animate-slide-left {
+        transform: translateX(-30px);
+        opacity: 0;
+        animation: slideLeftFade 0.8s ease-out 0.6s forwards;
+    }
+
+    @keyframes fadeIn {
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUpFade {
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideLeftFade {
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    /* Effet de parallaxe subtil */
+    .parallax-bg {
+        background-attachment: fixed;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+    }
+
+    /* Amélioration de l'accessibilité */
+    .slide-btn:focus {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+    }
+
+    /* Indicateur de progression */
+    .progress-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: var(--primary-color);
+        z-index: 50;
+        transform-origin: left;
+        animation: progressBar 6s linear infinite;
+    }
+
+    @keyframes progressBar {
+        0% { transform: scaleX(0); }
+        100% { transform: scaleX(1); }
     }
 </style>
 @endsection
 
-
 {{-- contenu de la page --}}
 @section('content')
 <div class="space-y-16">
-    <div class="owl-carousel owl-theme relative mb-8 ">
+    <div class="hero-carousel owl-carousel owl-theme relative mb-8">
+        <!-- Slide 1 - Admission -->
         <div class="slide">
+            <div class="progress-bar"></div>
+            <img src="{{ asset('images/img_bolore.jpg') }}" 
+                 class="slide-image" 
+                 alt="École Nationale d'Économie Appliquée et de Management">
+            
             <div class="slide-content">
-                <div class="">
-                    <div class="inset-0 z-10">
-                        <img src=" {{ asset('images/img_bolore.jpg') }} "
-                             class="block w-full h-screen-1 z-10 object-cover object-center" alt="">
-                    </div>
-                    <div class="flex flex-col justify-center  text-base  md:text-xl lg:text-2xl">
-                        <div
-                             class="z-30 absolute bottom-32 lg:bottom-20 px-5 md:px-10 lg:px-20 md:w-2/3 py-3 bg-black/80">
-                            <h2 class=" text-white  text-2xl md:text-[40px] font-bold ">
-                                Ecole Nationale d'Econnomie Appilquée et de Management
-                            </h2>
-                            <div class="flex  flex-col justify-between">
-                                <div class="flex flex-col my-2">
-                                    <h2 class=" text-white  text-base md:text-[20px] font-bold">
-                                        Vous êtes à la recherche des informations sur votre admission à l'ENEAM ?
-                                    </h2>
-                                </div>
-                                <div class="my-2 ">
-                                    <a href=" {{ route('admission') }} "
-                                       class="bg-bleu px-3 py-3 text-white rounded-sm text-xs md:text-sm hover:bg-bleu/80">
-                                        Tout savoir sur l'admission à ENEAM
-                                    </a>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <h2 class="slide-title animate-slide-up">
+                    École Nationale d'Économie Appliquée et de Management
+                </h2>
+                <p class="slide-subtitle animate-slide-up">
+                    Vous êtes à la recherche des informations sur votre admission à l'ENEAM ? 
+                    Découvrez toutes les modalités d'inscription et les critères d'admission.
+                </p>
+                <a href="{{ route('admission') }}" class="slide-btn animate-slide-left">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                    </svg>
+                    Tout savoir sur l'admission
+                </a>
             </div>
         </div>
-        <div class="slide">
-            <div class="slide-content">
-                <div class="">
-                    <div class="inset-0 z-10">
-                        <img src=" {{ asset('images/img_etudiants.jpg') }} "
-                             class="block w-full h-screen-1 z-10 object-cover object-center" alt="">
-                    </div>
-                    <div class="flex flex-col justify-center  text-base  md:text-xl lg:text-2xl  ">
-                        <div
-                             class="z-30 absolute bottom-32 lg:bottom-20 px-5 md:px-10 lg:px-20 md:w-2/3 py-3 bg-black/80">
-                            <h2 class=" text-white  text-2xl md:text-[40px] font-bold ">
-                                Tout savoir sur les nos différents départements de formations avec les filières
-                                respectives
-                            </h2>
-                            <div class="flex  flex-col justify-between">
-                                <div class="flex flex-col my-2">
-                                    <h2 class=" text-white  text-base md:text-[20px] font-bold">
-                                        ENEAM, La meilleure école de gestion au Bénin
-                                    </h2>
-                                </div>
-                                <div class="my-2 ">
-                                    <a href=" {{ route('departement') }} "
-                                       class="bg-bleu px-3 py-3 text-white rounded-sm text-xs md:text-sm hover:bg-bleu/80">
-                                        Nos départements de formation
-                                    </a>
 
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Slide 2 - Départements -->
+        <div class="slide">
+            <div class="progress-bar"></div>
+            <img src="{{ asset('images/img_etudiants.jpg') }}" 
+                 class="slide-image" 
+                 alt="Étudiants ENEAM">
+            
+            <div class="slide-content">
+                <h2 class="slide-title animate-fade-in">
+                    Nos Départements de Formation
+                </h2>
+                <p class="slide-subtitle animate-slide-up">
+                    ENEAM, la meilleure école de gestion au Bénin. Découvrez nos différents départements 
+                    de formation avec leurs filières respectives et trouvez votre voie.
+                </p>
+                <a href="{{ route('departement') }}" class="slide-btn animate-slide-left">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Découvrir nos départements
+                </a>
             </div>
         </div>
-        <div class="slide">
-            <div class="slide-content">
-                <div class="">
-                    <div class="inset-0 z-10">
-                        <img src=" {{ asset('images/img_etu1.jpg') }} "
-                             class="block w-full h-screen-1 z-10 object-cover object-center" alt="">
-                    </div>
-                    <div class="flex flex-col justify-center text-base  md:text-xl lg:text-2xl  ">
-                        <div
-                             class="z-30 absolute bottom-32 lg:bottom-20 px-5 md:px-10 lg:px-20 md:w-2/3 py-3 bg-black/80">
-                            <h2 class=" text-white  text-2xl md:text-[40px] font-bold ">
-                                ENEAM, Un Centre d'Exellence ! Nos différentes distinctions
-                            </h2>
-                            <div class="flex  flex-col justify-between">
-                                <div class="flex flex-col my-2">
-                                    <h2 class=" text-white  text-base md:text-[20px] font-bold">
-                                        Leader dans le domaine de la gestion et Management au Bénin et sur le plan
-                                        international depuis plusieurs années, découvrez nos différentes distinctions
-                                    </h2>
-                                </div>
-                                <div class="my-2 ">
-                                    <a href=" {{ route('distinction') }} "
-                                       class="bg-bleu px-3 py-3 text-white rounded-sm text-xs md:text-sm hover:bg-bleu/80">
-                                        Nos distinctions
-                                    </a>
 
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Slide 3 - Distinctions -->
+        <div class="slide">
+            <div class="progress-bar"></div>
+            <img src="{{ asset('images/img_etu1.jpg') }}" 
+                 class="slide-image" 
+                 alt="Excellence ENEAM">
+            
+            <div class="slide-content">
+                <h2 class="slide-title animate-fade-in">
+                    ENEAM, Un Centre d'Excellence
+                </h2>
+                <p class="slide-subtitle animate-slide-up">
+                    Leader dans le domaine de la gestion et du management au Bénin et sur le plan 
+                    international depuis plusieurs années. Découvrez nos distinctions.
+                </p>
+                <a href="{{ route('distinction') }}" class="slide-btn animate-slide-left">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                    </svg>
+                    Nos distinctions
+                </a>
             </div>
         </div>
-        <div class="slide">
-            <div class="slide-content">
-                <div class="">
-                    <div class="inset-0 z-10">
-                        <img src=" {{ asset('images/img_bolore.jpg') }} "
-                             class="block w-full h-screen-1 z-10 object-cover object-center" alt="">
-                    </div>
-                    <div class="flex flex-col justify-center text-base  md:text-xl lg:text-2xl  ">
-                        <div
-                             class="z-30 absolute bottom-32 lg:bottom-20 px-5 md:px-10 lg:px-20 md:w-2/3 py-3 bg-black/80">
-                            <h2 class=" text-white  text-2xl md:text-[40px] font-bold ">
-                                Temoignages des anciens étudiants de l'ENEAM
-                            </h2>
-                            <div class="flex  flex-col justify-between">
-                                <div class="flex flex-col my-2">
-                                    <h2 class=" text-white  text-base md:text-[20px] font-bold">
-                                        Découvrez ce que disent les anciens étudiants au sujet de la formation dans
-                                        notre prestigieuse école.
-                                    </h2>
-                                </div>
-                                <div class="my-2 ">
-                                    <a href=" {{ route('temoignage') }} "
-                                       class="bg-bleu px-3 py-3 text-white rounded-sm text-xs md:text-sm hover:bg-bleu/80">
-                                        Témoignages
-                                    </a>
 
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Slide 4 - Témoignages -->
+        <div class="slide">
+            <div class="progress-bar"></div>
+            <img src="{{ asset('images/img_bolore.jpg') }}" 
+                 class="slide-image" 
+                 alt="Témoignages anciens étudiants">
+            
+            <div class="slide-content">
+                <h2 class="slide-title animate-fade-in">
+                    Témoignages de nos Anciens
+                </h2>
+                <p class="slide-subtitle animate-slide-up">
+                    Découvrez ce que disent les anciens étudiants au sujet de la formation 
+                    dans notre prestigieuse école et leurs parcours professionnels.
+                </p>
+                <a href="{{ route('temoignage') }}" class="slide-btn animate-slide-left">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"></path>
+                    </svg>
+                    Lire les témoignages
+                </a>
             </div>
         </div>
     </div>
-
+</div>
     {{-- Mot du directeur --}}
     <div class="px-5 md:px-10 lg:px-20">
         <div class="bg-sky-100 rounded-md">
@@ -308,7 +498,7 @@ Accueil
                     </a>
                 </div>
                 <div class="p-5 rounded-lg bg-bleu text-white hover:font-bold">
-                    <a href="{{ route('depot-memoire') }}" class="flex items-center">
+                    <a href="{{ route('etudiants.memoires.index') }}" class="flex items-center">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
                              class="bi bi-link-45deg h-16 w-16 fill-bleu_jaune" viewBox="0 0 16 16">
                             <path
@@ -730,6 +920,41 @@ Accueil
             });
         });
 </script>
+
+<script>
+// Initialisation du carousel avec des options améliorées
+$(document).ready(function() {
+    $('.hero-carousel').owlCarousel({
+        loop: true,
+        margin: 0,
+        nav: true,
+        dots: true,
+        autoplay: true,
+        autoplayTimeout: 6000,
+        autoplayHoverPause: true,
+        animateOut: 'fadeOut',
+        animateIn: 'fadeIn',
+        smartSpeed: 1000,
+        responsive: {
+            0: {
+                items: 1,
+                nav: false
+            },
+            768: {
+                items: 1,
+                nav: true
+            }
+        }
+    });
+    
+    // Ajouter des effets de parallaxe subtils
+    $(window).scroll(function() {
+        var scrollTop = $(window).scrollTop();
+        $('.slide-image').css('transform', 'translateY(' + scrollTop * 0.5 + 'px)');
+    });
+});
+</script>
+
 
 {{-- Script pour animer les statistique --}}
 <script>

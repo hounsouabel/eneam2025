@@ -29,7 +29,7 @@ use App\Http\Controllers\Front\RechercheController;
 use App\Http\Controllers\Front\ServiceController;
 use App\Http\Controllers\Front\TemoignageController;
 use App\Http\Controllers\Front\DeliberationController;
-use App\Http\Controllers\WEB\EtudiantController;
+use App\Http\Controllers\WEB\EtudiantController as WebEtudiantController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\ReclamationController;
 use App\Http\Controllers\GestionReclamations\FormulaireApiController;
@@ -64,19 +64,40 @@ Route::get('/reclamation/suivi/{token}', [ReclamationController::class, 'suivreP
 // Route::get('/consultations/deliberations', [ConsultationController::class, 'deliberation'])->name('deliberation');
 // ACCUEIL
 Route::get('/', [AccueilController::class, 'index'])->name('welcome');
-Route::get('/dépots/memoires', [DepotController::class, 'index'])->name('depot-memoire');
-Route::get('/dépots/memoires/licence', [DepotController::class, 'licence'])->name('form-licence');
-Route::get('/dépots/memoires/master', [DepotController::class, 'master'])->name('form-master');
-Route::get('/choix/maitres-memoires/licence', [DepotController::class, 'master'])->name('form-choix');
-Route::post('/dépots/memoires/licence', [EtudiantController::class, 'depotMemoireLicence'])->name('upload-licence');
-Route::post('/dépots/memoires/master', [EtudiantController::class, 'depotMemoireMaster'])->name('upload-master');
+
+Route::middleware(['etudiant.acces'])->prefix('espace-des-soutenants')->group(function () {
+    // Page pour dépôt de mémoires
+    Route::get('/dépot/mémoires', [DepotController::class, 'depotMemoire'])->name('etudiants.memoires.index');
+    Route::post('/dépot/mémoires', [WebEtudiantController::class, 'depotMemoire'])->name('etudiants.memoires.store');
+    // Page pour dépôt de mémoire corrigé
+    Route::get('/dépot/mémoires-corrigés', [DepotController::class, 'depotMemoireFinal'])->name('etudiants.memoires-corriges.index');
+    Route::post('/dépot/mémoire-corrigés', [WebEtudiantController::class, 'depotMemoireFinal'])->name('etudiants.memoires-corriges.store');
+    // Page pour choix d'encadreurs
+    Route::get('/choix-encadreurs', [DepotController::class, 'depotChoixEncadreur'])->name('etudiants.encadreurs.index');
+    Route::post('/choix-encadreurs', [WebEtudiantController::class, 'depotChoixEncadreur'])->name('etudiants.encadreurs.store');
+    // Page pour consultation de planning
+    Route::get('/planning-soutenance', [DepotController::class, 'planning'])->name('etudiants.soutenances.index');
+});
+
+// Route::middleware('etudiant.acces')->group(function () {
+//     //Route::get('/dépots/memoires', [DepotController::class, 'index'])->name('depot-memoire');
+//     //Route::get('/dépots/memoires/master', [DepotController::class, 'master'])->name('form-master');
+//     Route::get('/dépots/memoires', [DepotController::class, 'depot'])->name('depot-memoire');
+//     //choix encadreurs
+//     Route::get('/choix/maitres-memoires', [DepotController::class, 'maitre_memoire'])->name('form-choix');
+//     Route::post('/dépots/memoires/choix',  [WebEtudiantController::class, 'storeChoix'])->name('upload-choix');
+//     //
+//     Route::post('/dépots/memoires/licence', [WebEtudiantController::class, 'depotMemoireLicence'])->name('upload-licence');
+//     Route::post('/dépots/memoires/master', [WebEtudiantController::class, 'depotMemoireMaster'])->name('upload-master');
+
+// });
 
 Route::middleware('etudiant.acces')->group(function () {
     Route::get('/evaluations', [EvaluationController::class, 'index'])->name('front-evaluations');
     Route::get('/evaluations/remplies', [EvaluationController::class, 'showSubmittedFormulaire'])->name('show-submitted-formulaire');
     Route::post('/soumission', [EvaluationController::class, 'createSoumission'])->name('create-soumission');
     Route::get('/evaluations/{programmationId}', [EvaluationController::class, 'showFormulaire'])
-        // ->where('courId', '[0-9]+')
+        ->where('programmationId', '.*')
         ->name('show-formulaire');
 
     // Routes de délibération (frontend)
@@ -100,10 +121,12 @@ Route::get('/fonctionnement', [FonctionnementController::class,'index'])->name('
 Route::get('/service', [ServiceController::class,'index'])->name('service');
 Route::get('/administration', [AdministrationController::class,'index'])->name('administration');
 Route::get('/enseignants-permanents', [EnseignantController::class,'index'])->name('enseignant');
+//bibliothèque
 Route::get('/bibliothèque', [BibliothequeController::class,'index'])->name('bibliothèque');
 Route::get('/bibliothèque/memoires',[BibliothequeController::class,'memoires'])->name('bibliothèque-memoires');
-Route::get('memoires/download/{encriptedID}', [EtudiantController::class, 'downloadMemoire'])->name('memoires.download');
+Route::get('memoires/download/{encriptedID}', [WebEtudiantController::class, 'downloadMemoire'])->name('memoires.download');
 Route::get('/bibliothèque/memoires/details/{encryptId}',[BibliothequeController::class,'detailsMemoire'])->name('bibliothèque-details-memoire')->where('encryptId', '.*');
+//
 Route::get('/partenaires', [PartenaireController::class,'index'])->name('partenaire');
 Route::get('/contacts', [ContactController::class,'index'])->name('contact');
 Route::get('/admission', [AdmissionController::class,'index'])->name('admission');

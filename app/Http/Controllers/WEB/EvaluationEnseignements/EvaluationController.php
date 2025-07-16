@@ -4,432 +4,72 @@ namespace App\Http\Controllers\WEB\EvaluationEnseignements;
 
 use App\Http\Controllers\Controller;
 use App\Models\Classe;
-use App\Models\Cour;
 use App\Models\Etudiant;
-use App\Models\EvaluationEnseignements\Choice;
 use App\Models\EvaluationEnseignements\Defaut;
-use App\Models\EvaluationEnseignements\Evaluation;
 use App\Models\EvaluationEnseignements\Question;
 use App\Models\EvaluationEnseignements\Soumission;
-use App\Models\EvaluationEnseignements\Type;
 use App\Models\Programmation;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class EvaluationController extends Controller
 {
-    public function index()
-    {
-        $evaluations = Evaluation::with(['cour.class', 'cour.ue'])->get();
-        $titlepage = "Gestion des evaluations d'enseignements";
-        $title = "Evaluations d'enseignements";
+    // Constantes pour le traitement des données
+    private const RATING_MAP = [
+        'Pas du tout satisfaisant' => 0.5,
+        'Peu satisfaisant' => 1,
+        'Satisfaisant' => 2,
+        'Très satisfaisant' => 3,
+    ];
 
-        return view('admin.evaluations.index', compact('evaluations', 'titlepage', 'title'));
-    }
+    private const EXCLUDED_COURSE_PREFIXES = [
+        'Stage',
+        'Attitude comportementale',
+        'Soutenance',
+    ];
 
-    public function create()
-    {
-        $defauts = Defaut::with(['question.choices', 'question.type'])->get();
-        $types = Type::select('id', 'nom')->get();
+    private const MAX_RATING_SCORE = 3;
 
-        $cours = Cour::with('ue')->get();
-        // $cours = Cours::select('id', 'nom')->get();
-        // TODO: Peut être qu'il faudra aussi envoyer la liste des classes
-        // on pourra ainsi, sélectionner la classe et voir le dropdown des cours
-        // se mettre a jour. Il faudra voir comment implémenter avec du javascript surement
-
-        $titlepage = 'Créer une évaluation';
-        $title = "Evaluation d'enseignements";
-
-        return view('admin.evaluations.create', compact('cours', 'defauts', 'title', 'titlepage', 'types'));
-    }
-
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'titre' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string', 'max:255'],
-            'date_expiration' => ['nullable', 'date'],
-            'cour_id' => ['required', 'integer', 'exists:cours,id'],
-
-            // Validation for questions and nested choices
-            'questions' => ['nullable', 'array'],
-            /* 'questions.*.intitule' => ['required', 'string', 'max:255'], */
-            /* 'questions.*.type_id' => ['required', 'integer', 'exists:types,id'], */
-            /* 'questions.*.obligatoire' => ['sometimes', 'boolean'], */
-            /* 'questions.*.choices' => [ */
-            /*     'required_if:questions.*.type_id,2', */
-            /*     'prohibited_unless:questions.*.type_id,2', */
-            /*     'array', */
-            /*     'min:2', */
-            /* ], */
-            /* 'questions.*.choices.*.valeur' => ['required', 'string', 'max:255'], */
-        ]);
-
-        try {
-            DB::beginTransaction();
-
-            $evaluation = Evaluation::create(Arr::except($validated, 'questions'));
-
-            if ($request->has('questions') && is_array($request->questions)) {
-
-                foreach ($validated['questions'] as $questionData) {
-                    $question = null;
-                    // Update existing question or create new
-                    if (isset($questionData['id'])) {
-                        $question = Question::findOrFail($questionData['id']);
-                        $question->update([
-                            'intitule' => $questionData['intitule'],
-                            'obligatoire' => $questionData['obligatoire'] ?? false,
-                            'type_id' => $questionData['type_id'],
-                        ]);
-                    } else {
-                        $question = Question::create([
-                            'intitule' => $questionData['intitule'],
-                            'obligatoire' => $questionData['obligatoire'] ?? false,
-                            'type_id' => $questionData['type_id'],
-                        ]);
-                    }
-
-                    // Process choices only for type_id = 2
-                    if ($questionData['type_id'] === 2 && isset($questionData['choices'])) {
-                        $choicePosition = 0;
-                        $existingChoiceIds = [];
-
-                        foreach ($questionData['choices'] as $choice) {
-                            if (isset($choice['id'])) {
-                                $currentChoice = Choice::findOrFail($choice['id']);
-                                $currentChoice->update([
-                                    'valeur' => $choice['valeur'],
-                                    'position' => $choicePosition++,
-                                ]);
-                                $existingChoiceIds[] = $currentChoice->id;
-                            } else {
-                                $newChoice = $question->choices()->create([
-                                    'valeur' => $choice['valeur'],
-                                    'position' => $choicePosition++,
-                                ]);
-                                $existingChoiceIds[] = $newChoice->id;
-                            }
-                        }
-
-                        // Delete choices not present in the request
-                        $question->choices()->whereNotIn('id', $existingChoiceIds)->delete();
-                    }
-
-                    $evaluation->addQuestion($question->id);
-                }
-            }
-
-            DB::commit();
-
-            return redirect()->route('evaluations.index')->with('success', 'Evaluation créée avec succès');
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            return redirect()->route('evaluations.index')->with('error', 'Une erreur est survenue: '.$e->getMessage());
-        }
-    }
+    private const RATING_SCALE = 10;
 
     public function enseignants(Request $request)
     {
         $titlepage = 'Liste des enseignants';
         $title = "Evaluation d'enseignements";
 
-        // Get all teachers with their relationships in one query
-        // $enseignants = User::role('Enseignant')
-        $enseignants = User::role('ROLE_ENSEIGNANT')
-            ->select(['id', 'nom', 'prenom'])
-            ->with([
-                'programmations.class:id,nom',
-                'programmations.ue:id,nom',
-                'programmations.ecueRelation.soumissions.etudiant:id,matricule,classe_id',
-                'programmations.ecueRelation.soumissions.reponses.choice:id,valeur',
-                'programmations.ecueRelation.soumissions.reponses.question:id',
-            ])
-            ->get();
-
-        // Pré-charger les questions d'évalutaion de type checkbox
-        $ratingQuestions = Question::whereIn('id', Defaut::pluck('question_id'))
-            ->whereHas('type', function ($query) {
-                $query->where('nom', 'checkbox');
-            })
-            ->pluck('id')
-            ->toArray();
-
-        // Rating map for efficiency
-        $ratingMap = [
-            'Pas du tout satisfaisant' => 1,
-            'Peu satisfaisant' => 2,
-            'Satisfaisant' => 3,
-            'Très satisfaisant' => 4,
-        ];
-
-        // Nombre d'étudiants
-        // $classeStudentCounts = User::whereNotNull('matricule')
-        $classeStudentCounts = Etudiant::groupBy('classe_id')
-            ->selectRaw('classe_id, COUNT(*) as student_count')
-            ->pluck('student_count', 'classe_id');
-
-        $enseignants = $enseignants->map(function ($enseignant) use ($classeStudentCounts, $ratingQuestions, $ratingMap) {
-            $totalSubmissions = 0;
-            $totalStudents = 0;
-            $coursEvaluated = 0;
-            $evaluationDetails = [];
-            $allCourseRatings = [];
-
-            foreach ($enseignant->programmations as $programmation) {
-                $nom = $programmation->ecueRelation->nom ?? '';
-
-                if (
-                    str_starts_with($nom, 'Stage de programmation') ||
-                    str_starts_with($nom, 'Attitude comportementale')
-                ) {
-                    continue;
-                }
-
-                // Filter valid submissions
-                $validSoumissions = $programmation->ecueRelation->soumissions->filter(function ($soumission) use ($programmation) {
-                    return $soumission->etudiant &&
-                           ! is_null($soumission->etudiant->matricule) &&
-                           $soumission->etudiant->classe_id == $programmation->classe_id;
-                });
-
-                $soumissionsCount = $validSoumissions->count();
-                $studentsInClass = $classeStudentCounts[$programmation->classe_id] ?? 0;
-
-                if ($soumissionsCount > 0) {
-                    $coursEvaluated++;
-                    $participationRate = $studentsInClass > 0
-                        ? round(($soumissionsCount / $studentsInClass) * 100, 2)
-                        : 0;
-
-                    $evaluationDetails[] = [
-                        'cours_nom' => $programmation->ecueRelation->nom ?? 'N/A',
-                        'classe_nom' => $programmation->class->nom ?? 'N/A',
-                        'submissions' => $soumissionsCount,
-                        'total_students' => $studentsInClass,
-                        'participation_rate' => $participationRate,
-                    ];
-
-                    // Calculate course rating
-                    $courseRating = $this->calculateCourseRating($validSoumissions, $ratingQuestions, $ratingMap);
-                    if ($courseRating !== null) {
-                        $allCourseRatings[] = $courseRating;
-                    }
-                }
-
-                $totalSubmissions += $soumissionsCount;
-                $totalStudents += $studentsInClass;
-            }
-
-            // Calculate overall statistics
-            $overallParticipationRate = $totalStudents > 0
-                ? round(($totalSubmissions / $totalStudents) * 100, 2)
-                : 0;
-
-            $teacherRating = ! empty($allCourseRatings)
-                ? round(array_sum($allCourseRatings) / count($allCourseRatings), 2)
-                : null;
-
-            $enseignant->total_cours = $enseignant->programmations
-                ->filter(function ($programmation) {
-                    $nom = $programmation->ecueRelation->nom ?? '';
-
-                    return ! str_starts_with($nom, 'Stage de programmation')
-                        && ! str_starts_with($nom, 'Attitude comportementale');
-                })
-                ->count();
-            $enseignant->cours_evaluated = $coursEvaluated;
-            $enseignant->total_submissions = $totalSubmissions;
-            $enseignant->total_students = $totalStudents;
-            $enseignant->overall_participation_rate = $overallParticipationRate;
-            $enseignant->teacher_rating = $teacherRating;
-            $enseignant->evaluation_details = $evaluationDetails;
-
-            return $enseignant;
-        });
-
-        // Calculer les statistiques globales
-        $globalStats = [
-            'total_teachers' => $enseignants->count(),
-            'teachers_with_evaluations' => $enseignants->where('cours_evaluated', '>', 0)->count(),
-            'total_submissions' => $enseignants->sum('total_submissions'),
-            'average_participation_rate' => $enseignants->where('total_students', '>', 0)->avg('overall_participation_rate'),
-        ];
+        $enseignants = $this->getProcessedTeachers();
+        $globalStats = $this->calculateGlobalStats($enseignants);
 
         return view('admin.evaluations.enseignants', compact('enseignants', 'title', 'titlepage', 'globalStats'));
-    }
-
-    private function calculateCourseRating($validSoumissions, $ratingQuestions, $ratingMap)
-    {
-        /*
-         * Pour un seul cour.
-         * - Parcours chaque soumission, fait la moyenne des ratings donnés. (moyenne pour une soumission)
-         * - Calcule la moyenne des moyennes. (moyenne du cours)
-         * */
-        $submissionRatings = [];
-
-        foreach ($validSoumissions as $submission) {
-            $submissionTotal = 0;
-            $questionCount = 0;
-
-            // Group responses by question for efficiency
-            $responsesByQuestion = $submission->reponses
-                ->whereIn('question_id', $ratingQuestions)
-                ->whereNotNull('choice_id')
-                ->groupBy('question_id');
-
-            foreach ($ratingQuestions as $questionId) {
-                $responses = $responsesByQuestion->get($questionId, collect());
-
-                foreach ($responses as $response) {
-                    if ($response->choice && isset($ratingMap[$response->choice->valeur])) {
-                        $submissionTotal += $ratingMap[$response->choice->valeur];
-                        $questionCount++;
-                        break; // Take first valid response per question
-                    }
-                }
-            }
-
-            // Calculer la moyenne pour une soumission
-            if ($questionCount > 0) {
-                // Si toutes les reponses donnaient la note maximal (4), alors la moyenne donnerait 4.
-                // 4 étant la note maximal, c'est équivalent à 10.
-                // Si on divise par 4, on obtient 1, et multiplié par 10 nous ramène donc aux notes sur 10.
-                $submissionAverage = ($submissionTotal / $questionCount / 4) * 10;
-                $submissionRatings[] = $submissionAverage;
-            }
-        }
-
-        // Retourner la moyenne des moyennes
-        return ! empty($submissionRatings)
-            ? round(array_sum($submissionRatings) / count($submissionRatings), 2)
-            : null;
     }
 
     public function enseignantDetail(Request $request)
     {
         $titlepage = 'Statistiques des Évaluations';
         $title = "Évaluations d'enseignements";
-        $enseignants = User::role('ROLE_ENSEIGNANT')
-            ->select('id', 'nom', 'prenom')
-            ->get();
+        $enseignants = $this->getTeachersList();
 
         $enseignantData = null;
         $coursDetail = [];
         $enseignantId = $request->enseignant_id ?? null;
 
+        if (is_numeric($enseignantId)) {
+            return redirect()->route('evaluations.enseignant.detail', ['enseignant_id' => encryptid($enseignantId)]);
+        }
+
         if ($request->has('enseignant_id')) {
+            $enseignantId = decryptid($enseignantId);
+            $teacher = $this->getTeacherById($enseignantId);
 
-            $enseignant = User::role('ROLE_ENSEIGNANT')
-                ->where('id', $enseignantId)
-                ->select(['id', 'nom', 'prenom'])
-                ->with([
-                    'programmations.class:id,nom',
-                    'programmations.ue:id,nom',
-                    'programmations.ecueRelation.soumissions.etudiant:id,matricule,classe_id',
-                    'programmations.ecueRelation.soumissions.reponses.choice:id,valeur',
-                    'programmations.ecueRelation.soumissions.reponses.question:id',
-                ])
-                ->first();
-
-            if (! $enseignant) {
+            if (! $teacher) {
                 return redirect()->route('evaluations.enseignant.detail')->with('error', 'Enseignant introuvable');
             }
 
-            $ratingQuestions = Question::whereIn('id', Defaut::pluck('question_id'))
-                ->whereHas('type', function ($query) {
-                    $query->where('nom', 'checkbox');
-                })
-                ->pluck('id')
-                ->toArray();
-
-            $ratingMap = [
-                'Pas du tout satisfaisant' => 1,
-                'Peu satisfaisant' => 2,
-                'Satisfaisant' => 3,
-                'Très satisfaisant' => 4,
-            ];
-
-            // $classeStudentCounts = User::whereNotNull('matricule')
-            $classeStudentCounts = Etudiant::groupBy('classe_id')
-                ->selectRaw('classe_id, count(*) as student_count')
-                ->pluck('student_count', 'classe_id');
-
-            $allCourseRatings = [];
-            $totalSubmissions = 0;
-            $totalStudents = 0;
-            $coursEvaluated = 0;
-
-            foreach ($enseignant->programmations as $programmation) {
-                $nom = $programmation->ecueRelation->nom ?? '';
-
-                if (
-                    str_starts_with($nom, 'Stage de programmation') ||
-                    str_starts_with($nom, 'Attitude comportementale')
-                ) {
-                    continue;
-                }
-
-                $validSoumissions = $programmation->ecueRelation->soumissions->filter(function ($soumission) use ($programmation) {
-                    return $soumission->etudiant && ! is_null($soumission->etudiant->matricule) && $soumission->etudiant->classe_id == $programmation->classe_id;
-                });
-
-                $soumissionsCount = $validSoumissions->count();
-                $studentsInClass = $classeStudentCounts[$programmation->classe_id] ?? 0;
-
-                $participationRate = $studentsInClass > 0
-                ? round(($soumissionsCount / $studentsInClass) * 100, 2)
-                : 0;
-
-                $courseRating = $this->calculateCourseRating($validSoumissions, $ratingQuestions, $ratingMap);
-
-                if ($soumissionsCount > 0) {
-                    $coursEvaluated++;
-                    if ($courseRating !== null) {
-                        $allCourseRatings[] = $courseRating;
-                    }
-                }
-
-                $coursDetail[] = [
-                    'cours_id' => $programmation->id,
-                    'cours_nom' => $programmation->ecueRelation->nom ?? 'N/A',
-                    'classe_nom' => $programmation->class->nom ?? 'N/A',
-                    'classe_id' => $programmation->class->id,
-                    'submissions' => $soumissionsCount,
-                    'total_students' => $studentsInClass,
-                    'participation_rate' => $participationRate,
-                    'course_rating' => $courseRating,
-                    'has_evaluations' => $soumissionsCount > 0,
-                ];
-
-                $totalSubmissions += $soumissionsCount;
-                $totalStudents += $studentsInClass;
-            }
-
-            $overallParticipationRate = $totalStudents > 0
-            ? round(($totalSubmissions / $totalStudents) * 100, 2)
-            : 0;
-
-            $teacherRating = ! empty($allCourseRatings)
-                ? round(array_sum($allCourseRatings) / count($allCourseRatings), 2)
-                : null;
-
-            $enseignantData = [
-                'id' => $enseignant->id,
-                'nom' => $enseignant->nom,
-                'prenom' => $enseignant->prenom,
-                'total_cours' => $enseignant->programmations->count(),
-                'cours_evaluated' => $coursEvaluated,
-                'total_submissions' => $totalSubmissions,
-                'total_students' => $totalStudents,
-                'overall_participation_rate' => $overallParticipationRate,
-                'teacher_rating' => $teacherRating,
-            ];
-
+            $teacherData = $this->processTeacherData($teacher);
+            $enseignantData = $this->formatTeacherSummary($teacherData);
+            $coursDetail = $teacherData['courses'];
         }
 
         return view('admin.evaluations.enseignant-detail', compact(
@@ -442,27 +82,14 @@ class EvaluationController extends Controller
         ));
     }
 
-    public function show(Evaluation $evaluation)
+    public function afficherDownload(Request $request)
     {
-        $evaluation->load('questions.choices');
+        if (! $request->has('cour_id') || ! $request->has('classe_id')) {
+            return redirect()->route('evaluations.enseignant.detail')->with('error', 'Cour ou classe introuvable');
+        }
 
-        $titlepage = 'Créer une évaluation';
-        $title = "Evaluation d'enseignements";
-
-        return view('admin.evaluations.show', compact('evaluation', 'title', 'titlepage'));
-
-    }
-
-    public function afficher(Request $request)
-    {
-        $titlepage = 'Statistiques des Évaluations';
-        $title = "Évaluations d'enseignements";
-
-        $classes = Classe::select('id', 'nom')->get();
-
-        $programmations = Programmation::select('id', 'classe_id', 'ecue')
-            ->with(['ecueRelation:id,nom'])
-            ->get();
+        $courId = decryptid($request->cour_id);
+        $classeId = decryptid($request->classe_id);
 
         $soumissions = null;
         $totalStudents = 0;
@@ -470,70 +97,82 @@ class EvaluationController extends Controller
         $participationRate = 0;
         $questionStats = [];
 
-        if ($request->has('cour_id')) {
-            $programmation = Programmation::find($request->cour_id);
+        $evaluationData = $this->getEvaluationData($courId, $classeId);
+        extract($evaluationData);
 
-            $soumissions = Soumission::with('reponses')
-                ->where('ecue_id', $programmation->ecue)
-                ->whereHas('etudiant', function ($query) use ($request) {
-                    $query->whereNotNull('matricule')
-                        ->where('classe_id', $request->classe_id);
-                })
-                ->get();
+        $classeNom = Classe::find($classeId)->nom ?? '';
 
-            // Nombre d'étudiants dans la classe
-            $totalStudents = Etudiant::where('classe_id', $request->classe_id)
-                ->count();
+        $programmation = Programmation::select('id', 'classe_id', 'ecue', 'enseignant')
+            ->with(['ecueRelation:id,nom', 'enseignantRelation:id,nom,prenom'])
+            ->where('id', $courId)
+            ->first();
 
-            $submissionCount = $soumissions->count();
-            $participationRate = $totalStudents > 0
-                ? round(($submissionCount / $totalStudents) * 100, 2)
-                : 0;
+        $coursNom = $programmation->ecueRelation->nom ?? '';
 
-            // Récupérer les questions de formulaire
-            $questions = Question::whereIn('id', Defaut::pluck('question_id'))
-                ->with(['choices', 'type'])
-                ->get();
+        $professeur = $programmation->enseignantRelation->prenom.' '.$programmation->enseignantRelation->nom;
 
-            // Prepare question statistics
-            foreach ($questions as $question) {
-                $stats = [];
-                $reponses = [];
+        $date = now()->format('d/m/Y \à H:i');
 
-                if ($question->type->nom === 'checkbox') {
-                    foreach ($question->choices as $choice) {
-                        $count = DB::table('reponses')
-                            ->where('question_id', $question->id)
-                            ->where('choice_id', $choice->id)
-                            ->whereIn('soumission_id', $soumissions->pluck('id'))
-                            ->count();
+        $pdf = Pdf::loadView('admin.evaluations.template.afficher', compact(
+            'soumissions',
+            'totalStudents',
+            'submissionCount',
+            'participationRate',
+            'questionStats',
+            'classeNom',
+            'coursNom',
+            'professeur',
+            'date'
+        ))->setPaper('a4', 'portrait');
 
-                        $stats[] = [
-                            'choice' => $choice->valeur,
-                            'count' => $count,
-                            'percentage' => $submissionCount > 0
-                                ? round(($count / $submissionCount) * 100, 2)
-                                : 0,
-                        ];
-                    }
-                } else {
-                    $reponses = DB::table('reponses')
-                        ->where('question_id', $question->id)
-                        ->whereIn('soumission_id', $soumissions->pluck('id'))
-                        ->whereNotNull('valeur')
-                        ->where('valeur', '!=', '')
-                        ->pluck('valeur')
-                        ->toArray();
-                }
+        return $pdf->download('evaluation.pdf');
 
-                $questionStats[] = [
-                    'id' => $question->id,
-                    'intitule' => $question->intitule,
-                    'type' => $question->type->nom,
-                    'stats' => $stats,
-                    'reponses' => $reponses,
-                ];
-            }
+    }
+
+    public function afficher(Request $request)
+    {
+        $titlepage = 'Statistiques des Évaluations';
+        $title = "Évaluations d'enseignements";
+        $classes = Classe::select('id', 'nom')->get();
+        $programmations = Programmation::select('id', 'classe_id', 'ecue')
+            ->with(['ecueRelation:id,nom'])
+            ->get();
+        $professeurs = User::role('ROLE_ENSEIGNANT')->select('id', 'nom', 'prenom')->get();
+        $soumissions = null;
+        $totalStudents = 0;
+        $submissionCount = 0;
+        $participationRate = 0;
+        $questionStats = [];
+        $courId = null;
+        $classeId = null;
+        $professeur = null;
+
+        if (is_numeric($request->classe_id) && is_numeric($request->cour_id)) {
+            return redirect()->route('evaluations.afficher', [
+                'classe_id' => encryptid($request->classe_id),
+                'cour_id' => encryptid($request->cour_id),
+            ]);
+        }
+
+        // Check if both parameters are provided together or neither
+        $hasClasseId = $request->has('classe_id') && $request->classe_id;
+        $hasCourId = $request->has('cour_id') && $request->cour_id;
+
+        if ($hasClasseId && ! $hasCourId || ! $hasClasseId && $hasCourId) {
+            return redirect()->route('evaluations.afficher')
+                ->with('error', 'Veuillez sélectionner à la fois une classe et un cours.');
+        }
+
+        if ($hasClasseId && $hasCourId) {
+            $courId = decryptid($request->cour_id);
+            $classeId = decryptid($request->classe_id);
+            $evaluationData = $this->getEvaluationData($courId, $classeId);
+            extract($evaluationData);
+            $programmation = Programmation::select('id', 'classe_id', 'ecue', 'enseignant')
+                ->where('id', $courId)
+                ->first();
+            $enseignant = $professeurs->find($programmation->enseignant);
+            $professeur = $enseignant ? $enseignant->prenom.' '.$enseignant->nom : 'Non assigné';
         }
 
         return view('admin.evaluations.afficher', compact(
@@ -545,17 +184,423 @@ class EvaluationController extends Controller
             'totalStudents',
             'submissionCount',
             'participationRate',
-            'questionStats'
+            'questionStats',
+            'professeur',
+            'courId',
+            'classeId'
         ));
     }
 
-    public function destroy($id)
+    public function enseignantDetailDownload(Request $request)
     {
-        $evaluation = Evaluation::findOrFail($id);
+        if (! $request->has('enseignant_id')) {
+            return redirect()->route('evaluations.enseignant.detail')->with('error', 'Enseignant introuvable');
+        }
 
-        $evaluation->delete();
+        $enseignantId = decryptid($request->enseignant_id);
+        $teacher = $this->getTeacherById($enseignantId);
 
-        return redirect()->route('evaluations.index')->with('success', 'Evaluation supprimé avec succès');
+        if (! $teacher) {
+            return redirect()->route('evaluations.enseignant.detail')->with('error', 'Enseignant introuvable');
+        }
 
+        // Récupère les données de l'enseignant
+        $teacherData = $this->processTeacherData($teacher);
+        $enseignantData = $this->formatTeacherSummary($teacherData);
+        $coursDetail = $teacherData['courses'];
+
+        $date = now()->format('d/m/Y \à H:i');
+
+        $pdf = Pdf::loadView('admin.evaluations.template.enseignant-detail', compact(
+            'enseignantData',
+            'coursDetail',
+            'date'
+        ))->setPaper('a4', 'portrait');
+
+        return $pdf->download('enseignant_'.$enseignantData['nom'].'_'.$enseignantData['prenom'].'.pdf');
+    }
+
+    public function enseignantsDownload(Request $request)
+    {
+        $enseignants = $this->getProcessedTeachers();
+        $globalStats = $this->calculateGlobalStats($enseignants);
+
+        // Filter and sort teachers with ratings
+        $enseignants = $enseignants
+            ->filter(fn ($enseignant) => ! is_null($enseignant->teacher_rating))
+            ->sortByDesc('teacher_rating')
+            ->values();
+
+        $date = now()->format('d/m/Y \à H:i');
+
+        $pdf = Pdf::loadView('admin.evaluations.template.enseignants-list', compact('enseignants', 'globalStats', 'date'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->download('enseignants.pdf');
+    }
+
+    // ============ METHODES PARTAGEES ============
+
+    /**
+     * Get base teacher query with relationships
+     */
+    private function getTeacherQuery()
+    {
+        return User::role('ROLE_ENSEIGNANT')
+            ->select(['id', 'nom', 'prenom'])
+            ->with([
+                'programmations.class:id,nom',
+                'programmations.ue:id,nom',
+                'programmations.ecueRelation.soumissions.etudiant:id,matricule,classe_id',
+                'programmations.ecueRelation.soumissions.reponses.choice:id,valeur',
+                'programmations.ecueRelation.soumissions.reponses.question:id',
+            ]);
+    }
+
+    /**
+     * Get all teachers with processed evaluation data
+     */
+    private function getProcessedTeachers()
+    {
+        $enseignants = $this->getTeacherQuery()->get();
+        $ratingQuestions = $this->getRatingQuestions();
+        $classeStudentCounts = $this->getClassStudentCounts();
+
+        return $enseignants->map(function ($enseignant) use ($classeStudentCounts, $ratingQuestions) {
+            $teacherData = $this->processTeacherData($enseignant, $classeStudentCounts, $ratingQuestions);
+
+            return $this->attachTeacherStats($enseignant, $teacherData);
+        });
+    }
+
+    /**
+     * Récupérer la liste des enseignants. id et noms seulement
+     */
+    private function getTeachersList()
+    {
+        return User::role('ROLE_ENSEIGNANT')
+            ->select('id', 'nom', 'prenom')
+            ->get();
+    }
+
+    /**
+     * Get teacher by ID with relationships
+     */
+    private function getTeacherById($teacherId)
+    {
+        return $this->getTeacherQuery()
+            ->where('id', $teacherId)
+            ->first();
+    }
+
+    /**
+     * Récupérer les questions d'évaluation
+     */
+    private function getRatingQuestions()
+    {
+        return Question::whereIn('id', Defaut::pluck('question_id'))
+            ->whereHas('type', function ($query) {
+                $query->where('nom', 'checkbox');
+            })
+            ->pluck('id')
+            ->toArray();
+    }
+
+    /**
+     * Get student counts by class
+     */
+    private function getClassStudentCounts()
+    {
+        return cache()->remember('class_student_counts', 300, function () {
+            return DB::table('etudiants')
+                ->select('classe_id', DB::raw('COUNT(*) as student_count'))
+                ->whereNotNull('matricule')
+                ->groupBy('classe_id')
+                ->pluck('student_count', 'classe_id');
+        });
+
+        // return cache()->remember('class_student_counts', 300, function () {
+        //     return Etudiant::groupBy('classe_id')
+        //         ->selectRaw('classe_id, COUNT(*) as student_count')
+        //         ->pluck('student_count', 'classe_id');
+        // });
+    }
+
+    /**
+     * Check if course should be excluded from evaluation
+     */
+    private function shouldExcludeCourse($courseName)
+    {
+        foreach (self::EXCLUDED_COURSE_PREFIXES as $prefix) {
+            if (str_starts_with($courseName, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Process teacher data and calculate statistics
+     */
+    private function processTeacherData($enseignant, $classeStudentCounts = null, $ratingQuestions = null)
+    {
+        $classeStudentCounts = $classeStudentCounts ?? $this->getClassStudentCounts();
+        $ratingQuestions = $ratingQuestions ?? $this->getRatingQuestions();
+
+        $totalSubmissions = 0;
+        $totalStudents = 0;
+        $coursEvaluated = 0;
+        $allCourseRatings = [];
+        $courses = [];
+
+        foreach ($enseignant->programmations as $programmation) {
+            $courseName = $programmation->ecueRelation->nom ?? '';
+
+            if ($this->shouldExcludeCourse($courseName)) {
+                continue;
+            }
+
+            $validSoumissions = $this->getValidSubmissions($programmation);
+            $soumissionsCount = $validSoumissions->count();
+            $studentsInClass = $classeStudentCounts[$programmation->classe_id] ?? 0;
+
+            $participationRate = $studentsInClass > 0
+                ? round(($soumissionsCount / $studentsInClass) * 100, 2)
+                : 0;
+
+            $courseRating = $this->calculateCourseRating($validSoumissions, $ratingQuestions);
+
+            if ($soumissionsCount > 0) {
+                $coursEvaluated++;
+                if ($courseRating !== null) {
+                    $allCourseRatings[] = $courseRating;
+                }
+            }
+
+            $courses[] = [
+                'cours_id' => $programmation->id,
+                'cours_nom' => $courseName,
+                'classe_nom' => $programmation->class->nom ?? 'N/A',
+                'classe_id' => $programmation->class->id ?? null,
+                'submissions' => $soumissionsCount,
+                'total_students' => $studentsInClass,
+                'participation_rate' => $participationRate,
+                'course_rating' => $courseRating,
+                'has_evaluations' => $soumissionsCount > 0,
+            ];
+
+            $totalSubmissions += $soumissionsCount;
+            $totalStudents += $studentsInClass;
+        }
+
+        $expectedSubmissions = $totalStudents;
+
+        $overallParticipationRate = $totalStudents > 0
+            ? round(($totalSubmissions / $totalStudents) * 100, 2)
+            : 0;
+
+        $teacherRating = ! empty($allCourseRatings)
+            ? round(array_sum($allCourseRatings) / count($allCourseRatings), 2)
+            : null;
+
+        $totalCours = $enseignant->programmations
+            ->filter(fn ($p) => ! $this->shouldExcludeCourse($p->ecueRelation->nom ?? ''))
+            ->count();
+
+        return [
+            'total_cours' => $totalCours,
+            'cours_evaluated' => $coursEvaluated,
+            'total_submissions' => $totalSubmissions,
+            'expected_submissions' => $expectedSubmissions,
+            'total_students' => $totalStudents,
+            'overall_participation_rate' => $overallParticipationRate,
+            'teacher_rating' => $teacherRating,
+            'courses' => $courses,
+            'enesignant_nom' => $enseignant->nom,
+            'enesignant_prenom' => $enseignant->prenom,
+        ];
+    }
+
+    /**
+     * Get valid submissions for a programmation
+     */
+    private function getValidSubmissions($programmation)
+    {
+        return $programmation->ecueRelation->soumissions->filter(function ($soumission) use ($programmation) {
+            return $soumission->etudiant &&
+                ! is_null($soumission->etudiant->matricule) &&
+                $soumission->etudiant->classe_id == $programmation->classe_id;
+        });
+    }
+
+    /**
+     * Calculate course rating from submissions
+     */
+    private function calculateCourseRating($validSoumissions, $ratingQuestions)
+    {
+        $submissionRatings = [];
+
+        foreach ($validSoumissions as $submission) {
+            $submissionTotal = 0;
+            $questionCount = 0;
+
+            $responsesByQuestion = $submission->reponses
+                ->whereIn('question_id', $ratingQuestions)
+                ->whereNotNull('choice_id')
+                ->groupBy('question_id');
+
+            foreach ($ratingQuestions as $questionId) {
+                $responses = $responsesByQuestion->get($questionId, collect());
+
+                foreach ($responses as $response) {
+                    if ($response->choice && isset(self::RATING_MAP[$response->choice->valeur])) {
+                        $submissionTotal += self::RATING_MAP[$response->choice->valeur];
+                        $questionCount++;
+                        break;
+                    }
+                }
+            }
+
+            if ($questionCount > 0) {
+                $submissionAverage = ($submissionTotal / $questionCount / self::MAX_RATING_SCORE) * self::RATING_SCALE;
+                $submissionRatings[] = $submissionAverage;
+            }
+        }
+
+        return ! empty($submissionRatings)
+            ? round(array_sum($submissionRatings) / count($submissionRatings), 2)
+            : null;
+    }
+
+    /**
+     * Attach calculated stats to teacher model
+     */
+    private function attachTeacherStats($enseignant, $teacherData)
+    {
+        foreach ($teacherData as $key => $value) {
+            if ($key !== 'courses') {
+                $enseignant->$key = $value;
+            }
+        }
+        $enseignant->evaluation_details = array_filter($teacherData['courses'], fn ($course) => $course['has_evaluations']);
+
+        return $enseignant;
+    }
+
+    /**
+     * Format teacher summary data
+     */
+    private function formatTeacherSummary($teacherData)
+    {
+        return [
+            'nom' => $teacherData['enesignant_nom'],
+            'prenom' => $teacherData['enesignant_prenom'],
+            'total_cours' => $teacherData['total_cours'],
+            'cours_evaluated' => $teacherData['cours_evaluated'],
+            'expected_submissions' => $teacherData['expected_submissions'],
+            'total_submissions' => $teacherData['total_submissions'],
+            'total_students' => $teacherData['total_students'],
+            'overall_participation_rate' => $teacherData['overall_participation_rate'],
+            'teacher_rating' => $teacherData['teacher_rating'],
+        ];
+    }
+
+    /**
+     * Calculate global statistics
+     */
+    private function calculateGlobalStats($enseignants)
+    {
+        return [
+            'total_teachers' => $enseignants->count(),
+            'teachers_with_evaluations' => $enseignants->where('cours_evaluated', '>', 0)->count(),
+            'total_submissions' => $enseignants->sum('total_submissions'),
+            'average_participation_rate' => $enseignants->where('total_students', '>', 0)->avg('overall_participation_rate'),
+        ];
+    }
+
+    /**
+     * Get evaluation data for a specific course and class
+     */
+    private function getEvaluationData($courId, $classeId)
+    {
+        $programmation = Programmation::find($courId);
+
+        $soumissions = Soumission::with('reponses')
+            ->where('ecue_id', $programmation->ecue)
+            ->whereHas('etudiant', function ($query) use ($classeId) {
+                $query->whereNotNull('matricule')
+                    ->where('classe_id', $classeId);
+            })
+            ->get();
+
+        $totalStudents = Etudiant::where('classe_id', $classeId)->count();
+        $submissionCount = $soumissions->count();
+        $participationRate = $totalStudents > 0
+            ? round(($submissionCount / $totalStudents) * 100, 2)
+            : 0;
+
+        $questions = Question::whereIn('id', Defaut::pluck('question_id'))
+            ->with(['choices', 'type'])
+            ->get();
+
+        $questionStats = $this->buildQuestionStats($questions, $soumissions, $submissionCount);
+
+        return compact(
+            'soumissions',
+            'totalStudents',
+            'submissionCount',
+            'participationRate',
+            'questionStats'
+        );
+    }
+
+    /**
+     * Build question statistics
+     */
+    private function buildQuestionStats($questions, $soumissions, $submissionCount)
+    {
+        $questionStats = [];
+
+        foreach ($questions as $question) {
+            $stats = [];
+            $reponses = [];
+
+            if ($question->type->nom === 'checkbox') {
+                foreach ($question->choices as $choice) {
+                    $count = DB::table('reponses')
+                        ->where('question_id', $question->id)
+                        ->where('choice_id', $choice->id)
+                        ->whereIn('soumission_id', $soumissions->pluck('id'))
+                        ->count();
+
+                    $stats[] = [
+                        'choice' => $choice->valeur,
+                        'count' => $count,
+                        'percentage' => $submissionCount > 0
+                            ? round(($count / $submissionCount) * 100, 2)
+                            : 0,
+                    ];
+                }
+            } else {
+                $reponses = DB::table('reponses')
+                    ->where('question_id', $question->id)
+                    ->whereIn('soumission_id', $soumissions->pluck('id'))
+                    ->whereNotNull('valeur')
+                    ->where('valeur', '!=', '')
+                    ->pluck('valeur')
+                    ->toArray();
+            }
+
+            $questionStats[] = [
+                'id' => $question->id,
+                'intitule' => $question->intitule,
+                'type' => $question->type->nom,
+                'stats' => $stats,
+                'reponses' => $reponses,
+            ];
+        }
+
+        return $questionStats;
     }
 }

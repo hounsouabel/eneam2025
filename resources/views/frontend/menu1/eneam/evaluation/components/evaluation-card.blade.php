@@ -2,7 +2,7 @@
 
 <div class="p-3 flex">
     <div class="group flex-1">
-        <a href="{{ route('show-formulaire', $programmation->id) }}"
+        <a href="{{ route('show-formulaire', encryptid($programmation->id)) }}"
             class="h-full flex flex-col rounded-lg border border-gray-200 p-5 bg-white shadow-sm transition-all duration-300 hover:shadow-md hover:border-indigo-200">
             <div class="flex flex-1">
                 <div class="mr-4 mt-1 flex-shrink-0">

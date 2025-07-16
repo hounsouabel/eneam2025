@@ -4,7 +4,7 @@
     if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
         $layout = 'layouts.master-other';
     }
-    
+
     // Récupérer les classes pour le dropdown de correction
     $classes = \App\Models\Classe::orderBy('nom')->get();
 @endphp
@@ -12,6 +12,7 @@
 @extends($layout)
 
 @push('styles')
+<link href="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 <style>
     .step-container {
         border: 1px solid #e3e3e3;
@@ -20,7 +21,7 @@
         margin-bottom: 20px;
         background: #f8f9fa;
     }
-    
+
     .step-header {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
@@ -29,7 +30,7 @@
         margin: -20px -20px 20px -20px;
         font-weight: 600;
     }
-    
+
     .step-number {
         background: rgba(255,255,255,0.2);
         border-radius: 50%;
@@ -40,7 +41,7 @@
         justify-content: center;
         margin-right: 10px;
     }
-    
+
     .drop-zone {
         border: 2px dashed #ccc;
         border-radius: 10px;
@@ -50,12 +51,12 @@
         transition: all 0.3s ease;
         cursor: pointer;
     }
-    
+
     .drop-zone:hover, .drop-zone.dragover {
         border-color: #007bff;
         background: #f8f9ff;
     }
-    
+
     .file-list {
         max-height: 300px;
         overflow-y: auto;
@@ -63,7 +64,7 @@
         border-radius: 5px;
         background: white;
     }
-    
+
     .file-item {
         padding: 10px 15px;
         border-bottom: 1px solid #eee;
@@ -71,22 +72,22 @@
         justify-content: between;
         align-items: center;
     }
-    
+
     .file-item:last-child {
         border-bottom: none;
     }
-    
+
     .status-badge {
         padding: 4px 8px;
         border-radius: 12px;
         font-size: 0.75rem;
         font-weight: 600;
     }
-    
+
     .status-ok { background: #d4edda; color: #155724; }
     .status-warning { background: #fff3cd; color: #856404; }
     .status-error { background: #f8d7da; color: #721c24; }
-    
+
     .progress-bar-container {
         height: 6px;
         background: #e9ecef;
@@ -94,14 +95,14 @@
         overflow: hidden;
         margin: 10px 0;
     }
-    
+
     .progress-bar {
         height: 100%;
         background: linear-gradient(45deg, #007bff, #0056b3);
         transition: width 0.3s ease;
         width: 0%;
     }
-    
+
     .validation-section {
         background: white;
         border-radius: 8px;
@@ -109,14 +110,14 @@
         margin-top: 20px;
         border: 1px solid #dee2e6;
     }
-    
+
     .classe-correction {
         padding: 10px;
         background: #fff3cd;
         border-radius: 5px;
         margin-top: 10px;
     }
-    
+
     .semestre-checkbox {
         display: inline-block;
         margin: 5px 10px 5px 0;
@@ -127,33 +128,33 @@
         cursor: pointer;
         transition: all 0.3s ease;
     }
-    
+
     .semestre-checkbox:hover {
         border-color: #007bff;
     }
-    
+
     .semestre-checkbox.selected {
         background: #007bff;
         color: white;
         border-color: #007bff;
     }
-    
+
     .semestre-checkbox input[type="checkbox"] {
         display: none;
     }
-    
+
     .btn-analyze {
         background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
         border: none;
         color: white;
         font-weight: 600;
     }
-    
+
     .btn-analyze:hover {
         background: linear-gradient(135deg, #218838 0%, #1ea87a 100%);
         color: white;
     }
-    
+
     .disabled-section {
         opacity: 0.6;
         pointer-events: none;
@@ -172,7 +173,7 @@
                         Importation Multiple de Délibérations
                     </h4>
                 </div>
-                
+
                 <div class="card-body bg-light">
                     @if ($errors->any())
                         <div class="alert alert-danger alert-dismissible fade show">
@@ -192,7 +193,7 @@
                             <span class="step-number">1</span>
                             Configuration Globale
                         </div>
-                        
+
                         <form id="global-config-form">
                             <div class="row mb-3">
                                 <div class="col-md-6">
@@ -201,6 +202,7 @@
                                         <option value="">Sélectionner un type</option>
                                         <option value="Délibération avant réclamation">Délibération avant réclamation</option>
                                         <option value="Délibération après réclamation">Délibération après réclamation</option>
+                                        <option value="Deliberation finale avant réclamation">Deliberation finale avant réclamation</option>
                                         <option value="Délibération Finale">Délibération Finale</option>
                                         <option value="Rattrapage">Rattrapage</option>
                                         <option value="Rattrapage après réclamation">Rattrapage après réclamation</option>
@@ -211,11 +213,11 @@
                                     <div class="mt-2">
                                         <label class="semestre-checkbox" data-value="1">
                                             <input type="checkbox" name="semestres[]" value="1">
-                                            S1, S3, S5 (Impairs)
+                                            S1, S3, S5 ,S7,S9(Impairs)
                                         </label>
                                         <label class="semestre-checkbox" data-value="2">
                                             <input type="checkbox" name="semestres[]" value="2">
-                                            S2, S4, S6 (Pairs)
+                                           S2, S4, S6, S8, S10 (Pairs)
                                         </label>
                                         <label class="semestre-checkbox" data-value="annuel">
                                             <input type="checkbox" name="semestres[]" value="annuel">
@@ -224,7 +226,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <label class="form-label">Début réclamation</label>
@@ -235,7 +237,7 @@
                                     <input type="date" class="form-control" id="fin_reclamation" name="fin_reclamation" min="{{ date('Y-m-d') }}">
                                 </div>
                             </div>
-                            
+
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <div class="form-check">
@@ -256,7 +258,7 @@
                             <span class="step-number">2</span>
                             Sélection des fichiers Excel
                         </div>
-                        
+
                         <div class="drop-zone" id="drop-zone">
                             <i class="ri-upload-cloud-2-line fs-1 text-muted mb-3"></i>
                             <h5>Glissez-déposez vos fichiers Excel ici</h5>
@@ -267,11 +269,11 @@
                                 Formats acceptés: .xlsx, .xls (10MB max par fichier)
                             </small>
                         </div>
-                        
+
                         <div id="file-list-container" class="mt-3" style="display: none;">
                             <h6>Fichiers sélectionnés:</h6>
                             <div class="file-list" id="file-list"></div>
-                            
+
                             <div class="text-center mt-3">
                                 <button type="button" class="btn btn-analyze" id="analyze-btn" disabled>
                                     <i class="ri-search-line me-2"></i>
@@ -279,7 +281,7 @@
                                 </button>
                             </div>
                         </div>
-                        
+
                         <div class="progress-bar-container mt-3" id="progress-container" style="display: none;">
                             <div class="progress-bar" id="progress-bar"></div>
                         </div>
@@ -291,10 +293,14 @@
                             <span class="step-number">3</span>
                             Validation et correspondances
                         </div>
-                        
+
                         <div id="analysis-results"></div>
-                        
+
                         <div class="text-center mt-4" id="final-submit-container" style="display: none;">
+                            <button type="button" class="btn btn-outline-secondary" id="reset-btn">
+                                <i class="ri-refresh-line me-2"></i>
+                                Réinitialiser
+                            </button>
                             <button type="button" class="btn btn-success btn-lg" id="final-submit-btn">
                                 <i class="ri-check-double-line me-2"></i>
                                 Lancer l'importation
@@ -302,7 +308,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="card-footer">
                     <div class="d-flex justify-content-between">
                         <a href="{{ route('deliberations.index') }}" class="btn btn-outline-secondary">
@@ -322,6 +328,7 @@
 @endsection
 
 @section('scripts')
+<script src="{{ URL::asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const dropZone = document.getElementById('drop-zone');
@@ -335,7 +342,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const analysisResults = document.getElementById('analysis-results');
     const finalSubmitContainer = document.getElementById('final-submit-container');
     const finalSubmitBtn = document.getElementById('final-submit-btn');
-    
+    const resetBtn = document.getElementById('reset-btn');
+
     let selectedFiles = [];
     let analysisData = null;
 
@@ -344,7 +352,7 @@ document.addEventListener('DOMContentLoaded', function() {
         label.addEventListener('click', function() {
             const checkbox = this.querySelector('input[type="checkbox"]');
             const value = this.dataset.value;
-            
+
             // Si on clique sur "Annuel", décocher les autres
             if (value === 'annuel') {
                 if (!checkbox.checked) {
@@ -362,7 +370,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     annuelCheckbox.querySelector('input').checked = false;
                     annuelCheckbox.classList.remove('selected');
                 }
-                
+
                 checkbox.checked = !checkbox.checked;
                 this.classList.toggle('selected', checkbox.checked);
             }
@@ -371,22 +379,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Drag & Drop
     dropZone.addEventListener('click', () => fileInput.click());
-    
+
     dropZone.addEventListener('dragover', (e) => {
         e.preventDefault();
         dropZone.classList.add('dragover');
     });
-    
+
     dropZone.addEventListener('dragleave', () => {
         dropZone.classList.remove('dragover');
     });
-    
+
     dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         dropZone.classList.remove('dragover');
         handleFiles(e.dataTransfer.files);
     });
-    
+
     fileInput.addEventListener('change', (e) => {
         handleFiles(e.target.files);
     });
@@ -398,12 +406,12 @@ document.addEventListener('DOMContentLoaded', function() {
                    file.name.endsWith('.xlsx') ||
                    file.name.endsWith('.xls');
         });
-        
+
         if (selectedFiles.length === 0) {
             alert('Veuillez sélectionner des fichiers Excel valides (.xlsx, .xls)');
             return;
         }
-        
+
         displayFileList();
         fileListContainer.style.display = 'block';
         analyzeBtn.disabled = false;
@@ -411,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function displayFileList() {
         fileList.innerHTML = '';
-        
+
         selectedFiles.forEach((file, index) => {
             const fileItem = document.createElement('div');
             fileItem.className = 'file-item';
@@ -434,7 +442,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.removeFile = function(index) {
         selectedFiles.splice(index, 1);
         displayFileList();
-        
+
         if (selectedFiles.length === 0) {
             fileListContainer.style.display = 'none';
             analyzeBtn.disabled = true;
@@ -446,37 +454,37 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!validateGlobalConfig()) {
             return;
         }
-        
+
         analyzeFiles();
     });
 
     function validateGlobalConfig() {
         const typeDeliberation = document.getElementById('type_deliberation').value;
         const semestres = document.querySelectorAll('input[name="semestres[]"]:checked');
-        
+
         if (!typeDeliberation) {
             alert('Veuillez sélectionner un type de délibération');
             return false;
         }
-        
+
         if (semestres.length === 0) {
             alert('Veuillez sélectionner au moins un semestre');
             return false;
         }
-        
+
         return true;
     }
 
     function analyzeFiles() {
         const formData = new FormData();
-        
+
         selectedFiles.forEach(file => {
             formData.append('files[]', file);
         });
-        
+
         progressContainer.style.display = 'block';
         analyzeBtn.disabled = true;
-        
+
         // Animation de la barre de progression
         let progress = 0;
         const progressInterval = setInterval(() => {
@@ -496,12 +504,12 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => {
             clearInterval(progressInterval);
             progressBar.style.width = '100%';
-            
+
             setTimeout(() => {
                 progressContainer.style.display = 'none';
                 progressBar.style.width = '0%';
                 analyzeBtn.disabled = false;
-                
+
                 if (data.success) {
                     analysisData = data;
                     displayAnalysisResults(data);
@@ -525,12 +533,12 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="alert alert-info">
                 <h6><i class="ri-information-line me-2"></i>Résultats de l'analyse</h6>
                 <p class="mb-0">
-                    <strong>${data.total_files}</strong> fichier(s) analysé(s) - 
-                    <strong>${data.valid_files}</strong> valide(s) - 
+                    <strong>${data.total_files}</strong> fichier(s) analysé(s) -
+                    <strong>${data.valid_files}</strong> valide(s) -
                     <strong>${data.files_with_issues}</strong> avec problème(s)
                 </p>
             </div>
-            
+
             <div class="table-responsive">
                 <table class="table table-striped">
                     <thead>
@@ -544,16 +552,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     </thead>
                     <tbody>
         `;
-        
+
         data.results.forEach((result, index) => {
-            const statusClass = result.status === 'ok' ? 'status-ok' : 
+            const statusClass = result.status === 'ok' ? 'status-ok' :
                                result.status === 'warning' ? 'status-warning' : 'status-error';
-            
+
             html += `
                 <tr>
                     <td>
                         <i class="ri-file-excel-line text-success me-2"></i>
-                        ${result.filename}
+                        ${result.original_name}
                     </td>
                     <td>
                         ${result.classe_detected || 'Non détectée'}
@@ -575,7 +583,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </td>
                     <td>
                         <span class="status-badge ${statusClass}">
-                            ${result.status === 'ok' ? 'OK' : 
+                            ${result.status === 'ok' ? 'OK' :
                               result.status === 'warning' ? 'ATTENTION' : 'ERREUR'}
                         </span>
                         ${result.issues && result.issues.length > 0 ? `
@@ -590,30 +598,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 </tr>
             `;
         });
-        
+
         html += `
                     </tbody>
                 </table>
             </div>
         `;
-        
+
         analysisResults.innerHTML = html;
-        
+
         // Vérifier si on peut procéder à l'importation
         updateSubmitButton();
-        
+
         // Afficher le bouton de soumission finale
         finalSubmitContainer.style.display = 'block';
     }
 
     function updateSubmitButton() {
         const hasErrors = analysisData?.results.some(r => r.status === 'error');
-        const hasUnresolvedWarnings = analysisData?.results.some(r => 
+        const hasUnresolvedWarnings = analysisData?.results.some(r =>
             r.status === 'warning' && !r.classe_detected
         );
-        
+
         finalSubmitBtn.disabled = hasErrors || hasUnresolvedWarnings;
-        
+
         if (hasErrors) {
             finalSubmitBtn.innerHTML = '<i class="ri-error-warning-line me-2"></i>Corrigez les erreurs';
         } else if (hasUnresolvedWarnings) {
@@ -626,7 +634,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.removeFromAnalysis = function(index) {
         analysisData.results.splice(index, 1);
         selectedFiles.splice(index, 1);
-        
+
         if (analysisData.results.length === 0) {
             step3.classList.add('disabled-section');
             finalSubmitContainer.style.display = 'none';
@@ -638,7 +646,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Soumission finale
     finalSubmitBtn.addEventListener('click', function() {
         if (finalSubmitBtn.disabled) return;
-        
+
         const globalConfig = {
             type_deliberation: document.getElementById('type_deliberation').value,
             semestres: Array.from(document.querySelectorAll('input[name="semestres[]"]:checked')).map(cb => cb.value),
@@ -646,26 +654,26 @@ document.addEventListener('DOMContentLoaded', function() {
             fin_reclamation: document.getElementById('fin_reclamation').value,
             isPublier: document.getElementById('isPublier').checked ? 'true' : 'false' // Conversion en chaîne
         };
-        
+
         // Préparer les données des fichiers avec les classes sélectionnées
         const filesData = analysisData.results.map((result, index) => ({
             temp_path: result.temp_path,
             original_name: result.original_name,
             classe_id: result.classe_id || document.getElementById(`classe_${index}`)?.value
         }));
-        
+
         // Créer le formulaire de soumission
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = '{{ route("deliberations.store-multiple") }}';
-        
+
         // Ajouter le token CSRF
         const csrfInput = document.createElement('input');
         csrfInput.type = 'hidden';
         csrfInput.name = '_token';
         csrfInput.value = '{{ csrf_token() }}';
         form.appendChild(csrfInput);
-        
+
         // Ajouter la configuration globale
         Object.entries(globalConfig).forEach(([key, value]) => {
             if (Array.isArray(value)) {
@@ -684,7 +692,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 form.appendChild(input);
             }
         });
-        
+
         // Ajouter les données des fichiers
         filesData.forEach((fileData, index) => {
             Object.entries(fileData).forEach(([key, value]) => {
@@ -695,15 +703,84 @@ document.addEventListener('DOMContentLoaded', function() {
                 form.appendChild(input);
             });
         });
-        
+
         document.body.appendChild(form);
-        
+
         // Désactiver le bouton et afficher un loader
         finalSubmitBtn.disabled = true;
         finalSubmitBtn.innerHTML = '<i class="ri-loader-2-line me-2 spinner-border spinner-border-sm"></i>Importation en cours...';
-        
+
         form.submit();
     });
+
+    // Réinitialisation du processus
+    resetBtn.addEventListener('click', function() {
+        Swal.fire({
+            title: "Êtes-vous sûr de vouloir réinitialiser ?",
+            text: "Tous les fichiers sélectionnés et l'analyse seront perdus. Cette action est irréversible.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Oui, réinitialiser",
+            cancelButtonText: "Annuler",
+            customClass: {
+                confirmButton: 'btn btn-danger me-2',
+                cancelButton: 'btn btn-light'
+            },
+            buttonsStyling: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const tempPaths = analysisData?.results.map(r => r.temp_path) || [];
+
+                if (tempPaths.length > 0) {
+                    fetch('{{ route("deliberations.reset-import") }}', {
+                        method: 'POST',
+                        body: JSON.stringify({ temp_paths: tempPaths }),
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.success) {
+                            console.log('Fichiers temporaires supprimés.');
+                            performUIRest();
+                        } else {
+                            alert('Erreur lors de la suppression des fichiers temporaires.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        alert('Erreur lors de la réinitialisation.');
+                    });
+                } else {
+                    performUIRest();
+                }
+            }
+        });
+    });
+
+    function performUIRest() {
+        // Réinitialiser les variables
+        selectedFiles = [];
+        analysisData = null;
+
+        // Réinitialiser l'UI
+        fileInput.value = ''; // Important pour permettre de re-sélectionner les mêmes fichiers
+        fileList.innerHTML = '';
+        fileListContainer.style.display = 'none';
+        analyzeBtn.disabled = true;
+
+        analysisResults.innerHTML = '';
+        step3.classList.add('disabled-section');
+        finalSubmitContainer.style.display = 'none';
+
+        // Réinitialiser le formulaire de configuration
+        document.getElementById('global-config-form').reset();
+        document.querySelectorAll('.semestre-checkbox.selected').forEach(el => {
+            el.classList.remove('selected');
+        });
+    }
 });
 </script>
 
