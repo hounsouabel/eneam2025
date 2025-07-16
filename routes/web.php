@@ -25,7 +25,7 @@ use App\Http\Controllers\WEB\PresenceController;
 use App\Http\Controllers\SuiviPresences\QrCodeController;
 use App\Http\Controllers\WEB\EvaluationEnseignements\EvaluationController;
 use App\Http\Controllers\SuiviPresences\SessionQrCodeController;
-use App\Http\Controllers\GestionDeliberation\DeliberationController;
+use App\Http\Controllers\Front\DeliberationController;
 use App\Http\Controllers\WEB\SoutenanceController;
 use App\Http\Controllers\WEB\UserController;
 use App\Models\Cycle;
@@ -71,7 +71,7 @@ Route::prefix('auth')->group(function () {
     //Pour Api
     Route::post('/send-code', [ApiUserController::class, 'sendCode'])->name('auth.send-code')->withoutMiddleware('csr'); //mk
     Route::post('/verify-code', [ApiUserController::class, 'verifyCode'])->name('auth.verify-code'); //mk
-    
+
 
 });
 
@@ -128,7 +128,7 @@ Route::prefix('admin')->middleware(['auth', 'session.check'])->group(function ()
     // Routes pour nos cours
     Route::get('/cahier-show', [CahierController::class, 'show'])->name('cahier.show');
     Route::get('/cahier-show/{class_id}', [CahierController::class, 'show'])->name('cahier.show.classe')->where('class_id', '.*');
-        
+
 
     // Routes pour le cahier
     Route::get('/cahier', [CahierController::class, 'cahier'])->name('cahier');
@@ -153,8 +153,8 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     // Routes TS :
     Route::get('/cours_', [Cours_Controller::class, 'index'])->name('cours_.index')->middleware('auth');
     Route::get('/cours_/{departement_id}', [Cours_Controller::class, 'index'])->name('cours_.departement')->middleware('auth')->where('departement_id', '.*');
-    
-    
+
+
 
     // Route programmation :
     Route::get('/programmation/pdfProgrammationSemestre/{classe}/{semestre}', [ProgrammationController::class, 'generatePDFSemestre'])->name('programmation.post-pdf-semestre')->where('classe', '.*');
@@ -167,8 +167,8 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('/programmation/{classe}/edit', [ProgrammationController::class, 'edit'])->name('programmation.edit')->where('classe', '.*');
     Route::get('/programmation', [ProgrammationController::class, 'index'])->name('programmation.index');
     Route::get('/programmation/{departement_id}', [ProgrammationController::class, 'index'])->name('programmation.departement')->where('departement_id', '.*');
-    
-    
+
+
     // Route programmation rattrapage :
     Route::get('/programmation_rattrapage/programmer/{cours}', [Programmation_rattrapageController::class, 'programmer'])->name('programmation_rattrapage.programmer')->where('cours', '.*');
     Route::post('/programmation_rattrapage/update', [Programmation_rattrapageController::class, 'update'])->name('programmation_rattrapage.update');
@@ -179,8 +179,8 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::get('/programmation_rattrapage/{classe}/edit', [Programmation_rattrapageController::class, 'edit'])->name('programmation_rattrapage.edit')->where('classe', '.*');
     Route::get('/programmation_rattrapage', [Programmation_rattrapageController::class, 'index'])->name('programmation_rattrapage.index');
     Route::get('/programmation_rattrapage/{departement_id}', [Programmation_rattrapageController::class, 'index'])->name('programmation_rattrapage.departement')->where('departement_id', '.*');
-    
-    
+
+
 
     Route::get('/contrats', [ContratController::class, 'index'])->name('contrats.index');
     Route::get('/contrats/create/{enseignant_id?}', [ContratController::class, 'create'])->name('contrats.create')->where('enseignant_id', '.*');
@@ -304,9 +304,9 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::post('qr-code/generer', [QrCodeController::class, 'generer'])->name('qrCode.generer');
     Route::get('qr-code/telecharger/{filename}', [QrCodeController::class, 'telecharger'])->name('qrCode.telecharger');
     Route::get('qr-code/export-presences', [QrCodeController::class, 'exportPresencesCSV'])->name('qrCode.exportPresencesCSV');
-   
-    
-   
+
+
+
 
     Route::get('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminIndex'])->name('deliberations.index');
     Route::get('deliberations/create', [App\Http\Controllers\Front\DeliberationController::class, 'adminCreate'])->name('deliberations.create');
@@ -316,6 +316,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     Route::post('deliberations/reset-import', [App\Http\Controllers\Front\DeliberationController::class, 'resetImport'])->name('deliberations.reset-import');
         Route::get('deliberations/batch/{batchId}', [DeliberationController::class, 'batchStatus'])->name('deliberations.batch-status');
     Route::get('deliberations/batch/{batchId}/json', [DeliberationController::class, 'batchStatusJson'])->name('deliberations.batch-status-json');
+    Route::post('deliberations/batch/{batchId}/cancel', [DeliberationController::class, 'batchCancel'])->name('deliberations.batch-cancel');
     Route::post('deliberations', [App\Http\Controllers\Front\DeliberationController::class, 'adminStore'])->name('deliberations.store');
     Route::get('deliberations/check-finale/{classe}', [App\Http\Controllers\Front\DeliberationController::class, 'checkDeliberationFinale'])->name('deliberations.check-finale');
     Route::get('deliberations/{deliberation}', [App\Http\Controllers\Front\DeliberationController::class, 'adminShow'])->name('deliberations.show');
@@ -330,7 +331,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     // D'abord les routes spécifiques pour éviter les conflits
     Route::get('etudiants/import', [EtudiantController::class, 'import'])->name('admin.etudiants.import');
     Route::post('etudiants/import', [EtudiantController::class, 'postImport'])->name('admin.etudiants.import.post');
-    
+
      // Ensuite la resource principale
     Route::resource('etudiants', EtudiantController::class)->names([
         'index' => 'admin.etudiants.index',
@@ -365,7 +366,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
     // Route::post('/soutenances/save-planning', [SoutenanceController::class, 'savePlanning'])->name('soutenances.save-planning');
     Route::get('test', [PlanificationSoutenanceController::class, 'test']);
 
-    
+
     // Routes pour la gestion des formulaires de réclamation
     Route::prefix('reclamations')->name('reclamations.')->group(function () {
         Route::get('/formulaires', [\App\Http\Controllers\GestionReclamations\FormulaireController::class, 'index'])->name('formulaires.index');
@@ -381,7 +382,7 @@ Route::get('/cours_/post_transmettre/{departement_id}', [Cours_Controller::class
 });
 
 Route::prefix('encadrement')->group(function () {
-    
+
     Route::get('mes-étudiants', action: [EncadrementController::class, 'mesEtudiants'])->name('encadrement-mesEtudiants');
     Route::get('projets-soumis', action: [EncadrementController::class, 'projets'])->name('encadrement-projets');
 

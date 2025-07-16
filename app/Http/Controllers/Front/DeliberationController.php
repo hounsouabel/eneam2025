@@ -41,11 +41,11 @@ class DeliberationController extends Controller
         $request->validate([
             'matricule' => 'required',
         ]);
-        
+
         $etudiant = Etudiant::where('matricule', $request->matricule)->first();
-        
+
         if($etudiant && $etudiant->email){
-            $code_attendu = rand(100000, 999999); 
+            $code_attendu = rand(100000, 999999);
             Mail::to($etudiant->email)
                 ->send(new CodeVerificationEtudiant($etudiant, $code_attendu));
 
@@ -54,7 +54,7 @@ class DeliberationController extends Controller
                 'code_attendu' => $code_attendu,
                 'matricule' => $request->matricule,
             ]);
-            
+
             // Format de réponse pour l'API
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
@@ -63,7 +63,7 @@ class DeliberationController extends Controller
                     'message' => 'Code envoyé avec succès'
                 ]);
             }
-            
+
             // Format de réponse pour les requêtes normales (fallback)
             return view('frontend.deliberations.code', compact('etudiant'));
         } else {
@@ -73,7 +73,7 @@ class DeliberationController extends Controller
                     'error' => 'Veuillez vérifier votre numéro matricule'
                 ], 400);
             }
-            
+
             return redirect()->route('deliberation.index')
                 ->with('error', 'Veuillez vérifier votre numéro matricule');
         }
@@ -87,20 +87,20 @@ class DeliberationController extends Controller
             if (!$etudiantId) {
                 throw new \Exception("Session expirée ou invalide. Veuillez vous reconnecter.");
             }
-            
+
             $etudiant = Etudiant::find($etudiantId);
             if (!$etudiant) {
                 throw new \Exception("Étudiant introuvable. Veuillez vous reconnecter.");
             }
-            
+
             $matricule = $etudiant->matricule;
-            
+
             Log::info("Code validé pour matricule: " . $matricule);
                 // Récupérer l'étudiant
             $etudiant = Etudiant::with(['classe.filiere'])
                 ->where('matricule', $matricule)
                 ->first();
-            
+
             if (!$etudiant) {
                 Log::error("Étudiant avec matricule {$matricule} non trouvé");
                 throw new \Exception("Étudiant non trouvé pour le matricule: " . $matricule);
@@ -121,9 +121,9 @@ class DeliberationController extends Controller
                 ->with(['classes', 'annee'])
                 ->latest('created_at')
                 ->first();
-            
+
             Log::info("Délibérations trouvées: " . Deliberation::where('isPublier', true)->count());
-            Log::info("Délibérations pour la classe {$etudiant->classe_id}: " . 
+            Log::info("Délibérations pour la classe {$etudiant->classe_id}: " .
                 Deliberation::where('isPublier', true)
                     ->whereHas('classes', function($query) use ($etudiant) {
                         $query->where('classe_id', $etudiant->classe_id);
@@ -131,26 +131,26 @@ class DeliberationController extends Controller
                 if (!$deliberation) {
                 // Debug : Essayer une recherche alternative
                 Log::info("Recherche alternative via table classe_deliberations");
-                
+
                 $deliberationIds = DB::table('classe_deliberations')
                     ->where('classe_id', $etudiant->classe_id)
                     ->pluck('deliberation_id');
-                
+
                 Log::info("IDs délibérations trouvés pour classe {$etudiant->classe_id}: " . $deliberationIds->implode(','));
-                
+
                 if ($deliberationIds->isNotEmpty()) {
                     $deliberation = Deliberation::where('isPublier', true)
                         ->whereIn('id', $deliberationIds)
                         ->with(['classes', 'annee'])
                         ->latest('created_at')
                         ->first();
-                    
+
                     if ($deliberation) {
                         Log::info("Délibération trouvée via méthode alternative: {$deliberation->nom}");
                     }
                 }
             }
-            
+
             if (!$deliberation) {
                 // Debug : Lister toutes les délibérations publiées
                 $toutes = Deliberation::where('isPublier', true)->with('classes')->get();
@@ -158,7 +158,7 @@ class DeliberationController extends Controller
                     return "ID:{$d->id} - {$d->nom} - Classes: [" . $d->classes->pluck('id')->implode(',') . "]";
                 })->implode(' | ');
                 Log::info("Toutes les délibérations publiées: " . $debugInfo);
-                
+
                 // Recherche alternative : toute délibération publiée (fallback)
                 $anyDeliberation = Deliberation::where('isPublier', true)->latest('created_at')->first();
                     if ($anyDeliberation) {
@@ -172,12 +172,12 @@ class DeliberationController extends Controller
             }
 
             Log::info("Délibération trouvée: {$deliberation->nom} (ID: {$deliberation->id})");
-            
+
             // Récupérer les notes de l'étudiant
             $notes = DeliberationNote::where('deliberation_id', $deliberation->id)
                 ->where('matricule', $matricule)
                 ->get();
-            
+
             if ($notes->isEmpty()) {
                 Log::error("Aucune note trouvée pour l'étudiant {$matricule} dans la délibération {$deliberation->id}");
                 throw new \Exception("Aucun résultat n'a été trouvé pour votre matricule.");
@@ -185,58 +185,58 @@ class DeliberationController extends Controller
                 // Injecter full_name et filtrer les semestres vides
             foreach ($notes as $note) {
                 $note->full_name = $etudiant->nom . ' ' . $etudiant->prenoms;
-                
+
                 // Décoder et filtrer les données JSON
                 if ($note->notes) {
                     $notesData = json_decode($note->notes, true);
-                    
+
                     if (isset($notesData['semestres']) && is_array($notesData['semestres'])) {
                         $semestresNonVides = [];
                             foreach ($notesData['semestres'] as $semestreKey => $semestre) {
                             // Vérifier si le semestre a des données non vides
                             $hasData = $this->semestreHasData($semestre);
                             Log::info("Semestre '{$semestre['nom']}' - Contient des données: " . ($hasData ? 'Oui' : 'Non'));
-                            
+
                             if ($hasData) {
                                 $semestresNonVides[$semestreKey] = $semestre;
                             }
                         }
-                        
+
                         Log::info("Nombre de semestres avant filtrage: " . count($notesData['semestres']));
                         Log::info("Nombre de semestres après filtrage: " . count($semestresNonVides));
-                        
+
                         // Mettre à jour les données avec seulement les semestres non vides
                         $notesData['semestres'] = $semestresNonVides;
                         $note->notes = json_encode($notesData);
                     }
                 }
             }
-            
+
             Log::info("Notes filtrées pour l'étudiant {$matricule} - Nombre d'enregistrements: " . $notes->count());
-            
+
             // Format de réponse pour l'API
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
-                    'success' => true, 
+                    'success' => true,
                     'redirect' => route('deliberation.resultats')
                 ]);
             }
 
             return view('frontend.deliberations.resultats', compact('deliberation', 'notes', 'etudiant'));
-            
-         
-          
-                             
+
+
+
+
         } catch (\Exception $e) {
             Log::error('Erreur lors de la récupération des résultats: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
-            
+
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
                     'error' => $e->getMessage()
                 ], 500);
             }
-            
+
             return redirect()->route('etudiant.acces')
                 ->with('error', $e->getMessage() ?: 'Une erreur est survenue lors de la récupération des résultats.');
         }
@@ -253,10 +253,10 @@ class DeliberationController extends Controller
         $deliberations = Deliberation::with(['classes', 'annee'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
-        
+
         return view('admin.deliberations.index', compact('deliberations'));
     }
-    
+
     /**
      * Affiche le formulaire de création d'une nouvelle délibération pour l'administration.
      *
@@ -298,10 +298,10 @@ class DeliberationController extends Controller
             }
 
             Log::info("Suppression de la délibération existante (écrasement par classe): {$existing->nom} (ID: {$existing->id})");
-            
+
             // Supprimer les notes associées
             $existing->deliberation_notes()->delete();
-            
+
             // Supprimer le fichier associé
             $classeDeliberation = $existing->classes()->first();
             if ($classeDeliberation && $classeDeliberation->pivot->document) {
@@ -309,7 +309,7 @@ class DeliberationController extends Controller
                     Storage::disk('public')->delete($classeDeliberation->pivot->document);
                 }
             }
-            
+
             // Détacher les relations et supprimer
             $existing->classes()->detach();
             $existing->delete();
@@ -460,14 +460,14 @@ class DeliberationController extends Controller
     public function adminPublish(Deliberation $deliberation)
     {
         $deliberation->update(['isPublier' => true]);
-        
+
         // Envoyer les notifications aux étudiants concernés lors de la publication
         if ($deliberation->classes->isNotEmpty()) {
             $classeId = $deliberation->classes->first()->id;
             Log::info("Publication de la délibération {$deliberation->nom} - Envoi des notifications aux étudiants de la classe {$classeId}");
             $this->sendDeliberationNotifications($classeId, [], $deliberation);
         }
-        
+
         return redirect()->route('deliberations.index')->with('success', 'La délibération a été publiée avec succès. Les étudiants ont été notifiés par email.');
     }
 
@@ -481,7 +481,7 @@ class DeliberationController extends Controller
     {
         // Récupérer la classe délibération associée
         $classeDeliberation = $deliberation->classes()->first()->pivot;
-        
+
         if (empty($classeDeliberation->document) || !Storage::disk('public')->exists($classeDeliberation->document)) {
             return redirect()->route('deliberations.index')->with('error', 'Le fichier de la délibération est introuvable.');
         }
@@ -581,18 +581,18 @@ class DeliberationController extends Controller
             // Récupérer le document avant de supprimer la relation
             $classeDeliberation = $deliberation->classes()->first();
             $documentPath = $classeDeliberation ? $classeDeliberation->pivot->document : null;
-            
+
             // Supprimer les notes associées
             $deliberation->deliberation_notes()->delete();
-            
+
             // Détacher les relations avec les classes
             $deliberation->classes()->detach();
-            
+
             // Supprimer le fichier stocké
             if ($documentPath && Storage::disk('public')->exists($documentPath)) {
                 Storage::disk('public')->delete($documentPath);
             }
-            
+
             // Supprimer la délibération elle-même
             $deliberation->delete();
 
@@ -614,7 +614,7 @@ class DeliberationController extends Controller
     public function checkDeliberationFinale($classeId)
     {
         $annee = Annee::orderBy('id', 'desc')->firstOrFail();
-        
+
         // Vérifier s'il existe une délibération finale
         $hasFinale = $this->hasDeliberationFinale($classeId, $annee->id);
           // Récupérer les délibérations existantes pour information
@@ -627,7 +627,7 @@ class DeliberationController extends Controller
                 // Extraire le type de délibération du nom
                 $parts = explode(' - ', $deliberation->nom);
                 $type = count($parts) >= 2 ? $parts[1] : $deliberation->nom;
-                
+
                 return [
                     'id' => $deliberation->id,
                     'nom' => $deliberation->nom,
@@ -641,8 +641,8 @@ class DeliberationController extends Controller
             'has_finale' => $hasFinale,
             'existing_deliberations' => $existingDeliberations,
             'can_create' => !$hasFinale,
-            'message' => $existingDeliberations->isNotEmpty() ? 
-                'Toutes les délibérations existantes pour cette classe seront écrasées (progression LMD).' : 
+            'message' => $existingDeliberations->isNotEmpty() ?
+                'Toutes les délibérations existantes pour cette classe seront écrasées (progression LMD).' :
                 'Aucune délibération existante pour cette classe.'
         ]);
     }
@@ -653,19 +653,19 @@ class DeliberationController extends Controller
     public function debugDeliberations(Request $request)
     {
         $matricule = $request->get('matricule', '');
-        
+
         if (!$matricule) {
             return response()->json(['error' => 'Matricule requis'], 400);
         }
-        
+
         $etudiant = Etudiant::with(['classe'])->where('matricule', $matricule)->first();
-        
+
         if (!$etudiant) {
             return response()->json(['error' => 'Étudiant non trouvé'], 404);
         }
-        
+
         $deliberations = Deliberation::where('isPublier', true)->with(['classes'])->get();
-        
+
         $debugInfo = [
             'etudiant' => [
                 'matricule' => $etudiant->matricule,
@@ -699,7 +699,7 @@ class DeliberationController extends Controller
                 ->where('classe_id', $etudiant->classe_id)
                 ->get()
         ];
-        
+
         return response()->json($debugInfo);
     }    /**
      * Vérifie si un semestre contient des données non vides
@@ -710,27 +710,27 @@ class DeliberationController extends Controller
         if (empty($semestre['nom']) || trim($semestre['nom']) === '') {
             return false;
         }
-        
+
         // Vérifier s'il y a des UEs avec des données
         if (!isset($semestre['ues']) || !is_array($semestre['ues']) || empty($semestre['ues'])) {
             return false;
         }
-        
+
         $hasValidData = false;
-        
+
         // Parcourir chaque UE pour vérifier s'il y a des notes non vides
         foreach ($semestre['ues'] as $ueNom => $ue) {
             // Ignorer les UEs avec des noms vides
             if (empty(trim($ueNom))) {
                 continue;
             }
-            
+
             // Vérifier si l'UE a une moyenne valide
             if (isset($ue['moy']) && !is_null($ue['moy']) && $ue['moy'] !== '' && $ue['moy'] !== 0 && is_numeric($ue['moy'])) {
                 $hasValidData = true;
                 break;
             }
-            
+
             // Vérifier s'il y a des ECUEs avec des notes valides
             if (isset($ue['ecues']) && is_array($ue['ecues'])) {
                 foreach ($ue['ecues'] as $ecueNom => $ecueNote) {
@@ -738,9 +738,9 @@ class DeliberationController extends Controller
                     if (empty(trim($ecueNom))) {
                         continue;
                     }
-                    
+
                     // Vérifier si la note est valide (non nulle, non vide, et numérique ou '-')
-                    if (!is_null($ecueNote) && $ecueNote !== '' && $ecueNote !== 0 && 
+                    if (!is_null($ecueNote) && $ecueNote !== '' && $ecueNote !== 0 &&
                         ($ecueNote === '-' || is_numeric($ecueNote))) {
                         $hasValidData = true;
                         break 2; // Sortir des deux boucles
@@ -761,21 +761,21 @@ class DeliberationController extends Controller
     {
         try {
             Log::info("Début de l'envoi des notifications email pour la classe ID: {$classeId}");
-            
+
             // Récupérer tous les étudiants de la classe avec une adresse email
             $etudiants = Etudiant::where('classe_id', $classeId)
                 ->whereNotNull('email')
                 ->where('email', '!=', '')
                 ->where('email', 'not like', '%@example.%')
                 ->get();
-            
+
             Log::info("Nombre d'étudiants trouvés avec email pour la classe {$classeId}: " . $etudiants->count());
-            
+
             if ($etudiants->isEmpty()) {
                 Log::warning("Aucun étudiant avec email trouvé pour la classe {$classeId}");
                 return;
             }
-            
+
             // Utiliser la délibération spécifique si fournie, sinon récupérer la dernière
             if ($specificDeliberation) {
                 $deliberationPourNotification = $specificDeliberation;
@@ -788,39 +788,39 @@ class DeliberationController extends Controller
                     ->with(['annee'])
                     ->latest('created_at')
                     ->first();
-                
+
                 if ($deliberationPourNotification) {
                     Log::info("Délibération la plus récente trouvée: {$deliberationPourNotification->nom} (ID: {$deliberationPourNotification->id})");
                 }
             }
-            
+
             if (!$deliberationPourNotification) {
                 Log::error("Aucune délibération trouvée pour envoyer les notifications");
                 return;
             }
-            
+
             $emailsEnvoyes = 0;
             $emailsErreur = 0;
-            
+
             // Envoyer un email à chaque étudiant
             foreach ($etudiants as $etudiant) {
                 try {
                     Log::info("Envoi d'email à {$etudiant->email} pour l'étudiant {$etudiant->matricule}");
-                    
+
                     Mail::to($etudiant->email)
                         ->send(new DeliberationCreated($etudiant, $deliberationPourNotification));
-                    
+
                     $emailsEnvoyes++;
                     Log::info("Email envoyé avec succès à {$etudiant->email}");
-                    
+
                 } catch (\Exception $e) {
                     $emailsErreur++;
                     Log::error("Erreur lors de l'envoi d'email à {$etudiant->email}: " . $e->getMessage());
                 }
             }
-            
+
             Log::info("Notifications terminées - Emails envoyés: {$emailsEnvoyes}, Erreurs: {$emailsErreur}");
-            
+
         } catch (\Exception $e) {
             Log::error("Erreur générale lors de l'envoi des notifications: " . $e->getMessage());
         }
@@ -853,10 +853,10 @@ class DeliberationController extends Controller
                 // Stocker temporairement le fichier
                 $tempPath = $file->store('temp_deliberations', 'local');
                 $tempFiles[] = $tempPath;
-                
+
                 // Construire le chemin absolu correct
                 $absolutePath = Storage::disk('local')->path($tempPath);
-                
+
                 Log::info("Fichier stocké temporairement: {$tempPath}");
                 Log::info("Chemin absolu: {$absolutePath}");
                 Log::info("Fichier existe: " . (file_exists($absolutePath) ? 'OUI' : 'NON'));
@@ -865,7 +865,7 @@ class DeliberationController extends Controller
                 $analysis = $analyzer->analyzeFile($absolutePath);
                 $analysis['temp_path'] = $tempPath;
                 $analysis['original_name'] = $file->getClientOriginalName();
-                
+
                 $results[] = $analysis;
             }
 
@@ -924,22 +924,37 @@ class DeliberationController extends Controller
             $jobs[] = new \App\Jobs\ProcessDeliberationFile($fileData, $globalConfig);
         }
 
-        $batch = \Illuminate\Support\Facades\Bus::batch($jobs)
-            ->then(function (\Illuminate\Bus\Batch $batch) {
-                // Tout les jobs ont été exécutés avec succès...
-                Log::info("Batch {$batch->id} terminé avec succès.");
-            })->catch(function (\Illuminate\Bus\Batch $batch, \Throwable $e) {
-                // Un job du lot a échoué...
-                Log::error("Batch {$batch->id} a échoué. Erreur: " . $e->getMessage());
-            })->finally(function (\Illuminate\Bus\Batch $batch) {
-                // Le lot est terminé (avec ou sans erreur)...
-                Log::info("Batch {$batch->id} est terminé.");
-            })->name('Importation de délibérations')
-            ->dispatch();
+        try {
+            $batch = \Illuminate\Support\Facades\Bus::batch($jobs)
+                ->then(function (\Illuminate\Bus\Batch $batch) {
+                    // Tout les jobs ont été exécutés avec succès...
+                    Log::info("Batch {$batch->id} terminé avec succès.");
+                })->catch(function (\Illuminate\Bus\Batch $batch, \Throwable $e) {
+                    // Un job du lot a échoué...
+                    Log::error("Batch {$batch->id} a échoué. Erreur: " . $e->getMessage());
+                })->finally(function (\Illuminate\Bus\Batch $batch) {
+                    // Le lot est terminé (avec ou sans erreur)...
+                    Log::info("Batch {$batch->id} est terminé.");
+                    // Stocker dans la session un indicateur que le batch est terminé
+                    \Illuminate\Support\Facades\Cache::put('batch_completed_'.$batch->id, true, 3600);
+                })->name('Importation de délibérations')
+                ->dispatch();
 
-        session()->flash('batch_id', $batch->id);
+            // Stocker les informations importantes dans la session pour la page de statut
+            session()->flash('batch_id', $batch->id);
+            session()->flash('batch_file_count', count($validatedData['files_data']));
+            session()->flash('batch_start_time', now()->toDateTimeString());
 
-        return redirect()->route('deliberations.index')->with('success', 'L\'importation des délibérations a commencé. Vous serez notifié lorsque le processus sera terminé.');
+            // Corriger le nom du paramètre pour correspondre à la définition de la route
+            return redirect()->route('deliberations.batch-status', ['batchId' => $batch->id])
+                ->with('info', 'L\'importation des délibérations a commencé. Suivez la progression sur cette page.');
+
+        } catch (\Exception $e) {
+            Log::error("Erreur lors du lancement du batch: " . $e->getMessage());
+            return redirect()->route('deliberations.import-multiple')
+                ->with('error', 'Une erreur est survenue lors du lancement de l\'importation: ' . $e->getMessage())
+                ->withInput();
+        }
     }
 
     public function batchStatus($batchId)
@@ -1052,5 +1067,64 @@ class DeliberationController extends Controller
         Log::info("Réinitialisation de l'importation multiple: {$deletedCount} fichier(s) temporaire(s) supprimé(s).");
 
         return response()->json(['success' => true, 'deleted_count' => $deletedCount]);
+    }
+
+    /**
+     * Annule un traitement par batch en cours
+     */
+    public function batchCancel($batchId, Request $request)
+    {
+        try {
+            $batch = Bus::findBatch($batchId);
+
+            if (!$batch) {
+                return redirect()->route('deliberations.index')
+                    ->with('error', 'Traitement introuvable.');
+            }
+
+            if ($batch->finished()) {
+                return redirect()->route('deliberations.batch-status', ['batchId' => $batchId])
+                    ->with('info', 'Ce traitement est déjà terminé et ne peut pas être annulé.');
+            }
+
+            // Annuler le batch
+            $batch->cancel();
+
+            // Nettoyage des ressources pour les jobs non traités
+            // Récupérer les jobs qui n'ont pas encore été traités
+            $pendingJobs = DB::table('jobs')->where('payload', 'like', '%"batchId":"'.$batchId.'"%')->get();
+
+            foreach ($pendingJobs as $job) {
+                try {
+                    $payload = json_decode($job->payload, true);
+                    // Extraire la commande (le job) sérialisée
+                    $command = unserialize($payload['data']['command']);
+
+                    // Vérifier si le job est bien notre ProcessDeliberationFile et a un temp_path
+                    if ($command instanceof \App\Jobs\ProcessDeliberationFile && isset($command->fileData['temp_path'])) {
+                        $tempPath = $command->fileData['temp_path'];
+                        if (Storage::disk('local')->exists($tempPath)) {
+                            Storage::disk('local')->delete($tempPath);
+                            Log::info("Fichier temporaire {$tempPath} supprimé suite à l'annulation du batch {$batchId}.");
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    // Si la désérialisation échoue, on loggue l'erreur mais on continue le processus
+                    Log::warning("Impossible de désérialiser un job en attente pour le nettoyage du batch {$batchId}. Erreur: " . $e->getMessage());
+                    continue;
+                }
+            }
+
+            Log::info("Batch {$batchId} annulé manuellement par l'utilisateur " . Auth::id());
+
+            return redirect()->route('deliberations.batch-status', ['batchId' => $batchId])
+                ->with('success', 'Le traitement a été annulé avec succès. Les tâches restantes ont été nettoyées.');
+
+        } catch (\Exception $e) {
+            Log::error("Erreur lors de l'annulation du batch {$batchId}: " . $e->getMessage());
+
+            return redirect()->route('deliberations.batch-status', ['batchId' => $batchId])
+                ->with('error', 'Une erreur est survenue lors de l\'annulation: ' . $e->getMessage());
+        }
     }
 }
