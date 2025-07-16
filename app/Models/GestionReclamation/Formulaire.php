@@ -35,6 +35,7 @@ class Formulaire extends Model
         'is_publie',
         'qr_code_path', // Nouveau champ pour le QR code
         'qr_code_token', // Token unique pour le QR code
+        'qr_code_data', // Données encodées dans le QR code
         'user_id',
         'etudiant_id',
         'deliberation_id',

@@ -32,6 +32,8 @@ use App\Http\Controllers\Front\DeliberationController;
 use App\Http\Controllers\WEB\EtudiantController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\ReclamationController;
+use App\Http\Controllers\GestionReclamations\FormulaireApiController;
+
 
 // Routes Front
 
@@ -48,7 +50,12 @@ Route::get('/consultations/reclamations', [ReclamationController::class,'index']
 Route::get('/consultations/reclamations/formulaire', [ReclamationController::class, 'showFormulaire'])->name('form-reclamation')->middleware('etudiant.acces');
 Route::get('/consultations/reclamations/suivi', [ReclamationController::class, 'suivie'])->name('suivie-reclamation');
 Route::get('/consultations/reclamations/recapitulatif', [ReclamationController::class, 'recapitulatif'])->name('recapitulatif-reclamation');
-Route::get('/consultations/reclamations/pdf', [ReclamationController::class, 'pdf'])->name('pdf-reclamation');
+Route::get('/reclamation/pdf/{token}', [FormulaireApiController::class, 'afficherPdfReclamation'])
+    ->where('token', 'REC_.*')
+    ->name('afficherPdfReclamation');
+Route::get('/reclamation/voir/{token}', function($token) {
+    return view('frontend.menu1.eneam.reclamation.pdf_viewer', ['qr_code_token' => $token]);
+})->name('voirPdfReclamation');
 
 // Route pour les QR codes - plus spécifique et prioritaire
 Route::get('/reclamation/suivi/{token}', [ReclamationController::class, 'suivreParToken'])

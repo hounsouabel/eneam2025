@@ -161,5 +161,6 @@ $userInscription = User::firstOrCreate(
         ]);
 
         $etudiant->assignRole('ROLE_DELIBERATION');
+
     }
 }

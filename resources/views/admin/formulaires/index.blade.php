@@ -163,11 +163,29 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="d-flex justify-content-end mt-3">
-                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmPublishAllModal">
-                        <i class="mdi mdi-upload-multiple"></i> Publier toutes les réclamations traitées
-                    </button>
-                </div>
+                {{-- Vérifie s'il reste au moins une réclamation traitée mais non publiée --}}
+@php
+    $canPublish = false;
+    if(isset($reclamationsGroupes)) {
+        foreach($reclamationsGroupes as $group) {
+            foreach($group as $rec) {
+                $isTraite = in_array(strtolower(trim($rec['statut'])), ['traité', 'traite', 'traitée', 'traitee']);
+                if($isTraite && !$rec['is_publie']) {
+                    $canPublish = true;
+                    break 2;
+                }
+            }
+        }
+    }
+@endphp
+
+@if($canPublish)
+<div class="d-flex justify-content-end mt-3">
+    <button type="button" id="publishAllBtn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmPublishAllModal">
+        <i class="mdi mdi-upload-multiple"></i> Publier toutes les réclamations traitées
+    </button>
+</div>
+@endif
                 <!-- Modal de confirmation de publication multiple -->
                 <div class="modal fade" id="confirmPublishAllModal" tabindex="-1" aria-labelledby="confirmPublishAllModalLabel" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
@@ -243,6 +261,11 @@ $(document).ready(function() {
     @if(isset($classe) && $classe && isset($reclamationsGroupes) && count($reclamationsGroupes))
         $('#example').DataTable();
     @endif
+
+    // Masquer le bouton après publication
+    $('#publishAllForm').on('submit', function() {
+        $('#publishAllBtn').hide();
+    });
 });
 </script>
 @endsection

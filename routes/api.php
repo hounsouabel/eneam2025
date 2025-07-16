@@ -214,6 +214,8 @@ Route::prefix('/gestionreclamation')->group(function () {
     Route::post('/enregistrer-reclamations', [FormulaireApiController::class, 'enregistrerReclamations'])->name('formulaires.enregistrerReclamations');
     Route::get('/ecues-par-deliberation/{deliberation_id}', [FormulaireApiController::class, 'ecuesParDeliberation'])->name('formulaires.ecuesParDeliberation');
     Route::get('/can-reclamer', [FormulaireApiController::class, 'canReclamer'])->name('formulaires.canReclamer');
+    Route::get('/reclamation/pdf/{token}', [FormulaireApiController::class, 'afficherPdfReclamation'])->name('afficherPdfReclamation')
+        ->where('token', 'REC_.*');
     
     // Routes de suivi
     Route::get('/reclamation/suivi/{id}', [FormulaireApiController::class, 'suivreReclamation'])->name('reclamation.suivi');

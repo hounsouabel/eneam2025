@@ -1,5 +1,4 @@
 @extends('frontend.front-layout')
-@extends('frontend.components.top-page')
 
 @section('top-title')
    Suivi des Réclamations
@@ -28,6 +27,38 @@
             <div class="w-20 h-2 md:h-4 my-2 bg-bleu" data-aos="fade-down" data-aos-duration="3000"></div>
             <p class="text-gray-600 mt-2">Scannez le QR code de votre réclamation pour accéder à votre espace personnel</p>
         </div>
+        <!-- Bloc infos étudiant (caché par défaut, affiché JS) -->
+    <div id="studentInfoInline" class="hidden">
+        <div class="haut border-b border-gray-200 bg-white shadow-sm p-0">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-gray-500 mb-0.5">Connecté en tant que</p>
+                        <p class="font-semibold text-gray-900 text-sm sm:text-base truncate" id="student-nom-inline">
+                            <!-- Nom et prénom JS -->
+                        </p>
+                        <p class="text-xs sm:text-sm text-indigo-600 font-medium" id="student-classe-inline">
+                            <!-- Classe JS -->
+                        </p>
+                    </div>
+                </div>
+                <button id="logoutBtnInline" class="flex-shrink-0 ml-4 text-sm text-red-600 hover:text-red-800 flex items-center">
+                    <svg class="w-4 h-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    <span class="hidden sm:inline">Se déconnecter</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
         <!-- Section de scan QR code -->
         <section class="search-section mb-8">
@@ -81,36 +112,6 @@
             </div>
         </section>
 
-        <!-- Section informations étudiant (cachée par défaut) -->
-        <section id="studentInfoSection" class="hidden">
-            <div class="student-card">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-xl font-bold text-bleu">Vos informations</h3>
-                    <button id="logoutBtn" class="text-sm text-red-600 hover:text-red-800 flex items-center">
-                        <i class="fas fa-sign-out-alt mr-1"></i> Déconnexion
-                    </button>
-                </div>
-                <div class="student-info">
-                    <div class="student-info-item">
-                        <div class="student-info-label">Matricule</div>
-                        <div class="student-info-value" id="student-matricule"></div>
-                    </div>
-                    <div class="student-info-item">
-                        <div class="student-info-label">Nom</div>
-                        <div class="student-info-value" id="student-nom"></div>
-                    </div>
-                    <div class="student-info-item">
-                        <div class="student-info-label">Prénom</div>
-                        <div class="student-info-value" id="student-prenom"></div>
-                    </div>
-                    <div class="student-info-item">
-                        <div class="student-info-label">Classe</div>
-                        <div class="student-info-value" id="student-classe"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- Résultats (cachés par défaut) -->
         <section id="resultsSection" class="results-section hidden">
             <!-- Statistiques -->
@@ -127,19 +128,6 @@
                     <h4>Résolues</h4>
                     <p style="color: #065F46;" id="stat-resolved">0</p>
                 </div>
-            </div>
-
-            <!-- Filtres -->
-            <div class="filter-buttons mb-6">
-                <button class="filter-button total active" data-filter="all">
-                    <i class="fas fa-list mr-1"></i> Toutes (<span id="filter-count-all">0</span>)
-                </button>
-                <button class="filter-button processing" data-filter="processing">
-                    <i class="fas fa-clock mr-1"></i> En cours (<span id="filter-count-processing">0</span>)
-                </button>
-                <button class="filter-button resolved" data-filter="resolved">
-                    <i class="fas fa-check-circle mr-1"></i> Traitées (<span id="filter-count-resolved">0</span>)
-                </button>
             </div>
 
             <!-- Liste des réclamations -->
@@ -425,15 +413,21 @@
 document.addEventListener('DOMContentLoaded', function() {
     let currentReclamations = [];
     let currentFilter = 'all';
-    
+
     // Gestion de l'affichage de la saisie manuelle
-    document.getElementById('showManualEntry').addEventListener('click', function() {
-        const manualEntry = document.getElementById('manualEntry');
-        manualEntry.classList.toggle('hidden');
-        if (!manualEntry.classList.contains('hidden')) {
-            document.getElementById('reclamationTokenInput').focus();
-        }
-    });
+    const showManualEntryBtn = document.getElementById('showManualEntry');
+    if (showManualEntryBtn) {
+        showManualEntryBtn.addEventListener('click', function() {
+            const manualEntry = document.getElementById('manualEntry');
+            if (manualEntry) {
+                manualEntry.classList.toggle('hidden');
+                if (!manualEntry.classList.contains('hidden')) {
+                    const reclamationTokenInput = document.getElementById('reclamationTokenInput');
+                    if (reclamationTokenInput) reclamationTokenInput.focus();
+                }
+            }
+        });
+    }
 
     // Vérifier s'il y a un token QR dans l'URL ou passé par le contrôleur
     const urlParams = new URLSearchParams(window.location.search);
@@ -444,7 +438,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Extraire le token depuis l'URL si c'est un chemin QR
     const pathParts = window.location.pathname.split('/');
     const lastPart = pathParts[pathParts.length - 1];
-    
+
     // Chargement automatique si token présent
     if (qrToken && qrToken.startsWith('REC_')) {
         loadReclamationByToken(qrToken);
@@ -453,7 +447,6 @@ document.addEventListener('DOMContentLoaded', function() {
     } else if (reclamationId && !isNaN(reclamationId)) {
         loadReclamationById(reclamationId);
     } else if (autoLoad === 'true') {
-        // Si auto_load est activé, afficher un message
         showError('QR code manquant ou invalide. Veuillez scanner à nouveau le QR code.');
     }
 
@@ -461,12 +454,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function loadReclamationByToken(token) {
         console.log('Loading reclamation with token:', token);
         showLoading();
-        
+
         fetch(`/api/gestionreclamation/reclamation/qr/${token}`)
             .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 return response.json();
             })
             .then(data => {
@@ -485,12 +476,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function loadReclamationById(id) {
         console.log('Loading reclamation with ID:', id);
         showLoading();
-        
+
         fetch(`/api/gestionreclamation/reclamation/suivi/${id}`)
             .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 return response.json();
             })
             .then(data => {
@@ -507,70 +496,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Fonction commune pour traiter les données
     function handleReclamationData(data) {
-        console.log('Handling data:', data); 
+        console.log('Handling data:', data);
 
         if (data.success) {
             // Masquer la section de recherche
-            document.querySelector('.search-section').style.display = 'none';
-            
+            const searchSection = document.querySelector('.search-section');
+            if (searchSection) searchSection.style.display = 'none';
+
             // Stocker les données
             currentReclamations = data.reclamations || [];
-            
+
             // Afficher les infos étudiant
             displayStudentInfo(data.formulaire);
-            
+
             // Afficher les statistiques
             displayStats(data.stats);
-            
+
             // Afficher les réclamations
             displayReclamations(currentReclamations);
-            
-            // Afficher les sections
-            document.getElementById('studentInfoSection').classList.remove('hidden');
-            document.getElementById('resultsSection').classList.remove('hidden');
-        } else {
-            showError(data.message || 'Réclamation introuvable. Vérifiez le QR code ou le token et réessayez.');
-        }
-    }
 
-    // Fonction pour charger par ID (fallback)
-    function loadReclamationById(id) {
-        showLoading();
-        
-        fetch(`/api/gestionreclamation/reclamation/suivi/${id}`)
-            .then(response => response.json())
-            .then(data => {
-                hideLoading();
-                handleReclamationData(data);
-            })
-            .catch(error => {
-                hideLoading();
-                console.error('Erreur:', error);
-                showError('Erreur lors du chargement des données. Vérifiez votre connexion internet.');
-            });
-    }
-
-    // Fonction commune pour traiter les données
-    function handleReclamationData(data) {
-        if (data.success) {
-            // Masquer la section de recherche
-            document.querySelector('.search-section').style.display = 'none';
-            
-            // Stocker les données
-            currentReclamations = data.reclamations;
-            
-            // Afficher les infos étudiant
-            displayStudentInfo(data.formulaire);
-            
-            // Afficher les statistiques
-            displayStats(data.stats);
-            
-            // Afficher les réclamations
-            displayReclamations(data.reclamations);
-            
             // Afficher les sections
-            document.getElementById('studentInfoSection').classList.remove('hidden');
-            document.getElementById('resultsSection').classList.remove('hidden');
+            const studentInfoInline = document.getElementById('studentInfoInline');
+            if (studentInfoInline) studentInfoInline.classList.remove('hidden');
+            const studentNomInline = document.getElementById('student-nom-inline');
+            if (studentNomInline) studentNomInline.textContent = data.formulaire.nom + ' ' + (data.formulaire.prenom || '');
+            const studentClasseInline = document.getElementById('student-classe-inline');
+            if (studentClasseInline) studentClasseInline.textContent = data.formulaire.classe;
+            const resultsSection = document.getElementById('resultsSection');
+            if (resultsSection) resultsSection.classList.remove('hidden');
         } else {
             showError(data.message || 'Réclamation introuvable. Vérifiez le QR code ou le token et réessayez.');
         }
@@ -578,72 +531,93 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Fonctions utilitaires
     function showLoading() {
-        document.getElementById('loading').classList.remove('hidden');
-        document.getElementById('resultsSection').classList.add('hidden');
-        document.getElementById('studentInfoSection').classList.add('hidden');
-        document.getElementById('errorSection').classList.add('hidden');
+        const loadingDiv = document.getElementById('loading');
+        if (loadingDiv) loadingDiv.classList.remove('hidden');
+        const resultsSection = document.getElementById('resultsSection');
+        if (resultsSection) resultsSection.classList.add('hidden');
+        const studentInfoInline = document.getElementById('studentInfoInline');
+        if (studentInfoInline) studentInfoInline.classList.add('hidden');
+        const errorSection = document.getElementById('errorSection');
+        if (errorSection) errorSection.classList.add('hidden');
     }
 
     function hideLoading() {
-        document.getElementById('loading').classList.add('hidden');
+        const loadingDiv = document.getElementById('loading');
+        if (loadingDiv) loadingDiv.classList.add('hidden');
     }
 
     function showError(message) {
-        document.getElementById('error-message').textContent = message;
-        document.getElementById('errorSection').classList.remove('hidden');
-        document.getElementById('resultsSection').classList.add('hidden');
-        document.getElementById('studentInfoSection').classList.add('hidden');
+        const errorMessage = document.getElementById('error-message');
+        if (errorMessage) errorMessage.textContent = message;
+        const errorSection = document.getElementById('errorSection');
+        if (errorSection) errorSection.classList.remove('hidden');
+        const resultsSection = document.getElementById('resultsSection');
+        if (resultsSection) resultsSection.classList.add('hidden');
+        const studentInfoInline = document.getElementById('studentInfoInline');
+        if (studentInfoInline) studentInfoInline.classList.add('hidden');
     }
 
     // Afficher les informations de l'étudiant
     function displayStudentInfo(formulaire) {
-        document.getElementById('student-matricule').textContent = formulaire.matricule;
-        document.getElementById('student-nom').textContent = formulaire.nom;
-        document.getElementById('student-prenom').textContent = formulaire.prenom;
-        document.getElementById('student-classe').textContent = formulaire.classe;
+        const studentMatricule = document.getElementById('student-matricule');
+        if (studentMatricule) studentMatricule.textContent = formulaire.matricule;
+        const studentNom = document.getElementById('student-nom');
+        if (studentNom) studentNom.textContent = formulaire.nom;
+        const studentPrenom = document.getElementById('student-prenom');
+        if (studentPrenom) studentPrenom.textContent = formulaire.prenom;
+        const studentClasse = document.getElementById('student-classe');
+        if (studentClasse) studentClasse.textContent = formulaire.classe;
     }
 
     // Afficher les statistiques
     function displayStats(stats) {
-        document.getElementById('stat-total').textContent = stats.total;
-        document.getElementById('stat-processing').textContent = stats.processing;
-        document.getElementById('stat-resolved').textContent = stats.resolved;
-        
+        const statTotal = document.getElementById('stat-total');
+        if (statTotal) statTotal.textContent = stats.total;
+        const statProcessing = document.getElementById('stat-processing');
+        if (statProcessing) statProcessing.textContent = stats.processing;
+        const statResolved = document.getElementById('stat-resolved');
+        if (statResolved) statResolved.textContent = stats.resolved;
+
         // Mettre à jour les compteurs des filtres
-        document.getElementById('filter-count-all').textContent = stats.total;
-        document.getElementById('filter-count-processing').textContent = stats.processing;
-        document.getElementById('filter-count-resolved').textContent = stats.resolved;
+        const filterCountAll = document.getElementById('filter-count-all');
+        if (filterCountAll) filterCountAll.textContent = stats.total;
+        const filterCountProcessing = document.getElementById('filter-count-processing');
+        if (filterCountProcessing) filterCountProcessing.textContent = stats.processing;
+        const filterCountResolved = document.getElementById('filter-count-resolved');
+        if (filterCountResolved) filterCountResolved.textContent = stats.resolved;
     }
 
     // Afficher les réclamations
     function displayReclamations(reclamations) {
         const list = document.getElementById('reclamationsList');
         const noReclamations = document.getElementById('noReclamations');
-        
+
+        if (!list || !noReclamations) return;
+
         if (reclamations.length === 0) {
             list.innerHTML = '';
             noReclamations.classList.remove('hidden');
             return;
         }
-        
+
         noReclamations.classList.add('hidden');
-        
+
         const filteredReclamations = filterReclamations(reclamations, currentFilter);
-        
+
         list.innerHTML = '';
         filteredReclamations.forEach((rec, index) => {
             const isResolved = rec.statut.toLowerCase().includes('traité') && rec.is_publie;
             const statusClass = isResolved ? 'resolved' : 'processing';
             const statusText = isResolved ? 'Traitée' : 'En cours';
-            
+
             const noteAvant = rec.note_avant || '-';
             const noteApres = rec.note_apres || '-';
             let noteSection = '';
-            
+
             if (isResolved && noteAvant !== '-') {
                 let noteBg = '';
                 let noteText = '';
-                
+
                 if (noteApres !== '-' && noteAvant !== noteApres) {
                     noteText = `Note modifiée : ${noteAvant}/20 → ${noteApres}/20`;
                     noteBg = 'bg-green-50 border-green-200';
@@ -654,14 +628,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     noteText = `Note initiale : ${noteAvant}/20`;
                     noteBg = 'bg-gray-50 border-gray-200';
                 }
-                
+
                 noteSection = `
                     <div class="mt-3 p-3 rounded-lg border ${noteBg}">
                         <p class="text-sm font-medium">${noteText}</p>
                     </div>
                 `;
             }
-            
+
             const cardHtml = `
                 <div class="reclamation-card p-5" data-status="${statusClass}">
                     <div class="card-header flex flex-col md:flex-row md:items-center md:justify-between mb-3">
@@ -698,7 +672,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                 </div>
             `;
-            
+
             list.innerHTML += cardHtml;
         });
     }
@@ -718,59 +692,64 @@ document.addEventListener('DOMContentLoaded', function() {
     // Gestion des filtres
     document.querySelectorAll('.filter-button').forEach(button => {
         button.addEventListener('click', function() {
-            // Retirer la classe active de tous les boutons
             document.querySelectorAll('.filter-button').forEach(btn => btn.classList.remove('active'));
-            
-            // Ajouter la classe active au bouton cliqué
             this.classList.add('active');
-            
-            // Mettre à jour le filtre actuel
             currentFilter = this.dataset.filter;
-            
-            // Réafficher les réclamations avec le nouveau filtre
             displayReclamations(currentReclamations);
         });
     });
 
     // Recherche manuelle
-    document.getElementById('searchButton').addEventListener('click', function() {
-        const token = document.getElementById('reclamationTokenInput').value.trim();
-        if (token) {
-            if (token.startsWith('REC_')) {
-                loadReclamationByToken(token);
-            } else if (!isNaN(token)) {
-                loadReclamationById(token);
+    const searchButton = document.getElementById('searchButton');
+    if (searchButton) {
+        searchButton.addEventListener('click', function() {
+            const reclamationTokenInput = document.getElementById('reclamationTokenInput');
+            const token = reclamationTokenInput ? reclamationTokenInput.value.trim() : '';
+            if (token) {
+                if (token.startsWith('REC_')) {
+                    loadReclamationByToken(token);
+                } else if (!isNaN(token)) {
+                    loadReclamationById(token);
+                } else {
+                    showError('Format de code invalide. Le code doit commencer par "REC_" ou être un numéro.');
+                }
             } else {
-                showError('Format de code invalide. Le code doit commencer par "REC_" ou être un numéro.');
+                showError('Veuillez saisir un code de réclamation valide.');
             }
-        } else {
-            showError('Veuillez saisir un code de réclamation valide.');
-        }
-    });
+        });
+    }
 
     // Recherche par touche Entrée
-    document.getElementById('reclamationTokenInput').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            document.getElementById('searchButton').click();
-        }
-    });
+    const reclamationTokenInput = document.getElementById('reclamationTokenInput');
+    if (reclamationTokenInput) {
+        reclamationTokenInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (searchButton) searchButton.click();
+            }
+        });
+    }
 
     // Déconnexion
-    document.getElementById('logoutBtn').addEventListener('click', function() {
-        if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-            window.location.reload();
-        }
-    });
+    const logoutBtnInline = document.getElementById('logoutBtnInline');
+    if (logoutBtnInline) {
+        logoutBtnInline.addEventListener('click', function() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                window.location.reload();
+            }
+        });
+    }
 });
 
 // Fonction pour fermer le modal d'aide
 function closeQrHelpModal() {
-    document.getElementById('qrHelpModal').classList.add('hidden');
+    const qrHelpModal = document.getElementById('qrHelpModal');
+    if (qrHelpModal) qrHelpModal.classList.add('hidden');
 }
 
 // Afficher le modal d'aide
 function showQrHelpModal() {
-    document.getElementById('qrHelpModal').classList.remove('hidden');
+    const qrHelpModal = document.getElementById('qrHelpModal');
+    if (qrHelpModal) qrHelpModal.classList.remove('hidden');
 }
 </script>
 

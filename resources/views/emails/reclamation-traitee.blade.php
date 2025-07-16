@@ -11,12 +11,12 @@
             Bonjour <strong style="color:rgb(158, 85, 171);">{{ $formulaire->nom }} {{ $formulaire->prenom }}</strong>,
         </p>
         <p style="margin-bottom: 18px;">
-            Votre réclamation (code de suivi <b>{{ $formulaire->code_suivi }}</b>) a été traitée par le service académique.<br>
+            Votre réclamation (code de suivi <b>{{ $formulaire->qr_code_token }}</b>) a été traitée par le service académique.<br>
             Vous pouvez immédiatement consulter le détail de la décision en cliquant sur le bouton ci-dessous.
         </p>
 
         <div style="text-align: center; margin: 30px 0;">
-            <a href="{{ url('/consultations/reclamations/suivie') }}" style="color: #fff; background: #1a56db; padding: 14px 36px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 16px;">Consulter ma réclamation</a>
+            <a href="{{ route('suivie-reclamation') }}" style="color: #fff; background: #1a56db; padding: 14px 36px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 16px;">Consulter ma réclamation</a>
         </div>
 
         <p style="color: #888; font-size: 13px; margin-top: 30px;">

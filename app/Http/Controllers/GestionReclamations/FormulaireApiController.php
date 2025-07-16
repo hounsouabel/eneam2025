@@ -17,6 +17,9 @@ use Endroid\QrCode\Label\LabelAlignment;
 use Endroid\QrCode\Logo\LogoInterface;
 use Endroid\QrCode\RoundBlockSizeMode\RoundBlockSizeModeMargin;
 use Endroid\QrCode\Writer\PngWriter;
+use App\Mail\ReclamationSoumise;
+use Illuminate\Support\Facades\Mail;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -289,12 +292,48 @@ class FormulaireApiController extends Controller
         Log::info('Formulaire sauvegardé avec ID:', ['formulaire_id' => $formulaire->id]);
 
         // Génération du QR Code
-        $qrCodeData = 'http://192.168.8.45:8000/reclamation/suivi/' . $qrCodeToken;
+        $qrCodeData = config('app.url') . '/reclamation/suivi/' . $qrCodeToken;
         $qrCodePath = $this->generateQrCode($qrCodeToken, $qrCodeData);
 
         // Mise à jour du chemin du QR code
         $formulaire->qr_code_path = $qrCodePath;
+        $formulaire->qr_code_data = $qrCodeData; 
         $formulaire->save();
+        $matieres = $formulaire->matiere ? array_map('trim', explode(',', $formulaire->matiere)) : [];
+    $motifs = $formulaire->type_reclamation ? array_map('trim', explode(',', $formulaire->type_reclamation)) : [];
+    $commentaires = $formulaire->probleme ? array_map('trim', explode(',', $formulaire->probleme)) : [];
+    $reclamations = [];
+    $count = count($matieres);
+    for ($i = 0; $i < $count; $i++) {
+        $reclamations[] = [
+            'matiere' => $matieres[$i] ?? '',
+            'motif' => $motifs[$i] ?? '',
+            'commentaire' => $commentaires[$i] ?? '',
+        ];
+    }
+
+    // Génère le QR code en base64 (backend GD)
+$qrCodePath = storage_path('app/public/' . $formulaire->qr_code_path);
+
+// Génération du QR Code
+$qrCodeData = $formulaire->qr_code_data; // doit être identique partout
+
+// Génère le QR code en base64 (Endroid QR Code)
+$qrCodeBase64 = $this->generateQrCodeBase64($formulaire->qr_code_data);
+
+// Génération du PDF avec le QR code base64
+$pdf = Pdf::loadView('frontend.menu1.eneam.reclamation.pdf_dompdf', [
+    'formulaire' => $formulaire,
+    'reclamations' => $reclamations,
+    'qrCodeBase64' => $qrCodeBase64,
+]);
+$pdfPath = storage_path('app/public/reclamation_' . $formulaire->id . '.pdf');
+$pdf->save($pdfPath);
+
+// Envoi du mail à l'étudiant avec le QR code base64
+if (!empty($etudiant->email)) {
+    Mail::to($etudiant->email)->send(new \App\Mail\ReclamationSoumise($formulaire, $pdfPath, $reclamations, $qrCodeBase64));
+}
 
         DB::commit();
 
@@ -881,4 +920,46 @@ private function drawFinderPattern($image, $x, $y, $blockSize, $black, $white)
             'reclamations' => $reclamations,
         ]);
     }
+
+public function afficherPdfReclamation($token)
+{
+    $formulaire = Formulaire::where('qr_code_token', $token)->firstOrFail();
+
+    // Découpe les champs multi-réclamations
+    $matieres = $formulaire->matiere ? array_map('trim', explode(',', $formulaire->matiere)) : [];
+    $motifs = $formulaire->type_reclamation ? array_map('trim', explode(',', $formulaire->type_reclamation)) : [];
+    $commentaires = $formulaire->probleme ? array_map('trim', explode(',', $formulaire->probleme)) : [];
+
+    $reclamations = [];
+    $count = count($matieres);
+    for ($i = 0; $i < $count; $i++) {
+        $reclamations[] = [
+            'matiere' => $matieres[$i] ?? '',
+            'motif' => $motifs[$i] ?? '',
+            'commentaire' => $commentaires[$i] ?? '',
+        ];
+    }
+
+    // Génère le QR code en PNG (backend GD)
+    $qrCodeBase64 = $this->generateQrCodeBase64($formulaire->qr_code_data);
+    return Pdf::loadView('frontend.menu1.eneam.reclamation.pdf_dompdf', [
+        'formulaire' => $formulaire,
+        'reclamations' => $reclamations,
+        'qrCodeBase64' => $qrCodeBase64,
+    ])->stream("Formulaire_de_réclamation_de_{$formulaire->nom}_{$formulaire->prenom}_{$formulaire->qr_code_token}.pdf");
+}
+
+private function generateQrCodeBase64($data)
+{
+    $result = Builder::create()
+        ->writer(new PngWriter())
+        ->data($data)
+        ->size(200)
+        ->margin(10)
+        ->build();
+
+    return base64_encode($result->getString());
+}
+
+    
 }

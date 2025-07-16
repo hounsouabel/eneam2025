@@ -117,14 +117,17 @@
                         <label class="block text-black text-sm font-semibold mb-1">Commentaire</label>
                         <textarea class="w-full border border-gray-300 rounded-lg py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-bleu focus:border-transparent" rows="1" placeholder="Commentaire (optionnel)"></textarea>
                     </div>
-                </div>
-                <div class="mt-4 text-right">
+                    <div class="mt-4 text-right">
                     <button class="remove-reclamation bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg text-sm shadow-sm hover:shadow-md">Supprimer</button>
                 </div>
+                </div>
+                
             </div>
             <div class="flex flex-row justify-between gap-4 mt-8">
-                <button id="add-reclamation" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg shadow-md hover:shadow-lg">Ajouter une réclamation</button>
-                <button id="preview-reclamations" class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded-lg shadow-lg hover:shadow-lg">Suivant</button>
+                <button id="add-reclamation" class="bg-blue-700 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow-md hover:shadow-lg">Ajouter une matière</button>
+            </div>
+            <div class="flex flex-row justify-between gap-4 mt-8">
+                <button id="preview-reclamations" class="bg-green-500 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-lg shadow-lg hover:shadow-lg">Terminer la réclamation</button>
             </div>
         </div>
     @else
@@ -259,20 +262,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Charger les matières
     function chargerMatieres() {
-        if (!deliberationId) return;
-        fetch(`/api/gestionreclamation/ecues-par-deliberation/${deliberationId}`)
-            .then(res => res.json())
-            .then(data => {
-                document.querySelectorAll('.matiere-select').forEach(sel => {
-                    sel.innerHTML = '<option value="">Sélectionnez une matière</option>';
-                    if (data.success && Array.isArray(data.ecues)) {
-                        data.ecues.forEach(ecue => {
-                            sel.innerHTML += `<option value="${ecue}">${ecue}</option>`;
-                        });
-                    }
-                });
+    if (!deliberationId) return;
+    fetch(`/api/gestionreclamation/ecues-par-deliberation/${deliberationId}`)
+        .then(res => res.json())
+        .then(data => {
+            document.querySelectorAll('.matiere-select').forEach(sel => {
+                // NE PAS réinitialiser si une matière est déjà sélectionnée
+                if (sel.value) return;
+                sel.innerHTML = '<option value="">Sélectionnez une matière</option>';
+                if (data.success && Array.isArray(data.ecues)) {
+                    data.ecues.forEach(ecue => {
+                        sel.innerHTML += `<option value="${ecue}">${ecue}</option>`;
+                    });
+                }
             });
-    }
+        });
+}
     chargerMatieres();
 
     // Gestion du motif "Autre"
@@ -380,13 +385,17 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         // Stocker dans localStorage
-        localStorage.setItem('reclamations', JSON.stringify(reclamations));
-        localStorage.setItem('etudiant_nom', document.getElementById('student-name')?.textContent || '');
-        localStorage.setItem('etudiant_prenom', document.getElementById('student-firstname')?.textContent || '');
-        localStorage.setItem('etudiant_matricule', document.getElementById('matricule')?.value || '');
-        localStorage.setItem('etudiant_classe', document.getElementById('classe')?.value || '');
-        localStorage.setItem('etudiant_classe_id', document.getElementById('classe_id')?.value || '');
-        localStorage.setItem('etudiant_id', document.getElementById('etudiant_id')?.value || '');
+        const studentInfo = {
+    name: document.getElementById('student-name')?.textContent || '',
+    firstname: document.getElementById('student-firstname')?.textContent || '',
+    matricule: document.getElementById('student-matricule')?.textContent || '',
+    major: document.getElementById('student-major')?.textContent || ''
+};
+localStorage.setItem('pdf_student_info', JSON.stringify(studentInfo));
+localStorage.setItem('classe_id', document.getElementById('classe_id')?.value || '');
+localStorage.setItem('etudiant_id', document.getElementById('etudiant_id')?.value || '');
+        // ...stockage des réclamations...
+        localStorage.setItem('pdf_reclamations', JSON.stringify(reclamations));
         // Redirection vers la page récapitulatif
         window.location.href = "{{ route('recapitulatif-reclamation') }}";
     });
