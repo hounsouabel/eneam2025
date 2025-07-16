@@ -914,8 +914,9 @@
                                                                                             $noteClass = ($ecueNote === '-' || $ecueNote === '' || is_null($ecueNote)) ? 'note-absent' : '';
                                                                                             $displayNote = ($ecueNote === '-' || $ecueNote === '' || is_null($ecueNote)) ? '-' : (is_numeric($ecueNote) ? number_format($ecueNote, 2) : $ecueNote);
 
-                                                                                            // Nouvelle logique: montrer les icônes si moyenne UE < 12
-                                                                                            $showStatusIcon = $moyenneUe < 12 && is_numeric($ecueNote);
+                                                                                            // Nouvelle logique: montrer les icônes si moyenne UE < 12 ET si ce n'est pas une délibération finale.
+                                                                                            $isFinale = str_contains(mb_strtolower($deliberation->nom), 'finale');
+                                                                                            $showStatusIcon = $moyenneUe < 12 && is_numeric($ecueNote) && !$isFinale;
                                                                                             $ecueValide = $showStatusIcon && (float)$ecueNote >= 12;
                                                                                         @endphp
                                                                                         <li class="ecue-item">
