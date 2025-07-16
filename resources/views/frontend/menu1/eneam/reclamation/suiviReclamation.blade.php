@@ -25,7 +25,9 @@
         <div class="my-5">
             <h3 class="text-lg md:text-3xl font-bold text-bleu">Suivi de vos réclamations</h3>
             <div class="w-20 h-2 md:h-4 my-2 bg-bleu" data-aos="fade-down" data-aos-duration="3000"></div>
-            <p class="text-gray-600 mt-2">Scannez le QR code de votre réclamation pour accéder à votre espace personnel</p>
+            <p id="scanQrInfo" class="text-gray-600 mt-2">
+                Scannez le QR code de votre réclamation pour accéder à votre espace personnel
+            </p>
         </div>
         <!-- Bloc infos étudiant (caché par défaut, affiché JS) -->
     <div id="studentInfoInline" class="hidden">
@@ -502,6 +504,10 @@ document.addEventListener('DOMContentLoaded', function() {
             // Masquer la section de recherche
             const searchSection = document.querySelector('.search-section');
             if (searchSection) searchSection.style.display = 'none';
+
+            // Masquer le texte d'information QR
+            const scanQrInfo = document.getElementById('scanQrInfo');
+            if (scanQrInfo) scanQrInfo.style.display = 'none';
 
             // Stocker les données
             currentReclamations = data.reclamations || [];
