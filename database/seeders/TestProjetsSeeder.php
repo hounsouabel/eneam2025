@@ -123,7 +123,7 @@ class TestProjetsSeeder extends Seeder
                 'date' => $date,
                 'heure' => $hour,
                 'statut' => $faker->randomElement(['Planifiée', 'Validée', 'Reportée', 'A Reprendre']),
-                'binome_id' => $binomeId,
+                'etudiant_id' => $binomeId,
                 'salle_id' => $salleId,
                 'session_id' => 1,
                 'president_id' => $presidentId,

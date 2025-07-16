@@ -86,7 +86,7 @@ class Soutenance extends Model
 		return $this->belongsTo(User::class, 'president_id');
 	}
 
-	public function vicePresident()
+	public function vice_president()
 	{
 		return $this->belongsTo(User::class, 'vice_president_id');
 	}

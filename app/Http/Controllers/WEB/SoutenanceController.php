@@ -191,7 +191,7 @@ class SoutenanceController extends Controller
         // Si un cycle est fourni ('licence' or 'master'), on ajoute un filtre sur la relation
         if ($request->filled('cycle')) {
             // On convertit la valeur textuelle en code ('L' ou 'M')
-            $cycleCode = ($request->input('cycle') === 'licence') ? 'L' : 'M';
+            $cycleCode = $request->input('cycle');
             
             // On utilise whereHas pour filtrer les soutenances en fonction du cycle de l'étudiant
             $query->whereHas('binome.etudiant1.classe.cycle', function ($subQuery) use ($cycleCode) {

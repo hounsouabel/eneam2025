@@ -35,71 +35,104 @@ class DocumentController extends Controller
      * Génère le PDF de la grille d'évaluation des binômes.
      * Si un ID est fourni, génère pour un binôme spécifique ; sinon, pour tous.
      */
-   public function printPDFEvaluationGrid($id = null)
-{
-    if ($id) {
-        // Un seul binôme
-        $binome    = Binome::with([
-                        'etudiant1',
-                        'etudiant2',
-                        'jury.president',
-                        'jury.vice_president'
-                    ])->findOrFail($id);
+    public function printPDFEvaluationGrid($binomeId = null)
+    {
+        if ($binomeId) {
+            // Un seul binôme
+            $binome = Binome::with([
+                'etudiant1.classe.cycle',
+                'etudiant1.classe.filiere',
+                'etudiant2',
+                'memoire',
+                'soutenance.salle',
+                'soutenance.president',
+                'soutenance.vice_president',
+                'soutenance.examinateur',
+                'soutenance.rapporteur',
+            ])->findOrFail($binomeId);
 
-        $viewData  = [
-            'binome'         => $binome,
-            'dateGeneration' => now()->format('d/m/Y H:i')
-        ];
+            $viewData = [
+                'binome' => $binome,
+                'dateGeneration' => now()->format('d/m/Y H:i')
+            ];
 
-        $filename  = 'print-evaluation_' . $id . '.pdf';
-    } else {
-        // Tous les binômes
-        $binomes   = Binome::with([
-                        'etudiant1',
-                        'etudiant2',
-                        'jury.president',
-                        'jury.vice_president'
-                    ])->get();
+            $filename = 'print-evaluation_' . $binomeId . '.pdf';
+        } else {
+            // Tous les binômes
+            $binomes = Binome::with([
+                'etudiant1.classe.cycle',
+                'etudiant1.classe.filiere',
+                'etudiant2',
+                'memoire',
+                'soutenance.president',
+                'soutenance.vice_president',
+                'soutenance.examinateur',
+                'soutenance.rapporteur',
+            ])->get();
 
-        if ($binomes->isEmpty()) {
-            return redirect()->back()
-                             ->with('error', 'Aucune donnée de binôme trouvée.');
+            // if ($binomes->isEmpty()) {
+            //     return redirect()->back()->with('error', 'Aucune donnée de binôme trouvée.');
+            // }
+
+            $viewData = [
+                'binomes' => $binomes,
+                'dateGeneration' => now()->format('d/m/Y H:i')
+            ];
+
+            $filename = 'print-evaluation_all.pdf';
         }
 
-        $viewData  = [
-            'binomes'        => $binomes,
-            'dateGeneration' => now()->format('d/m/Y H:i')
-        ];
-
-        $filename  = 'print-evaluation_all.pdf';
+        return Pdf::loadView('app.documents.print-evaluation', $viewData)
+            ->download($filename);
     }
 
-    // Même principe que printPDFJuryList :
-    // une seule vue si elle gère les deux cas ;
-    // sinon remplace-la dynamiquement par une vue « _all ».
-    return PDF::loadView('app.documents.print-evaluation', $viewData)
-              ->download($filename);
-}
-
     /**
-     * Génère le PDF de la liste des jurys.
-     * Si un ID est fourni, génère pour un jury spécifique ; sinon, pour tous.
-            */
+     * Génère le PDF de la fiche de présence des jurys.
+     * Si un ID est fourni, génère pour un binôme spécifique ; sinon, pour tous.
+     */
     public function printPDFJuryList($binomeId = null)
-    {        
+    {
         if ($binomeId) {
-            $binome = Binome::with(['etudiant1'])->findOrFail($binomeId);
-            $viewData = ['binome' => $binome, 'dateGeneration' => now()->format('d/m/Y H:i')];
+            // Un seul binôme
+            $binome = Binome::with([
+                'etudiant1.classe.cycle',
+                'etudiant1.classe.filiere',
+                'etudiant2',
+                'soutenance.president',
+                'soutenance.vice_president',
+                'soutenance.salle'
+            ])->findOrFail($binomeId);
+
+            $viewData = [
+                'binome' => $binome,
+                'dateGeneration' => now()->format('d/m/Y H:i')
+            ];
+
             $filename = 'print-presence_' . $binomeId . '.pdf';
         } else {
-            $binomes = Binome::with(['etudiant1'])->get();
+            // Tous les binômes
+            $binomes = Binome::with([
+                'etudiant1.classe.cycle',
+                'etudiant1.classe.filiere',
+                'etudiant2',
+                'soutenance.president',
+                'soutenance.vice_president',
+                'soutenance.salle'
+            ])->get();
+
             if ($binomes->isEmpty()) {
                 return redirect()->back()->with('error', 'Aucune donnée de binôme trouvée.');
             }
-            $viewData = ['binomes' => $binomes, 'dateGeneration' => now()->format('d/m/Y H:i')];
+
+            $viewData = [
+                'binomes' => $binomes,
+                'dateGeneration' => now()->format('d/m/Y H:i')
+            ];
+
             $filename = 'print-presence_all.pdf';
         }
+
         return Pdf::loadView('app.documents.print-presence', $viewData)
-                ->download($filename);
+            ->download($filename);
     }
 }

@@ -188,9 +188,9 @@
 
     <!-- Student Information -->
     <div class="student-info">
-        <p>Nom & Prénoms : {{ $binome->etudiant1->nom ?? '' }} {{ $binome->etudiant1->prenoms ?? '' }} & {{ $binome->etudiant2->nom ?? '' }} {{ $binome->etudiant2->prenoms ?? '' }}</p>
-        <p>Filière/Année/Cycle : {{ $binome->etudiant1->filiere ?? '.................................................................................' }} SALLE {{ $binome->etudiant1->annee ?? '' }}  {{ $binome->etudiant1->cycle ?? '.....................................................................................' }}</p>
-        <p>Titre du Mémoire ou du Rapport : {{ $binome->titre ?? '.................................................................................................................................................................' }}</p>
+        <p>Nom & Prénoms : <em>{{ $binome->etudiant1->nom ?? '' }} {{ $binome->etudiant1->prenoms ?? '' }}</em></p>
+        <p>Filière/Année/Cycle : <em>{{ $binome->etudiant1->classe->filiere->nom . ' - ' . $binome->etudiant1->classe->code . ' - ' . $binome->etudiant1->classe->filiere->cycle->nom ?? '.................................................................................' }}</em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SALLE : <em>{{ $binome->etudiant1->soutenance->salle->nom ?? '' }} </em></p>
+        <p>Titre du Mémoire ou du Rapport : <em>{{ $binome->memoire?->theme ?? '.................................................................................................................................................................' }}</em></p>
     </div>
 
     <!-- Jury Appreciation -->
@@ -254,9 +254,35 @@
     <!-- Signatures -->
     <h3 class="section-title">ONT SIGNE</h3>
     <div class="signature">
-        <p>Président : {{ $binome->jury->president->name ?? '...................................................' }}</p>
-        <p>Nom et prénom : {{ $binome->jury->president->name ?? '...................................................' }}</p>
-        <p class="center">Fait à Cotonou, le {{ $dateGeneration ?? '' }}</p>
+    @if($binome->etudiant1->classe->filiere->cycle->code == 'L')
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <p>Président : </p>
+                <p>Nom et prénom : {{ $binome->soutenance->president->nom . ' ' . $binome->soutenance->president->prenom  ?? '...................................................' }}</p>
+            </div>
+            <div>
+                <p>Vice-Président : </p>
+                <p>Nom et prénom : {{ $binome->soutenance->vice_president->nom . ' ' . $binome->soutenance->vice_president->prenom  ?? '...................................................' }}</p>
+            </div>
+        </div>
+    @endif
+    @if($binome->etudiant1->classe->filiere->cycle->code == 'M')
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <p>Président : </p>
+                <p>Nom et prénom : {{ $binome->soutenance->president->nom . ' ' . $binome->soutenance->president->prenom  ?? '...................................................' }}</p>
+            </div>
+            <div>
+                <p>Examinateur : </p>
+                <p>Nom et prénom : {{ $binome->soutenance->examinateur->nom . ' ' . $binome->soutenance->examinateur->prenom  ?? '...................................................' }}</p>
+            </div>
+            <div>
+                <p>Rapporteur : </p>
+                <p>Nom et prénom : {{ $binome->soutenance->rapporteur->nom . ' ' . $binome->soutenance->rapporteur->prenom  ?? '...................................................' }}</p>
+            </div>
+        </div>
+    @endif
+        <p class="center">Fait à Cotonou, le {{ $viewData['dateGeneration'] ?? '' }}</p>
         <p class="end">Le Directeur-Adjoint,<br></p>
         <p style="text-align: right; margin-right: 100px;">Pr AGADAME Jean Théophile</p>
     </div>

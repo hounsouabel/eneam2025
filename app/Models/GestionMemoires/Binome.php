@@ -116,9 +116,9 @@ class Binome extends Model
 		return $this->hasOne(Projet::class);
 	}
 
-	public function soutenances()
+	public function soutenance()
 	{
-		return $this->hasMany(Soutenance::class);
+		return $this->hasOne(Soutenance::class);
 	}
 	
 	public function getCycleAttribute()
