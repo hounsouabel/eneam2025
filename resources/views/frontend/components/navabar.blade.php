@@ -439,7 +439,7 @@
                             <a href="{{ route('deliberation.resultats') }}" class="block p-3 bg-gray-50 hover:bg-green-50 rounded-lg transition-colors group">
                                 <div class="font-medium text-gray-800 group-hover:text-green-600">Délibérations</div>
                             </a>
-                            <a href="{{ route('deliberation.resultats') }}" class="block p-3 bg-gray-50 hover:bg-green-50 rounded-lg transition-colors group">
+                            <a href="{{ route('front-evaluations') }}" class="block p-3 bg-gray-50 hover:bg-green-50 rounded-lg transition-colors group">
                                 <div class="font-medium text-gray-800 group-hover:text-green-600">Formulaires d'évaluation</div>
                             </a>
                         </div>
