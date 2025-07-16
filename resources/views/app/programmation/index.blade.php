@@ -172,13 +172,40 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                <span class="badge bg-{{ $nombreCoursImpair > 0 ? 'success' : 'danger' }}-subtle text-{{ $nombreCoursImpair > 0 ? 'success' : 'danger' }}">
-                                                    {{ $nombreCoursImpair }} cours programmés
+                                                @php
+                                                    $totalCoursImpair = getProgrammationByClasseBySemestreVT($classe->id, $semestreImpair)->count();
+                                                    $programmesImpair = $nombreCoursImpair;
+                                                    
+                                                    // Déterminer la couleur selon l'état
+                                                    if ($programmesImpair == 0) {
+                                                        $badgeClassImpair = 'bg-danger-subtle text-danger'; // Rouge si aucun cours programmé
+                                                    } elseif ($programmesImpair < $totalCoursImpair) {
+                                                        $badgeClassImpair = 'bg-warning-subtle text-warning'; // Orange si partiellement programmé
+                                                    } else {
+                                                        $badgeClassImpair = 'bg-success-subtle text-success'; // Vert si tout est programmé
+                                                    }
+                                                @endphp
+                                                <span class="badge {{ $badgeClassImpair }}">
+                                                    {{ $programmesImpair }} / {{ $totalCoursImpair }} cours programmés
                                                 </span>
                                             </td>
+                                            
                                             <td>
-                                                <span class="badge bg-{{ $nombreCoursPair > 0 ? 'success' : 'danger' }}-subtle text-{{ $nombreCoursPair > 0 ? 'success' : 'danger' }}">
-                                                    {{ $nombreCoursPair }} cours programmés
+                                                @php
+                                                    $totalCoursPair = getProgrammationByClasseBySemestreVT($classe->id, $semestrePair)->count();
+                                                    $programmesPair = $nombreCoursPair;
+                                                    
+                                                    // Déterminer la couleur selon l'état
+                                                    if ($programmesPair == 0) {
+                                                        $badgeClassPair = 'bg-danger-subtle text-danger'; // Rouge si aucun cours programmé
+                                                    } elseif ($programmesPair < $totalCoursPair) {
+                                                        $badgeClassPair = 'bg-warning-subtle text-warning'; // Orange si partiellement programmé
+                                                    } else {
+                                                        $badgeClassPair = 'bg-success-subtle text-success'; // Vert si tout est programmé
+                                                    }
+                                                @endphp
+                                                <span class="badge {{ $badgeClassPair }}">
+                                                    {{ $programmesPair }} / {{ $totalCoursPair }} cours programmés
                                                 </span>
                                             </td>
                                             <td>

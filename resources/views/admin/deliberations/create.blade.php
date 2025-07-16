@@ -46,7 +46,7 @@
         background-color: #f8f9fa;
         cursor: not-allowed;
     }
-    
+
     /* Simple ligne de séparation */
     .deliberation-separator {
         margin: 30px 0;
@@ -75,10 +75,10 @@
                             </ul>
                         </div>
                     @endif
-                    
+
                     <form id="deliberation-form" class="uniform-input" action="{{ route('deliberations.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        
+
                         <!-- Sélection de la Classe (obligatoire en premier) -->
                         <div class="row mb-4">
                             <div class="col-md-12">
@@ -119,7 +119,7 @@
                             <!-- Section de délibération modèle -->
                             <div class="deliberation-section" data-index="0">
                                 <h5>Délibération <span class="deliberation-number">1</span></h5>
-                                
+
                                 <div class="row mb-3">
                                     <div class="col-md-6">
                                         <div class="form-group">
@@ -140,8 +140,8 @@
                                             <label for="deliberations_0_semestre">Semestre <span class="text-danger">*</span></label>
                                             <select class="form-control semestre-select" id="deliberations_0_semestre" name="deliberations[0][semestre]" required disabled>
                                                 <option value="">Sélectionner d'abord un type de délibération</option>
-                                                <option value="1" {{ old('deliberations.0.semestre') == '1' ? 'selected' : '' }}>Semestres Impairs (S1, S3, S5)</option>
-                                                <option value="2" {{ old('deliberations.0.semestre') == '2' ? 'selected' : '' }}>Semestres Pairs (S2, S4, S6)</option>
+                                                <option value="1" {{ old('deliberations.0.semestre') == '1' ? 'selected' : '' }}>Semestres Impairs (S1, S3, S5, S7, S9)</option>
+                                                <option value="2" {{ old('deliberations.0.semestre') == '2' ? 'selected' : '' }}>Semestres Pairs (S2, S4, S6, S8, S10)</option>
                                                 <option value="0" {{ old('deliberations.0.semestre') == '0' ? 'selected' : '' }}>Annuel</option>
                                             </select>
                                             <small class="form-text text-muted">
@@ -170,7 +170,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="row mb-3">
                                     <div class="col-md-12">
                                         <div class="form-group">
@@ -180,13 +180,13 @@
                                                 <label class="custom-file-label" for="deliberations_0_fichier_deliberation">Choisir un fichier</label>
                                             </div>
                                             <small class="form-text text-muted">
-                                                <i class="ri-file-excel-line"></i> Le fichier doit être au format Excel (.xlsx, .xls). 
+                                                <i class="ri-file-excel-line"></i> Le fichier doit être au format Excel (.xlsx, .xls).
                                                 <br><strong>Important:</strong> Le fichier peut contenir des données pour un seul semestre, les colonnes de l'autre semestre peuvent être vides.
                                             </small>
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="row mb-4">
                                     <div class="col-md-6">
                                         <div class="form-check">
@@ -206,7 +206,7 @@
                         <button type="button" id="add_deliberation_section_btn" class="btn btn-primary mb-3" disabled>
                             <i class="ri-add-line"></i> Ajouter une autre délibération
                         </button>
-                        
+
                     </form>
                 </div>
 
@@ -256,12 +256,12 @@ document.addEventListener("DOMContentLoaded", function() {
         console.log('classeSelect element:', classeSelect);
         console.log('classeSelect value:', classeSelect ? classeSelect.value : 'NOT FOUND');
         console.log('classeSelect options count:', classeSelect ? classeSelect.options.length : 'NOT FOUND');
-        
+
         if (classeSelect && classeSelect.options.length > 1) {
             console.log('Manually setting value to first option...');
             classeSelect.value = classeSelect.options[1].value;
             console.log('New value:', classeSelect.value);
-            
+
             console.log('Manually triggering change event...');
             const changeEvent = new Event('change', { bubbles: true });
             classeSelect.dispatchEvent(changeEvent);
@@ -282,27 +282,27 @@ document.addEventListener("DOMContentLoaded", function() {
         return null;
     }    function toggleSectionsState(enabled) {
         // console.log('toggleSectionsState called with enabled:', enabled);
-        
+
         const allInputs = repeaterContainer.querySelectorAll('input, select, button, textarea');
         // console.log('Found', allInputs.length, 'input elements to toggle');
-        
+
         allInputs.forEach((input, index) => {
             input.disabled = !enabled;
             // if (index < 5) { // Log only first 5 for brevity
             //     console.log(`Element ${index}: ${input.tagName} - ${input.name || input.id} - disabled: ${input.disabled}`);
             // }
         });
-        
+
         if (addSectionBtn) {
             addSectionBtn.disabled = !enabled;
             // console.log('Add section button disabled:', addSectionBtn.disabled);
         }
-        
+
         if (submitBtn) {
             submitBtn.disabled = !enabled;
             // console.log('Submit button disabled:', submitBtn.disabled);
         }
-        
+
         if (enabled) {
             repeaterContainer.classList.remove('disabled-section');
             if (classeNotice) classeNotice.style.display = 'none';
@@ -364,14 +364,14 @@ document.addEventListener("DOMContentLoaded", function() {
         const semestreSelect = section.querySelector('.semestre-select');
         const hiddenNameInput = section.querySelector('.full-deliberation-name-input');
         const displayNameElement = section.querySelector('.dynamic-deliberation-name');
-        
+
         const classeNom = getSelectedClasseNom();
         if (!classeNom) {
             if (displayNameElement) displayNameElement.textContent = 'Sélectionnez une classe d\'abord';
             if (hiddenNameInput) hiddenNameInput.value = '';
             return;
         }
-        
+
         const typeNomBase = typeSelect ? typeSelect.value : '';
         const semestreVal = semestreSelect ? semestreSelect.value : '';
         let semestreLabel = '';
@@ -379,7 +379,7 @@ document.addEventListener("DOMContentLoaded", function() {
         if (semestreSelect && semestreSelect.options[semestreSelect.selectedIndex]) {
             semestreLabel = semestreSelect.options[semestreSelect.selectedIndex].text;
         }
-        
+
         let constructedName = '';
         if (typeNomBase && semestreVal) {
             constructedName = `${classeNom} - ${typeNomBase} - ${semestreLabel}`;
@@ -388,16 +388,16 @@ document.addEventListener("DOMContentLoaded", function() {
         } else {
             constructedName = `${classeNom} - [Configuration à compléter]`;
         }
-        
+
         if (hiddenNameInput) hiddenNameInput.value = constructedName;
         if (displayNameElement) displayNameElement.textContent = constructedName;
     }
       function updateSemestreOptions(typeSelectElement, semestreSelectElement) {
         if (!typeSelectElement || !semestreSelectElement) return;
-        
+
         const type = typeSelectElement.value;
         const currentSemestreValue = semestreSelectElement.value;
-        
+
         // Si aucun type n'est sélectionné, désactiver le champ semestre
         if (!type) {
             semestreSelectElement.innerHTML = '<option value="">Sélectionner d\'abord un type de délibération</option>';
@@ -407,12 +407,12 @@ document.addEventListener("DOMContentLoaded", function() {
             updateFullDeliberationName(typeSelectElement.closest('.deliberation-section'));
             return;
         }
-        
+
         // Réactiver le champ semestre et remettre le style normal
         semestreSelectElement.disabled = false;
         semestreSelectElement.style.cursor = '';
         semestreSelectElement.style.backgroundColor = '';
-        
+
         // Vider les options et ajouter l'option par défaut
         semestreSelectElement.innerHTML = '<option value="">Sélectionner</option>';
 
@@ -422,18 +422,18 @@ document.addEventListener("DOMContentLoaded", function() {
             semestreSelectElement.innerHTML += '<option value="1">Semestre Impair (S1, S3, S5)</option>';
             semestreSelectElement.innerHTML += '<option value="2">Semestre Pair (S2, S4, S6)</option>';
         }
-        
+
         // Restaurer la valeur précédente si elle existe encore
         if (Array.from(semestreSelectElement.options).some(opt => opt.value === currentSemestreValue)) {
             semestreSelectElement.value = currentSemestreValue;
         }
-        
+
         updateFullDeliberationName(typeSelectElement.closest('.deliberation-section'));
     }    function validateDates(section) {
         const debutInput = section.querySelector('input[name*="debut_reclamation"]');
         const finInput = section.querySelector('input[name*="fin_reclamation"]');
         const today = new Date().toISOString().split('T')[0];
-        
+
         if (debutInput) {
             if (debutInput.value && debutInput.value < today) {
                 debutInput.setCustomValidity('La date de début ne peut pas être antérieure à aujourd\'hui');
@@ -445,7 +445,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 hideDateError(debutInput);
             }
         }
-        
+
         if (finInput) {
             if (finInput.value && finInput.value < today) {
                 finInput.setCustomValidity('La date de fin ne peut pas être antérieure à aujourd\'hui');
@@ -466,14 +466,14 @@ document.addEventListener("DOMContentLoaded", function() {
     function showDateError(input, message) {
         // Supprimer les anciens messages d'erreur
         hideDateError(input);
-        
+
         const errorDiv = document.createElement('div');
         errorDiv.className = 'invalid-feedback d-block';
         errorDiv.style.fontSize = '0.875rem';
         errorDiv.style.color = '#dc3545';
         errorDiv.textContent = message;
         errorDiv.id = input.id + '_error';
-        
+
         input.parentNode.appendChild(errorDiv);
     }
 
@@ -485,7 +485,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }        async function checkDeliberationFinale(classeId) {
         // console.log('checkDeliberationFinale called with classeId:', classeId);
         if (!classeId) return false;
-        
+
         try {
             // console.log('Fetching check-finale for classe:', classeId);
             const response = await fetch(`/admin/deliberations/check-finale/${classeId}`, {
@@ -495,15 +495,15 @@ document.addEventListener("DOMContentLoaded", function() {
                     'Accept': 'application/json',
                 },
             });
-            
+
             // console.log('Response status:', response.status);
-            
+
             if (response.ok) {
                 const data = await response.json();
                 // console.log('Response data:', data);
                 const alertsDiv = document.getElementById('deliberation-alerts');
                 const alertMessage = document.getElementById('alert-message');
-                
+
                 if (data.has_finale) {
                     // console.log('Has finale - blocking creation');
                     alertMessage.textContent = 'Une Délibération Finale existe déjà pour cette classe. Aucune nouvelle délibération ne peut être créée.';
@@ -536,7 +536,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const semestreSelect = section.querySelector('.semestre-select');
         const debutInput = section.querySelector('input[name*="debut_reclamation"]');
         const finInput = section.querySelector('input[name*="fin_reclamation"]');
-        
+
         if (typeSelect) {
             // Désactiver le champ semestre au chargement si aucun type n'est sélectionné
             if (!typeSelect.value) {
@@ -546,11 +546,11 @@ document.addEventListener("DOMContentLoaded", function() {
                     semestreSelect.style.backgroundColor = '#f8f9fa';
                 }
             }
-            
+
             typeSelect.addEventListener('change', function() {
                 updateSemestreOptions(this, semestreSelect);
             });
-            
+
             // Initialiser les options de semestre si un type est déjà sélectionné
             if (typeSelect.value) {
                 updateSemestreOptions(typeSelect, semestreSelect);
@@ -579,7 +579,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 validateDates(section);
             });
         }
-        
+
         const fileInput = section.querySelector('.custom-file-input');
         if (fileInput) {
             fileInput.addEventListener('change', function() {
@@ -596,15 +596,15 @@ document.addEventListener("DOMContentLoaded", function() {
                 updateDeliberationNumbers();
             });
         }
-        
+
         if (isFirstSection) {
             const oldType = "{{ old('deliberations.0.type_nom_base') }}";
             const oldSemestre = "{{ old('deliberations.0.semestre') }}";
-            
+
             if (typeSelect && oldType) {
                 typeSelect.value = oldType;
                 updateSemestreOptions(typeSelect, semestreSelect);
-                
+
                 if (oldSemestre && semestreSelect) {
                     if (Array.from(semestreSelect.options).some(opt => opt.value === oldSemestre)) {
                         semestreSelect.value = oldSemestre;
@@ -621,7 +621,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const removeBtn = section.querySelector('.remove-deliberation-section');
             if (removeBtn) {
                 removeBtn.style.display = sections.length > 1 ? 'inline-block' : 'none';
-                
+
                 // Modifier l'événement de suppression pour gérer les séparateurs hr
                 removeBtn.onclick = function() {
                     // Trouver et supprimer le séparateur hr précédent s'il existe
@@ -629,7 +629,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     if (prevElement && prevElement.classList.contains('deliberation-separator')) {
                         prevElement.remove();
                     }
-                    
+
                     section.remove();
                     updateRemoveButtonsVisibility();
                     updateDeliberationNumbers();
@@ -637,7 +637,7 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     }
-    
+
     function updateDeliberationNumbers() {
         const sections = repeaterContainer.querySelectorAll('.deliberation-section');
         sections.forEach((section, idx) => {
@@ -647,21 +647,21 @@ document.addEventListener("DOMContentLoaded", function() {
     }        // Gestionnaire de changement de classe
     if (classeSelect) {
         // console.log('Adding change event listener to classe select');
-        
+
         classeSelect.addEventListener('change', async function() {
             // console.log('=== CLASSE CHANGE EVENT TRIGGERED ===');
             // console.log('New value:', this.value);
             // console.log('Selected index:', this.selectedIndex);
-            
+
             const hasClasseSelected = this.value !== '';
             // console.log('Has classe selected:', hasClasseSelected);
-            
+
             if (hasClasseSelected) {
                 // console.log('Classe selected, checking finale...');
                 // Vérifier d'abord s'il y a une délibération finale
                 const canCreate = await checkDeliberationFinale(this.value);
                 // console.log('Can create délibération:', canCreate);
-                
+
                 if (canCreate) {
                     // console.log('Enabling sections...');
                     toggleSectionsState(true);
@@ -682,11 +682,11 @@ document.addEventListener("DOMContentLoaded", function() {
             }
             // console.log('=== END CLASSE CHANGE EVENT ===');
         });
-        
+
         // Test immédiat pour voir si l'événement peut être déclenché
         // console.log('Testing event listener...');
         // const testEvent = new Event('change');
-        
+
         // Vérifier l'état initial (cas des erreurs de validation)
         const initialClasseSelected = classeSelect.value !== '';
         // console.log('Initial classe selected:', initialClasseSelected, 'value:', classeSelect.value);
@@ -720,13 +720,13 @@ document.addEventListener("DOMContentLoaded", function() {
             // Créer une simple ligne de séparation
             const separator = document.createElement('hr');
             separator.className = 'deliberation-separator';
-            
+
             const newSection = firstSection.cloneNode(true);
-            
+
             newSection.dataset.index = deliberationIndex;
             const numberSpanNew = newSection.querySelector('.deliberation-number');
             if (numberSpanNew) numberSpanNew.textContent = deliberationIndex + 1;
-            
+
             // Mise à jour des IDs et names pour la nouvelle section
             newSection.querySelectorAll('[id]').forEach(el => {
                 if (el.id) el.id = el.id.replace(/0|0$/, '' + deliberationIndex + '_')
@@ -753,7 +753,7 @@ document.addEventListener("DOMContentLoaded", function() {
             // Ajouter le séparateur puis la nouvelle section
             repeaterContainer.appendChild(separator);
             repeaterContainer.appendChild(newSection);
-            
+
             initializeSectionEvents(newSection, false);
             updateRemoveButtonsVisibility();
             updateDeliberationNumbers();
@@ -771,7 +771,7 @@ document.addEventListener("DOMContentLoaded", function() {
         form.addEventListener('submit', function(e) {
             let hasErrors = false;
             const sections = repeaterContainer.querySelectorAll('.deliberation-section');
-            
+
             sections.forEach(section => {
                 validateDates(section);
                 const inputs = section.querySelectorAll('input[type="date"]');
@@ -781,7 +781,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     }
                 });
             });
-            
+
             if (hasErrors) {
                 e.preventDefault();
                 alert('Veuillez corriger les erreurs de validation des dates avant de soumettre le formulaire.');

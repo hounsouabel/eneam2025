@@ -9,7 +9,59 @@ Etablissement d'un nouveau contrat
 @endsection
 @section('css')
 <link rel="stylesheet" href="{{ URL::asset('build/css/flatpickr.min.css')}}">
-<link href="{{ URL::asset('build/css/select2.min.css') }}" rel="stylesheet" type="text/css" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"
+        type="text/css" />
+
+    <style>
+        /* Animations personnalisées pour Select2 */
+        .select2-container--default .select2-dropdown {
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Style pour le texte de recherche */
+        .select2-search--dropdown .select2-search__field::placeholder {
+            color: #007bff !important;
+            font-style: italic;
+        }
+
+        /* Amélioration de l'option sélectionnée */
+        .select2-results__option[aria-selected="true"] {
+            background-color: #e3f2fd !important;
+            color: #1565c0 !important;
+            font-weight: 600;
+        }
+
+        /* Scrollbar personnalisée pour la dropdown */
+        .select2-results__options::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .select2-results__options::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .select2-results__options::-webkit-scrollbar-thumb {
+            background: #007bff;
+            border-radius: 10px;
+        }
+
+        .select2-results__options::-webkit-scrollbar-thumb:hover {
+            background: #0056b3;
+        }
+    </style>
 @endsection
 @section('content')
 @component('components.breadcrumb')
@@ -35,7 +87,7 @@ Etablissement d'un nouveau contrat
                 <div class="py-2 row">
                     <div class="col-md-12">
                         <h6>Sélectionner un enseignant</h6>
-                        <select style="height: 38px; font-size: small; padding-left: 5px;" class="select2-enseignant form-control" name="enseignant" onchange="selectEnseignant(this)">
+                        <select style="height: 38px; font-size: small; padding-left: 5px;" class="form-control select2-enseignant" name="enseignant" onchange="selectEnseignant(this)">
                             <option value="">Sélectionner un enseignant</option>
                             @foreach ($enseignants as $e)
                                 <option value="{{ encryptid($e->id) }}" {{ ($enseignant and $e->id==$enseignant->id) ? 'selected' : '' }}>{{ $e->nom . " " . $e->prenom}}</option>
@@ -210,12 +262,118 @@ Etablissement d'un nouveau contrat
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"
     integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 
-    <script src="{{ URL::asset('build/js/pages/select2.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
+    {{-- Gestion de recherche enseignant avec select2 --}}
     <script>
-        $('.select2-enseignant').select2({
-            tags: false,
-            placeholder: "Sélectionner un enseignant",
+        $(document).ready(function () {
+            // Fonction pour initialiser Select2 sur les enseignants
+            function initSelect2Enseignant() {
+                $('.select2-enseignant').select2({
+                    placeholder: "Tapez pour rechercher un enseignant...",
+                    width: '100%',
+                    tags: false,
+                    minimumInputLength: 0,
+                    language: {
+                        noResults: function () {
+                            return "Aucun enseignant trouvé";
+                        },
+                        searching: function () {
+                            return "Recherche en cours...";
+                        },
+                        inputTooShort: function () {
+                            return "Tapez pour rechercher...";
+                        }
+                    },
+                    matcher: function (params, data) {
+                        if ($.trim(params.term) === '') {
+                            return data;
+                        }
+                        if (typeof data.text === 'undefined') {
+                            return null;
+                        }
+                        var searchTerm = params.term.toLowerCase();
+                        var optionText = data.text.toLowerCase();
+                        if (optionText.indexOf(searchTerm) > -1) {
+                            return data;
+                        }
+                        return null;
+                    }
+                });
+
+                // Style pour les champs ECUE
+                $('.select2-enseignant').next('.select2-container').find('.select2-selection--single').css({
+                    'height': '40px',
+                    'font-size': '14px',
+                    'border': '1px solid #ced4da',
+                    'border-radius': '0.375rem',
+                    'line-height': '38px',
+                    'padding-top': '6px'
+                });
+
+                // Style pour repositionner la flèche déroulante
+                $('.select2-enseignant').next('.select2-container').find('.select2-selection__arrow').css({
+                    'height': '38px',
+                    'top': '50%',
+                    'transform': 'translateY(-50%)',
+                    'right': '10px'
+                });
+
+                // Gérer l'ouverture de chaque dropdown ECUE
+                $('.select2-enseignant').off('select2:open').on('select2:open', function () {
+                    setTimeout(function () {
+                        $('.select2-search--dropdown .select2-search__field').css({
+                            'border': '2px solid #007bff',
+                            'border-radius': '8px',
+                            'outline': 'none',
+                            'padding': '8px 12px',
+                            'font-size': '14px'
+                        });
+                        $('.select2-search--dropdown .select2-search__field').attr('placeholder', 'Rechercher un enseignant...');
+                        $('.select2-search--dropdown .select2-search__field').focus();
+                    }, 50);
+                });
+            }
+
+            // Initialiser au chargement
+            initSelect2Enseignant();
+
+            // Observer les changements dans le DOM et réinitialiser Select2
+            const observer = new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    if (mutation.addedNodes.length > 0) {
+                        // Vérifier si de nouveaux éléments select2-enseignant ont été ajoutés
+                        mutation.addedNodes.forEach(function (node) {
+                            if (node.nodeType === 1) { // Element node
+                                const newSelects = $(node).find('.select2-enseignant');
+                                if (newSelects.length > 0) {
+                                    setTimeout(function () {
+                                        // Détruire les anciennes instances Select2 s'il y en a
+                                        newSelects.each(function () {
+                                            if ($(this).hasClass('select2-hidden-accessible')) {
+                                                $(this).select2('destroy');
+                                            }
+                                        });
+                                        // Réinitialiser Select2
+                                        initSelect2Enseignant();
+                                    }, 100);
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Observer les changements dans le conteneur du formulaire
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+
+            // Fermer Select2 au scroll de la page
+            $(window).on('scroll', function () {
+                $('.select2-enseignant').select2('close');
+            });
         });
     </script>
 

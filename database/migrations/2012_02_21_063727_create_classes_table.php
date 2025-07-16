@@ -19,6 +19,7 @@ return new class extends Migration
             $table->integer('niveau');
             $table->unsignedBigInteger('filiere_id');
             $table->unsignedBigInteger('cycle_id');
+            $table->string('salle')->nullable(); // Added salle field
             $table->string('slug')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

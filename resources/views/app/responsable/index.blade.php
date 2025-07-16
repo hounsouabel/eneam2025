@@ -397,26 +397,26 @@
     <script src="{{ URL::asset('assets/js/pages/select2.min.js') }}"></script>
 
     <script>
-        let classesLoaded = 8; // CORRECTION: Commencer à 2 au lieu de 12
+        let classesLoaded = 8; // Nombre initial de classes chargées
         const totalClasses = {{ $classes->count() }};
 
-        $(document).ready(function () {
+        $(document).ready(function() {
             console.log('Script initialisé - Classes totales:', totalClasses);
             console.log('Classes initialement chargées:', classesLoaded);
 
             // Fonction de recherche
-            $('#searchClasse').on('input', function () {
+            $('#searchClasse').on('input', function() {
                 const searchTerm = $(this).val().toLowerCase().trim();
                 filterClasses(searchTerm);
             });
 
             // Recherche en temps réel avec délai
             let searchTimeout;
-            $('#searchClasse').on('keyup', function () {
+            $('#searchClasse').on('keyup', function() {
                 clearTimeout(searchTimeout);
                 const searchTerm = $(this).val().toLowerCase().trim();
 
-                searchTimeout = setTimeout(function () {
+                searchTimeout = setTimeout(function() {
                     filterClasses(searchTerm);
                 }, 300);
             });
@@ -437,16 +437,16 @@
                 let classesAdded = 0;
 
                 // Déplacer les classes cachées vers le conteneur principal
-                $hiddenClasses.children().each(function (index) {
-                    if (index < 8 && classesAdded < 8) { // CORRECTION: Charger 2 classes à la fois
+                $hiddenClasses.children().each(function(index) {
+                    if (index < 8 && classesAdded < 8) { // Charger 8 classes à la fois
                         console.log('Déplacement de la classe:', index);
-                        const $class = $(this);
+                        const $classe = $(this);
 
                         // Copier le contenu complet de la classe
-                        $class.removeClass('hidden-initially')
+                        $classe.removeClass('hidden-initially')
                             .hide()
                             .appendTo($classesContainer)
-                            .fadeIn();
+                            .fadeIn(500);
 
                         classesLoaded++;
                         classesAdded++;
@@ -462,18 +462,27 @@
 
                 if (remaining > 0) {
                     $('#loadMoreBtn').html(`
-                            <i class="bx bx-down-arrow-alt me-2"></i>
-                            Afficher ${Math.min(2, remaining)} classes supplémentaires
-                            <span class="badge bg-primary ms-2">${remaining} restantes</span>
-                        `);
+                        <i class="bx bx-down-arrow-alt me-2"></i>
+                        Afficher ${Math.min(8, remaining)} classes supplémentaires
+                        <span class="badge bg-primary ms-2">${remaining} restantes</span>
+                    `);
                 } else {
-                    $loadMoreSection.fadeOut();
+                    // Toutes les classes sont chargées
+                    $('#loadMoreBtn').html(`
+                        <i class="bx bx-check-circle me-2"></i>
+                        Toutes les classes sont affichées
+                    `).prop('disabled', true).removeClass('btn-outline-primary').addClass('btn-success');
+                    
+                    setTimeout(() => {
+                        $loadMoreSection.fadeOut();
+                    }, 2000);
                 }
             }, 500);
         }
 
         function filterClasses(searchTerm) {
-            const $classes = $('[data-nom]'); // Sélectionner toutes les classes avec data-nom
+            const $classesContainer = $('#classesContainer');
+            const $hiddenClasses = $('#hiddenClasses');
             const $noResults = $('#noResults');
             const $loadMoreSection = $('#loadMoreSection');
             let visibleCount = 0;
@@ -481,23 +490,18 @@
             $('#searchTermDisplay').text(searchTerm);
 
             if (searchTerm === '') {
-                // Réinitialiser l'affichage
-                $classes.each(function () {
-                    $(this).show();
-                });
-                $noResults.hide();
-
-                // Réafficher le bouton si nécessaire
-                if (totalClasses > classesLoaded) {
-                    $loadMoreSection.show();
-                }
+                // Rétablir l'état initial au lieu de tout afficher
+                resetToInitialState();
                 return;
             }
 
             // Masquer le bouton "Charger plus" pendant la recherche
             $loadMoreSection.hide();
 
-            $classes.each(function () {
+            // Rechercher dans TOUTES les classes (visibles et cachées)
+            const allClasses = $classesContainer.find('[data-nom]').add($hiddenClasses.find('[data-nom]'));
+            
+            allClasses.each(function() {
                 const $item = $(this);
                 const nom = $item.data('nom') || '';
                 const filiere = $item.data('filiere') || '';
@@ -505,11 +509,15 @@
                 const cycle = $item.data('cycle') || '';
 
                 const isMatch = nom.includes(searchTerm) ||
-                    filiere.includes(searchTerm) ||
-                    departement.includes(searchTerm) ||
-                    cycle.includes(searchTerm);
+                               filiere.includes(searchTerm) ||
+                               departement.includes(searchTerm) ||
+                               cycle.includes(searchTerm);
 
                 if (isMatch) {
+                    // Si la classe est dans la section cachée, la déplacer temporairement
+                    if ($item.parent().is('#hiddenClasses')) {
+                        $item.appendTo($classesContainer).addClass('temp-visible');
+                    }
                     $item.show();
                     visibleCount++;
                 } else {
@@ -526,12 +534,67 @@
         }
 
         function clearSearch() {
+            // Remettre les classes temporairement visibles dans leur section cachée
+            $('.temp-visible').each(function() {
+                $(this).removeClass('temp-visible').hide().appendTo($('#hiddenClasses'));
+            });
+            
+            // Réinitialiser le champ de recherche
             $('#searchClasse').val('');
-            filterClasses('');
+            
+            // Rétablir l'affichage initial avec seulement les classes chargées
+            resetToInitialState();
         }
 
-        // Effet keyboard navigation
-        $('#searchClasse').on('keydown', function (e) {
+        // Nouvelle fonction pour rétablir l'état initial
+        function resetToInitialState() {
+            const $classesContainer = $('#classesContainer');
+            const $hiddenClasses = $('#hiddenClasses');
+            const $noResults = $('#noResults');
+            const $loadMoreSection = $('#loadMoreSection');
+            
+            // Masquer le message "aucun résultat"
+            $noResults.hide();
+            
+            // Compter les classes actuellement dans le conteneur principal
+            const currentVisible = $classesContainer.find('[data-nom]').length;
+            
+            // Si on a plus de classes que prévu, remettre les excédentaires dans la section cachée
+            if (currentVisible > classesLoaded) {
+                $classesContainer.find('[data-nom]').each(function(index) {
+                    if (index >= classesLoaded) {
+                        $(this).hide().appendTo($hiddenClasses);
+                    }
+                });
+            }
+            
+            // Afficher seulement les classes qui devraient être visibles
+            $classesContainer.find('[data-nom]').each(function(index) {
+                if (index < classesLoaded) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+            
+            // Réafficher le bouton "Charger plus" si nécessaire
+            if (totalClasses > classesLoaded) {
+                $loadMoreSection.show();
+                
+                // Mettre à jour le texte du bouton
+                const remaining = totalClasses - classesLoaded;
+                $('#loadMoreBtn').html(`
+                    <i class="bx bx-down-arrow-alt me-2"></i>
+                    Afficher ${Math.min(8, remaining)} classes supplémentaires
+                    <span class="badge bg-primary ms-2">${remaining} restantes</span>
+                `).prop('disabled', false).removeClass('btn-success').addClass('btn-outline-primary');
+            } else {
+                $loadMoreSection.hide();
+            }
+        }
+
+        // Navigation clavier
+        $('#searchClasse').on('keydown', function(e) {
             if (e.key === 'Escape') {
                 clearSearch();
                 $(this).blur();
