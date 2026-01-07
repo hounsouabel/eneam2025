@@ -43,4 +43,4 @@
             <p>Merci de déposer le formulaire de réclamation auprès du service examen.</p>
         @endif
         <div style="text-align:center; margin-top:24px;">
-            <a
+            

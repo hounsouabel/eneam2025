@@ -2,7 +2,7 @@
     (Auth::user()->hasRole("ROLE_ADMINISTRATEUR") || Auth::user()->hasRole("ROLE_MANAGER"))
     ? $layout = 'layouts.master'
     : $layout = 'layouts.master-other';
-    if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
+    if (Auth::check() && Auth::user()->hasRole('ROLE_CD')) {
         $layout = 'layouts.master-other';
     }
 @endphp
@@ -157,21 +157,29 @@
                 </div>
                 {{-- Vérifie s'il reste au moins une réclamation traitée mais non publiée --}}
 @php
-    $canPublish = false;
+    $canPublishAll = false;
+    $allTraite = true;
+    $allPublie = true;
     if(isset($reclamationsGroupes)) {
         foreach($reclamationsGroupes as $group) {
             foreach($group as $rec) {
                 $isTraite = in_array(strtolower(trim($rec['statut'])), ['traité', 'traite', 'traitée', 'traitee']);
-                if($isTraite && !$rec['is_publie']) {
-                    $canPublish = true;
-                    break 2;
+                if(!$isTraite) {
+                    $allTraite = false;
+                }
+                if(!$rec['is_publie']) {
+                    $allPublie = false;
                 }
             }
+        }
+        // Le bouton apparaît seulement si toutes sont traitées et aucune n'est publiée
+        if($allTraite && !$allPublie) {
+            $canPublishAll = true;
         }
     }
 @endphp
 
-@if($canPublish)
+@if($canPublishAll)
 <div class="d-flex justify-content-end mt-3">
     <button type="button" id="publishAllBtn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmPublishAllModal">
         <i class="mdi mdi-upload-multiple"></i> Publier toutes les réclamations traitées

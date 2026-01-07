@@ -7,7 +7,7 @@
 @php
     $layout = 'layouts.master';
 
-    if (Auth::check() && Auth::user()->hasRole('ROLE_DELIBERATION')) {
+    if (Auth::check() && Auth::user()->hasRole('ROLE_CD')) {
         $layout = 'layouts.master-other';
     }
 @endphp

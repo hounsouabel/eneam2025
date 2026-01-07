@@ -108,7 +108,7 @@ class FormulaireApiController extends Controller
             'reclamations.*.matiere' => 'required|string|max:255',
             'reclamations.*.motif' => 'required|string|max:500',
             'reclamations.*.commentaire' => 'nullable|string|max:1000',
-        ], [
+        ], [    
             'nom.required' => 'Le nom est requis.',
             'prenom.required' => 'Le prénom est requis.',
             'matricule.required' => 'Le matricule est requis.',

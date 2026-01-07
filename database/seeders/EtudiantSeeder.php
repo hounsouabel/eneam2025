@@ -122,8 +122,20 @@ class EtudiantSeeder extends Seeder
                 'date_validation' => '2025-03-15',
                 'classe_id' => 5,
             ],
-            
-            
+            [
+                'matricule' => '11111111',
+                'nom' => 'HOUNSOU',
+                'prenoms' => 'Boze',
+                'email' => 'boze5511@gmail.com',
+                'date_naissance' => '2005-08-05',
+                'lieu_naissance' => 'Cotonou',
+                'sexe' => 'M',
+                'telephone' => '41120209',
+                'nationalite' => 'BJ',
+                'annee_etude' => '2024-2025',
+                'date_validation' => '2025-03-15',
+                'classe_id' => 5,
+            ],
             
         ];
 
